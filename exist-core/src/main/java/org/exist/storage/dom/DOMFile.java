@@ -2192,6 +2192,9 @@ public class DOMFile extends BTree implements Lockable {
                 }
                 break;
             }
+            default:
+                // the node kinds that are stored are all handled above
+                break;
         }
         if (!inOverflow) {
             //If it isn't an overflow value, add the value length to the current offset
@@ -3562,17 +3565,17 @@ public class DOMFile extends BTree implements Lockable {
 
         @Override
         public boolean indexInfo(final Value value, final long pointer) {
-            switch (mode) {
-                case VALUES:
-                    final RecordPos rec = findRecord(pointer);
-                    final short vlen = ByteConversion.byteToShort(rec.getPage().data, rec.offset);
-                    values.add(new Value(rec.getPage().data, rec.offset + LENGTH_DATA_LENGTH, vlen));
-                    return true;
-                case KEYS:
-                    values.add(value);
-                    return true;
-            }
-            return false;
+            return switch (mode) {
+                case VALUES -> values.add(recordValue(pointer));
+                case KEYS -> values.add(value);
+                default -> false;
+            };
+        }
+
+        private Value recordValue(final long pointer) {
+            final RecordPos rec = findRecord(pointer);
+            final short vlen = ByteConversion.byteToShort(rec.getPage().data, rec.offset);
+            return new Value(rec.getPage().data, rec.offset + LENGTH_DATA_LENGTH, vlen);
         }
     }
 
