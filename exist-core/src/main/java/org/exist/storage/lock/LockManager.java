@@ -780,6 +780,25 @@ public class LockManager {
     }
 
     /**
+     * Number of {@link ReentrantLock#tryLock()} attempts, separated by a spin hint,
+     * made before parking the thread. The BTree critical sections used for DOM reads
+     * last a few hundred nanoseconds, far less than the cost of parking and waking a
+     * thread, so a short spin avoids the lock convoy that otherwise forms when many
+     * threads read concurrently.
+     */
+    private static final int BTREE_SPIN_ATTEMPTS = Integer.getInteger("exist.btree.spin", 2000);
+
+    private static void lockBtree(final java.util.concurrent.locks.Lock lock) throws InterruptedException {
+        for (int i = 0; i < BTREE_SPIN_ATTEMPTS; i++) {
+            if (lock.tryLock()) {
+                return;
+            }
+            Thread.onSpinWait();
+        }
+        lock.lockInterruptibly();
+    }
+
+    /**
      * Retrieves a lock for a {@link org.exist.storage.dom.DOMFile}
      *
      * This function is concerned with just the lock object
@@ -811,7 +830,7 @@ public class LockManager {
         try {
             lockTable.attempt(groupId, btreeFileName, LockType.BTREE, Lock.LockMode.READ_LOCK);
 
-            lock.lockInterruptibly();
+            lockBtree(lock);
 
             lockTable.acquired(groupId, btreeFileName, LockType.BTREE, Lock.LockMode.READ_LOCK);
         } catch(final InterruptedException e) {
@@ -841,7 +860,7 @@ public class LockManager {
         try {
             lockTable.attempt(groupId, btreeFileName, LockType.BTREE, Lock.LockMode.WRITE_LOCK);
 
-            lock.lockInterruptibly();
+            lockBtree(lock);
 
             lockTable.acquired(groupId, btreeFileName, LockType.BTREE, Lock.LockMode.WRITE_LOCK);
         } catch(final InterruptedException e) {
