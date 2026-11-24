@@ -27,6 +27,8 @@ import java.io.OutputStream;
 import java.io.Writer;
 import java.nio.file.Path;
 import java.text.NumberFormat;
+import java.util.concurrent.locks.StampedLock;
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import javax.xml.stream.XMLStreamConstants;
@@ -253,11 +255,66 @@ public class DOMFile extends BTree implements Lockable {
      * @return The current page
      */
     DOMPage getDOMPage(final long pointer) {
-        DOMPage page = dataCache.get(pointer);
-        if (page == null) {
-            page = new DOMPage(pointer);
+        // the common case, a cache hit, takes no lock at all
+        DOMPage page = cachedPage(pointer);
+        if (page != null) {
+            return page;
         }
-        return page;
+        // miss (or the optimistic read was invalidated by a concurrent update)
+        final long stamp = dataCacheLock.writeLock();
+        try {
+            page = dataCache.get(pointer);
+            if (page == null) {
+                page = new DOMPage(pointer);
+            }
+            return page;
+        } finally {
+            dataCacheLock.unlockWrite(stamp);
+        }
+    }
+
+    /**
+     * Guards {@link #dataCache} against concurrent use by threads holding the shared
+     * read lock. Threads holding the exclusive lock may use the cache directly, as they
+     * cannot run concurrently with shared readers.
+     */
+    private final StampedLock dataCacheLock = new StampedLock();
+
+    /**
+     * Optimistic lock-free cache lookup.
+     *
+     * @return the cached page, or null if it is not cached or the lookup raced with an update
+     */
+    private @Nullable DOMPage cachedPage(final long pointer) {
+        final long stamp = dataCacheLock.tryOptimisticRead();
+        final DOMPage page;
+        try {
+            page = dataCache.get(pointer);
+        } catch (final RuntimeException e) {
+            // the cache was being modified while we were reading it
+            return null;
+        }
+        return dataCacheLock.validate(stamp) ? page : null;
+    }
+
+    /**
+     * Adds a page to the data cache, unless that very page is already cached.
+     * Safe for threads holding the shared read lock; a page that is evicted to
+     * make room is flushed while the cache lock is held, so a concurrent
+     * {@link #getDOMPage(long)} of the same page cannot read it from disk before
+     * it has been written. Note that, unlike a plain {@code dataCache.add}, a
+     * cache hit does not refresh the page's position in the cache.
+     */
+    private void cacheAdd(final DOMPage page) {
+        if (cachedPage(page.getKey()) == page) {
+            return;
+        }
+        final long stamp = dataCacheLock.writeLock();
+        try {
+            dataCache.add(page);
+        } finally {
+            dataCacheLock.unlockWrite(stamp);
+        }
     }
 
     /**
@@ -2043,6 +2100,38 @@ public class DOMFile extends BTree implements Lockable {
     }
 
     /**
+     * Retrieves the string value of a node whose storage address is known,
+     * for callers holding the SHARED read lock.
+     *
+     * Unlike {@link #getNodeValue(DBBroker, IStoredNode, boolean)} this never
+     * falls back to a BTree lookup, as BTree reads mutate the shared BTree node
+     * cache. It reads only DOM pages, via the synchronized page cache.
+     *
+     * @return the string value, or null if it could not be located by address, in
+     *     which case the caller must retry with the exclusive lock
+     */
+    public String getNodeValueByAddress(final DBBroker broker, final IStoredNode node, final boolean addWhitespace) {
+        final long address = node.getInternalAddress();
+        if (!StorageAddress.hasAddress(address)) {
+            return null;
+        }
+        try {
+            final RecordPos recordPos = findRecord(address);
+            if (recordPos == null) {
+                return null;
+            }
+            try(final UnsynchronizedByteArrayOutputStream os = new UnsynchronizedByteArrayOutputStream(32)) {
+                getNodeValue(broker.getBrokerPool(), os, recordPos, true, addWhitespace);
+                final XMLString str = UTF8.decode(os.toByteArray());
+                return str != null ? str.toString() : "";
+            }
+        } catch (final Exception e) {
+            LOG.error("IO error while reading node value", e);
+            return null;
+        }
+    }
+
+    /**
      * Recursive method to retrieve the string values of the root node
      * and all its descendants.
      *
@@ -2075,7 +2164,7 @@ public class DOMFile extends BTree implements Lockable {
                     return;
                 }
                 rec.setPage(getDOMPage(nextPage));
-                dataCache.add(rec.getPage());
+                cacheAdd(rec.getPage());
                 rec.offset = LENGTH_TID;
             }
             //Position the stream at the very beginning of the record
@@ -2219,7 +2308,7 @@ public class DOMFile extends BTree implements Lockable {
         short tupleID = StorageAddress.tidFromPointer(pointer);
         while (pageNum != NO_PAGE) {
             final DOMPage page = getDOMPage(pageNum);
-            dataCache.add(page);
+            cacheAdd(page);
             final RecordPos rec = page.findRecord(tupleID);
             if (rec == null) {
                 pageNum = page.getPageHeader().getNextDataPage();

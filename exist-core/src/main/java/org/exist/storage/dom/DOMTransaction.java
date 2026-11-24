@@ -48,8 +48,9 @@ public abstract class DOMTransaction<T> {
 
     private final Object ownerObject;
     private final DOMFile file;
-    private final SupplierE<ManagedLock<ReentrantLock>, LockException> acquireFn;
+    private final SupplierE<? extends ManagedLock<?>, LockException> acquireFn;
     private final DocumentImpl document;
+    private final boolean sharedRead;
 
     /**
      * Creates a new <code>DOMTransaction</code> instance.
@@ -58,7 +59,7 @@ public abstract class DOMTransaction<T> {
      * @param file a <code>DOMFile</code> value
      * @param acquireFn a <code>Supplier</code> value
      */
-    public DOMTransaction(final Object owner, final DOMFile file, final SupplierE<ManagedLock<ReentrantLock>, LockException> acquireFn) {
+    public DOMTransaction(final Object owner, final DOMFile file, final SupplierE<? extends ManagedLock<?>, LockException> acquireFn) {
         this(owner, file, acquireFn, null);
     }
 
@@ -70,7 +71,22 @@ public abstract class DOMTransaction<T> {
      * @param acquireFn a <code>Supplier</code> value
      * @param doc a <code>DocumentImpl</code> value
      */
-    public DOMTransaction(final Object owner, final DOMFile file, final SupplierE<ManagedLock<ReentrantLock>, LockException> acquireFn, final DocumentImpl doc) {
+    public DOMTransaction(final Object owner, final DOMFile file, final SupplierE<? extends ManagedLock<?>, LockException> acquireFn, final DocumentImpl doc) {
+        this(owner, file, acquireFn, doc, false);
+    }
+
+    /**
+     * Creates a new <code>DOMTransaction</code> instance.
+     *
+     * @param owner an <code>Object</code> value
+     * @param file a <code>DOMFile</code> value
+     * @param acquireFn a <code>Supplier</code> value
+     * @param doc a <code>DocumentImpl</code> value
+     * @param sharedRead true if {@code acquireFn} acquires a shared read lock, in which case the
+     *     per-file owner/document state, which belongs to the exclusive holder, is left alone
+     */
+    public DOMTransaction(final Object owner, final DOMFile file, final SupplierE<? extends ManagedLock<?>, LockException> acquireFn, final DocumentImpl doc, final boolean sharedRead) {
+        this.sharedRead = sharedRead;
         this.ownerObject = owner;
         this.file = file;
         this.acquireFn = acquireFn;
@@ -92,9 +108,11 @@ public abstract class DOMTransaction<T> {
      */
     public T run() {
         // try to acquire a lock on the file
-        try(final ManagedLock<ReentrantLock> domFileLock = acquireFn.get()) {
-            file.setOwnerObject(ownerObject);
-            file.setCurrentDocument(document);
+        try(final ManagedLock<?> domFileLock = acquireFn.get()) {
+            if (!sharedRead) {
+                file.setOwnerObject(ownerObject);
+                file.setCurrentDocument(document);
+            }
             return start();
         } catch(final LockException e) {
             LOG.error("Failed to acquire read lock on {}", FileUtils.fileName(file.getFile()), e);

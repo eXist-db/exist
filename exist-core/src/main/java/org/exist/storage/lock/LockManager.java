@@ -45,6 +45,7 @@ import java.lang.invoke.VarHandle;
 import java.util.concurrent.atomic.AtomicLongArray;
 import java.util.concurrent.atomic.LongAdder;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Consumer;
 
 /**
@@ -122,7 +123,24 @@ public class LockManager {
     private final LockTable lockTable;
     private final WeakLazyStripes<String, MultiLock> pathLocks;
     private final WeakLazyStripes<String, MultiLock> documentLocks;
-    private final WeakLazyStripes<String, ReentrantLock> btreeLocks;
+    private final WeakLazyStripes<String, BtreeLock> btreeLocks;
+
+    /**
+     * The locks of one BTree file.
+     *
+     * Every existing acquisition ({@link #acquireBtreeReadLock} and
+     * {@link #acquireBtreeWriteLock}) is exclusive: it takes the write side of
+     * {@link #rw} (and then {@link #exclusive}, which only exists so that
+     * {@link #isBtreeLocked(String)} and the {@code ManagedLock<ReentrantLock>}
+     * signatures keep working). Only callers that have been audited to touch no
+     * shared mutable state beyond synchronized caches use
+     * {@link #acquireBtreeSharedReadLock}, which takes the read side of
+     * {@link #rw} so that they can run concurrently with each other.
+     */
+    private static final class BtreeLock {
+        final ReentrantLock exclusive = new ReentrantLock();
+        final ReentrantReadWriteLock rw = new ReentrantReadWriteLock();
+    }
 
     /**
      * The number of stripes that the Document WRITE_LOCK counters are divided into, by the path of the
@@ -224,8 +242,8 @@ public class LockManager {
      * Creates a new lock for a {@link org.exist.storage.btree.BTree}
      * will be Striped by the btreeFileName
      */
-    private static ReentrantLock createBtreeLock(final String btreeFileName) {
-        return new ReentrantLock();
+    private static BtreeLock createBtreeLock(final String btreeFileName) {
+        return new BtreeLock();
     }
 
     /**
@@ -799,6 +817,39 @@ public class LockManager {
     }
 
     /**
+     * As {@link #lockBtree(java.util.concurrent.locks.Lock)}, for the read side of a
+     * read/write lock: do not barge past a queued writer, so that writers are not starved.
+     */
+    private static void lockBtreeShared(final ReentrantReadWriteLock rw) throws InterruptedException {
+        final java.util.concurrent.locks.Lock readLock = rw.readLock();
+        for (int i = 0; i < BTREE_SPIN_ATTEMPTS; i++) {
+            if (!rw.hasQueuedThreads() && readLock.tryLock()) {
+                return;
+            }
+            Thread.onSpinWait();
+        }
+        readLock.lockInterruptibly();
+    }
+
+    /**
+     * Takes the write side of the read/write lock and then the exclusive lock.
+     */
+    private static void lockBtreeExclusive(final BtreeLock locks) throws InterruptedException {
+        lockBtree(locks.rw.writeLock());
+        try {
+            locks.exclusive.lockInterruptibly();
+        } catch (final InterruptedException e) {
+            locks.rw.writeLock().unlock();
+            throw e;
+        }
+    }
+
+    private static void unlockBtreeExclusive(final BtreeLock locks) {
+        locks.exclusive.unlock();
+        locks.rw.writeLock().unlock();
+    }
+
+    /**
      * Retrieves a lock for a {@link org.exist.storage.dom.DOMFile}
      *
      * This function is concerned with just the lock object
@@ -811,7 +862,11 @@ public class LockManager {
      * @return A lock for the DOMFile
      */
     ReentrantLock getBTreeLock(final String domFileName) {
-        return btreeLocks.get(domFileName);
+        return getBtreeLocks(domFileName).exclusive;
+    }
+
+    private BtreeLock getBtreeLocks(final String btreeFileName) {
+        return btreeLocks.get(btreeFileName);
     }
 
     /**
@@ -826,11 +881,12 @@ public class LockManager {
     public ManagedLock<ReentrantLock> acquireBtreeReadLock(final String btreeFileName) throws LockException {
         final long groupId = lockTable.newGroupId();
 
-        final ReentrantLock lock = getBTreeLock(btreeFileName);
+        final BtreeLock locks = getBtreeLocks(btreeFileName);
+        final ReentrantLock lock = locks.exclusive;
         try {
             lockTable.attempt(groupId, btreeFileName, LockType.BTREE, Lock.LockMode.READ_LOCK);
 
-            lockBtree(lock);
+            lockBtreeExclusive(locks);
 
             lockTable.acquired(groupId, btreeFileName, LockType.BTREE, Lock.LockMode.READ_LOCK);
         } catch(final InterruptedException e) {
@@ -839,7 +895,45 @@ public class LockManager {
         }
 
         return new ManagedLock(lock, () -> {
-            lock.unlock();
+            unlockBtreeExclusive(locks);
+            lockTable.released(groupId, btreeFileName, LockType.BTREE, Lock.LockMode.READ_LOCK);
+        });
+    }
+
+    /**
+     * Acquire a SHARED read lock on a {@link org.exist.storage.btree.BTree}.
+     *
+     * Any number of threads may hold the shared lock at once, but not together
+     * with an exclusive lock ({@link #acquireBtreeReadLock} or
+     * {@link #acquireBtreeWriteLock}). The caller MUST NOT request an exclusive
+     * lock on the same file while holding this lock (a read lock cannot be upgraded
+     * and the thread would deadlock), and MUST only run code that mutates no shared
+     * state other than internally synchronized caches.
+     *
+     * @param btreeFileName the filename of the BTree
+     *
+     * @return the lock for the BTree
+     *
+     * @throws LockException if the lock could not be acquired
+     */
+    public ManagedLock<java.util.concurrent.locks.Lock> acquireBtreeSharedReadLock(final String btreeFileName) throws LockException {
+        final long groupId = lockTable.newGroupId();
+
+        final BtreeLock locks = getBtreeLocks(btreeFileName);
+        try {
+            lockTable.attempt(groupId, btreeFileName, LockType.BTREE, Lock.LockMode.READ_LOCK);
+
+            lockBtreeShared(locks.rw);
+
+            lockTable.acquired(groupId, btreeFileName, LockType.BTREE, Lock.LockMode.READ_LOCK);
+        } catch(final InterruptedException e) {
+            lockTable.attemptFailed(groupId, btreeFileName, LockType.BTREE, Lock.LockMode.READ_LOCK);
+            throw new LockException("Unable to acquire shared READ_LOCK for: " + btreeFileName, e);
+        }
+
+        final java.util.concurrent.locks.Lock readLock = locks.rw.readLock();
+        return new ManagedLock<>(readLock, () -> {
+            readLock.unlock();
             lockTable.released(groupId, btreeFileName, LockType.BTREE, Lock.LockMode.READ_LOCK);
         });
     }
@@ -856,11 +950,12 @@ public class LockManager {
     public ManagedLock<ReentrantLock> acquireBtreeWriteLock(final String btreeFileName) throws LockException {
         final long groupId = lockTable.newGroupId();
 
-        final ReentrantLock lock = getBTreeLock(btreeFileName);
+        final BtreeLock locks = getBtreeLocks(btreeFileName);
+        final ReentrantLock lock = locks.exclusive;
         try {
             lockTable.attempt(groupId, btreeFileName, LockType.BTREE, Lock.LockMode.WRITE_LOCK);
 
-            lockBtree(lock);
+            lockBtreeExclusive(locks);
 
             lockTable.acquired(groupId, btreeFileName, LockType.BTREE, Lock.LockMode.WRITE_LOCK);
         } catch(final InterruptedException e) {
@@ -869,7 +964,7 @@ public class LockManager {
         }
 
         return new ManagedLock(lock, () -> {
-            lock.unlock();
+            unlockBtreeExclusive(locks);
             lockTable.released(groupId, btreeFileName, LockType.BTREE, Lock.LockMode.WRITE_LOCK);
         });
     }

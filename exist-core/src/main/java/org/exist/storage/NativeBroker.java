@@ -3989,6 +3989,20 @@ public class NativeBroker implements DBBroker {
 
     @Override
     public String getNodeValue(final IStoredNode node, final boolean addWhitespace) {
+        // fast path: locate the node by its storage address under the shared lock, so that
+        // concurrent readers do not serialize on the DOM file
+        if(StorageAddress.hasAddress(node.getInternalAddress())) {
+            final String value = new DOMTransaction<String>(this, domDb, () -> lockManager.acquireBtreeSharedReadLock(domDb.getLockName()), null, true) {
+                @Override
+                public String start() {
+                    return domDb.getNodeValueByAddress(NativeBroker.this, node, addWhitespace);
+                }
+            }.run();
+            if(value != null) {
+                return value;
+            }
+            // not found by address: fall through to the exclusive path, which may use the BTree
+        }
         return new DOMTransaction<String>(this, domDb, () -> lockManager.acquireBtreeReadLock(domDb.getLockName())) {
             @Override
             public String start() {
@@ -4021,6 +4035,28 @@ public class NativeBroker implements DBBroker {
     public IStoredNode objectWith(final NodeProxy p) {
         if(!StorageAddress.hasAddress(p.getInternalAddress())) {
             return objectWith(p.getOwnerDocument(), p.getNodeId());
+        }
+        // fast path under the shared lock: the node is stored at its address and matches
+        final IStoredNode<?> found = new DOMTransaction<IStoredNode<?>>(this, domDb, () -> lockManager.acquireBtreeSharedReadLock(domDb.getLockName()), null, true) {
+            @Override
+            public IStoredNode<?> start() {
+                final Value val = domDb.get(p.getInternalAddress(), false);
+                if(val == null) {
+                    return null;
+                }
+                final IStoredNode<? extends IStoredNode> node = StoredNode.deserialize(val.getData(), 0, val.getLength(), p.getOwnerDocument());
+                node.setOwnerDocument(p.getOwnerDocument());
+                node.setInternalAddress(p.getInternalAddress());
+                if(p.getNodeId().equals(NodeId.DOCUMENT_NODE) ||
+                    (p.getOwnerDocument().getDocId() == node.getOwnerDocument().getDocId() &&
+                        p.getNodeId().equals(node.getNodeId()))) {
+                    return node;
+                }
+                return null;  // mismatch: let the exclusive path report it and retry by node id
+            }
+        }.run();
+        if(found != null) {
+            return found;
         }
         return new DOMTransaction<IStoredNode<?>>(this, domDb, () -> lockManager.acquireBtreeReadLock(domDb.getLockName())) {
             @Override
