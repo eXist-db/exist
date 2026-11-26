@@ -153,3 +153,4 @@ types.xql: string-contains-ignore-case
 types.xql: string-equals-2-ignore-case
 types.xql: string-equals-ignore-case
 not-equal.xqm: not-equal-uses-the-index
+wildcard-keys.xqm: contains-uses-the-index
