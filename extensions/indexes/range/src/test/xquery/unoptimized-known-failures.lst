@@ -7,6 +7,7 @@ collation-default.xqm: eq-field-same-collation-uses-index
 collation.xqm: eq-without-collation-collated-range-uses-index
 collation.xqm: equals-without-collation-range-uses-index
 collation.xqm: starts-with-codepoint-range-uses-index
+comparison-typing.xqm: converter-answers-a-float-key
 comparison-typing.xqm: converter-answers-a-date-key
 comparison-typing.xqm: converter-date-key-finds-the-filled-in-digits
 comparison-typing.xqm: converter-date-key-finds-the-normalised-year
@@ -14,6 +15,13 @@ comparison-typing.xqm: converter-field-answers-a-date-key
 comparison-typing.xqm: converter-field-date-key-finds-the-normalised-year
 comparison-typing.xqm: converter-string-answers-with-the-text-it-indexed
 comparison-typing.xqm: converter-string-field-answers-with-the-text-it-indexed
+comparison-typing.xqm: converter-string-field-key-is-converted
+comparison-typing.xqm: converter-string-key-is-converted
+comparison-typing.xqm: converter-string-key-is-converted-for-contains
+comparison-typing.xqm: converter-string-key-is-converted-for-ends-with
+comparison-typing.xqm: converter-string-key-is-converted-for-less-than
+comparison-typing.xqm: converter-string-key-is-converted-for-not-equal
+comparison-typing.xqm: converter-string-key-is-converted-for-starts-with
 comparison-typing.xqm: fields-answer-a-general-comparison
 comparison-typing.xqm: fields-answer-a-string-key
 comparison-typing.xqm: legacy-answers-a-general-comparison
