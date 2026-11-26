@@ -89,6 +89,10 @@ declare variable $ct:CONVERTER_CONF :=
                 <create qname="ctc">
                     <field name="ctcf" match="ctcf" type="xs:date" converter="org.exist.indexing.range.conversion.DateConverter"/>
                 </create>
+                <create qname="ctnf" type="xs:float" converter="org.exist.indexing.range.conversion.FloatTestConverter"/>
+                <create qname="ctnum">
+                    <field name="ctff" match="ctff" type="xs:float" converter="org.exist.indexing.range.conversion.FloatTestConverter"/>
+                </create>
             </range>
         </index>
     </collection>;
@@ -98,6 +102,8 @@ declare variable $ct:CONVERTER_XML :=
         <ctc id="c1"><ctcd>1918</ctcd><ctcf>1918</ctcf></ctc>
         <ctc id="c2"><ctcd>800-12-1</ctcd><ctcf>800-12-1</ctcf></ctc>
         <ctc id="c3"><ctcd>2000-01-01</ctcd><ctcf>2000-01-01</ctcf></ctc>
+        <ctnum id="m1"><ctnf>1.5</ctnf><ctff>1.5</ctff></ctnum>
+        <ctnum id="m2"><ctnf>2.5</ctnf><ctff>2.5</ctff></ctnum>
         <ctl id="l1"><cls>Foo</cls><clf>Foo</clf></ctl>
         <ctl id="l2"><cls>foo</cls><clf>foo</clf></ctl>
         <ctl id="l3"><cls>BAR</cls><clf>BAR</clf></ctl>
@@ -316,6 +322,29 @@ function ct:converter-field-steps-aside-for-a-string-key() {
 };
 
 (:
+ : A converter may write a float field of Lucene; the key is asked for as a float.
+ :)
+
+declare %test:assertEquals("m1") function ct:converter-float-key-finds-the-value() {
+    collection("/db/ct-converter")//ctnum[ctnf = xs:float("1.5")]/@id/string()
+};
+
+declare %test:assertEquals("m2") function ct:converter-float-key-finds-the-values-above() {
+    collection("/db/ct-converter")//ctnum[ctnf > xs:float("1.5")]/@id/string()
+};
+
+declare %test:assertEquals("m1") function ct:converter-float-field-key-finds-the-value() {
+    collection("/db/ct-converter")//ctnum[ctff = xs:float("1.5")]/@id/string()
+};
+
+declare
+    %test:stats
+    %test:assertXPath("exists($result//stats:index[@type eq 'new-range'][@optimization-level eq 'OPTIMIZED'])")
+function ct:converter-answers-a-float-key() {
+    collection("/db/ct-converter")//ctnum[ctnf = xs:float("1.5")]/@id/string()
+};
+
+(:
  : A converter on a string index changes the text the index compares, here to lower case without the surrounding
  : whitespace. As with {@code case="no"}, that is the index's own comparison when the query names no collation. When the
  : query names one, the index steps aside and the collation compares the text as it is stored.
@@ -339,4 +368,37 @@ declare %test:assertEquals("l1,l2") function ct:converter-string-field-steps-asi
 
 declare %test:assertEquals("l1,l2") function ct:converter-string-steps-aside-for-the-default-collation() {
     string-join(util:eval("declare default collation 'http://www.w3.org/2013/collation/UCA?lang=en;strength=primary'; collection('/db/ct-converter')//ctl[cls = 'FOO']/@id/string()"), ",")
+};
+
+(:
+ : The key goes through the converter as the stored text did: the index holds "foo" for Foo, foo and " foo ", so the key
+ : Foo, FOO or " foo " finds all three, whichever operator asks. A pattern is not text and is not converted.
+ :)
+
+declare %test:assertEquals("l1,l2,l4") function ct:converter-string-key-is-converted() {
+    string-join(collection("/db/ct-converter")//ctl[cls = "Foo"]/@id/string(), ",")
+};
+
+declare %test:assertEquals("l1,l2,l4") function ct:converter-string-field-key-is-converted() {
+    string-join(collection("/db/ct-converter")//ctl[clf = " FOO "]/@id/string(), ",")
+};
+
+declare %test:assertEquals("l3") function ct:converter-string-key-is-converted-for-not-equal() {
+    string-join(collection("/db/ct-converter")//ctl[cls != "FOO"]/@id/string(), ",")
+};
+
+declare %test:assertEquals("l1,l2,l4") function ct:converter-string-key-is-converted-for-starts-with() {
+    string-join(collection("/db/ct-converter")//ctl[starts-with(cls, "Fo")]/@id/string(), ",")
+};
+
+declare %test:assertEquals("l1,l2,l4") function ct:converter-string-key-is-converted-for-contains() {
+    string-join(collection("/db/ct-converter")//ctl[contains(cls, "OO")]/@id/string(), ",")
+};
+
+declare %test:assertEquals("l1,l2,l4") function ct:converter-string-key-is-converted-for-ends-with() {
+    string-join(collection("/db/ct-converter")//ctl[ends-with(cls, "OO")]/@id/string(), ",")
+};
+
+declare %test:assertEquals("l3") function ct:converter-string-key-is-converted-for-less-than() {
+    string-join(collection("/db/ct-converter")//ctl[cls < "FOO"]/@id/string(), ",")
 };
