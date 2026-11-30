@@ -1,0 +1,19 @@
+extensions/modules/compression/src/main/java/org/exist/xquery/modules/compression/EntryFunctions.java
+  s_1f331c880903fa::t_9f5b4076fe525f 361
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "305c7cce893e661110545a294cf41c48800c46ad",
+  "prompts": {},
+  "sessions": {
+    "s_1f331c880903fa": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "13be2ca6-6005-4f13-bdc2-c0444d9df3ea",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
