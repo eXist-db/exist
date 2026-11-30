@@ -1,0 +1,47 @@
+exist-core/src/main/java/org/exist/xquery/GeneralComparison.java
+  s_a0c6f8ca19f6ac::t_a9f149ecc52812 254-258,264-315,868-869
+exist-core/src/main/java/org/exist/xquery/IndexKeyTyping.java
+  s_a0c6f8ca19f6ac::t_b8c690dc2acabe 1-178
+exist-core/src/main/java/org/exist/xquery/ValueComparison.java
+  s_a0c6f8ca19f6ac::t_7dce7a5efe42f2 140-149
+exist-core/src/test/java/org/exist/xmldb/CollectionConfigurationTest.java
+  s_a0c6f8ca19f6ac::t_56b7db95472dbd 34,1042-1052,1071,1076
+exist-core/src/test/java/org/exist/xquery/IndexKeyTypingTest.java
+  s_a0c6f8ca19f6ac::t_ab55099a9b6847 1-137
+exist-core/src/test/java/org/exist/xquery/ValueIndexTest.java
+  s_a0c6f8ca19f6ac::t_f8969fd37133c3 46-47,138,147,154,406-418
+exist-core/src/test/xquery/dates/dates.xml
+  s_a0c6f8ca19f6ac::t_18bf17203efe7f 67,72,77,82,87,92,97,102,107,112,117-138,141-145
+exist-core/src/test/xquery/indexing/range.xml
+  s_a0c6f8ca19f6ac::t_422a5c90ae69de 106-107
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/Lookup.java
+  s_a0c6f8ca19f6ac::t_bc5a933ffee97a 530-531,579-609
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/OptimizeFieldPragma.java
+  s_a0c6f8ca19f6ac::t_3a0887f4ab5097 305-308,318-341
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/RangeQueryRewriter.java
+  s_a0c6f8ca19f6ac::t_023bb0d9939cd9 216-230
+extensions/indexes/range/src/test/java/org/exist/indexing/range/conversion/LowerCaseTestConverter.java
+  s_a0c6f8ca19f6ac::t_375329e6ae262f 1-39
+extensions/indexes/range/src/test/xquery/range/comparison-typing.xqm
+  s_a0c6f8ca19f6ac::t_ae28c22d1cfc09 1-342
+extensions/indexes/range/src/test/xquery/range/types.xql
+  s_a0c6f8ca19f6ac::t_4db128728af1ce 173-181,216-224,386,389-390,392
+extensions/indexes/range/src/test/xquery/unoptimized-known-failures.lst
+  s_a0c6f8ca19f6ac::t_1e815073e89d15 10-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ba9b685632aea0a509bfca08237ff9467a60de3d",
+  "prompts": {},
+  "sessions": {
+    "s_a0c6f8ca19f6ac": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3e970738-1d80-4dfe-8537-af66c9d76480",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
