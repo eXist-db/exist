@@ -30,6 +30,7 @@ import org.exist.dom.QName;
 import org.exist.dom.persistent.DocumentSet;
 import org.exist.dom.persistent.EmptyNodeSet;
 import org.exist.dom.persistent.NodeHandle;
+import org.exist.dom.persistent.NodeProxy;
 import org.exist.dom.persistent.NodeSet;
 import org.exist.numbering.NodeId;
 import org.exist.storage.DBBroker;
@@ -454,7 +455,6 @@ public abstract class NodeImpl<T extends NodeImpl<T>> implements INode<DocumentI
             if(
                 (document.nodeKind[next] == Node.TEXT_NODE)
                     || (document.nodeKind[next] == Node.CDATA_SECTION_NODE)
-                    || (document.nodeKind[next] == Node.PROCESSING_INSTRUCTION_NODE)
                 ) {
                 if(len < 0) {
                     startOffset = document.alpha[next];
@@ -478,8 +478,7 @@ public abstract class NodeImpl<T extends NodeImpl<T>> implements INode<DocumentI
         while(next < document.size && document.treeLevel[next] > level) {
             switch(document.nodeKind[next]) {
                 case Node.TEXT_NODE:
-                case Node.CDATA_SECTION_NODE:
-                case Node.PROCESSING_INSTRUCTION_NODE: {
+                case Node.CDATA_SECTION_NODE: {
                     if(buf == null) {
                         buf = new StringBuilder();
                     }
@@ -487,16 +486,43 @@ public abstract class NodeImpl<T extends NodeImpl<T>> implements INode<DocumentI
                     break;
                 }
                 case REFERENCE_NODE: {
-                    if(buf == null) {
-                        buf = new StringBuilder();
+                    final NodeProxy ref = document.references[document.alpha[next]];
+                    if(contributesToAncestorStringValue(ref)) {
+                        if(buf == null) {
+                            buf = new StringBuilder();
+                        }
+                        buf.append(ref.getStringValue());
                     }
-                    buf.append(document.references[document.alpha[next]].getStringValue());
                     break;
                 }
             }
             ++next;
         }
         return ((buf == null) ? "" : buf.toString());
+    }
+
+    /**
+     * Checks whether a referenced persistent node contributes its string value to an enclosing
+     * element or document node in XDM (text/element/document descendants do; processing
+     * instructions and comments do not).
+     */
+    private static boolean contributesToAncestorStringValue(final NodeProxy ref) {
+        if(ref == null) {
+            return false;
+        }
+        short nodeType = ref.getNodeType();
+        if(nodeType == NodeProxy.UNKNOWN_NODE_TYPE) {
+            final Node node = ref.getNode();
+            if(node == null) {
+                return false;
+            }
+            nodeType = node.getNodeType();
+        }
+        return switch(nodeType) {
+            case Node.ELEMENT_NODE, Node.DOCUMENT_NODE, Node.TEXT_NODE, Node.CDATA_SECTION_NODE,
+                 Node.DOCUMENT_FRAGMENT_NODE -> true;
+            default -> false;
+        };
     }
 
     @Override
