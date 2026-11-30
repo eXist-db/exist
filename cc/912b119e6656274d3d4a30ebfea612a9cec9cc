@@ -1,0 +1,33 @@
+exist-core/src/test/java/org/exist/storage/dom/DebugPageContentsTest.java
+  s_ef2621e0b5f380::t_81c9aac3583d14 84-92
+exist-core/src/test/java/org/exist/storage/btree/BTreeFindFloorTest.java
+  s_ef2621e0b5f380::t_fc5b1b26921efb 123,134,152-153
+exist-distribution/src/main/config/conf.xml
+  s_d6c73a8978e367::t_b4ab8d8ea73bf6 61
+schema/conf.xsd
+  s_d6c73a8978e367::t_d2279e894f5d02 11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "cc912b119e6656274d3d4a30ebfea612a9cec9cc",
+  "prompts": {},
+  "sessions": {
+    "s_d6c73a8978e367": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7ab159da-4527-4105-88cc-2773ddae7785",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_ef2621e0b5f380": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7acbff4d-42b5-4337-8320-e69c4258fcf6",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
