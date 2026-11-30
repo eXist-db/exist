@@ -1,0 +1,19 @@
+extensions/indexes/range/src/test/xquery/range/eq-cardinality.xqm
+  s_a0c6f8ca19f6ac::t_7eb186f1fd2577 1-152
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e4fc5ce35586c79673be1b4479b7337c878d1073",
+  "prompts": {},
+  "sessions": {
+    "s_a0c6f8ca19f6ac": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3e970738-1d80-4dfe-8537-af66c9d76480",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
