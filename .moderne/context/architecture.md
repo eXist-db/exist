@@ -19,6 +19,7 @@ flowchart LR
   get-data-test-service["Get Data Test Service"]
   get-header-test-service["Get Header Test Service"]
   get-parameter-test-service["Get Parameter Test Service"]
+  hold-document-lock-until-end-test-service["Hold Document Lock Until End Test Service"]
   http-session-service["Http Session Service"]
   http-vector-provider-service["Http Vector Provider Service"]
   jmx-remote-test-service["Jmx Remote Test Service"]
@@ -29,6 +30,7 @@ flowchart LR
   resource-naming-conformance-test-service["Resource Naming Conformance Test Service"]
   rest-binaries-test-service["Rest Binaries Test Service"]
   send-request-function-service["Send Request Function Service"]
+  store-remove-lock-order-test-service["Store Remove Lock Order Test Service"]
   stream-binary-test-service["Stream Binary Test Service"]
   web-dav-http-service["Web Dav Http Service"]
   x-m-l-d-b-authenticate-test-service["X M L D B Authenticate Test Service"]
@@ -57,6 +59,7 @@ flowchart LR
 - **Get Data Test Service**: HTTPS service
 - **Get Header Test Service**: HTTPS service
 - **Get Parameter Test Service**: HTTPS service
+- **Hold Document Lock Until End Test Service**: HTTPS service
 - **Http Session Service**: HTTPS service
 - **Http Vector Provider Service**: HTTPS service
 - **Jmx Remote Test Service**: HTTPS service
@@ -67,6 +70,7 @@ flowchart LR
 - **Resource Naming Conformance Test Service**: HTTPS service
 - **Rest Binaries Test Service**: HTTPS service
 - **Send Request Function Service**: HTTPS service
+- **Store Remove Lock Order Test Service**: HTTPS service
 - **Stream Binary Test Service**: HTTPS service
 - **Web Dav Http Service**: HTTPS service
 - **X M L D B Authenticate Test Service**: HTTPS service
