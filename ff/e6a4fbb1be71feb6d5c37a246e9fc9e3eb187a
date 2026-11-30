@@ -1,0 +1,43 @@
+exist-core/src/main/java/org/exist/xquery/GeneralComparison.java
+  s_a0c6f8ca19f6ac::t_d82f6bf7499f94 254-258,264-315,868-869
+exist-core/src/main/java/org/exist/xquery/IndexKeyTyping.java
+  s_a0c6f8ca19f6ac::t_30dac24055f312 1-178
+exist-core/src/main/java/org/exist/xquery/ValueComparison.java
+  s_a0c6f8ca19f6ac::t_46ea732a06c418 140-149
+exist-core/src/test/java/org/exist/xmldb/CollectionConfigurationTest.java
+  s_a0c6f8ca19f6ac::t_de4f37f7e56213 34,1042-1052,1071,1076
+exist-core/src/test/java/org/exist/xquery/IndexKeyTypingTest.java
+  s_a0c6f8ca19f6ac::t_ba368d55ade117 1-137
+exist-core/src/test/java/org/exist/xquery/ValueIndexTest.java
+  s_a0c6f8ca19f6ac::t_62b5e3b82ee96f 46-47,138,147,154,406-418
+exist-core/src/test/xquery/dates/dates.xml
+  s_a0c6f8ca19f6ac::t_2bec551f27fbd2 67,72,77,82,87,92,97,102,107,112,117-138,141-145
+exist-core/src/test/xquery/indexing/range.xml
+  s_a0c6f8ca19f6ac::t_bfca80c3d94d39 106-107
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/Lookup.java
+  s_a0c6f8ca19f6ac::t_27ae490067ddd8 530-531,579-609
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/OptimizeFieldPragma.java
+  s_a0c6f8ca19f6ac::t_85158e1dbf2330 305-308,318-341
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/RangeQueryRewriter.java
+  s_a0c6f8ca19f6ac::t_32b9b632bc60d4 216-230
+extensions/indexes/range/src/test/java/org/exist/indexing/range/conversion/LowerCaseTestConverter.java
+  s_a0c6f8ca19f6ac::t_948cc21c1fd096 1-39
+extensions/indexes/range/src/test/xquery/range/types.xql
+  s_a0c6f8ca19f6ac::t_28549bc648290d 173-181,216-224,386,389-390,392
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ffe6a4fbb1be71feb6d5c37a246e9fc9e3eb187a",
+  "prompts": {},
+  "sessions": {
+    "s_a0c6f8ca19f6ac": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3e970738-1d80-4dfe-8537-af66c9d76480",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
