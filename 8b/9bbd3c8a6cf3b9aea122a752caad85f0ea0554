@@ -1,0 +1,23 @@
+exist-core/src/main/java/org/exist/xquery/UserDefinedFunction.java
+  s_1f331c880903fa::t_5ea3c12f9cc6f3 42-43,256,276-277
+exist-core/src/main/java/org/exist/xquery/functions/fn/FnRandomNumberGenerator.java
+  s_1f331c880903fa::t_655fc7b7e03c13 143,193
+exist-core/src/test/java/org/exist/test/runner/JUnitIntegrationFunction.java
+  s_1f331c880903fa::t_695050c169b68a 60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8b9bbd3c8a6cf3b9aea122a752caad85f0ea0554",
+  "prompts": {},
+  "sessions": {
+    "s_1f331c880903fa": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "13be2ca6-6005-4f13-bdc2-c0444d9df3ea",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
