@@ -1,0 +1,19 @@
+extensions/indexes/range/src/test/xquery/range/index-keys.xql
+  s_3ff2745be7c95b::t_0e205bfdd93d39 126-153
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "889bbaee9a42073f5049c7b1eb9b3522b50d46f4",
+  "prompts": {},
+  "sessions": {
+    "s_3ff2745be7c95b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fc692cae-4a67-4711-8ecf-a81fab2915f5",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
