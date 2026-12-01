@@ -41,6 +41,8 @@ import org.exist.util.WeakLazyStripes;
 import org.exist.xmldb.XmldbURI;
 import uk.ac.ic.doc.slurp.multilock.MultiLock;
 
+import javax.annotation.Nullable;
+
 import java.lang.invoke.VarHandle;
 import java.util.concurrent.atomic.AtomicLongArray;
 import java.util.concurrent.atomic.LongAdder;
@@ -261,6 +263,66 @@ public class LockManager {
     }
 
     /**
+     * The lock keys of a path's segments, from the root down: {@code /db}, {@code /db/apps}, {@code /db/apps/x}.
+     * A path in canonical form gives them as prefixes of itself; any other is parsed into segments as before, so that
+     * a path locks the same keys however it is written.
+     *
+     * @param path the path
+     *
+     * @return the keys, root first, none for an empty path
+     */
+    static String[] pathLockKeys(final XmldbURI path) {
+        final String[] keys = canonicalPathLockKeys(path.getRawCollectionPath());
+        return keys != null ? keys : parsedPathLockKeys(path);
+    }
+
+    /**
+     * @param raw a path as it is stored
+     *
+     * @return the keys as prefixes of the path, or null if the path isn't one parsing would leave as it is
+     */
+    private static @Nullable String[] canonicalPathLockKeys(@Nullable final String raw) {
+        // parsing drops a trailing slash with the empty segment after it, which also makes the root alone keyless
+        if (raw == null || raw.isEmpty() || raw.endsWith("/")) {
+            return null;
+        }
+        // parsing normalises a segment that isn't in canonical form, so its key differs from the raw text
+        if (!XmldbURI.isCanonicalPath(raw.charAt(0) == '/' ? raw.substring(1) : raw)) {
+            return null;
+        }
+
+        // a relative path is keyed as an absolute one
+        final String absolute = raw.charAt(0) == '/' ? raw : '/' + raw;
+        int count = 1;
+        for (int slash = absolute.indexOf('/', 1); slash >= 0; slash = absolute.indexOf('/', slash + 1)) {
+            count++;
+        }
+        final String[] keys = new String[count];
+        int k = 0;
+        for (int slash = absolute.indexOf('/', 1); slash >= 0; slash = absolute.indexOf('/', slash + 1)) {
+            keys[k++] = absolute.substring(0, slash);
+        }
+        keys[k] = absolute;
+        return keys;
+    }
+
+    /**
+     * @param path a path
+     *
+     * @return the keys of the path's parsed segments, each appended to the previous key
+     */
+    private static String[] parsedPathLockKeys(final XmldbURI path) {
+        final XmldbURI[] segments = path.getPathSegments();
+        final String[] keys = new String[segments.length];
+        final StringBuilder key = new StringBuilder();
+        for (int i = 0; i < segments.length; i++) {
+            key.append('/').append(segments[i].toString());
+            keys[i] = key.toString();
+        }
+        return keys;
+    }
+
+    /**
      * Acquires a READ_LOCK on a database path (and implicitly all descendant paths).
      *
      * @param lockType The type of the lock
@@ -271,17 +333,16 @@ public class LockManager {
      * @throws LockException if a lock error occurs
      */
     public LockGroup acquirePathReadLock(final LockType lockType, final XmldbURI path) throws LockException {
-        final XmldbURI[] segments = path.getPathSegments();
+        final String[] keys = pathLockKeys(path);
 
         final long groupId = lockTable.newGroupId();
 
-        String pathStr = "";
-        final LockedPath[] locked = new LockedPath[segments.length];
-        for (int i = 0; i < segments.length; i++) {
-            pathStr += '/' + segments[i].toString();
+        final LockedPath[] locked = new LockedPath[keys.length];
+        for (int i = 0; i < keys.length; i++) {
+            final String pathStr = keys[i];
 
             final Lock.LockMode lockMode;
-            if (i + 1 == segments.length) {
+            if (i + 1 == keys.length) {
                 lockMode = Lock.LockMode.READ_LOCK; //leaf
             } else {
                 lockMode = Lock.LockMode.INTENTION_READ; //ancestor
@@ -420,19 +481,18 @@ public class LockManager {
      */
     LockGroup acquirePathWriteLock(final LockType lockType, final XmldbURI path,
             final boolean lockParent) throws LockException {
-        final XmldbURI[] segments = path.getPathSegments();
+        final String[] keys = pathLockKeys(path);
 
         final long groupId = lockTable.newGroupId();
 
-        String pathStr = "";
-        final LockedPath[] locked = new LockedPath[segments.length];
-        for (int i = 0; i < segments.length; i++) {
-            pathStr += '/' + segments[i].toString();
+        final LockedPath[] locked = new LockedPath[keys.length];
+        for (int i = 0; i < keys.length; i++) {
+            final String pathStr = keys[i];
 
             final Lock.LockMode lockMode;
-            if (lockParent && i + 2 == segments.length) {
+            if (lockParent && i + 2 == keys.length) {
                 lockMode = Lock.LockMode.WRITE_LOCK;    // parent
-            } else if(i + 1 == segments.length) {
+            } else if(i + 1 == keys.length) {
                 lockMode = Lock.LockMode.WRITE_LOCK;    // leaf
             } else {
                 // ancestor
