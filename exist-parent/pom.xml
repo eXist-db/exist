@@ -159,7 +159,7 @@
         <easymock.version>5.7.0</easymock.version>
         <objenesis.version>3.6</objenesis.version>
         <assertj.version>3.27.7</assertj.version>
-        <awaitility.version>4.3.0</awaitility.version>
+        <awaitility.version>4.4.0</awaitility.version>
         <hamcrest.version>3.0</hamcrest.version>
 
         <!-- CI: skip unit tests when running integration-only (e.g. -DskipUnitTests=true) -->
