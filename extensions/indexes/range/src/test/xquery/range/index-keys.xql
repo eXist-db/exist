@@ -123,6 +123,43 @@ function rtik:index-keys() {
  return count($keys)
 };
 
+(: The form without an index name asked only the legacy index, so a collection configured with a range index alone listed nothing. :)
+declare
+%test:assertEquals("First Witch:2,2,1", "Second Witch:2,2,2", "Third Witch:2,2,3")
+function rtik:index-keys-without-an-index-name() {
+  util:index-keys(collection($rtik:COLLECTION)//tei:speaker, (), function($key, $nums) { $key || ":" || string-join($nums ! string(), ",") }, ())
+};
+
+declare
+%test:assertTrue
+function rtik:index-keys-without-an-index-name-matches-the-named-form() {
+  let $callback := function($key, $nums) { $key || ":" || string-join($nums ! string(), ",") }
+  return deep-equal(
+    util:index-keys(collection($rtik:COLLECTION)//tei:speaker, (), $callback, ()),
+    util:index-keys(collection($rtik:COLLECTION)//tei:speaker, (), $callback, (), "range-index"))
+};
+
+declare
+%test:assertEquals("First Witch", "Second Witch")
+function rtik:index-keys-without-an-index-name-stops-at-the-maximum() {
+  util:index-keys(collection($rtik:COLLECTION)//tei:speaker, (), function($key, $nums) { $key }, 2)
+};
+
+(: For a string key the start value is a prefix, as for the legacy index (NativeValueIndex.scanIndexKeys truncates right) and as the
+   documentation of range:index-keys-for-field says; only a key of another type is "greater than" the start value. :)
+declare
+%test:assertEquals("Second Witch")
+function rtik:index-keys-without-an-index-name-takes-a-string-start-value-as-a-prefix() {
+  util:index-keys(collection($rtik:COLLECTION)//tei:speaker, "Second", function($key, $nums) { $key }, ())
+};
+
+(: An empty string is the start value the tests of the legacy index use for "from the first key". :)
+declare
+%test:assertEquals("First Witch", "Second Witch", "Third Witch")
+function rtik:index-keys-without-an-index-name-starts-at-the-empty-string() {
+  util:index-keys(collection($rtik:COLLECTION)//tei:speaker, "", function($key, $nums) { $key }, ())
+};
+
 (: Deliberately without a context: this call reads every document of the database. The field "who" is defined
    only in this file, so no other file of the suite has data for it; do not reuse the name. :)
 declare
