@@ -37,6 +37,7 @@ import org.exist.util.ValueOccurrences;
 import org.exist.xquery.*;
 import org.exist.xquery.value.*;
 
+import java.time.LocalDate;
 import java.util.*;
 
 /**
@@ -229,6 +230,31 @@ public class IndexKeys extends BasicFunction {
     }
 
     /**
+     * The key a worker lists as a value of its type: a number or a date for the keys of a numeric index, a string for
+     * the others.
+     *
+     * @param term the key as the worker lists it
+     * @return the key
+     * @throws XPathException if the key cannot be made a value
+     */
+    private AtomicValue toKey(final Comparable<?> term) throws XPathException {
+        if (term instanceof Long number) {
+            return new IntegerValue(this, number);
+        }
+        if (term instanceof Double number) {
+            return new DoubleValue(this, number);
+        }
+        if (term instanceof Float number) {
+            return new FloatValue(this, number);
+        }
+        if (term instanceof LocalDate date) {
+            // the index keeps a date in UTC
+            return new DateValue(this, date + "Z");
+        }
+        return new StringValue(this, term.toString());
+    }
+
+    /**
      * Reports the keys an index worker holds for the given nodes or documents to the callback function.
      *
      * @param ref the callback function
@@ -267,7 +293,7 @@ public class IndexKeys extends BasicFunction {
         final Sequence[] params = new Sequence[2];
         ValueSequence data = new ValueSequence();
         for (int j = 0; j < len; j++) {
-            params[0] = new StringValue(this, occur[j].getTerm().toString());
+            params[0] = toKey(occur[j].getTerm());
             data.add(new IntegerValue(this, occur[j].getOccurrences(),
                     Type.UNSIGNED_INT));
             data.add(new IntegerValue(this, occur[j].getDocuments(),

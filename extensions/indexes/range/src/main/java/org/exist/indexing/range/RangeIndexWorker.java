@@ -1186,13 +1186,52 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
     private Occurrences[] scanIndexByQName(List<QName> qnames, DocumentSet docs, NodeSet nodes, String start, String end, long max) throws IOException {
         return index.withReader(reader -> {
             TreeMap<String, Occurrences> map = new TreeMap<>();
+            final TreeMap<Comparable, Occurrences> numericKeys = new TreeMap<>();
             for (QName qname : qnames) {
                 String field = LuceneFieldNames.encodeQName(qname, index.getBrokerPool().getSymbols());
-                scan(docs, nodes, start, end, max, map, reader, field);
+                final int type = getIndexType(qname, docs);
+                if (NumericKeys.isNumeric(type)) {
+                    scanNumericKeys(reader, field, type, docs, nodes, start, max, numericKeys);
+                } else {
+                    scan(docs, nodes, start, end, max, map, reader, field);
+                }
             }
-            Occurrences[] occur = new Occurrences[map.size()];
-            return map.values().toArray(occur);
+            final List<Occurrences> occur = new ArrayList<>(map.values());
+            occur.addAll(numericKeys.values());
+            return occur.toArray(new Occurrences[0]);
         });
+    }
+
+    /**
+     * Lists the keys of an integer, decimal, double, float or date index, which has no terms to walk. A start value
+     * that is not of the index type lists nothing.
+     */
+    private void scanNumericKeys(final IndexReader reader, final String field, final int type, final DocumentSet docs,
+            final NodeSet nodes, final String start, final long max, final TreeMap<Comparable, Occurrences> keys) throws IOException {
+        try {
+            NumericKeys.scan(index.getBrokerPool(), reader, field, type, docs, nodes, NumericKeys.lowerBound(type, start), keys);
+        } catch (final NumberFormatException | XPathException e) {
+            return;
+        }
+        while (keys.size() > max) {
+            keys.pollLastEntry();
+        }
+    }
+
+    /**
+     * The type of the index that the collections of the documents define for the name.
+     */
+    private int getIndexType(final QName qname, final DocumentSet docs) {
+        for (final Iterator<Collection> i = docs.getCollectionIterator(); i.hasNext(); ) {
+            final IndexSpec idxConf = i.next().getIndexConfiguration(broker);
+            if (idxConf != null) {
+                final RangeIndexConfig config = (RangeIndexConfig) idxConf.getCustomIndexSpec(RangeIndex.ID);
+                if (config != null && config.getType(qname) != Type.ITEM) {
+                    return config.getType(qname);
+                }
+            }
+        }
+        return Type.ITEM;
     }
 
     private void scan(DocumentSet docs, NodeSet nodes, String start, String end, long max, TreeMap<String, Occurrences> map, IndexReader reader, String field) throws IOException {
