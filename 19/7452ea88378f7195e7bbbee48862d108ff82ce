@@ -1,0 +1,21 @@
+extensions/indexes/range/src/test/xquery/range/quantified-filter.xqm
+  s_3ff2745be7c95b::t_2906d8d37f17c6 1-202
+extensions/indexes/range/src/test/xquery/unoptimized-known-failures.lst
+  s_3ff2745be7c95b::t_2c3ee20d987f3d 76-80
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "197452ea88378f7195e7bbbee48862d108ff82ce",
+  "prompts": {},
+  "sessions": {
+    "s_3ff2745be7c95b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fc692cae-4a67-4711-8ecf-a81fab2915f5",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
