@@ -462,18 +462,16 @@ public class MutableCollection implements Collection {
                 if (!addReadableDocumentsWithoutLocks(broker.getCurrentSubject(), stableDocuments, docs)) {
                     addReadableDocumentsWithLocks(broker.getCurrentSubject(), stableDocuments, docs);
                 }
-                //Get a list of sub-collection URIs. We will process them
+                //Get a list of sub-collection names. We will process them
                 //after unlocking this collection. otherwise we may deadlock ourselves
-                subColls = subCollections.stream()
-                        .map(path::appendInternal)
-                        .toArray(XmldbURI[]::new);
+                subColls = subCollections.toArray(XmldbURI[]::new);
             }
         }
 
         if(recursive && subColls != null) {
             // process the child collections
             for(final XmldbURI subCol : subColls) {
-                try(final Collection child = broker.openCollection(subCol, NO_LOCK)) {      // NOTE: the recursive call below to child.addDocs will take a lock
+                try(final Collection child = broker.openChildCollection(this, subCol, NO_LOCK)) {      // NOTE: the recursive call below to child.addDocs will take a lock
                     //A collection may have been removed in the meantime, so check first
                     if(child != null) {
                         child.allDocs(broker, docs, recursive, lockMap);
@@ -484,7 +482,7 @@ public class MutableCollection implements Collection {
                     // a partial document set, not an error.
                     if (LOG.isDebugEnabled()) {
                         LOG.debug("Skipping sub-collection {} during allDocs traversal of {}: {}",
-                                subCol, path, pde.getMessage());
+                                path.appendInternal(subCol), path, pde.getMessage());
                     }
                 }
             }
@@ -504,16 +502,14 @@ public class MutableCollection implements Collection {
                 //Get a list of sub-collection URIs. We will process them
                 //after unlocking this collection.
                 //otherwise we may deadlock ourselves
-                uris = subCollections.stream()
-                        .map(path::appendInternal)
-                        .toArray(XmldbURI[]::new);
+                uris = subCollections.toArray(XmldbURI[]::new);
             }
         }
 
         if(recursive && uris != null) {
             //Process the child collections
             for (final XmldbURI uri : uris) {
-                try(final Collection child = broker.openCollection(uri, NO_LOCK)) {     // NOTE: the recursive call below to child.addDocs will take a lock
+                try(final Collection child = broker.openChildCollection(this, uri, NO_LOCK)) {     // NOTE: the recursive call below to child.addDocs will take a lock
                     // a collection may have been removed in the meantime, so check first
                     if (child != null) {
                         child.allDocs(broker, docs, recursive, lockMap, lockType);
@@ -524,7 +520,7 @@ public class MutableCollection implements Collection {
                     // a partial document set, not an error.
                     if (LOG.isDebugEnabled()) {
                         LOG.debug("Skipping sub-collection {} during allDocs traversal of {}: {}",
-                                uri, path, pde.getMessage());
+                                path.appendInternal(uri), path, pde.getMessage());
                     }
                 }
             }

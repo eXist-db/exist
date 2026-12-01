@@ -1010,6 +1010,18 @@ public class NativeBroker implements DBBroker {
 
     @Override
     public Collection openCollection(final XmldbURI uri, final LockMode lockMode) throws PermissionDeniedException {
+        return openCollection(uri, lockMode, true);
+    }
+
+    @Override
+    public Collection openChildCollection(final Collection parent, final XmldbURI childName, final LockMode lockMode)
+            throws PermissionDeniedException {
+        // opening the parent checked its ancestors and itself, which are the child's ancestors
+        return openCollection(parent.getURI().appendInternal(childName), lockMode, false);
+    }
+
+    private @Nullable Collection openCollection(final XmldbURI uri, final LockMode lockMode, final boolean checkAncestors)
+            throws PermissionDeniedException {
         final XmldbURI collectionUri = prepend(uri.toCollectionPathURI().normalizeCollectionPath());
 
         final ManagedCollectionLock collectionLock;
@@ -1050,15 +1062,17 @@ public class NativeBroker implements DBBroker {
         }
 
         // Must ALSO perform a security check up the collection hierarchy to ensure that we have Permission.EXECUTE all the way
-        try {
-            checkCollectionAncestorPermissions(collectionsCache, collection);
-        } catch (final IllegalStateException | PermissionDeniedException e) {
-            unlockFn.run();
-            throw e;
-        } catch (final LockException e) {
-            unlockFn.run();
-            LOG.error("Failed to acquire lock on Collection: {}", collectionUri);
-            return null;
+        if (checkAncestors) {
+            try {
+                checkCollectionAncestorPermissions(collectionsCache, collection);
+            } catch (final IllegalStateException | PermissionDeniedException e) {
+                unlockFn.run();
+                throw e;
+            } catch (final LockException e) {
+                unlockFn.run();
+                LOG.error("Failed to acquire lock on Collection: {}", collectionUri);
+                return null;
+            }
         }
 
         return new LockedCollection(collectionLock, collection);
