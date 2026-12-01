@@ -1,0 +1,25 @@
+extensions/indexes/range/src/main/java/org/exist/indexing/range/NumericKeys.java
+  s_3ff2745be7c95b::t_c291d372012a0f 1-223
+exist-core/src/main/java/org/exist/xquery/functions/util/IndexKeys.java
+  s_3ff2745be7c95b::t_6d63193e7c8df5 40,232-256,296
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexConfig.java
+  s_3ff2745be7c95b::t_4f2bf16447c342 171-181
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexWorker.java
+  s_3ff2745be7c95b::t_6f2a2a8465e290 1189,1192-1197,1199-1201,1205-1236
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bd530a129e0e727598c3a193c25d3ad674244a90",
+  "prompts": {},
+  "sessions": {
+    "s_3ff2745be7c95b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fc692cae-4a67-4711-8ecf-a81fab2915f5",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
