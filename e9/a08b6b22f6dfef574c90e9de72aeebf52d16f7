@@ -1,0 +1,19 @@
+exist-core/src/main/java/org/exist/xquery/functions/util/IndexKeys.java
+  s_3ff2745be7c95b::t_8e53fc6891fb3d 148,150,157-230
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e9a08b6b22f6dfef574c90e9de72aeebf52d16f7",
+  "prompts": {},
+  "sessions": {
+    "s_3ff2745be7c95b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fc692cae-4a67-4711-8ecf-a81fab2915f5",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
