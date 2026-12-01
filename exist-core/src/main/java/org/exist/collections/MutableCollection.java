@@ -887,7 +887,7 @@ public class MutableCollection implements Collection {
      */
     @Override
     public XmldbURI getParentURI() {
-        if(path.equals(XmldbURI.ROOT_COLLECTION_URI)) {
+        if (path.equalsInternal(XmldbURI.ROOT_COLLECTION_URI)) {
             return null;
         }
         // a Collection's path is absolute and normalized, so its parent is everything before the last '/', if its
