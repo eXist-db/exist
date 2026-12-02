@@ -1,0 +1,21 @@
+exist-core/src/main/java/org/exist/xquery/Predicate.java
+  s_c60092ea2f1956::t_9a14212dfa99f2 724-744
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/RangeQueryRewriter.java
+  s_c60092ea2f1956::t_57fd64537d809d 135-139,150-154,210-228
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b7b86d788598c9afc78a74029ce55b33ce0e09ce",
+  "prompts": {},
+  "sessions": {
+    "s_c60092ea2f1956": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "10e3d3d6-62a5-4cfe-ab8b-32ba0a15b58c",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
