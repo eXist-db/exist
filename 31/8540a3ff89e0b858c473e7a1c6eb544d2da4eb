@@ -1,0 +1,28 @@
+exist-core/src/test/java/org/exist/storage/IdIndexBackupRestoreTest.java
+  s_a0c6f8ca19f6ac::t_824b4f4cbcb6f6 49-51,107-109
+  s_256fa431ac2c84::t_01d6390436ab6b 49-51,107-109
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "318540a3ff89e0b858c473e7a1c6eb544d2da4eb",
+  "prompts": {},
+  "sessions": {
+    "s_256fa431ac2c84": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5e921159-6ba0-446d-ac90-e43a2e227a13",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_a0c6f8ca19f6ac": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3e970738-1d80-4dfe-8537-af66c9d76480",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
