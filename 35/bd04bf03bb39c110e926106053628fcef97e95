@@ -1,0 +1,19 @@
+extensions/indexes/range/src/test/xquery/range/where-filter.xqm
+  s_c60092ea2f1956::t_feeaf9cf6fc481 31-33,77-81,84-88,91-95,98-102,105-109,113-117,178-182,190-194,220-232,235-239
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "35bd04bf03bb39c110e926106053628fcef97e95",
+  "prompts": {},
+  "sessions": {
+    "s_c60092ea2f1956": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "10e3d3d6-62a5-4cfe-ab8b-32ba0a15b58c",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
