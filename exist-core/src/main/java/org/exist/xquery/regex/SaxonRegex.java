@@ -49,6 +49,12 @@ import java.util.List;
  * {@code [a-z-[aeiou]]} as a union, so the answer is wrong rather than an error. Routing every
  * path through this class is what makes {@code fn:matches} give one answer.</p>
  *
+ * <p><strong>Syntax.</strong> Patterns are compiled for XPath 3.1, and Saxon's compiler for it is
+ * strict: it rejects the Java and Perl constructs that are not XPath syntax -- {@code \b},
+ * lookaround, possessive quantifiers, {@code \x}, {@code (?i)} and so on -- with FORX0002, so there
+ * is no separate validation step. That includes XPath 4.0 additions, which eXist does not support
+ * yet; they are available through {@code ;j}, with Java's semantics, until it does.</p>
+ *
  * <p><strong>Flags.</strong> XPath 3.1 defines {@code s m i x q}; anything else is FORX0001.
  * Saxon adds options after a {@code ;}, of which eXist admits exactly one: {@code ;j} selects
  * Java's regular-expression engine, with Java's syntax and semantics -- {@code \b} works, class
@@ -75,6 +81,9 @@ public final class SaxonRegex {
     private static final String XPATH_FLAGS = "smixq";
 
     private static final UnicodeString EMPTY = StringView.of("");
+
+    /** XPath 4.0 regular-expression constructs that XPath 3.1 rejects: word boundaries and lookaround. */
+    private static final String[] XPATH40_CONSTRUCTS = {"\\b", "\\B", "(?=", "(?!", "(?<", "(*"};
 
     /**
      * Compiled expressions, keyed by the Saxon configuration that compiled them as well as the
@@ -188,55 +197,6 @@ public final class SaxonRegex {
     }
 
     /**
-     * Prepares a pattern for compilation: translates XPath 4.0 lookaround syntax when running as
-     * 4.0, and checks that the pattern is valid XPath regular-expression syntax -- unless the
-     * caller asked for Java syntax with {@code ;j}, or for a literal with {@code q}, in which
-     * case there is nothing to check.
-     *
-     * @param context the calling expression, for error reporting
-     * @param pattern the pattern as supplied
-     * @param flags flags that have passed {@link #validateFlags}
-     * @param isXQuery40 whether the query runs as XQuery 4.0 or later
-     * @return the pattern to compile
-     * @throws XPathException FORX0002 if the pattern uses syntax XPath does not define
-     */
-    public static String preparePattern(final Expression context, final String pattern, final String flags,
-            final boolean isXQuery40) throws XPathException {
-        final String prepared = isXQuery40 && RegexUtil.hasXPath4Lookaround(pattern)
-                ? RegexUtil.translateXPath4Lookaround(pattern) : pattern;
-        if (!RegexUtil.hasLiteral(flags) && !usesJavaEngine(flags)) {
-            RegexUtil.validateXPathRegex(context, prepared, isXQuery40);
-        }
-        return prepared;
-    }
-
-    /**
-     * Compiles for a given XQuery version. XPath 4.0 lookaround has no Saxon-native implementation
-     * yet (Saxon 12.5 rejects it under both {@code XP31} and {@code XP40}), so in 4.0 mode a pattern
-     * that needs it is compiled with {@code ;j} added -- Java's engine, requested explicitly, which
-     * is a different thing from falling back to it on failure. The patterns that get it are those
-     * {@link RegexUtil#needsXQuery40JavaRegex} accepts: with XPath 4.0 or Java-style lookaround, or
-     * with {@code \b} or {@code \B}. The whole pattern then has Java's semantics, so for example a
-     * character-class subtraction such as {@code [a-z-[aeiou]]} in the same pattern is read as a
-     * union.
-     *
-     * @param context the calling expression, for error reporting
-     * @param configuration the Saxon configuration to compile with
-     * @param pattern the pattern, already translated from XPath 4.0 lookaround syntax if needed
-     * @param flags flags that have passed {@link #validateFlags}
-     * @param isXQuery40 whether the query runs as XQuery 4.0 or later
-     * @return the compiled expression
-     * @throws XPathException as for {@link #compile}
-     */
-    public static RegularExpression compileForXQueryVersion(final Expression context, final Configuration configuration,
-            final String pattern, final String flags, final boolean isXQuery40) throws XPathException {
-        final String effectiveFlags = isXQuery40 && RegexUtil.needsXQuery40JavaRegex(pattern) && !usesJavaEngine(flags)
-                ? flags + ';' + ADMITTED_EXTENSION_FLAGS
-                : flags;
-        return compile(context, configuration, pattern, effectiveFlags);
-    }
-
-    /**
      * True if the expression matches the zero-length string -- the condition under which
      * {@code fn:replace}, {@code fn:tokenize} and {@code fn:analyze-string} raise FORX0003.
      *
@@ -261,10 +221,27 @@ public final class SaxonRegex {
         final String message = "Invalid regular expression '" + pattern + "': " + e.getMessage();
         return switch (code) {
             case "FORX0001" -> new XPathException(context, ErrorCodes.FORX0001, message, new StringValue(pattern), e);
-            case "FORX0002" -> new XPathException(context, ErrorCodes.FORX0002, message, new StringValue(pattern), e);
+            case "FORX0002" -> new XPathException(context, ErrorCodes.FORX0002, message + xpath40Hint(pattern),
+                    new StringValue(pattern), e);
             case "FORX0003" -> new XPathException(context, ErrorCodes.FORX0003, message, new StringValue(pattern), e);
             case "FORX0004" -> new XPathException(context, ErrorCodes.FORX0004, message, new StringValue(pattern), e);
             default -> new XPathException(context, ErrorCodes.ERROR, message, new StringValue(pattern), e);
         };
+    }
+
+    /**
+     * Saxon's message for a rejected XPath 4.0 construct describes the syntax error it caused, e.g.
+     * "No expression before quantifier" for {@code (*positive_lookahead:...)}; this says what the
+     * construct is and what to do instead.
+     */
+    private static String xpath40Hint(final String pattern) {
+        for (final String construct : XPATH40_CONSTRUCTS) {
+            if (pattern.contains(construct)) {
+                return ". The pattern seems to use '" + construct + "', which is XPath 4.0 regular-expression"
+                        + " syntax and not supported yet; the flag ';j' selects Java's regular-expression"
+                        + " engine, with Java's syntax and semantics.";
+            }
+        }
+        return "";
     }
 }

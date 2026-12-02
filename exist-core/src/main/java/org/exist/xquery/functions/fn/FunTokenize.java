@@ -35,7 +35,6 @@ import org.exist.xquery.value.Type;
 import org.exist.xquery.value.ValueSequence;
 
 import static org.exist.xquery.FunctionDSL.*;
-import static org.exist.xquery.regex.RegexUtil.*;
 import static org.exist.xquery.regex.SaxonRegex.*;
 
 /**
@@ -85,7 +84,6 @@ public class FunTokenize extends BasicFunction {
         }
 
         final String flags = validateFlags(this, args.length == 3 ? args[2].itemAt(0).getStringValue() : "");
-        final boolean isXQuery40 = context.getXQueryVersion() >= 40;
 
         final String pattern;
         if (args.length == 1) {
@@ -98,11 +96,11 @@ public class FunTokenize extends BasicFunction {
             }
             pattern = " ";
         } else {
-            pattern = preparePattern(this, args[1].itemAt(0).getStringValue(), flags, isXQuery40);
+            pattern = args[1].itemAt(0).getStringValue();
         }
 
-        final RegularExpression regex = compileForXQueryVersion(this,
-                context.getBroker().getBrokerPool().getSaxonConfiguration(), pattern, flags, isXQuery40);
+        final RegularExpression regex = compile(this,
+                context.getBroker().getBrokerPool().getSaxonConfiguration(), pattern, flags);
         if (matchesEmptyString(regex)) {
             throw new XPathException(this, ErrorCodes.FORX0003, "regular expression could match empty string");
         }
