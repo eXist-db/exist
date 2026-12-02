@@ -1,0 +1,19 @@
+extensions/indexes/range/src/test/xquery/range/quantified-filter.xqm
+  s_c60092ea2f1956::t_eb0037f0507c3f 31-33,76-80,83-87,90-94,97-101,105-109,194-202
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4f1c40961095c33fa304345300e8b0de38442fbf",
+  "prompts": {},
+  "sessions": {
+    "s_c60092ea2f1956": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "10e3d3d6-62a5-4cfe-ab8b-32ba0a15b58c",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
