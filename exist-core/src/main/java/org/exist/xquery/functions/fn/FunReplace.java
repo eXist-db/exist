@@ -21,7 +21,6 @@
  */
 package org.exist.xquery.functions.fn;
 
-
 import net.sf.saxon.functions.Replace;
 import net.sf.saxon.regex.RegularExpression;
 import net.sf.saxon.str.StringView;
