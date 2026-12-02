@@ -1,0 +1,33 @@
+exist-core/src/test/java/org/exist/test/pathshapes/PathShapes.java
+  s_c60092ea2f1956::t_b1d87123fa80b0 52-53,107-110,258,270-272,580-581,602
+extensions/indexes/lucene/src/test/java/xquery/lucene/PathShapesTest.java
+  s_c60092ea2f1956::t_f825001d841b6e 92-94,155-157,220-222,290-292
+extensions/indexes/ngram/src/test/java/xquery/ngram/PathShapesTest.java
+  s_c60092ea2f1956::t_135d7daf09bc83 92-94
+extensions/indexes/range/src/test/java/xquery/range/PathShapesTest.java
+  s_c60092ea2f1956::t_60c2de9eec30ec 100-102,163-165,574-576,636-638
+extensions/indexes/lucene/src/test/xquery/lucene/path-shapes.xqm
+  s_c60092ea2f1956::t_42a0ffd5202b9d 85,102-104,183-185,266-268,355-357,439-441
+extensions/indexes/ngram/src/test/xquery/ngram/path-shapes.xqm
+  s_c60092ea2f1956::t_067e71186a6e44 72,89-91,170-172
+extensions/indexes/range/src/test/xquery/range/path-shapes-noindex.xqm
+  s_c60092ea2f1956::t_767c78b2cf8a5c 63,75-77,153-155,235-237
+extensions/indexes/range/src/test/xquery/range/path-shapes.xqm
+  s_c60092ea2f1956::t_e2a0d41a64772d 72,89-91,170-172,253-255
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "241a0ae6ad068bfed965626e0c24e88bace440ba",
+  "prompts": {},
+  "sessions": {
+    "s_c60092ea2f1956": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "10e3d3d6-62a5-4cfe-ab8b-32ba0a15b58c",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
