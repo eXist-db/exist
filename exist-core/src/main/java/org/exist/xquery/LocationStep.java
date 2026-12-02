@@ -294,18 +294,15 @@ public class LocationStep extends Step implements CallScopedState {
             return contextSequence;
         }
         Sequence result;
-        final Predicate pred = predicates[0];
         // If the current step is an // abbreviated step, we have to treat the
         // predicate
         // specially to get the context position right. //a[1] translates to
         // /descendant-or-self::node()/a[1],
         // so we need to return the 1st a from any parent of a.
         //
-        // If the predicate is known to return a node set, no special treatment
-        // is required.
-        if (abbreviatedStep
-                && (pred.getExecutionMode() == Predicate.ExecutionMode.POSITIONAL || !contextSequence
-                .isPersistentSet())) {
+        // Any predicate of the step may be the position, not only the first: //a[@b][1] is the first a with a b of
+        // each parent (#7107). If no predicate may select by position, no special treatment is required.
+        if (abbreviatedStep && (hasPositionalPredicate() || !contextSequence.isPersistentSet())) {
             result = new ValueSequence();
             ((ValueSequence) result).keepUnOrdered(unordered);
             if (contextSequence.isPersistentSet()) {
@@ -317,7 +314,7 @@ public class LocationStep extends Step implements CallScopedState {
                             (NodeSet) node, NodeSet.DESCENDANT,
                             getExpressionId());
                     final Sequence temp = processPredicate(outerSequence,
-                            newContextSeq);
+                            newContextSeq, true);
                     result.addAll(temp);
                 }
             } else {
@@ -327,26 +324,42 @@ public class LocationStep extends Step implements CallScopedState {
                     final NodeValue node = (NodeValue) i.nextItem();
                     final InMemoryNodeSet newSet = new InMemoryNodeSet();
                     ((NodeImpl) node).selectChildren(test, newSet);
-                    final Sequence temp = processPredicate(outerSequence, newSet);
+                    final Sequence temp = processPredicate(outerSequence, newSet, true);
                     result.addAll(temp);
                 }
             }
         } else {
-            result = processPredicate(outerSequence, contextSequence);
+            result = processPredicate(outerSequence, contextSequence, false);
         }
         return result;
     }
 
-    private Sequence processPredicate(Sequence outerSequence, final Sequence contextSequence) throws XPathException {
+    /**
+     * Applies the predicates of the step in order.
+     *
+     * @param outerSequence the context nodes of the step
+     * @param contextSequence the items the step selected
+     * @param oneContextNode true if the items belong to one context node, as in the per-parent evaluation of a {@code //} step
+     * @return the items the predicates keep
+     * @throws XPathException if a predicate raises an error
+     */
+    private Sequence processPredicate(Sequence outerSequence, final Sequence contextSequence, final boolean oneContextNode)
+            throws XPathException {
         Sequence result = contextSequence;
         if (predicates != null) {
             for (int i = 0; i < predicates.length && (result instanceof VirtualNodeSet || !result.isEmpty()); i++) {
                 // TODO : log and/or profile ?
                 final Predicate pred = predicates[i];
                 pred.setContextDocSet(getContextDocSet());
+                // each predicate filters the step's items for each context node, so a later one counts positions per
+                // context node too: the outer sequence stays the step's context (#7107). It is neither the previous
+                // result, which made each node its own context (the 2007 fix), nor nothing, which counted across all
+                // the context nodes at once. Where the items belong to one context node, counting across them is
+                // counting per context node, and the cheaper way
                 result = pred.evalPredicate(outerSequence, result, axis);
-                // subsequent predicates operate on the result of the previous one
-                outerSequence = null;
+                if (oneContextNode || (outerSequence != null && outerSequence.hasOne())) {
+                    outerSequence = null;
+                }
                 context.setContextSequencePosition(0, null);
             }
         }
