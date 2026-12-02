@@ -1388,8 +1388,7 @@ The BaseX Team. The original license statement is also included below.]]></pream
                     <excludes>
 
                         <!-- NOTE: these can still exhibit deadlocks
-                                 see https://github.com/eXist-db/exist/issues/4140
-                                 see https://github.com/eXist-db/exist/issues/3685 -->
+                                 see https://github.com/eXist-db/exist/issues/7102 -->
                         <exclude>org.exist.collections.ConcurrencyTest</exclude>
 
                         <!-- Hangs both locally and on CI during BrokerPool shutdown;
