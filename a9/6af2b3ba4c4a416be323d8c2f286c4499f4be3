@@ -1,0 +1,21 @@
+exist-core/src/test/xquery/position-after-predicate.xqm
+  s_c60092ea2f1956::t_ec7bf602d17919 42-44,53-54,115-131
+extensions/indexes/lucene/src/test/xquery/lucene/ft-match.xql
+  s_c60092ea2f1956::t_33af4473ad803e 188-190,196-210
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a96af2b3ba4c4a416be323d8c2f286c4499f4be3",
+  "prompts": {},
+  "sessions": {
+    "s_c60092ea2f1956": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "10e3d3d6-62a5-4cfe-ab8b-32ba0a15b58c",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
