@@ -1,0 +1,19 @@
+exist-core/src/main/java/org/exist/xquery/LocationStep.java
+  s_c60092ea2f1956::t_d53b3935e6ffed 314,324,329,334-344,354-355,357-359
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c92bcee6409137a5345f4b72b01aefaff49ebeca",
+  "prompts": {},
+  "sessions": {
+    "s_c60092ea2f1956": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "10e3d3d6-62a5-4cfe-ab8b-32ba0a15b58c",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
