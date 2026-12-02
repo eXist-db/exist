@@ -1,0 +1,37 @@
+exist-core/src/main/java/org/exist/xquery/Predicate.java
+  s_c60092ea2f1956::t_9a14212dfa99f2 724-744
+exist-core/src/main/java/org/exist/xquery/GeneralComparison.java
+  s_c60092ea2f1956::t_707062f2372811 590
+exist-core/src/main/java/org/exist/xquery/LocationStep.java
+  s_c60092ea2f1956::t_442c47ddc675c3 211-241
+exist-core/src/main/java/org/exist/xquery/functions/fn/FunMatches.java
+  s_c60092ea2f1956::t_67a7f843a7b837 437
+exist-core/src/main/java/org/exist/xquery/pragmas/Optimize.java
+  s_c60092ea2f1956::t_afe7cb5bd4c430 39,284,295,338-350
+extensions/indexes/ngram/src/main/java/org/exist/xquery/modules/ngram/NGramSearch.java
+  s_c60092ea2f1956::t_b530b759380b3a 247
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/Lookup.java
+  s_c60092ea2f1956::t_49f3fa5c05916c 427
+extensions/indexes/lucene/src/test/java/org/exist/indexing/lucene/PreSelectionAcrossEvaluationsTest.java
+  s_c60092ea2f1956::t_60c708b9df4f7f 173-177,181
+extensions/indexes/ngram/src/test/java/org/exist/indexing/ngram/PreSelectionAcrossEvaluationsTest.java
+  s_c60092ea2f1956::t_e4749cdb98115e 146-149,154
+extensions/indexes/range/src/test/java/org/exist/xquery/modules/range/PreSelectionAcrossEvaluationsTest.java
+  s_c60092ea2f1956::t_c67b49b80f1aa9 241-245,249
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "39135bfec9e2bfe27c37e9d9691c4d2f21df097a",
+  "prompts": {},
+  "sessions": {
+    "s_c60092ea2f1956": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "10e3d3d6-62a5-4cfe-ab8b-32ba0a15b58c",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
