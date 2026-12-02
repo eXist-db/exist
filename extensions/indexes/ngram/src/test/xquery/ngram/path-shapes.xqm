@@ -69,7 +69,7 @@ function ps:setUp() {
     xmldb:create-collection("/db/system/config/db", $ps:COLLECTION_NAME),
     xmldb:store($ps:CONF, "collection.xconf", $ps:XCONF),
     xmldb:create-collection("/db", $ps:COLLECTION_NAME),
-    for $c in ("flat", "ns", "nest", "rootnest", "plain") return xmldb:create-collection($ps:COLLECTION, $c),
+    for $c in ("flat", "ns", "nest", "rootnest", "plain", "pos") return xmldb:create-collection($ps:COLLECTION, $c),
     xmldb:create-collection("/db", $ps:COLLECTION_NAME || "-bare"),
     xmldb:create-collection("/db/system/config/db", $ps:COLLECTION_NAME || "-partial"),
     xmldb:store($ps:CONF || "-partial", "collection.xconf", $ps:PARTIAL_XCONF),
@@ -86,6 +86,9 @@ function ps:setUp() {
             <root><sec n="t{$i}">{ps:term(10)}<sec n="c{$i}">{ps:term($i)}</sec></sec></root>),
         xmldb:store($ps:COLLECTION || "/rootnest", "r" || $i || ".xml",
             <part n="t{$i}">{ps:term(10)}<part n="c{$i}">{ps:term($i)}</part></part>),
+        (: two items: the first one never a hit, so a position counted among the hits finds the wrong one :)
+        xmldb:store($ps:COLLECTION || "/pos", "q" || $i || ".xml",
+            <wrap><item n="m{$i}">{ps:term(10)}</item><item n="{$i}">{ps:term($i)}</item></wrap>),
         (: no configuration indexes doc or u :)
         xmldb:store($ps:COLLECTION || "/plain", "p" || $i || ".xml",
             <doc><u n="u{$i}">{if ($i <= 3) then "hit" else "miss"}</u></doc>)
@@ -164,6 +167,9 @@ declare %test:assertEquals("2 3 #2") function ps:ngram--pred-after() { ps:answer
 declare %test:assertEquals("3 #1") function ps:ngram--narrowed() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap[item/xs:integer(@n) > 2]/item[ngram:contains(., "hit")]) };
 declare %test:assertEquals("1 2 3 #3") function ps:ngram--in-predicate() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap[item[ngram:contains(., "hit")]]/item) };
 declare %test:assertEquals("1 2 #2") function ps:ngram--for() { ps:answer((for $w in collection($ps:COLLECTION || "/flat")/wrap[item/xs:integer(@n) <= 2] return $w/item[ngram:contains(., "hit")])) };
+declare %test:assertEquals("#0") function ps:ngram--pos-first() { ps:answer(collection($ps:COLLECTION || "/pos")/wrap/item[1][ngram:contains(., "hit")]) };
+declare %test:assertEquals("1 2 3 #3") function ps:ngram--pos-second() { ps:answer(collection($ps:COLLECTION || "/pos")/wrap/item[2][ngram:contains(., "hit")]) };
+declare %test:assertEquals("1 2 3 #3") function ps:ngram--pos-after() { ps:answer(collection($ps:COLLECTION || "/pos")/wrap/item[ngram:contains(., "hit")][1]) };
 
 (: Documents as candidates :)
 declare %test:assertEquals("#3") function ps:ngram--doc-filter() { ps:answer(collection($ps:COLLECTION || "/flat")[ngram:contains(., "hit")]) };

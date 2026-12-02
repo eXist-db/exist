@@ -49,7 +49,8 @@ public final class PathShapes {
     /**
      * Every shape, for a call on the step's own node. The collections, see {@link #fixture}: {@code flat}, documents of
      * {@code wrap} with an {@code item} and an {@code other}; {@code ns}, the same in a namespace; {@code nest} and
-     * {@code rootnest}, an element of one name nested in another; {@code plain}, elements no configuration indexes.
+     * {@code rootnest}, an element of one name nested in another; {@code plain}, elements no configuration indexes; {@code pos}, documents
+     * of {@code wrap} with two {@code item}, the first one never a hit, for a position next to the call (#7106, #7107).
      */
     public static final List<Shape> STEP = shapes(
         group("Named steps",
@@ -103,7 +104,10 @@ public final class PathShapes {
             shape("pred-after", "{flat}/wrap/item[{p}][@n > 1]"),
             shape("narrowed", "{flat}/wrap[item/xs:integer(@n) > 2]/item[{p}]"),
             shape("in-predicate", "{flat}/wrap[item[{p}]]/item"),
-            shape("for", "(for $w in {flat}/wrap[item/xs:integer(@n) <= 2] return $w/item[{p}])")
+            shape("for", "(for $w in {flat}/wrap[item/xs:integer(@n) <= 2] return $w/item[{p}])"),
+            shape("pos-first", "{pos}/wrap/item[1][{p}]"),
+            shape("pos-second", "{pos}/wrap/item[2][{p}]"),
+            shape("pos-after", "{pos}/wrap/item[{p}][1]")
         ),
         group("Documents as candidates",
             shape("doc-filter", "{flat}[{p}]"),
@@ -251,7 +255,7 @@ public final class PathShapes {
                 xmldb:create-collection("/db/system/config/db", $ps:COLLECTION_NAME),
                 xmldb:store($ps:CONF, "collection.xconf", $ps:XCONF),
                 xmldb:create-collection("/db", $ps:COLLECTION_NAME),
-                for $c in ("flat", "ns", "nest", "rootnest", "plain") return xmldb:create-collection($ps:COLLECTION, $c),
+                for $c in ("flat", "ns", "nest", "rootnest", "plain", "pos") return xmldb:create-collection($ps:COLLECTION, $c),
                 for $i in 1 to 10
                 return (
                     xmldb:store($ps:COLLECTION || "/flat", "d" || $i || ".xml",
@@ -263,6 +267,9 @@ public final class PathShapes {
                         <root><sec n="t{$i}">{ps:term(10){far-vector}}<sec n="c{$i}">{ps:term($i){vector}}</sec></sec></root>),
                     xmldb:store($ps:COLLECTION || "/rootnest", "r" || $i || ".xml",
                         <part n="t{$i}">{ps:term(10){far-vector}}<part n="c{$i}">{ps:term($i){vector}}</part></part>),
+                    (: two items: the first one never a hit, so a position counted among the hits finds the wrong one :)
+                    xmldb:store($ps:COLLECTION || "/pos", "q" || $i || ".xml",
+                        <wrap><item n="m{$i}">{ps:term(10)}</item><item n="{$i}">{ps:term($i)}</item></wrap>),
                     (: no configuration indexes doc or u :)
                     xmldb:store($ps:COLLECTION || "/plain", "p" || $i || ".xml",
                         <doc><u n="u{$i}">{if ($i <= 3) then "hit" else "miss"}</u></doc>)
@@ -305,7 +312,7 @@ public final class PathShapes {
      */
 
     private static final String CREATE_COLLECTIONS = """
-                for $c in ("flat", "ns", "nest", "rootnest", "plain") return xmldb:create-collection($ps:COLLECTION, $c),
+                for $c in ("flat", "ns", "nest", "rootnest", "plain", "pos") return xmldb:create-collection($ps:COLLECTION, $c),
             """;
 
     private static final String CREATE_STATE_COLLECTIONS = """
@@ -675,7 +682,7 @@ public final class PathShapes {
     }
 
     private static String expand(final String path) {
-        return Stream.of("flat", "ns", "nest", "rootnest", "plain").reduce(path,
+        return Stream.of("flat", "ns", "nest", "rootnest", "plain", "pos").reduce(path,
                 (p, collection) -> p.replace("{" + collection + "}", "collection($ps:COLLECTION || \"/" + collection + "\")"),
                 (a, b) -> b);
     }

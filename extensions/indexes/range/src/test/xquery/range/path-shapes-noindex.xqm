@@ -60,7 +60,7 @@ function ps:setUp() {
     xmldb:create-collection("/db/system/config/db", $ps:COLLECTION_NAME),
     xmldb:store($ps:CONF, "collection.xconf", $ps:XCONF),
     xmldb:create-collection("/db", $ps:COLLECTION_NAME),
-    for $c in ("flat", "ns", "nest", "rootnest", "plain") return xmldb:create-collection($ps:COLLECTION, $c),
+    for $c in ("flat", "ns", "nest", "rootnest", "plain", "pos") return xmldb:create-collection($ps:COLLECTION, $c),
     for $i in 1 to 10
     return (
         xmldb:store($ps:COLLECTION || "/flat", "d" || $i || ".xml",
@@ -72,6 +72,9 @@ function ps:setUp() {
             <root><sec n="t{$i}">{ps:term(10)}<sec n="c{$i}">{ps:term($i)}</sec></sec></root>),
         xmldb:store($ps:COLLECTION || "/rootnest", "r" || $i || ".xml",
             <part n="t{$i}">{ps:term(10)}<part n="c{$i}">{ps:term($i)}</part></part>),
+        (: two items: the first one never a hit, so a position counted among the hits finds the wrong one :)
+        xmldb:store($ps:COLLECTION || "/pos", "q" || $i || ".xml",
+            <wrap><item n="m{$i}">{ps:term(10)}</item><item n="{$i}">{ps:term($i)}</item></wrap>),
         (: no configuration indexes doc or u :)
         xmldb:store($ps:COLLECTION || "/plain", "p" || $i || ".xml",
             <doc><u n="u{$i}">{if ($i <= 3) then "hit" else "miss"}</u></doc>)
@@ -147,6 +150,9 @@ declare %test:assertEquals("2 3 #2") function ps:eq--pred-after() { ps:answer(co
 declare %test:assertEquals("3 #1") function ps:eq--narrowed() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap[item/xs:integer(@n) > 2]/item[. = "hit"]) };
 declare %test:assertEquals("1 2 3 #3") function ps:eq--in-predicate() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap[item[. = "hit"]]/item) };
 declare %test:assertEquals("1 2 #2") function ps:eq--for() { ps:answer((for $w in collection($ps:COLLECTION || "/flat")/wrap[item/xs:integer(@n) <= 2] return $w/item[. = "hit"])) };
+declare %test:assertEquals("#0") function ps:eq--pos-first() { ps:answer(collection($ps:COLLECTION || "/pos")/wrap/item[1][. = "hit"]) };
+declare %test:assertEquals("1 2 3 #3") function ps:eq--pos-second() { ps:answer(collection($ps:COLLECTION || "/pos")/wrap/item[2][. = "hit"]) };
+declare %test:assertEquals("1 2 3 #3") function ps:eq--pos-after() { ps:answer(collection($ps:COLLECTION || "/pos")/wrap/item[. = "hit"][1]) };
 
 (: Documents as candidates :)
 declare %test:assertEquals("#0") function ps:eq--doc-filter() { ps:answer(collection($ps:COLLECTION || "/flat")[. = "hit"]) };
@@ -226,6 +232,9 @@ declare %test:assertEquals("2 3 #2") function ps:matches--pred-after() { ps:answ
 declare %test:assertEquals("3 #1") function ps:matches--narrowed() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap[item/xs:integer(@n) > 2]/item[matches(., "hit")]) };
 declare %test:assertEquals("1 2 3 #3") function ps:matches--in-predicate() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap[item[matches(., "hit")]]/item) };
 declare %test:assertEquals("1 2 #2") function ps:matches--for() { ps:answer((for $w in collection($ps:COLLECTION || "/flat")/wrap[item/xs:integer(@n) <= 2] return $w/item[matches(., "hit")])) };
+declare %test:assertEquals("#0") function ps:matches--pos-first() { ps:answer(collection($ps:COLLECTION || "/pos")/wrap/item[1][matches(., "hit")]) };
+declare %test:assertEquals("1 2 3 #3") function ps:matches--pos-second() { ps:answer(collection($ps:COLLECTION || "/pos")/wrap/item[2][matches(., "hit")]) };
+declare %test:assertEquals("1 2 3 #3") function ps:matches--pos-after() { ps:answer(collection($ps:COLLECTION || "/pos")/wrap/item[matches(., "hit")][1]) };
 
 (: Documents as candidates :)
 declare %test:assertEquals("#3") function ps:matches--doc-filter() { ps:answer(collection($ps:COLLECTION || "/flat")[matches(., "hit")]) };
