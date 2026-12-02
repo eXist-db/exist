@@ -1,0 +1,19 @@
+exist-core/src/main/java/org/exist/xquery/AndPredicateSplitter.java
+  s_e5206c93453c00::t_fcc31e44d0ed89 83-88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1775e260d0a09f4b0d41cd07aec580dce54a768c",
+  "prompts": {},
+  "sessions": {
+    "s_e5206c93453c00": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "91285408-4d6c-4cd6-9ef8-568e634eef07",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
