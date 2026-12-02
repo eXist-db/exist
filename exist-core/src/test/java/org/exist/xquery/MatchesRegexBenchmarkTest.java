@@ -26,8 +26,10 @@ import org.exist.xmldb.IndexQueryService;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.xmldb.api.base.Collection;
 import org.xmldb.api.base.ResourceSet;
 import org.xmldb.api.base.XMLDBException;
@@ -35,9 +37,9 @@ import org.xmldb.api.modules.CollectionManagementService;
 import org.xmldb.api.modules.XMLResource;
 import org.xmldb.api.modules.XQueryService;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.util.Arrays;
 import java.util.Random;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -51,10 +53,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * scan), and a plain call over atomic values (the value path). Disabled unless
  * {@code -Dexist.run.benchmarks=true}, like the other benchmarks here.</p>
  */
-public class MatchesRegexBenchmarkTest {
+class MatchesRegexBenchmarkTest {
 
     @RegisterExtension
-    public static final ExistXmldbEmbeddedServer server = new ExistXmldbEmbeddedServer(false, true, true);
+    static final ExistXmldbEmbeddedServer server = new ExistXmldbEmbeddedServer(false, true, true);
 
     private static final String COLLECTION_NAME = "benchmark-matches-regex";
     private static final String DOC = "/db/" + COLLECTION_NAME + "/data.xml";
@@ -69,26 +71,42 @@ public class MatchesRegexBenchmarkTest {
             </collection>
             """;
 
-    private static final String[][] PATTERNS = {
-        {"anchored-prefix", "^HAM"},
-        {"wildcard", "a.*c"},
-        {"digits", "\\d{3}"},
-        {"unicode-class", "\\p{Lu}+ \\d+"},
-        {"alternation", "(HAM|OPH)[A-Z]+"},
-        {"class-subtraction", "[A-Z-[AEIOU]]{3,}"},
-    };
+    /** One evaluation path of {@code fn:matches}, as a query template with {@code %s} for the pattern. */
+    enum MatchesPath {
+        INDEX_SCAN("count(doc('" + DOC + "')//e[matches(indexed, '%s')])"),
+        NODE_SCAN("count(doc('" + DOC + "')//e[matches(plain, '%s')])"),
+        VALUE_PATH("count(for $s in doc('" + DOC + "')//plain/string() return $s[matches(., '%s')])");
 
-    @BeforeAll
-    public static void assumeBenchmarks() {
-        Assumptions.assumeTrue(Boolean.getBoolean("exist.run.benchmarks"),
-                "Benchmarks are disabled. Set -Dexist.run.benchmarks=true to enable.");
+        private final String queryTemplate;
+
+        MatchesPath(final String queryTemplate) {
+            this.queryTemplate = queryTemplate;
+        }
+
+        String query(final String pattern) {
+            return String.format(queryTemplate, pattern);
+        }
+    }
+
+    /** Every path with every pattern shape: the name of the shape and the pattern. */
+    static Stream<Arguments> pathsAndPatterns() {
+        final String[][] patterns = {
+            {"anchored-prefix", "^HAM"},
+            {"wildcard", "a.*c"},
+            {"digits", "\\d{3}"},
+            {"unicode-class", "\\p{Lu}+ \\d+"},
+            {"alternation", "(HAM|OPH)[A-Z]+"},
+            {"class-subtraction", "[A-Z-[AEIOU]]{3,}"},
+        };
+        return Arrays.stream(MatchesPath.values())
+                .flatMap(path -> Arrays.stream(patterns)
+                        .map(pattern -> Arguments.of(path, pattern[0], pattern[1])));
     }
 
     @BeforeAll
-    public static void setUp() throws XMLDBException {
-        if (!Boolean.getBoolean("exist.run.benchmarks")) {
-            return;
-        }
+    static void setUp() throws XMLDBException {
+        Assumptions.assumeTrue(Boolean.getBoolean("exist.run.benchmarks"),
+                "Benchmarks are disabled. Set -Dexist.run.benchmarks=true to enable.");
         final Collection root = server.getRoot();
         final Collection col = root.getService(CollectionManagementService.class).createCollection(COLLECTION_NAME);
         col.getService(IndexQueryService.class).configureCollection(COLLECTION_CONFIG);
@@ -108,50 +126,26 @@ public class MatchesRegexBenchmarkTest {
     }
 
     @AfterAll
-    public static void tearDown() throws XMLDBException {
+    static void tearDown() throws XMLDBException {
         if (!Boolean.getBoolean("exist.run.benchmarks")) {
             return;
         }
         server.getRoot().getService(CollectionManagementService.class).removeCollection(COLLECTION_NAME);
     }
 
-    @Test
-    public void indexScan() throws XMLDBException {
-        final Map<String, Long> counts = new LinkedHashMap<>();
-        for (final String[] p : PATTERNS) {
-            counts.put(p[0], time("index-scan", p[0], "count(doc('" + DOC + "')//e[matches(indexed, '" + p[1] + "')])"));
-        }
-        assertEquals(PATTERNS.length, counts.size(), "every pattern was timed");
-        assertTrue(counts.values().stream().allMatch(c -> c >= 0), "every query returned a count");
-    }
-
-    @Test
-    public void nodeScan() throws XMLDBException {
-        final Map<String, Long> counts = new LinkedHashMap<>();
-        for (final String[] p : PATTERNS) {
-            counts.put(p[0], time("node-scan", p[0], "count(doc('" + DOC + "')//e[matches(plain, '" + p[1] + "')])"));
-        }
-        assertEquals(PATTERNS.length, counts.size(), "every pattern was timed");
-        assertTrue(counts.values().stream().allMatch(c -> c >= 0), "every query returned a count");
-    }
-
-    @Test
-    public void valuePath() throws XMLDBException {
-        final Map<String, Long> counts = new LinkedHashMap<>();
-        for (final String[] p : PATTERNS) {
-            counts.put(p[0], time("value-path", p[0], "count(for $s in doc('" + DOC + "')//plain/string() return $s[matches(., '" + p[1] + "')])"));
-        }
-        assertEquals(PATTERNS.length, counts.size(), "every pattern was timed");
-        assertTrue(counts.values().stream().allMatch(c -> c >= 0), "every query returned a count");
-    }
-
-    /** Times the query and returns its count; the measured runs must all return the same count. */
-    private long time(final String path, final String label, final String query) throws XMLDBException {
+    /**
+     * Times one pattern on one path, after warming up. The measured runs must all return the same
+     * count, and the query must return one.
+     */
+    @ParameterizedTest(name = "{0} {1}")
+    @MethodSource("pathsAndPatterns")
+    void matches(final MatchesPath path, final String label, final String pattern) throws XMLDBException {
         final XQueryService xqs = server.getRoot().getService(XQueryService.class);
-        long count = -1;
+        final String query = path.query(pattern);
         for (int i = 0; i < WARMUP_ITERATIONS; i++) {
             xqs.query(query);
         }
+        final long[] counts = new long[MEASURE_ITERATIONS];
         long best = Long.MAX_VALUE;
         long total = 0;
         for (int i = 0; i < MEASURE_ITERATIONS; i++) {
@@ -160,14 +154,13 @@ public class MatchesRegexBenchmarkTest {
             final long elapsed = System.nanoTime() - start;
             total += elapsed;
             best = Math.min(best, elapsed);
-            final long thisRun = Long.parseLong(rs.getResource(0).getContent().toString());
-            if (count >= 0 && thisRun != count) {
-                throw new AssertionError(path + " " + label + ": run " + (i + 1) + " returned " + thisRun + " but earlier runs returned " + count);
-            }
-            count = thisRun;
+            counts[i] = Long.parseLong(rs.getResource(0).getContent().toString());
         }
         System.out.printf("BENCH %-11s %-18s avg=%8.1f ms  best=%8.1f ms  matched=%d%n",
-                path, label, total / (double) MEASURE_ITERATIONS / 1e6, best / 1e6, count);
-        return count;
+                path, label, total / (double) MEASURE_ITERATIONS / 1e6, best / 1e6, counts[0]);
+        assertTrue(counts[0] >= 0, "the query returned a count");
+        for (int i = 1; i < MEASURE_ITERATIONS; i++) {
+            assertEquals(counts[0], counts[i], "run " + (i + 1) + " returned a different count from run 1");
+        }
     }
 }
