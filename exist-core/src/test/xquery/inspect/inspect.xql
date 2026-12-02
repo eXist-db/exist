@@ -35,7 +35,8 @@ function insp:setup() {
     let $coll := xmldb:create-collection("/db", "inspect-test")
     return (
         xmldb:store($coll, "mod1.xqy", "<main>{current-dateTime()}</main>", "application/xquery"),
-        xmldb:store($coll, "mod1.xqm", "module namespace x = ""http://x.com""; declare function x:y() { <library>{current-dateTime()}</library> };", "application/xquery")
+        xmldb:store($coll, "mod1.xqm", "module namespace x = ""http://x.com""; declare function x:y() { <library>{current-dateTime()}</library> };", "application/xquery"),
+        xmldb:store($coll, "mod-keyword-prefix.xqm", "module namespace of = ""urn:probe:of""; declare function of:f1() { 1 };", "application/xquery")
     )
 };
 
@@ -55,6 +56,12 @@ declare
     %test:assertEquals(1)
 function insp:module-functions-library-module() {
     count(inspect:inspect-module(xs:anyURI("xmldb:exist:///db/inspect-test/mod1.xqm")))
+};
+
+declare
+    %test:assertEquals(1)
+function insp:module-functions-keyword-prefix() {
+    count(inspect:module-functions(xs:anyURI("xmldb:exist:///db/inspect-test/mod-keyword-prefix.xqm")))
 };
 
 (: When there is an issue, the issue is printed as part of the error messages:)
