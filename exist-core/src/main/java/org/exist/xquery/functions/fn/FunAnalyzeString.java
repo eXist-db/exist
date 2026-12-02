@@ -21,7 +21,6 @@
  */
 package org.exist.xquery.functions.fn;
 
-
 import net.sf.saxon.regex.RegexIterator;
 import net.sf.saxon.regex.RegexMatchHandler;
 import net.sf.saxon.regex.RegularExpression;
@@ -41,7 +40,6 @@ import org.xml.sax.helpers.AttributesImpl;
 
 import javax.xml.XMLConstants;
 
-import static org.exist.xquery.regex.RegexUtil.*;
 import static org.exist.xquery.regex.SaxonRegex.*;
 
 /**
@@ -126,21 +124,6 @@ public class FunAnalyzeString extends BasicFunction {
     private void analyzeString(final MemTreeBuilder builder, final String input, final String pattern, final String rawFlags) throws XPathException {
         final String flags = validateFlags(this, rawFlags);
 
-        // XPath 4.0 lookaround syntax is not yet implemented in eXist's XQuery 3.1 runtime.
-        // When XQuery 4.0 lands (v2/xq4-core-functions), replace this guard with the
-        // translateXPath4Lookaround / ;j dispatch path.
-        if (hasXPath4Lookaround(pattern)) {
-            throw new XPathException(this, ErrorCodes.XPST0017,
-                    "XPath 4.0 lookaround syntax in regex patterns (e.g. (*positive_lookahead:...)) "
-                            + "is not yet implemented in this XQuery 3.1 build. Rewrite the regex without lookaround.");
-        }
-
-        // Pre-validate: reject constructs not valid in XPath 3.1 regex
-        // Java syntax is the point of ';j', so the XPath-syntax check does not apply to it.
-        if (!hasLiteral(flags) && !usesJavaEngine(flags)) {
-            validateXPathRegex(this, pattern, false);
-        }
-
         final RegularExpression regularExpression = compile(this,
                 context.getBroker().getBrokerPool().getSaxonConfiguration(), pattern, flags);
         if (matchesEmptyString(regularExpression)) {
@@ -161,7 +144,6 @@ public class FunAnalyzeString extends BasicFunction {
             throw translate(this, e, pattern);
         }
     }
-
 
     private void match(final MemTreeBuilder builder, final RegexIterator regexIterator) throws net.sf.saxon.trans.XPathException {
         builder.startElement(QN_MATCH, null);

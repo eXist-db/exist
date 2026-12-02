@@ -126,14 +126,11 @@ public class FunReplace extends BasicFunction {
 			}
 
 			final String string = stringArg.getStringValue();
-			String pattern = args[1].itemAt(0).getStringValue();
+			final String pattern = args[1].itemAt(0).getStringValue();
 			final String replace = args[2].itemAt(0).getStringValue();
 
-			final boolean isXQuery40 = context.getXQueryVersion() >= 40;
-			pattern = preparePattern(this, pattern, flags, isXQuery40);
-
-			final RegularExpression regularExpression = compileForXQueryVersion(this,
-					context.getBroker().getBrokerPool().getSaxonConfiguration(), pattern, flags, isXQuery40);
+			final RegularExpression regularExpression = compile(this,
+					context.getBroker().getBrokerPool().getSaxonConfiguration(), pattern, flags);
 			if (matchesEmptyString(regularExpression)) {
 				throw new XPathException(this, ErrorCodes.FORX0003, "regular expression could match empty string");
 			}

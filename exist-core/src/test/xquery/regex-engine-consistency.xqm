@@ -129,6 +129,16 @@ function rec:java-only-syntax-is-an-error-without-opting-in() {
     try { string(analyze-string('a foo b', '\bfoo\b')) } catch * { string($err:code) }
 };
 
+(:~ XPath 4.0 lookaround is not XPath 3.1 syntax; fn:matches and fn:analyze-string raised XPST0017. :)
+declare
+    %test:assertEquals("err:FORX0002", "err:FORX0002", "err:FORX0002", "err:FORX0002")
+function rec:xpath4-lookaround-is-an-error-in-every-function() {
+    try { matches('foob', 'foo(*positive_lookahead:b)') } catch * { string($err:code) },
+    try { replace('foob', 'foo(*positive_lookahead:b)', 'X') } catch * { string($err:code) },
+    try { string-join(tokenize('foob', 'foo(*positive_lookahead:b)'), '|') } catch * { string($err:code) },
+    try { string(analyze-string('foob', 'foo(*positive_lookahead:b)')) } catch * { string($err:code) }
+};
+
 (: ---- flags: XPath's set, plus exactly ;j ---- :)
 
 declare
