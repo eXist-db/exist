@@ -244,7 +244,7 @@ public class NGramSearch extends Function implements Optimizable {
 			contextSequence = contextItem.toSequence();
 
         NodeSet result;
-        if (preselectResult == null) {
+        if (preselectResult == null || !LocationStep.mayTakePreloadedData(contextStep)) {
             Sequence input = getArgument(0).eval(contextSequence, contextItem);
             if (input.isEmpty())
                 result = NodeSet.EMPTY_SET;

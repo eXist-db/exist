@@ -408,6 +408,11 @@ public class Lookup extends Function implements Optimizable, IndexUseReporter {
         return keys;
     }
 
+    /** Whether there is a pre-selection that the step may be given, see {@link LocationStep#mayTakePreloadedData}. */
+    private boolean hasUsablePreselection() {
+        return preselectResult != null && LocationStep.mayTakePreloadedData(contextStep);
+    }
+
     @Override
     public Sequence eval(Sequence contextSequence, Item contextItem) throws XPathException {
         if (!canOptimize && fallback != null) {
@@ -424,7 +429,7 @@ public class Lookup extends Function implements Optimizable, IndexUseReporter {
             }
         }
         NodeSet result;
-        if (preselectResult == null) {
+        if (!hasUsablePreselection()) {
             long start = System.currentTimeMillis();
             Sequence input = getArgument(0).eval(effectiveContextSequence, null);
             if (!(input instanceof VirtualNodeSet) && input.isEmpty())

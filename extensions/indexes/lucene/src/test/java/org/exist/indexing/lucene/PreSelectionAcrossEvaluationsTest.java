@@ -170,11 +170,15 @@ public class PreSelectionAcrossEvaluationsTest {
         assertPreSelected("lucene-vector", over("pl-indexed", "pl-plain", "fv", "ft:query-field-vector('fvec', [1, 0, 0], 2)"));
     }
 
-    /** The same query again, over the nodes of a step that are none the first time, and over a sequence kept in a variable. */
+    /**
+     * The same query again, over the nodes of a step that are none the first time, and over a sequence kept in a variable.
+     * The step is emptied by a condition that is not a position: a position in front of the query keeps the index from
+     * pre-selecting the step (#7106).
+     */
     @Test
     void queryOverASequenceThatIsSometimesEmpty() throws Exception {
         final String path = "string-join(for $n in (0, 3, 0, 3) return string(count(collection('/db/pl-indexed')//div"
-                + "[position() <= $n][ft:query(., 'zebra')])), '|')";
+                + "[$n > 0][ft:query(., 'zebra')])), '|')";
         assertEquals("0|2|0|2", answer(path));
         assertPreSelected("lucene", path);
         // kept in a variable ft:query is not pre-selected from the index, and the answer is the same

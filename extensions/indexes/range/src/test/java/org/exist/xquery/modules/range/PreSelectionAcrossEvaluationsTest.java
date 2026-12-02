@@ -238,11 +238,15 @@ public class PreSelectionAcrossEvaluationsTest {
                     return count($d[range:eq(t, 'hit')]))"""));
     }
 
-    /** The same comparison again, over the nodes of a step that are none the first time, and over a sequence in a variable. */
+    /**
+     * The same comparison again, over the nodes of a step that are none the first time, and over a sequence in a variable.
+     * The step is emptied by a condition that is not a position: a position in front of the comparison keeps the index
+     * from pre-selecting the step (#7106).
+     */
     @Test
     void comparisonOverASequenceThatIsSometimesEmpty() throws Exception {
         final String path = "string-join(for $n in (0, 3, 0, 3) return string(count(collection('/db/sp-cat-indexed')//div"
-                + "[position() <= $n][@cat = 'zebra'])), '|')";
+                + "[$n > 0][@cat = 'zebra'])), '|')";
         assertEquals("0|2|0|2", answer(path));
         assertPreSelected("new-range", path);
         assertEquals("2", answer("""

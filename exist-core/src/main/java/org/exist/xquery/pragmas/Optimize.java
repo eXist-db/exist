@@ -36,6 +36,7 @@ import org.exist.xquery.value.Sequence;
 import org.exist.xquery.value.Type;
 
 import org.jspecify.annotations.Nullable;
+import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
@@ -264,9 +265,7 @@ public class Optimize extends AbstractPragma implements CallScopedState {
             public void visitLocationStep(final LocationStep locationStep) {
                 @Nullable final Predicate[] predicates = locationStep.getPredicates();
                 if (predicates != null) {
-                    for (final Predicate pred : predicates) {
-                        pred.accept(this);
-                    }
+                    acceptBeforePosition(Arrays.asList(predicates), this);
                 }
             }
 
@@ -277,10 +276,7 @@ public class Optimize extends AbstractPragma implements CallScopedState {
                     contextVar = reference;
                 }
 
-                final List<Predicate> predicates = filtered.getPredicates();
-                for (final Predicate pred : predicates) {
-                    pred.accept(this);
-                }
+                acceptBeforePosition(filtered.getPredicates(), this);
             }
 
             @Override
@@ -320,6 +316,19 @@ public class Optimize extends AbstractPragma implements CallScopedState {
         if (LOG.isTraceEnabled()) {
             LOG.trace("exist:optimize: context step: {}", contextStep);
             LOG.trace("exist:optimize: context var: {}", contextVar);
+        }
+    }
+
+    /**
+     * Visits the predicates in front of the first one that may select by position, see {@link Predicate#mayBePositional()}.
+     * A pre-selection by a later predicate would leave out items before the position is counted among them (#7106).
+     */
+    static void acceptBeforePosition(final List<Predicate> predicates, final ExpressionVisitor visitor) {
+        for (final Predicate predicate : predicates) {
+            if (predicate.mayBePositional()) {
+                return;
+            }
+            predicate.accept(visitor);
         }
     }
 

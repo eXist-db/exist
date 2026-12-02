@@ -433,6 +433,11 @@ public final class FunMatches extends Function implements BoundSequenceOptimizab
         optimizeSelf = true;
     }
 
+    /** Whether there is a pre-selection that the step may be given, see {@link LocationStep#mayTakePreloadedData}. */
+    private boolean hasUsablePreselection() {
+        return preselectResult != null && LocationStep.mayTakePreloadedData(contextStep);
+    }
+
     @Override
     public Sequence eval(Sequence contextSequence, final Item contextItem) throws XPathException {
         final long start = System.currentTimeMillis();
@@ -458,7 +463,7 @@ public final class FunMatches extends Function implements BoundSequenceOptimizab
         }
 
         final Sequence result;
-        if (contextStep == null || preselectResult == null) {
+        if (contextStep == null || !hasUsablePreselection()) {
             final Sequence input = getArgument(0).eval(contextSequence, contextItem);
 
             if (input.isPersistentSet() && inPredicate && !Dependency.dependsOn(this, Dependency.CONTEXT_ITEM)) {

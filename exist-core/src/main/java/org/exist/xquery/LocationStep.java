@@ -205,6 +205,37 @@ public class LocationStep extends Step implements CallScopedState {
     }
 
     /**
+     * Whether a predicate of this step may select by position, see {@link Predicate#mayBePositional()}.
+     *
+     * @return true if one of the step's predicates may select by position
+     */
+    public boolean hasPositionalPredicate() {
+        @Nullable final Predicate[] predicates = getPredicates();
+        if (predicates != null) {
+            for (final Predicate predicate : predicates) {
+                if (predicate.mayBePositional()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Whether a step may be given the nodes an index found for the expression it is the last step of, with
+     * {@link #setPreloadedData(DocumentSet, NodeSet)}: the step then yields those nodes and applies its predicates to
+     * them, so a position in its predicates would count among the index's hits instead of among the step's items
+     * (#7106). A caller that may not preload the step evaluates the expression as written and asks the index about the
+     * nodes it returns.
+     *
+     * @param step the step to preload, or null if there is none
+     * @return false if the step has a predicate that may select by position
+     */
+    public static boolean mayTakePreloadedData(@Nullable final LocationStep step) {
+        return step == null || !step.hasPositionalPredicate();
+    }
+
+    /**
      * The method <code>setPreloadedData</code>
      *
      * @param docs  a <code>DocumentSet</code> value
