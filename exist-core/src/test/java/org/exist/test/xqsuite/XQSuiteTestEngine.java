@@ -54,6 +54,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
@@ -77,6 +79,9 @@ public final class XQSuiteTestEngine implements TestEngine {
      * class several times (for example once to decide whether to run it and once to run it).
      */
     private static final Map<Path, AbstractTestRunner> RUNNERS = new ConcurrentHashMap<>();
+
+    /** a call that clears or switches the database's trace, which the files of a parallel suite share */
+    private static final Pattern DATABASE_TRACE = Pattern.compile("(system:(?:clear-trace|enable-tracing))\\s*\\(");
 
     @Override
     public String getId() {
@@ -139,25 +144,19 @@ public final class XQSuiteTestEngine implements TestEngine {
         final UniqueId suiteId = engineId.append("suite", clazz.getName());
         final List<AbstractTestRunner> runners = new ArrayList<>();
         Throwable failure = null;
-        try {
-            for (final String suite : annotation.value()) {
-                final Path path = Path.of(suite);
-                if (!Files.exists(path)) {
-                    throw new IOException("XQSuite does not exist: " + suite + ". path=" + path.toAbsolutePath());
-                }
-                if (Files.isDirectory(path)) {
-                    try (final Stream<Path> children = Files.list(path)) {
-                        final List<Path> sorted = children.filter(p -> !Files.isDirectory(p)).sorted(Comparator.comparing(Path::toString)).toList();
-                        for (final Path child : sorted) {
-                            addRunner(runners, child, discoveryDb);
-                        }
+        for (final String suite : annotation.value()) {
+            try {
+                for (final Path file : filesOf(suite)) {
+                    try {
+                        addRunner(runners, file, discoveryDb, annotation.parallel());
+                    } catch (final Throwable t) {
+                        // a file that cannot be discovered fails the suite; the files after it are still discovered
+                        failure = add(failure, t);
                     }
-                } else {
-                    addRunner(runners, path, discoveryDb);
                 }
+            } catch (final IOException e) {
+                failure = add(failure, e);
             }
-        } catch (final Throwable t) {
-            failure = t;
         }
 
         final SuiteDescriptor suite = new SuiteDescriptor(suiteId, clazz, annotation.parallel(), failure);
@@ -175,7 +174,22 @@ public final class XQSuiteTestEngine implements TestEngine {
         return suite;
     }
 
-    private static void addRunner(final List<AbstractTestRunner> runners, final Path path, final DiscoveryDatabase discoveryDb) throws Exception {
+    /** The file, or the files of the directory in the order of their names. */
+    private static List<Path> filesOf(final String suite) throws IOException {
+        final Path path = Path.of(suite);
+        if (!Files.exists(path)) {
+            throw new IOException("XQSuite does not exist: " + suite + ". path=" + path.toAbsolutePath());
+        }
+        if (!Files.isDirectory(path)) {
+            return List.of(path);
+        }
+        try (final Stream<Path> children = Files.list(path)) {
+            return children.filter(p -> !Files.isDirectory(p)).sorted(Comparator.comparing(Path::toString)).toList();
+        }
+    }
+
+    private static void addRunner(final List<AbstractTestRunner> runners, final Path path, final DiscoveryDatabase discoveryDb,
+            final boolean parallel) throws Exception {
         final Path key = path.toAbsolutePath().normalize();
         AbstractTestRunner runner = RUNNERS.get(key);
         if (runner == null) {
@@ -185,7 +199,32 @@ public final class XQSuiteTestEngine implements TestEngine {
             }
         }
         if (runner != null) {
+            if (TestRunners.isXQueryTestFile(path)) {
+                checkXQueryFile(path, runner, parallel);
+            }
             runners.add(runner);
+        }
+    }
+
+    /**
+     * Fails for an XQuery file that a suite cannot run as intended: one in which no test was found, which would
+     * otherwise leave the run green with its tests missing, and, in a suite that runs its files in parallel, one that
+     * uses the database's trace, which all files share.
+     */
+    private static void checkXQueryFile(final Path path, final AbstractTestRunner runner, final boolean parallel) throws IOException {
+        if (runner.getTestNames().isEmpty()) {
+            throw new IllegalStateException("""
+                    XQSuite file has no tests: %s. Every file of a suite needs a function with a %%test:assert \
+                    annotation; a file that does not compile has none either.""".formatted(path));
+        }
+        if (parallel) {
+            final Matcher databaseTrace = DATABASE_TRACE.matcher(Files.readString(path));
+            if (databaseTrace.find()) {
+                throw new IllegalStateException("""
+                        XQSuite file %s calls %s in a suite that runs its files in parallel: the database's trace is \
+                        shared by all files, so another file can clear it or switch it off while this one reads it. \
+                        Use %%test:stats, which reads the trace of the test's own query.""".formatted(path, databaseTrace.group(1)));
+            }
         }
     }
 
@@ -218,7 +257,9 @@ public final class XQSuiteTestEngine implements TestEngine {
         ExistEmbeddedServer server = null;
         boolean started = false;
         try {
-            if (failure == null) {
+            // the files that were discovered run even when another file of the suite could not be: its failure is
+            // reported with the suite, and it does not hide the results of the others
+            if (!suite.getChildren().isEmpty()) {
                 final KnownFailures knownFailures = KnownFailures.of(suite.suiteClass());
                 server = new ExistEmbeddedServer(configProperties(suite.suiteClass()), true, true);
                 server.startDb();
