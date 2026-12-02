@@ -61,6 +61,12 @@ import java.util.concurrent.atomic.AtomicReference;
  * 10,000 (200,000 documents) they no longer fit, so collections are reloaded as
  * {@code fn:collection()} walks the tree.
  *
+ * <p>The sub-collections are children of the root ({@code depth=1}), or of a chain of collections below it
+ * ({@code depth=6}: {@code /l1/l2/l3/l4/l5}), as in a corpus split into one file per division: the same collections
+ * and documents, each further from {@code /db}, so that what {@code fn:collection()} does per sub-collection for its
+ * ancestors shows. {@code countCollection} resolves the collection only, {@code countCollectionStep} adds a path step
+ * over its documents, without an index other than the structural one.
+ *
  * <p>While it runs, a light writer may store a document every {@value #WRITER_PAUSE_MS} ms,
  * either in another collection ({@code writer=other}) or in one of the sub-collections that
  * {@code fn:collection()} reads ({@code writer=inside}); or a WRITE_LOCK on a document in another
@@ -83,6 +89,9 @@ public class CollectionBenchmark {
     @Param({"2500", "10000"})
     public int collections;
 
+    @Param({"1", "6"})
+    public int depth;
+
     @Param({"none"})
     public String writer;
 
@@ -101,22 +110,26 @@ public class CollectionBenchmark {
         server = new LifecycleEmbeddedServer();
         server.before();
 
+        final String parent = parent();
+        server.executeQuery("""
+                let $root := xmldb:create-collection("/db", "collection-benchmark")
+                return if (%d > 1) then xmldb:create-collection($root, "%s") else ()
+                """.formatted(depth, parent.substring(ROOT.length()).replaceFirst("^/", "")));
         for (int from = 1; from <= collections; from += COLLECTIONS_PER_STORE_QUERY) {
             final int to = Math.min(collections, from + COLLECTIONS_PER_STORE_QUERY - 1);
             server.executeQuery("""
-                    let $root := xmldb:create-collection("/db", "collection-benchmark")
                     for $c in %d to %d
                     let $collection := xmldb:create-collection("%s", "c" || $c)
                     for $i in 1 to %d
                     return xmldb:store($collection, "d" || $i || ".xml",
                         <doc n="{$i}"><title>Document {$i} of c{$c}</title><p>Some text for document {$i}.</p></doc>)
-                    """.formatted(from, to, ROOT, DOCUMENTS_PER_COLLECTION));
+                    """.formatted(from, to, parent, DOCUMENTS_PER_COLLECTION));
         }
 
         final String writerCollection = switch (writer) {
             case "none" -> null;
             case "other" -> "/db/collection-benchmark-writes";
-            case "inside" -> ROOT + "/c1";
+            case "inside" -> parent + "/c1";
             case "held" -> {
                 holdDocumentWriteLock(XmldbURI.create("/db/collection-benchmark-writes/held.xml"));
                 yield null;
@@ -126,6 +139,17 @@ public class CollectionBenchmark {
         if (writerCollection != null) {
             startWriter(writerCollection);
         }
+    }
+
+    /**
+     * @return the collection the sub-collections are created in: the root, or the last of the chain below it
+     */
+    private String parent() {
+        final StringBuilder parent = new StringBuilder(ROOT);
+        for (int level = 1; level < depth; level++) {
+            parent.append("/l").append(level);
+        }
+        return parent.toString();
     }
 
     /**
@@ -204,6 +228,11 @@ public class CollectionBenchmark {
     @Benchmark
     public void countCollection(final Blackhole bh) throws XMLDBException {
         bh.consume(server.executeQuery("count(collection(\"" + ROOT + "\"))"));
+    }
+
+    @Benchmark
+    public void countCollectionStep(final Blackhole bh) throws XMLDBException {
+        bh.consume(server.executeQuery("count(collection(\"" + ROOT + "\")//p)"));
     }
 
     private static final class LifecycleEmbeddedServer extends ExistXmldbEmbeddedServer {

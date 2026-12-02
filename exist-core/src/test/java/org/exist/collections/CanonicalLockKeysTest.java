@@ -37,6 +37,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
  * The URIs a document's and a collection's lock keys are made from are the same whichever way they are made, also
@@ -72,6 +73,19 @@ class CanonicalLockKeysTest {
                 final XmldbURI uri = XmldbURI.create(path);
                 assertEquals(uri.removeLastSegment(), new MutableCollection(broker, 1, uri).getParentURI(), path);
             }
+        }
+    }
+
+    /**
+     * The root is told apart by its path, without parsing it as a URI; a collection named like it is not the root.
+     */
+    @Test
+    void onlyTheRootHasNoParent() throws Exception {
+        final BrokerPool pool = existEmbeddedServer.getBrokerPool();
+        try (final DBBroker broker = pool.get(Optional.of(pool.getSecurityManager().getSystemSubject()))) {
+            assertNull(new MutableCollection(broker, 1, XmldbURI.ROOT_COLLECTION_URI).getParentURI());
+            assertNull(new MutableCollection(broker, 1, XmldbURI.create("/db/")).getParentURI());
+            assertEquals(XmldbURI.ROOT_COLLECTION_URI, new MutableCollection(broker, 1, XmldbURI.create("/db/db")).getParentURI());
         }
     }
 

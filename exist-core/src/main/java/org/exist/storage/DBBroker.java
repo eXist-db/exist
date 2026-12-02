@@ -239,6 +239,25 @@ public interface DBBroker extends AutoCloseable {
     @Nullable @EnsureLocked Collection openCollection(XmldbURI uri,
             LockMode lockMode) throws PermissionDeniedException;
 
+    /**
+     * Open a sub-Collection of a Collection that is open, as a traversal of a Collection tree does.
+     *
+     * Opening the parent checked {@link org.exist.security.Permission#EXECUTE} on it and on each of its ancestors,
+     * so only the sub-Collection itself is checked. The parent must have been opened with
+     * {@link #openCollection(XmldbURI, LockMode)}, {@link #getCollection(XmldbURI)} or this method.
+     *
+     * @param parent the open parent Collection
+     * @param childName the name of the sub-Collection
+     * @param lockMode the mode for locking the sub-Collection, as specified in {@link LockMode}
+     *
+     * @return the sub-Collection, or null if the parent has no sub-Collection of that name
+     * @throws PermissionDeniedException If the current user does not have appropriate permissions
+     */
+    default @Nullable @EnsureLocked Collection openChildCollection(final Collection parent, final XmldbURI childName,
+            final LockMode lockMode) throws PermissionDeniedException {
+        return openCollection(parent.getURI().appendInternal(childName), lockMode);
+    }
+
     List<String> findCollectionsMatching(String regexp);
 
     /**
