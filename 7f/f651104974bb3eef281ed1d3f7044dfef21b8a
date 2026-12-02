@@ -1,0 +1,22 @@
+exist-core/src/main/java/org/exist/xquery/functions/util/IndexKeys.java
+  h_ff0005bef58c9d 40,51-53,148-149,151,158-307
+extensions/indexes/range/src/main/java/org/exist/indexing/range/NumericKeys.java
+  h_ff0005bef58c9d 1-223
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexConfig.java
+  h_ff0005bef58c9d 200-210
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexWorker.java
+  h_ff0005bef58c9d 1089,1092-1097,1099-1101,1105-1136
+extensions/indexes/range/src/test/xquery/range/index-keys.xql
+  h_ff0005bef58c9d 42-45,91-99,139-215
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7ff651104974bb3eef281ed1d3f7044dfef21b8a",
+  "prompts": {},
+  "humans": {
+    "h_ff0005bef58c9d": {
+      "author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
