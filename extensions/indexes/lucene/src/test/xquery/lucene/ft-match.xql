@@ -185,14 +185,29 @@ function ftt:field-highlight() {
  : the matching string "text" should not be highlighted.
  :
  : It should be highlighted though if we look at the second result, which is the inner div.
- : The nested <hi> should never be highlighted.
+ : The nested <hi> should never be highlighted. The first and the second result are taken from the whole
+ : sequence: in //div[...][1] the position counts per parent, and both the outer and the inner div are the
+ : first of their parent (#7107).
  :)
 declare
     %test:args("text")
     %test:assertEquals(1, 1)
 function ftt:highlight($query as xs:string) {
-    count(util:expand(collection($ftt:COLLECTION)//div[ft:query(., $query)][1])//exist:match),
-    count(util:expand(collection($ftt:COLLECTION)//div[ft:query(., $query)][2])//exist:match)
+    count(util:expand((collection($ftt:COLLECTION)//div[ft:query(., $query)])[1])//exist:match),
+    count(util:expand((collection($ftt:COLLECTION)//div[ft:query(., $query)])[2])//exist:match)
+};
+
+(:~
+ : The position in //div[ft:query(...)][1] counts per parent: the outer div is the first matching div of the body,
+ : and the inner div the first of the outer div, so [1] keeps both and [2] none (#7107). The index pre-selects the
+ : step, and the position used to count among all its hits.
+ :)
+declare
+    %test:args("text")
+    %test:assertEquals(2, 0)
+function ftt:position-per-parent($query as xs:string) {
+    count(collection($ftt:COLLECTION)//div[ft:query(., $query)][1]),
+    count(collection($ftt:COLLECTION)//div[ft:query(., $query)][2])
 };
 
 (:~
