@@ -50,9 +50,9 @@ import org.apache.lucene.search.TermQuery;
 import org.apache.lucene.search.TermRangeQuery;
 import org.apache.lucene.search.WildcardQuery;
 import org.apache.lucene.util.BytesRef;
-import org.apache.lucene.util.automaton.Automaton;
-import org.apache.lucene.util.automaton.ByteRunAutomaton;
+import org.apache.lucene.util.automaton.CompiledAutomaton;
 import org.apache.lucene.util.automaton.LevenshteinAutomata;
+import org.apache.lucene.util.automaton.Operations;
 import org.apache.lucene.util.automaton.RunAutomaton;
 import org.apache.lucene.util.automaton.UTF32ToUTF8;
 import org.exist.util.Configuration;
@@ -142,7 +142,7 @@ public class XMLToQuery {
             String text = getText(elem);
             if (text.indexOf('?') > -1 || text.indexOf('*') > -1) {
                 try {
-                    Term[] expanded = expandTerms(field, text);
+                    Term[] expanded = expandTerms(field, text, analyzer);
                     if (expanded.length > 0)
                         builder.add(expanded);
                 } catch (IOException e) {
@@ -277,62 +277,32 @@ public class XMLToQuery {
         return -1;
     }
 
-    private Term[] expandTerms(String field, String queryStr) throws XPathException, IOException {
-        return expandTerms(field, (CharSequence) queryStr);
-    }
+    private Term[] expandTerms(String field, String queryStr, Analyzer analyzer) throws XPathException, IOException {
+        final String pattern = analyzer == null ? queryStr : normalizeMultiTermPattern(field, queryStr, analyzer);
+        final Term wildcardTerm = new Term(field, pattern);
+        final CompiledAutomaton wildcardAutomaton = new CompiledAutomaton(
+                WildcardQuery.toAutomaton(wildcardTerm, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT));
 
-    // Extracted overload to allow more flexible callers while retaining original signature
-    private Term[] expandTerms(String field, CharSequence wildcardPattern) throws XPathException, IOException {
         return index.withReader(reader -> {
-            final ByteRunAutomaton run = buildWildcardRunAutomaton(wildcardPattern.toString());
-
             final List<Term> termList = new ArrayList<>(8);
             for (LeafReaderContext ctx : reader.leaves()) {
                 final Terms terms = ctx.reader().terms(field);
                 if (terms == null) {
                     continue;
                 }
-                collectMatchingTermsForLeaf(field, run, terms, termList);
+                collectMatchingTermsForLeaf(field, wildcardAutomaton, terms, termList);
             }
             return termList.toArray(new Term[0]);
         });
     }
 
-    // Build RunAutomaton from a wildcard pattern using RegExp
-    private ByteRunAutomaton buildWildcardRunAutomaton(String wildcardPattern) {
-        // Convert wildcard (*, ?) to a RegExp that matches the same semantics
-        // Escape other regex meta characters to treat them literally
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < wildcardPattern.length(); i++) {
-            char c = wildcardPattern.charAt(i);
-            switch (c) {
-                case '*' -> sb.append(".*");
-                case '?' -> sb.append(".");
-                case '\\' -> sb.append("\\\\");
-                case '.', '+', '(', ')', '[', ']', '{', '}', '^', '$', '|' -> sb.append('\\').append(c);
-                default -> sb.append(c);
-            }
-        }
-        final String regex = sb.toString();
-        final Automaton wildcardAutomaton =
-                new org.apache.lucene.util.automaton.RegExp(regex).toAutomaton();
-        return new ByteRunAutomaton(wildcardAutomaton);
-    }
-
-    // Extracted to simplify expandTerms loop body
-    private void collectMatchingTermsForLeaf(String field, ByteRunAutomaton run, Terms terms, List<Term> out) throws IOException {
-        final TermsEnum te = terms.iterator();
+    private void collectMatchingTermsForLeaf(
+            String field, CompiledAutomaton automaton, Terms terms, List<Term> out) throws IOException {
+        final TermsEnum te = terms.intersect(automaton, null);
         BytesRef term;
         while ((term = te.next()) != null) {
-            if (matchesWildcard(run, term)) {
-                out.add(new Term(field, term.utf8ToString()));
-            }
+            out.add(new Term(field, term.utf8ToString()));
         }
-    }
-
-    // Extracted and clarified name; delegates to run.run with BytesRef slices
-    private static boolean matchesWildcard(ByteRunAutomaton run, BytesRef utf8Term) {
-        return run.run(utf8Term.bytes, utf8Term.offset, utf8Term.length);
     }
 
     private Query termQuery(String field, Element node, Analyzer analyzer) throws XPathException {
