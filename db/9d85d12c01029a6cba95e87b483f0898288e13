@@ -1,0 +1,21 @@
+extensions/indexes/range/src/test/xquery/range/or-filter.xqm
+  s_c60092ea2f1956::t_95f479499b84ee 1-29,33-36,37-73,80-81,87-88,94-95,101-102,108-109,115-116,122-123,126-127,133-135,141-142,148-149,155-244
+extensions/indexes/range/src/test/xquery/unoptimized-known-failures.lst
+  s_c60092ea2f1956::t_d50b04399b603b 81-88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "db9d85d12c01029a6cba95e87b483f0898288e13",
+  "prompts": {},
+  "sessions": {
+    "s_c60092ea2f1956": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "10e3d3d6-62a5-4cfe-ab8b-32ba0a15b58c",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}

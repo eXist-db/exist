@@ -1,0 +1,29 @@
+exist-core/src/main/java/org/exist/xquery/PathExpr.java
+  s_c60092ea2f1956::t_fd20316747ebb8 603-619
+exist-core/src/main/java/org/exist/xquery/OrToUnion.java
+  s_c60092ea2f1956::t_ee6534ba40514f 1-149
+exist-core/src/main/java/org/exist/xquery/WhereFilterRewriter.java
+  s_c60092ea2f1956::t_8e0efd73a46629 27-28,37,51-58,64-66
+exist-core/src/test/java/org/exist/xquery/PathExprReplaceStepTest.java
+  s_c60092ea2f1956::t_4fbc5027dff8dc 1-78
+extensions/indexes/range/src/test/xquery/range/quantified-filter.xqm
+  s_c60092ea2f1956::t_eb0037f0507c3f 31-33,76-80,83-87,90-94,97-101,105-109,194-202
+extensions/indexes/range/src/test/xquery/range/or-filter.xqm
+  s_c60092ea2f1956::t_00eb64b97b4827 30-32,74-79,82-86,89-93,96-100,103-107,110-114,117-121,124-125,128-132,136-140,143-147,150-154
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6206423553fa5e61d942f4d5f5d4bb17f54c8fd0",
+  "prompts": {},
+  "sessions": {
+    "s_c60092ea2f1956": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "10e3d3d6-62a5-4cfe-ab8b-32ba0a15b58c",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
