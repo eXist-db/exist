@@ -1,0 +1,41 @@
+exist-core/src/main/java/org/exist/xquery/GeneralComparison.java
+  s_c60092ea2f1956::t_4246ee6bddacd3 254-258,264-315,868-869
+exist-core/src/main/java/org/exist/xquery/IndexKeyTyping.java
+  s_c60092ea2f1956::t_f73d68f4929865 1-178
+exist-core/src/test/java/org/exist/xmldb/CollectionConfigurationTest.java
+  s_c60092ea2f1956::t_6add026e8de3c7 34,1042-1052,1071,1076
+exist-core/src/test/java/org/exist/xquery/IndexKeyTypingTest.java
+  s_c60092ea2f1956::t_336764e2260aed 1-137
+exist-core/src/test/java/org/exist/xquery/ValueIndexTest.java
+  s_c60092ea2f1956::t_06482db15633c7 46-47,138,147,154,406-418
+exist-core/src/test/xquery/dates/dates.xml
+  s_c60092ea2f1956::t_54d66b661c279d 67,72,77,82,87,92,97,102,107,112,117-138,141-145
+exist-core/src/test/xquery/indexing/range.xml
+  s_c60092ea2f1956::t_c7c78c08e08601 106-107
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/Lookup.java
+  s_c60092ea2f1956::t_38aeb470627604 530-531,579-609
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/OptimizeFieldPragma.java
+  s_c60092ea2f1956::t_cc3aaa48530eba 305-308,318-341
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/RangeQueryRewriter.java
+  s_c60092ea2f1956::t_c3f165bd486000 216-230
+extensions/indexes/range/src/test/java/org/exist/indexing/range/conversion/LowerCaseTestConverter.java
+  s_c60092ea2f1956::t_c985bf36d194f6 1-39
+extensions/indexes/range/src/test/xquery/range/types.xql
+  s_c60092ea2f1956::t_2770b77be48a4f 173-181,216-224,386,389-390,392
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7d1b8b993f03ca1b1eb4269e3d48500e23592a0d",
+  "prompts": {},
+  "sessions": {
+    "s_c60092ea2f1956": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "10e3d3d6-62a5-4cfe-ab8b-32ba0a15b58c",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
