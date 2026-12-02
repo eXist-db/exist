@@ -1,0 +1,32 @@
+exist-core/src/main/java/org/exist/xquery/QuantifiedToFilter.java
+  s_3ff2745be7c95b::t_361f5fe3da6fd2 1-94,96-181
+  s_c60092ea2f1956::t_bb25664f17fdd1 95
+exist-core/src/main/java/org/exist/xquery/WhereFilterRewriter.java
+  s_3ff2745be7c95b::t_a676b7f63a1f46 26-27,49-56
+exist-core/src/test/java/org/exist/xquery/QuantifiedMatchOptimizerTest.java
+  s_3ff2745be7c95b::t_833b6f6e6d8543 141-153,160,180,183,190
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c07fda9a98e7b277a0160d09dc3f7e7339e382e6",
+  "prompts": {},
+  "sessions": {
+    "s_3ff2745be7c95b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fc692cae-4a67-4711-8ecf-a81fab2915f5",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_c60092ea2f1956": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "10e3d3d6-62a5-4cfe-ab8b-32ba0a15b58c",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
