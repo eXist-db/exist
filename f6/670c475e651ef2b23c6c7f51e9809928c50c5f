@@ -1,0 +1,93 @@
+exist-core-jmh/README.md
+  s_c60092ea2f1956::t_082a0518a3c4ba 19
+exist-core-jmh/src/main/java/org/exist/storage/dom/NodeLookupBenchmark.java
+  s_c60092ea2f1956::t_f6b0bfa408def0 1-213
+exist-core/pom.xml
+  s_c60092ea2f1956::t_db0a26c0514647 1398-1404
+exist-core/src/main/java/org/exist/backup/ConsistencyCheck.java
+  s_c60092ea2f1956::t_71d995f89d616a 378-380
+exist-core/src/main/java/org/exist/management/client/JMXtoXML.java
+  s_c60092ea2f1956::t_8620f1ac4c8193 32,138
+exist-core/src/main/java/org/exist/management/impl/JMXAgent.java
+  s_c60092ea2f1956::t_f3b5080c86a021 95-96
+exist-core/src/main/java/org/exist/management/impl/NodeLookups.java
+  s_c60092ea2f1956::t_a3e5a5d5188e3c 1-115
+exist-core/src/main/java/org/exist/management/impl/NodeLookupsMXBean.java
+  s_c60092ea2f1956::t_ad70bc0dbe30aa 1-83
+exist-core/src/main/java/org/exist/storage/NativeBroker.java
+  s_c60092ea2f1956::t_f5af2787570b81 53,136,139,152-153,205,231-256,273-276,3586,4561-4562
+exist-core/src/main/java/org/exist/storage/btree/BTree.java
+  s_c60092ea2f1956::t_7371a4887fc352 350-372,1710-1797
+exist-core/src/main/java/org/exist/storage/dom/DOMFile.java
+  s_c60092ea2f1956::t_cb668ebc79ca28 31-32,34-35,195-231,579,583-584,1015,1049,1148,1152,1155-1156,1165-1280,1347,1350-1358,1360-1373,1375-1577,1590-1591,1594,1599,1601,1619-1621,1633-1634,1643,1657-1665,2020,2339-2340,2343,2345,2358,2376-2398,2422-2455,2457,2459,2461,2463,2465,2467,2469-2470,2472,2474-2548,3336,3347,3373-3374,3388-3389,3640,3665,3918-3919
+exist-core/src/main/java/org/exist/storage/dom/DocumentLookups.java
+  s_c60092ea2f1956::t_110b95494da2ce 1-35
+exist-core/src/main/java/org/exist/storage/dom/EntryPlanner.java
+  s_c60092ea2f1956::t_a4ec33e2052de5 1-79
+exist-core/src/main/java/org/exist/storage/dom/EntryPolicy.java
+  s_c60092ea2f1956::t_b98ba1c1a6a461 30-33,35-39,41-42,47,50,55-64,66,79,81,83-84,88,92,94
+exist-core/src/main/java/org/exist/storage/dom/LookupBuckets.java
+  s_c60092ea2f1956::t_35bf9fe288d8e8 1-80
+exist-core/src/main/java/org/exist/storage/dom/LookupStatistics.java
+  s_c60092ea2f1956::t_d4c40a087256f7 1-66
+exist-core/src/main/java/org/exist/storage/dom/RawNodeIterator.java
+  s_c60092ea2f1956::t_3e022a7452bd2c 73-90,108-110,115,121-127
+exist-core/src/main/java/org/exist/util/Configuration.java
+  s_c60092ea2f1956::t_3540c8dea22266 165,167,254-256,493-503,1272-1273
+exist-core/src/test/java/org/exist/management/JmxRemoteTest.java
+  s_c60092ea2f1956::t_69d3d6fe5163c0 86,99-119
+exist-core/src/test/java/org/exist/management/NodeLookupsTest.java
+  s_c60092ea2f1956::t_b9a08457b80ff7 1-146
+exist-core/src/test/java/org/exist/storage/btree/BTreeFindFloorTest.java
+  s_c60092ea2f1956::t_d7e29116965e85 1-171
+exist-core/src/test/java/org/exist/storage/dom/AnchorsBackupRestoreTest.java
+  s_c60092ea2f1956::t_6aad6b67b658bc 1-138
+exist-core/src/test/java/org/exist/storage/dom/AnchorsConcurrencyScenarios.java
+  s_c60092ea2f1956::t_97f27c0610110a 1-312
+exist-core/src/test/java/org/exist/storage/dom/AnchorsConcurrencyStressTest.java
+  s_c60092ea2f1956::t_42593cc2de46e6 1-72
+exist-core/src/test/java/org/exist/storage/dom/AnchorsConcurrencyTest.java
+  s_c60092ea2f1956::t_f17d5a5c1d4bed 1-81
+exist-core/src/test/java/org/exist/storage/dom/AnchorsRecoverTest.java
+  s_c60092ea2f1956::t_67533edbdaa99a 1-189
+exist-core/src/test/java/org/exist/storage/dom/DebugPageContentsTest.java
+  s_c60092ea2f1956::t_d78c0df950f8a4 1-167
+exist-core/src/test/java/org/exist/storage/dom/DomAnchorsTest.java
+  s_c60092ea2f1956::t_9e966cf683f1f2 1-346
+exist-core/src/test/java/org/exist/storage/dom/DomEntriesTest.java
+  s_c60092ea2f1956::t_45983daf90ba56 44-45,60-61,63,89,93,117,119,122,124,130,132,135-136,138,144,146,149-150,162-163
+exist-core/src/test/java/org/exist/storage/dom/DomLookupTest.java
+  s_c60092ea2f1956::t_75a59907f01bd7 28,33-35,42,45,52-53,63,65,83,85,99-269
+exist-core/src/test/java/org/exist/storage/dom/DomTestDocuments.java
+  s_c60092ea2f1956::t_bda427e5e650e3 27-28,33-34,43,45-46,48-56,72-73,78-87,90,94-108,121-155,165-177,182,222-329
+exist-core/src/test/java/org/exist/storage/dom/EntryPlannerTest.java
+  s_c60092ea2f1956::t_b1ab450dc1b02b 1-84
+exist-core/src/test/java/org/exist/storage/dom/LookupStatisticsTest.java
+  s_c60092ea2f1956::t_87b0d141d6f213 1-199
+exist-core/src/test/java/org/exist/storage/dom/StoredNodeStringValueTest.java
+  s_c60092ea2f1956::t_474d405ade9725 1-213
+exist-core/src/test/java/org/exist/util/ConfigurationTest.java
+  s_c60092ea2f1956::t_3d606fbe5885f5 26,76-122
+exist-distribution/src/main/config/conf.xml
+  s_c60092ea2f1956::t_f7e0ae21ebaa79 61,544-551,561
+extensions/indexes/lucene/src/test/java/org/exist/indexing/lucene/FieldExpressionAnchorsTest.java
+  s_c60092ea2f1956::t_772e88dfbfeb99 1-201
+schema/conf.xsd
+  s_c60092ea2f1956::t_e8007c2931df35 11,751-763
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f6670c475e651ef2b23c6c7f51e9809928c50c5f",
+  "prompts": {},
+  "sessions": {
+    "s_c60092ea2f1956": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "10e3d3d6-62a5-4cfe-ab8b-32ba0a15b58c",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
