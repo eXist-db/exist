@@ -28,13 +28,30 @@ xquery version "3.1";
 module namespace pisv="http://exist-db.org/xquery/test/processing-instruction-string-value";
 
 declare namespace test="http://exist-db.org/xquery/xqsuite";
+declare namespace stats="http://exist-db.org/xquery/profiling";
 
 declare variable $pisv:COLLECTION := "/db/test-pi-string-value";
+declare variable $pisv:INDEXED_COLLECTION := "/db/test-pi-string-value-indexed";
+declare variable $pisv:UNINDEXED_COLLECTION := "/db/test-pi-string-value-unindexed";
+declare variable $pisv:INDEXED_CONFIG_COLLECTION := "/db/system/config" || $pisv:INDEXED_COLLECTION;
+declare variable $pisv:INDEXED_CONFIG :=
+    <collection xmlns="http://exist-db.org/collection-config/1.0">
+        <index xmlns:xs="http://www.w3.org/2001/XMLSchema">
+            <create qname="e" type="xs:string"/>
+        </index>
+    </collection>;
+declare variable $pisv:INDEXED_DOCUMENT := <doc><e>a<?pi d?>b</e><e>ab</e><e>adb</e></doc>;
 
 declare
     %test:setUp
 function pisv:setup() {
     xmldb:create-collection("/db", "test-pi-string-value"),
+    xmldb:create-collection("/db/system/config/db", "test-pi-string-value-indexed"),
+    xmldb:store($pisv:INDEXED_CONFIG_COLLECTION, "collection.xconf", $pisv:INDEXED_CONFIG),
+    xmldb:create-collection("/db", "test-pi-string-value-indexed"),
+    xmldb:create-collection("/db", "test-pi-string-value-unindexed"),
+    xmldb:store($pisv:INDEXED_COLLECTION, "range-index.xml", $pisv:INDEXED_DOCUMENT),
+    xmldb:store($pisv:UNINDEXED_COLLECTION, "range-index.xml", $pisv:INDEXED_DOCUMENT),
     xmldb:store($pisv:COLLECTION, "d.xml", '<?head h?><r>a<?pi d?>b<!--c-->e</r>'),
     xmldb:store($pisv:COLLECTION, "nested.xml", '<?head h?><r>a<sub>x<?inner y?><deep><?empty?>z</deep></sub>b<!--c--><?tail t?></r>'),
     xmldb:store($pisv:COLLECTION, "only-pi.xml", '<?head h?><r><?pi d?><!--c--></r>'),
@@ -45,7 +62,10 @@ function pisv:setup() {
 declare
     %test:tearDown
 function pisv:tearDown() {
-    xmldb:remove($pisv:COLLECTION)
+    xmldb:remove($pisv:COLLECTION),
+    xmldb:remove($pisv:INDEXED_COLLECTION),
+    xmldb:remove($pisv:UNINDEXED_COLLECTION),
+    xmldb:remove($pisv:INDEXED_CONFIG_COLLECTION)
 };
 
 declare %private function pisv:doc($name as xs:string) as document-node() {
@@ -142,4 +162,21 @@ function pisv:constructed-referencing-stored-nodes() {
         string(util:expand($doc)),
         string(util:expand($doc)/r)
     )
+};
+
+
+declare
+    %test:stats
+    %test:assertXPath("exists($result//stats:index[@type eq 'range'][@optimization-level eq 'OPTIMIZED'])")
+function pisv:range-index-is-used() {
+    collection($pisv:INDEXED_COLLECTION)//e[. = "ab"]
+};
+
+declare
+    %test:assertEquals(2, 1, 2, 1)
+function pisv:indexed-and-unindexed-string-value-agree() {
+    count(collection($pisv:INDEXED_COLLECTION)//e[. = "ab"]),
+    count(collection($pisv:INDEXED_COLLECTION)//e[. = "adb"]),
+    count(collection($pisv:UNINDEXED_COLLECTION)//e[. = "ab"]),
+    count(collection($pisv:UNINDEXED_COLLECTION)//e[. = "adb"])
 };
