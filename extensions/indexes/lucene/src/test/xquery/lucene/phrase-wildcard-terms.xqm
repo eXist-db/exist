@@ -113,3 +113,36 @@ declare
 function pwt:phrase-wildcard-normalizes-with-field-analyzer() {
     collection($pwt:COLLECTION)//title[ft:query(., <query><phrase><term>Ham*</term></phrase></query>)]/@id/string()
 };
+
+declare
+    %test:assertEquals("amp", "tilde", "hash", "less-than", "quote")
+function pwt:phrase-wildcard-matches-question-mark() {
+    collection($pwt:COLLECTION)//k[ft:query(., <query><phrase><term>a?b*</term></phrase></query>)]/@id/string()
+};
+
+declare
+    %test:assertEquals("amp", "tilde", "hash", "less-than", "quote")
+function pwt:phrase-wildcard-matches-all-terms() {
+    collection($pwt:COLLECTION)//k[ft:query(., <query><phrase><term>*</term></phrase></query>)]/@id/string()
+};
+
+declare
+    %test:assertEmpty
+function pwt:phrase-wildcard-escaped-star-is-literal() {
+    collection($pwt:COLLECTION)//k[ft:query(., <query><phrase><term>a\*</term></phrase></query>)]/@id/string()
+};
+
+declare
+    %test:assertTrue
+function pwt:phrase-and-wildcard-forms-agree() {
+    let $patterns := ("a" || codepoints-to-string(38) || "b*", "a~b*", "a#b*", "a<b*", 'a"b*', "a*b1", "a?b*", "*", "a\*")
+    return
+        (every $pattern in $patterns satisfies deep-equal(
+            collection($pwt:COLLECTION)//k[ft:query(., <query><phrase><term>{$pattern}</term></phrase></query>)]/@id/string(),
+            collection($pwt:COLLECTION)//k[ft:query(., <query><wildcard>{$pattern}</wildcard></query>)]/@id/string()
+        ))
+        and deep-equal(
+            collection($pwt:COLLECTION)//title[ft:query(., <query><phrase><term>Ham*</term></phrase></query>)]/@id/string(),
+            collection($pwt:COLLECTION)//title[ft:query(., <query><wildcard>Ham*</wildcard></query>)]/@id/string()
+        )
+};

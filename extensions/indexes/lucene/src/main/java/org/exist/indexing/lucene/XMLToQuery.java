@@ -298,7 +298,7 @@ public class XMLToQuery {
 
     private void collectMatchingTermsForLeaf(
             String field, CompiledAutomaton automaton, Terms terms, List<Term> out) throws IOException {
-        final TermsEnum te = terms.intersect(automaton, null);
+        final TermsEnum te = automaton.getTermsEnum(terms);
         BytesRef term;
         while ((term = te.next()) != null) {
             out.add(new Term(field, term.utf8ToString()));
