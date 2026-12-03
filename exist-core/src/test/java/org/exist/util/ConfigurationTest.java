@@ -22,6 +22,7 @@
 package org.exist.util;
 
 import org.exist.indexing.IndexManager;
+import org.exist.security.ExternalAccess;
 import org.exist.source.UrlConnections;
 import org.exist.storage.NativeBroker;
 import org.exist.xquery.ModuleRegistration;
@@ -182,6 +183,34 @@ class ConfigurationTest {
 
         assertThat(configuration.getProperty(XQueryContext.PROPERTY_URL_CONNECT_TIMEOUT)).isEqualTo(UrlConnections.DEFAULT_CONNECT_TIMEOUT);
         assertThat(configuration.getProperty(XQueryContext.PROPERTY_URL_READ_TIMEOUT)).isEqualTo(2500);
+    }
+
+    private static Configuration withUrlAccess(final Path existHomeDir, final String urlAccess) throws Exception {
+        final String canonical;
+        try (InputStream in = ConfigurationTest.class.getResourceAsStream("/conf.xml")) {
+            canonical = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
+        final String withUrlAccess = canonical.replace("url-access=\"dba\"", urlAccess);
+        assertThat(withUrlAccess).isNotEqualTo(canonical);
+
+        final Path conf = existHomeDir.resolve("test-conf.xml");
+        Files.writeString(conf, withUrlAccess, StandardCharsets.UTF_8);
+        return new Configuration(conf.toString(), Optional.of(existHomeDir));
+    }
+
+    @Test
+    void urlAccessIsDbaOnlyByDefault(@TempDir final Path existHomeDir) throws Exception {
+        assertThat(ExternalAccess.UrlAccess.from(withUrlAccess(existHomeDir, ""))).isEqualTo(ExternalAccess.UrlAccess.DBA);
+    }
+
+    @Test
+    void urlAccessIsConfigurable(@TempDir final Path existHomeDir) throws Exception {
+        assertThat(ExternalAccess.UrlAccess.from(withUrlAccess(existHomeDir, "url-access=\"authenticated\""))).isEqualTo(ExternalAccess.UrlAccess.AUTHENTICATED);
+    }
+
+    @Test
+    void unknownUrlAccessUsesDefault(@TempDir final Path existHomeDir) throws Exception {
+        assertThat(ExternalAccess.UrlAccess.from(withUrlAccess(existHomeDir, "url-access=\"everyone\""))).isEqualTo(ExternalAccess.UrlAccess.DBA);
     }
 
     // #6563: enabled="no"-suppressed built-in modules/indexes are retained (not discarded) in a

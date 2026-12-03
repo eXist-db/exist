@@ -8,7 +8,7 @@
 
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
            xmlns:vc="http://www.w3.org/2007/XMLSchema-versioning" vc:minVersion="1.1"
-           version="2.13.0">
+           version="2.14.0">
 
     <xs:include schemaLocation="schema-version-type.xsd"/>
 
@@ -1433,6 +1433,26 @@
                                     on the whole transfer. 0 means no timeout.
                                 </xs:documentation>
                             </xs:annotation>
+                        </xs:attribute>
+                        <xs:attribute name="url-access" default="dba">
+                            <xs:annotation>
+                                <xs:documentation>
+                                    Who may let the server fetch a remote URL (e.g. http, https), for example
+                                    as a stylesheet, a document or a text.
+                                    "dba" — only members of the dba group.
+                                    "authenticated" — any user who is logged in, not guest.
+                                    "all" — everybody, including guest.
+                                    The file system of the server is for members of the dba group only,
+                                    whatever this is set to.
+                                </xs:documentation>
+                            </xs:annotation>
+                            <xs:simpleType>
+                                <xs:restriction base="xs:string">
+                                    <xs:enumeration value="dba"/>
+                                    <xs:enumeration value="authenticated"/>
+                                    <xs:enumeration value="all"/>
+                                </xs:restriction>
+                            </xs:simpleType>
                         </xs:attribute>
                     </xs:complexType>
                 </xs:element>
