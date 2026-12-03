@@ -1,0 +1,21 @@
+exist-core/src/main/java/org/exist/xquery/ValueComparison.java
+  s_451aad26aa0a37::t_6f98cccbac1d8c 28-30,40,84-139
+extensions/indexes/range/src/test/xquery/range/eq-cardinality.xqm
+  s_451aad26aa0a37::t_f9ba5b6ffc475a 1-152
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e31084e96c9fa753c9a52364729fbf87936d057e",
+  "prompts": {},
+  "sessions": {
+    "s_451aad26aa0a37": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8c7220da-83b5-4e5b-abbb-2a18d7e693d9",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
