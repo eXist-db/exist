@@ -1,0 +1,24 @@
+extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/XMLToQuery.java
+  s_545f96ebe4ea56::t_d3f0157142c656 269
+  s_545f96ebe4ea56::t_ffbf951c979e89 168,174-208
+extensions/indexes/lucene/src/test/xquery/lucene/xml-span-first.xqm
+  s_545f96ebe4ea56::t_7bf6cfd88fa6e9 1-75
+extensions/indexes/ngram/src/main/java/org/exist/xquery/modules/ngram/NGramSearch.java
+  s_545f96ebe4ea56::t_31a84daf706b0d 412-416
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c48cc80fec9a9951b12e6fafc8eaf3de5e42e8b0",
+  "prompts": {},
+  "sessions": {
+    "s_545f96ebe4ea56": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "61fdbb27-391e-401a-9dd6-2f0e8ba78e02",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
