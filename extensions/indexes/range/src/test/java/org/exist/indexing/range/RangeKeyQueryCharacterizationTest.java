@@ -21,6 +21,7 @@
  */
 package org.exist.indexing.range;
 
+import org.apache.lucene.search.Query;
 import org.exist.collections.Collection;
 import org.exist.dom.persistent.DefaultDocumentSet;
 import org.exist.dom.persistent.DocumentSet;
@@ -138,8 +139,8 @@ class RangeKeyQueryCharacterizationTest {
     }
 
     /**
-     * Pins the query for many keys ({@link RangeIndexWorker#keysQuery}): every key of a type at once, and its first key
-     * twice, with each operator.
+     * Pins the queries for many keys ({@link RangeIndexWorker#keysQueries}, parts joined by {@code ||}): every key of
+     * a type at once, and its first key twice, with each operator.
      */
     @Test
     void theQueryOfManyKeysOfEveryTypeAndOperatorIsUnchanged() throws Exception {
@@ -193,7 +194,11 @@ class RangeKeyQueryCharacterizationTest {
     private static String describeMany(final RangeIndexWorker worker, final String field, final QName qname,
             final List<AtomicValue> keys, final RangeIndex.Operator operator, final DocumentSet docs) {
         try {
-            return worker.keysQuery(field, qname, keys.toArray(new AtomicValue[0]), operator, docs, 0, false).toString().replace("\n", " ");
+            final List<String> parts = new ArrayList<>();
+            for (final Query part : worker.keysQueries(field, qname, keys.toArray(new AtomicValue[0]), operator, docs, 0, false)) {
+                parts.add(part.toString().replace("\n", " "));
+            }
+            return String.join(" || ", parts);
         } catch (final Exception e) {
             return "ERR " + e.getClass().getSimpleName();
         }
