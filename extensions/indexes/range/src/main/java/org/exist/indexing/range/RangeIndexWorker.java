@@ -139,27 +139,49 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
      */
     public Query toQuery(String field, QName qname, AtomicValue content, RangeIndex.Operator operator, DocumentSet docs, int matchFlags,
             boolean xpathSyntax) throws XPathException {
+        return indexedKey(field, qname, content, operator, docs, matchFlags, xpathSyntax).query(field, operator);
+    }
+
+    /**
+     * The query for the nodes that one of the keys matches with the operator, in a few clauses however many keys there
+     * are ({@link IndexedKey#anyOf}).
+     *
+     * @param xpathSyntax see {@link #toQuery(String, QName, AtomicValue, RangeIndex.Operator, DocumentSet, int, boolean)}
+     */
+    Query keysQuery(final String field, final QName qname, final AtomicValue[] keys, final RangeIndex.Operator operator,
+            final DocumentSet docs, final int matchFlags, final boolean xpathSyntax) throws XPathException {
+        final List<IndexedKey> indexedKeys = new ArrayList<>(keys.length);
+        for (final AtomicValue key : keys) {
+            indexedKeys.add(indexedKey(field, qname, key, operator, docs, matchFlags, xpathSyntax));
+        }
+        return IndexedKey.anyOf(field, indexedKeys, operator);
+    }
+
+    /**
+     * The key as the index holds it for the operator.
+     */
+    private IndexedKey indexedKey(String field, QName qname, AtomicValue content, RangeIndex.Operator operator, DocumentSet docs,
+            int matchFlags, boolean xpathSyntax) throws XPathException {
         // a converter defines what the index holds for a text, so the key goes through it as the stored text did;
         // a pattern is not text
         final TypeConverter converter = operator == RangeIndex.Operator.MATCH ? null : getTypeConverter(qname, field, docs);
         if (converter == null) {
-            return toQueryForKey(field, qname, content, operator, docs, matchFlags, xpathSyntax);
+            return keyOfContent(field, qname, content, operator, docs, matchFlags, xpathSyntax);
         }
         final Field converted = converter.toField(field, content.getStringValue());
         if (converted == null) {
-            // a text the converter does not index is equal to no indexed text: only != finds anything, every node of the field
-            return operator == RangeIndex.Operator.NE ? new FieldExistsQuery(field) : new MatchNoDocsQuery();
+            return new IndexedKey.Absent();
         }
         final NumericKey point = NumericKey.of(converted);
         if (point != null) {
-            return pointQuery(field, point, operator);
+            return new IndexedKey.Point(point);
         }
         final AtomicValue text = converted.stringValue() != null ? new StringValue(converted.stringValue()) : content;
-        return toQueryForKey(field, qname, text, operator, docs, matchFlags, xpathSyntax);
+        return keyOfContent(field, qname, text, operator, docs, matchFlags, xpathSyntax);
     }
 
-    private Query toQueryForKey(String field, QName qname, AtomicValue content, RangeIndex.Operator operator, DocumentSet docs, int matchFlags,
-            boolean xpathSyntax) throws XPathException {
+    private IndexedKey keyOfContent(String field, QName qname, AtomicValue content, RangeIndex.Operator operator, DocumentSet docs,
+            int matchFlags, boolean xpathSyntax) throws XPathException {
         BytesRef key = null;
         if (Type.subTypeOf(content.getType(), Type.STRING)) {
             if (operator != RangeIndex.Operator.MATCH) {
@@ -169,28 +191,27 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
                 LOG.debug("QUERY field={} qname={} input={} key={} operator={}",
                         field, qname, content.getStringValue(), safeBytesRefToDisplay(key), operator);
             }
-            final Query query = stringQuery(field, content, key, operator, matchFlags, xpathSyntax);
-            if (query != null) {
-                return query;
+            final IndexedKey stringKey = stringKey(field, content, key, operator, matchFlags, xpathSyntax);
+            if (stringKey != null) {
+                return stringKey;
             }
         }
-        return pointOrTermQuery(field, content, key, operator);
+        return pointOrTermKey(content, key, operator);
     }
 
     /**
-     * The query of a string key for the operators that ask for terms.
+     * The key of a string for the operators that ask for terms.
      *
-     * @return the query, or null for the comparisons of order, which a range of terms answers
+     * @return the key, or null for the comparisons of order, which a range of terms answers
      */
-    private static @Nullable Query stringQuery(final String field, final AtomicValue content, final BytesRef key,
+    private static @Nullable IndexedKey stringKey(final String field, final AtomicValue content, final BytesRef key,
             final RangeIndex.Operator operator, final int matchFlags, final boolean xpathSyntax) throws XPathException {
         return switch (operator) {
-            case EQ -> new TermQuery(new Term(field, key));
-            case NE -> not(anyTermOf(field), new TermQuery(new Term(field, key)));
-            case STARTS_WITH -> new PrefixQuery(new Term(field, key));
-            case ENDS_WITH -> wildcardAround(field, key, false);
-            case CONTAINS -> wildcardAround(field, key, true);
-            case MATCH -> matchQuery(field, content.getStringValue(), matchFlags, xpathSyntax);
+            case EQ, NE -> new IndexedKey.TermKey(key);
+            case STARTS_WITH -> new IndexedKey.Pattern(new PrefixQuery(new Term(field, key)));
+            case ENDS_WITH -> new IndexedKey.Pattern(wildcardAround(field, key, false));
+            case CONTAINS -> new IndexedKey.Pattern(wildcardAround(field, key, true));
+            case MATCH -> new IndexedKey.Pattern(matchQuery(field, content.getStringValue(), matchFlags, xpathSyntax));
             default -> null;
         };
     }
@@ -221,61 +242,21 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
     }
 
     /**
-     * The query of a key that is not a string, and of a comparison of order on a string.
+     * The key of a value that is not a string, and of a comparison of order on a string.
      *
      * @param key the analyzed key of a string, null for any other key
      */
-    private static Query pointOrTermQuery(final String field, final AtomicValue content, final BytesRef key,
-            final RangeIndex.Operator operator) throws XPathException {
+    private static IndexedKey pointOrTermKey(final AtomicValue content, final BytesRef key, final RangeIndex.Operator operator)
+            throws XPathException {
         // numbers, dates and times are Lucene points, asked for by NumericKey; everything else is a term
         final NumericKey numeric = NumericKey.of(content);
         if (numeric != null) {
-            return pointQuery(field, numeric, operator);
+            return new IndexedKey.Point(numeric);
         }
-        if (operator == RangeIndex.Operator.EQ) {
-            return new TermQuery(new Term(field, RangeIndexConfigElement.convertToBytes(content)));
+        if (operator == RangeIndex.Operator.EQ || operator == RangeIndex.Operator.NE) {
+            return new IndexedKey.TermKey(RangeIndexConfigElement.convertToBytes(content));
         }
-        if (operator == RangeIndex.Operator.NE) {
-            return not(anyTermOf(field), new TermQuery(new Term(field, RangeIndexConfigElement.convertToBytes(content))));
-        }
-        final boolean includeUpper = operator == RangeIndex.Operator.LE;
-        final boolean includeLower = operator == RangeIndex.Operator.GE;
-        final BytesRef bound = content.getType() == Type.DATE_TIME ? RangeIndexConfigElement.convertToBytes(content) : key;
-        if (operator == RangeIndex.Operator.LT || operator == RangeIndex.Operator.LE) {
-            return new TermRangeQuery(field, null, bound, includeLower, includeUpper);
-        } else {
-            return new TermRangeQuery(field, bound, null, includeLower, includeUpper);
-        }
-    }
-
-    private static Query pointQuery(final String field, final NumericKey point, final RangeIndex.Operator operator) {
-        if (operator == RangeIndex.Operator.EQ) {
-            return point.exact(field);
-        }
-        if (operator == RangeIndex.Operator.NE) {
-            return not(new FieldExistsQuery(field), point.exact(field));
-        }
-        return point.range(field, operator);
-    }
-
-    /**
-     * The nodes of one field that the query does not match. The nodes of the other indexed names are not among them:
-     * every indexed node is a Lucene document of its own, and a query over all documents would match them too.
-     *
-     * @param exists the nodes that have a value in the field
-     * @param query the nodes to leave out
-     * @return the query
-     */
-    private static Query not(final Query exists, final Query query) {
-        final BooleanQuery.Builder builder = new BooleanQuery.Builder();
-        builder.add(exists, BooleanClause.Occur.MUST);
-        builder.add(query, BooleanClause.Occur.MUST_NOT);
-        return builder.build();
-    }
-
-    /** The nodes that have a term in the field, for a field that is indexed as terms and may have no norms or doc values. */
-    private static Query anyTermOf(final String field) {
-        return new WildcardQuery(new Term(field, new BytesRef("*")));
+        return new IndexedKey.TermKey(content.getType() == Type.DATE_TIME ? RangeIndexConfigElement.convertToBytes(content) : key);
     }
 
     /**
@@ -612,11 +593,7 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
                 Query query;
                 String field = LuceneFieldNames.encodeQName(qname, index.getBrokerPool().getSymbols());
                 if (keys.length > 1) {
-                    BooleanQuery.Builder builder = new BooleanQuery.Builder();
-                    for (AtomicValue key : keys) {
-                        builder.add(toQuery(field, qname, key, operator, docs, matchFlags, xpathSyntax), BooleanClause.Occur.SHOULD);
-                    }
-                    query = builder.build();
+                    query = keysQuery(field, qname, keys, operator, docs, matchFlags, xpathSyntax);
                 } else {
                     query = toQuery(field, qname, keys[0], operator, docs, matchFlags, xpathSyntax);
                 }
@@ -629,6 +606,15 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
         });
     }
 
+    private static AtomicValue[] atomized(final Sequence keys) throws XPathException {
+        final AtomicValue[] values = new AtomicValue[keys.getItemCount()];
+        int i = 0;
+        for (final SequenceIterator ki = keys.iterate(); ki.hasNext(); i++) {
+            values[i] = ki.nextItem().atomize();
+        }
+        return values;
+    }
+
     public NodeSet queryField(int contextId, DocumentSet docs, NodeSet contextSet, Sequence fields, Sequence[] keys, RangeIndex.Operator[] operators, int axis) throws IOException, XPathException {
         return index.withSearcher(searcher -> {
             BooleanQuery.Builder queryBuilder = new BooleanQuery.Builder();
@@ -636,14 +622,7 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
             for (SequenceIterator i = fields.iterate(); i.hasNext(); j++) {
                 String field = i.nextItem().getStringValue();
                 if (keys[j].getItemCount() > 1) {
-                    BooleanQuery.Builder boolBuilder = new BooleanQuery.Builder();
-                    boolBuilder.setMinimumNumberShouldMatch(1);
-                    for (SequenceIterator ki = keys[j].iterate(); ki.hasNext(); ) {
-                        Item key = ki.nextItem();
-                        Query q = toQuery(field, null, key.atomize(), operators[j], docs);
-                        boolBuilder.add(q, BooleanClause.Occur.SHOULD);
-                    }
-                    queryBuilder.add(boolBuilder.build(), BooleanClause.Occur.MUST);
+                    queryBuilder.add(keysQuery(field, null, atomized(keys[j]), operators[j], docs, 0, false), BooleanClause.Occur.MUST);
                 } else {
                     Query q = toQuery(field, null, keys[j].itemAt(0).atomize(), operators[j], docs);
                     queryBuilder.add(q, BooleanClause.Occur.MUST);

@@ -36,6 +36,7 @@ import org.exist.xquery.value.TimeValue;
 import org.exist.xquery.value.Type;
 
 import javax.annotation.Nullable;
+import java.util.List;
 
 /**
  * A key as the range index holds a number, a date or a time: a Lucene point of one of four kinds, whatever the XQuery
@@ -44,7 +45,7 @@ import javax.annotation.Nullable;
  *
  * @param value the number as the point holds it: a Long, Integer, Double or Float
  */
-record NumericKey(Number value) {
+record NumericKey(Number value) implements Comparable<NumericKey> {
 
     /**
      * The point that the index holds for an XQuery value.
@@ -113,6 +114,87 @@ record NumericKey(Number value) {
             case final Double d -> DoubleField.newExactQuery(field, d);
             case final Float f -> FloatField.newExactQuery(field, f);
             default -> throw new IllegalStateException("not a point: " + value.getClass());
+        };
+    }
+
+    /**
+     * The query for the nodes that hold one of the values: one set query, however many there are.
+     *
+     * @param field the Lucene field
+     * @param keys the values, at least one, all of one kind ({@link #sameKind})
+     * @return the query
+     */
+    static Query exactAny(final String field, final List<NumericKey> keys) {
+        final NumericKey first = keys.getFirst();
+        if (keys.size() == 1) {
+            return first.exact(field);
+        }
+        return switch (first.value) {
+            case final Long ignored -> LongField.newSetQuery(field, keys.stream().mapToLong(k -> k.value.longValue()).toArray());
+            case final Integer ignored -> IntField.newSetQuery(field, keys.stream().mapToInt(k -> k.value.intValue()).toArray());
+            case final Double ignored -> DoubleField.newSetQuery(field, keys.stream().mapToDouble(k -> k.value.doubleValue()).toArray());
+            case final Float ignored -> FloatField.newSetQuery(field, floats(keys));
+            default -> throw new IllegalStateException("not a point: " + first.value.getClass());
+        };
+    }
+
+    private static float[] floats(final List<NumericKey> keys) {
+        final float[] values = new float[keys.size()];
+        for (int i = 0; i < values.length; i++) {
+            values[i] = keys.get(i).value.floatValue();
+        }
+        return values;
+    }
+
+    /**
+     * @param other another key
+     * @return whether both are points of one kind, which one query asks for
+     */
+    boolean sameKind(final NumericKey other) {
+        return value.getClass() == other.value.getClass();
+    }
+
+    /**
+     * Whether the index finds the same nodes for both keys: -0.0 and 0.0 are one value, and NaN equals no value, not
+     * even itself.
+     *
+     * @param other another key
+     * @return whether the two keys are one value of one kind
+     */
+    boolean sameValue(final NumericKey other) {
+        if (!sameKind(other)) {
+            return false;
+        }
+        return switch (value) {
+            case final Long l -> l == other.value.longValue();
+            case final Integer i -> i == other.value.intValue();
+            default -> value.doubleValue() == other.value.doubleValue();
+        };
+    }
+
+    /**
+     * @return whether the key is NaN, which no value is below or above
+     */
+    boolean isNaN() {
+        return value instanceof final Double d && d.isNaN() || value instanceof final Float f && f.isNaN();
+    }
+
+    /**
+     * Orders keys of one kind by value, as their equality tells them apart (-0.0 below 0.0, NaN last), and keys of
+     * different kinds by kind.
+     *
+     * @param other another key
+     * @return a negative number, zero or a positive number as this key is below, equal to or above the other
+     */
+    @Override
+    public int compareTo(final NumericKey other) {
+        if (!sameKind(other)) {
+            return value.getClass().getName().compareTo(other.value.getClass().getName());
+        }
+        return switch (value) {
+            case final Long l -> Long.compare(l, other.value.longValue());
+            case final Integer i -> Integer.compare(i, other.value.intValue());
+            default -> Double.compare(value.doubleValue(), other.value.doubleValue());
         };
     }
 

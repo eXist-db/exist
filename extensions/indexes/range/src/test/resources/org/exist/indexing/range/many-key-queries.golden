@@ -1,0 +1,300 @@
+kstring | [Foo, foo bar, , fo.*, a*b, a?b, a\b] | gt | kstring:{ TO *}
+kstring | [Foo, foo bar, , fo.*, a*b, a?b, a\b] | lt | kstring:{* TO foo bar}
+kstring | [Foo, foo bar, , fo.*, a*b, a?b, a\b] | eq | kstring:( Foo a*b a?b a\b fo.* foo bar)
+kstring | [Foo, foo bar, , fo.*, a*b, a?b, a\b] | ge | kstring:[ TO *}
+kstring | [Foo, foo bar, , fo.*, a*b, a?b, a\b] | le | kstring:{* TO foo bar]
+kstring | [Foo, foo bar, , fo.*, a*b, a?b, a\b] | ne | kstring:*
+kstring | [Foo, foo bar, , fo.*, a*b, a?b, a\b] | ends-with | kstring:*Foo kstring:*foo bar kstring:* kstring:*fo.\* kstring:*a\*b kstring:*a\?b kstring:*a\\b
+kstring | [Foo, foo bar, , fo.*, a*b, a?b, a\b] | starts-with | kstring:Foo* kstring:foo bar* kstring:* kstring:fo.** kstring:a*b* kstring:a?b* kstring:a\b*
+kstring | [Foo, foo bar, , fo.*, a*b, a?b, a\b] | contains | kstring:*Foo* kstring:*foo bar* kstring:** kstring:*fo.\** kstring:*a\*b* kstring:*a\?b* kstring:*a\\b*
+kstring | [Foo, foo bar, , fo.*, a*b, a?b, a\b] | matches | ERR XPathException
+kstring | [Foo, Foo] | gt | kstring:{Foo TO *}
+kstring | [Foo, Foo] | lt | kstring:{* TO Foo}
+kstring | [Foo, Foo] | eq | kstring:Foo
+kstring | [Foo, Foo] | ge | kstring:[Foo TO *}
+kstring | [Foo, Foo] | le | kstring:{* TO Foo]
+kstring | [Foo, Foo] | ne | +kstring:* -kstring:Foo
+kstring | [Foo, Foo] | ends-with | kstring:*Foo kstring:*Foo
+kstring | [Foo, Foo] | starts-with | kstring:Foo* kstring:Foo*
+kstring | [Foo, Foo] | contains | kstring:*Foo* kstring:*Foo*
+kstring | [Foo, Foo] | matches | kstring:/Foo/ kstring:/Foo/
+kcase | [Foo, FOO BAR] | gt | kcase:{foo TO *}
+kcase | [Foo, FOO BAR] | lt | kcase:{* TO foo bar}
+kcase | [Foo, FOO BAR] | eq | kcase:(foo foo bar)
+kcase | [Foo, FOO BAR] | ge | kcase:[foo TO *}
+kcase | [Foo, FOO BAR] | le | kcase:{* TO foo bar]
+kcase | [Foo, FOO BAR] | ne | kcase:*
+kcase | [Foo, FOO BAR] | ends-with | kcase:*foo kcase:*foo bar
+kcase | [Foo, FOO BAR] | starts-with | kcase:foo* kcase:foo bar*
+kcase | [Foo, FOO BAR] | contains | kcase:*foo* kcase:*foo bar*
+kcase | [Foo, FOO BAR] | matches | kcase:/Foo/ kcase:/FOO BAR/
+kcase | [Foo, Foo] | gt | kcase:{foo TO *}
+kcase | [Foo, Foo] | lt | kcase:{* TO foo}
+kcase | [Foo, Foo] | eq | kcase:foo
+kcase | [Foo, Foo] | ge | kcase:[foo TO *}
+kcase | [Foo, Foo] | le | kcase:{* TO foo]
+kcase | [Foo, Foo] | ne | +kcase:* -kcase:foo
+kcase | [Foo, Foo] | ends-with | kcase:*foo kcase:*foo
+kcase | [Foo, Foo] | starts-with | kcase:foo* kcase:foo*
+kcase | [Foo, Foo] | contains | kcase:*foo* kcase:*foo*
+kcase | [Foo, Foo] | matches | kcase:/Foo/ kcase:/Foo/
+kinteger | [5, -3] | gt | kinteger:[-2 TO 9223372036854775807]
+kinteger | [5, -3] | lt | kinteger:[-9223372036854775808 TO 4]
+kinteger | [5, -3] | eq | IndexOrDocValuesQuery(indexQuery=kinteger:{-3 5}, dvQuery=kinteger: [5, -3])
+kinteger | [5, -3] | ge | kinteger:[-3 TO 9223372036854775807]
+kinteger | [5, -3] | le | kinteger:[-9223372036854775808 TO 5]
+kinteger | [5, -3] | ne | FieldExistsQuery [field=kinteger]
+kinteger | [5, -3] | ends-with | kinteger:[5 TO 9223372036854775807] kinteger:[-3 TO 9223372036854775807]
+kinteger | [5, -3] | starts-with | kinteger:[5 TO 9223372036854775807] kinteger:[-3 TO 9223372036854775807]
+kinteger | [5, -3] | contains | kinteger:[5 TO 9223372036854775807] kinteger:[-3 TO 9223372036854775807]
+kinteger | [5, -3] | matches | kinteger:[5 TO 9223372036854775807] kinteger:[-3 TO 9223372036854775807]
+kinteger | [5, 5] | gt | kinteger:[6 TO 9223372036854775807]
+kinteger | [5, 5] | lt | kinteger:[-9223372036854775808 TO 4]
+kinteger | [5, 5] | eq | IndexOrDocValuesQuery(indexQuery=kinteger:{5}, dvQuery=kinteger: [5])
+kinteger | [5, 5] | ge | kinteger:[5 TO 9223372036854775807]
+kinteger | [5, 5] | le | kinteger:[-9223372036854775808 TO 5]
+kinteger | [5, 5] | ne | +FieldExistsQuery [field=kinteger] -kinteger:[5 TO 5]
+kinteger | [5, 5] | ends-with | kinteger:[5 TO 9223372036854775807] kinteger:[5 TO 9223372036854775807]
+kinteger | [5, 5] | starts-with | kinteger:[5 TO 9223372036854775807] kinteger:[5 TO 9223372036854775807]
+kinteger | [5, 5] | contains | kinteger:[5 TO 9223372036854775807] kinteger:[5 TO 9223372036854775807]
+kinteger | [5, 5] | matches | kinteger:[5 TO 9223372036854775807] kinteger:[5 TO 9223372036854775807]
+klong | [5, -3] | gt | klong:[-2 TO 9223372036854775807]
+klong | [5, -3] | lt | klong:[-9223372036854775808 TO 4]
+klong | [5, -3] | eq | IndexOrDocValuesQuery(indexQuery=klong:{-3 5}, dvQuery=klong: [5, -3])
+klong | [5, -3] | ge | klong:[-3 TO 9223372036854775807]
+klong | [5, -3] | le | klong:[-9223372036854775808 TO 5]
+klong | [5, -3] | ne | FieldExistsQuery [field=klong]
+klong | [5, -3] | ends-with | klong:[5 TO 9223372036854775807] klong:[-3 TO 9223372036854775807]
+klong | [5, -3] | starts-with | klong:[5 TO 9223372036854775807] klong:[-3 TO 9223372036854775807]
+klong | [5, -3] | contains | klong:[5 TO 9223372036854775807] klong:[-3 TO 9223372036854775807]
+klong | [5, -3] | matches | klong:[5 TO 9223372036854775807] klong:[-3 TO 9223372036854775807]
+klong | [5, 5] | gt | klong:[6 TO 9223372036854775807]
+klong | [5, 5] | lt | klong:[-9223372036854775808 TO 4]
+klong | [5, 5] | eq | IndexOrDocValuesQuery(indexQuery=klong:{5}, dvQuery=klong: [5])
+klong | [5, 5] | ge | klong:[5 TO 9223372036854775807]
+klong | [5, 5] | le | klong:[-9223372036854775808 TO 5]
+klong | [5, 5] | ne | +FieldExistsQuery [field=klong] -klong:[5 TO 5]
+klong | [5, 5] | ends-with | klong:[5 TO 9223372036854775807] klong:[5 TO 9223372036854775807]
+klong | [5, 5] | starts-with | klong:[5 TO 9223372036854775807] klong:[5 TO 9223372036854775807]
+klong | [5, 5] | contains | klong:[5 TO 9223372036854775807] klong:[5 TO 9223372036854775807]
+klong | [5, 5] | matches | klong:[5 TO 9223372036854775807] klong:[5 TO 9223372036854775807]
+kint | [5, -3] | gt | kint:[-2 TO 2147483647]
+kint | [5, -3] | lt | kint:[-2147483648 TO 4]
+kint | [5, -3] | eq | IndexOrDocValuesQuery(indexQuery=kint:{-3 5}, dvQuery=kint: [5, -3])
+kint | [5, -3] | ge | kint:[-3 TO 2147483647]
+kint | [5, -3] | le | kint:[-2147483648 TO 5]
+kint | [5, -3] | ne | FieldExistsQuery [field=kint]
+kint | [5, -3] | ends-with | kint:[5 TO 2147483647] kint:[-3 TO 2147483647]
+kint | [5, -3] | starts-with | kint:[5 TO 2147483647] kint:[-3 TO 2147483647]
+kint | [5, -3] | contains | kint:[5 TO 2147483647] kint:[-3 TO 2147483647]
+kint | [5, -3] | matches | kint:[5 TO 2147483647] kint:[-3 TO 2147483647]
+kint | [5, 5] | gt | kint:[6 TO 2147483647]
+kint | [5, 5] | lt | kint:[-2147483648 TO 4]
+kint | [5, 5] | eq | IndexOrDocValuesQuery(indexQuery=kint:{5}, dvQuery=kint: [5])
+kint | [5, 5] | ge | kint:[5 TO 2147483647]
+kint | [5, 5] | le | kint:[-2147483648 TO 5]
+kint | [5, 5] | ne | +FieldExistsQuery [field=kint] -kint:[5 TO 5]
+kint | [5, 5] | ends-with | kint:[5 TO 2147483647] kint:[5 TO 2147483647]
+kint | [5, 5] | starts-with | kint:[5 TO 2147483647] kint:[5 TO 2147483647]
+kint | [5, 5] | contains | kint:[5 TO 2147483647] kint:[5 TO 2147483647]
+kint | [5, 5] | matches | kint:[5 TO 2147483647] kint:[5 TO 2147483647]
+kshort | [5] | gt | kshort:[6 TO 2147483647]
+kshort | [5] | lt | kshort:[-2147483648 TO 4]
+kshort | [5] | eq | kshort:[5 TO 5]
+kshort | [5] | ge | kshort:[5 TO 2147483647]
+kshort | [5] | le | kshort:[-2147483648 TO 5]
+kshort | [5] | ne | +FieldExistsQuery [field=kshort] -kshort:[5 TO 5]
+kshort | [5] | ends-with | kshort:[5 TO 2147483647]
+kshort | [5] | starts-with | kshort:[5 TO 2147483647]
+kshort | [5] | contains | kshort:[5 TO 2147483647]
+kshort | [5] | matches | kshort:[5 TO 2147483647]
+kshort | [5, 5] | gt | kshort:[6 TO 2147483647]
+kshort | [5, 5] | lt | kshort:[-2147483648 TO 4]
+kshort | [5, 5] | eq | IndexOrDocValuesQuery(indexQuery=kshort:{5}, dvQuery=kshort: [5])
+kshort | [5, 5] | ge | kshort:[5 TO 2147483647]
+kshort | [5, 5] | le | kshort:[-2147483648 TO 5]
+kshort | [5, 5] | ne | +FieldExistsQuery [field=kshort] -kshort:[5 TO 5]
+kshort | [5, 5] | ends-with | kshort:[5 TO 2147483647] kshort:[5 TO 2147483647]
+kshort | [5, 5] | starts-with | kshort:[5 TO 2147483647] kshort:[5 TO 2147483647]
+kshort | [5, 5] | contains | kshort:[5 TO 2147483647] kshort:[5 TO 2147483647]
+kshort | [5, 5] | matches | kshort:[5 TO 2147483647] kshort:[5 TO 2147483647]
+kdecimal | [2.5, -0.25] | gt | IndexOrDocValuesQuery(indexQuery=kdecimal:[-0.24999999999999997 TO Infinity], dvQuery=kdecimal:[-4598175219545276416 TO 9218868437227405312])
+kdecimal | [2.5, -0.25] | lt | IndexOrDocValuesQuery(indexQuery=kdecimal:[-Infinity TO 2.4999999999999996], dvQuery=kdecimal:[-9218868437227405313 TO 4612811918334230527])
+kdecimal | [2.5, -0.25] | eq | IndexOrDocValuesQuery(indexQuery=kdecimal:{-0.25 2.5}, dvQuery=kdecimal: [-4598175219545276417, 4612811918334230528])
+kdecimal | [2.5, -0.25] | ge | IndexOrDocValuesQuery(indexQuery=kdecimal:[-0.25 TO Infinity], dvQuery=kdecimal:[-4598175219545276417 TO 9218868437227405312])
+kdecimal | [2.5, -0.25] | le | IndexOrDocValuesQuery(indexQuery=kdecimal:[-Infinity TO 2.5], dvQuery=kdecimal:[-9218868437227405313 TO 4612811918334230528])
+kdecimal | [2.5, -0.25] | ne | FieldExistsQuery [field=kdecimal]
+kdecimal | [2.5, -0.25] | ends-with | IndexOrDocValuesQuery(indexQuery=kdecimal:[2.5 TO Infinity], dvQuery=kdecimal:[4612811918334230528 TO 9218868437227405312]) IndexOrDocValuesQuery(indexQuery=kdecimal:[-0.25 TO Infinity], dvQuery=kdecimal:[-4598175219545276417 TO 9218868437227405312])
+kdecimal | [2.5, -0.25] | starts-with | IndexOrDocValuesQuery(indexQuery=kdecimal:[2.5 TO Infinity], dvQuery=kdecimal:[4612811918334230528 TO 9218868437227405312]) IndexOrDocValuesQuery(indexQuery=kdecimal:[-0.25 TO Infinity], dvQuery=kdecimal:[-4598175219545276417 TO 9218868437227405312])
+kdecimal | [2.5, -0.25] | contains | IndexOrDocValuesQuery(indexQuery=kdecimal:[2.5 TO Infinity], dvQuery=kdecimal:[4612811918334230528 TO 9218868437227405312]) IndexOrDocValuesQuery(indexQuery=kdecimal:[-0.25 TO Infinity], dvQuery=kdecimal:[-4598175219545276417 TO 9218868437227405312])
+kdecimal | [2.5, -0.25] | matches | IndexOrDocValuesQuery(indexQuery=kdecimal:[2.5 TO Infinity], dvQuery=kdecimal:[4612811918334230528 TO 9218868437227405312]) IndexOrDocValuesQuery(indexQuery=kdecimal:[-0.25 TO Infinity], dvQuery=kdecimal:[-4598175219545276417 TO 9218868437227405312])
+kdecimal | [2.5, 2.5] | gt | IndexOrDocValuesQuery(indexQuery=kdecimal:[2.5000000000000004 TO Infinity], dvQuery=kdecimal:[4612811918334230529 TO 9218868437227405312])
+kdecimal | [2.5, 2.5] | lt | IndexOrDocValuesQuery(indexQuery=kdecimal:[-Infinity TO 2.4999999999999996], dvQuery=kdecimal:[-9218868437227405313 TO 4612811918334230527])
+kdecimal | [2.5, 2.5] | eq | IndexOrDocValuesQuery(indexQuery=kdecimal:{2.5}, dvQuery=kdecimal: [4612811918334230528])
+kdecimal | [2.5, 2.5] | ge | IndexOrDocValuesQuery(indexQuery=kdecimal:[2.5 TO Infinity], dvQuery=kdecimal:[4612811918334230528 TO 9218868437227405312])
+kdecimal | [2.5, 2.5] | le | IndexOrDocValuesQuery(indexQuery=kdecimal:[-Infinity TO 2.5], dvQuery=kdecimal:[-9218868437227405313 TO 4612811918334230528])
+kdecimal | [2.5, 2.5] | ne | +FieldExistsQuery [field=kdecimal] -IndexOrDocValuesQuery(indexQuery=kdecimal:[2.5 TO 2.5], dvQuery=kdecimal:[4612811918334230528 TO 4612811918334230528])
+kdecimal | [2.5, 2.5] | ends-with | IndexOrDocValuesQuery(indexQuery=kdecimal:[2.5 TO Infinity], dvQuery=kdecimal:[4612811918334230528 TO 9218868437227405312]) IndexOrDocValuesQuery(indexQuery=kdecimal:[2.5 TO Infinity], dvQuery=kdecimal:[4612811918334230528 TO 9218868437227405312])
+kdecimal | [2.5, 2.5] | starts-with | IndexOrDocValuesQuery(indexQuery=kdecimal:[2.5 TO Infinity], dvQuery=kdecimal:[4612811918334230528 TO 9218868437227405312]) IndexOrDocValuesQuery(indexQuery=kdecimal:[2.5 TO Infinity], dvQuery=kdecimal:[4612811918334230528 TO 9218868437227405312])
+kdecimal | [2.5, 2.5] | contains | IndexOrDocValuesQuery(indexQuery=kdecimal:[2.5 TO Infinity], dvQuery=kdecimal:[4612811918334230528 TO 9218868437227405312]) IndexOrDocValuesQuery(indexQuery=kdecimal:[2.5 TO Infinity], dvQuery=kdecimal:[4612811918334230528 TO 9218868437227405312])
+kdecimal | [2.5, 2.5] | matches | IndexOrDocValuesQuery(indexQuery=kdecimal:[2.5 TO Infinity], dvQuery=kdecimal:[4612811918334230528 TO 9218868437227405312]) IndexOrDocValuesQuery(indexQuery=kdecimal:[2.5 TO Infinity], dvQuery=kdecimal:[4612811918334230528 TO 9218868437227405312])
+kdouble | [2.5, -0.25] | gt | IndexOrDocValuesQuery(indexQuery=kdouble:[-0.24999999999999997 TO Infinity], dvQuery=kdouble:[-4598175219545276416 TO 9218868437227405312])
+kdouble | [2.5, -0.25] | lt | IndexOrDocValuesQuery(indexQuery=kdouble:[-Infinity TO 2.4999999999999996], dvQuery=kdouble:[-9218868437227405313 TO 4612811918334230527])
+kdouble | [2.5, -0.25] | eq | IndexOrDocValuesQuery(indexQuery=kdouble:{-0.25 2.5}, dvQuery=kdouble: [-4598175219545276417, 4612811918334230528])
+kdouble | [2.5, -0.25] | ge | IndexOrDocValuesQuery(indexQuery=kdouble:[-0.25 TO Infinity], dvQuery=kdouble:[-4598175219545276417 TO 9218868437227405312])
+kdouble | [2.5, -0.25] | le | IndexOrDocValuesQuery(indexQuery=kdouble:[-Infinity TO 2.5], dvQuery=kdouble:[-9218868437227405313 TO 4612811918334230528])
+kdouble | [2.5, -0.25] | ne | FieldExistsQuery [field=kdouble]
+kdouble | [2.5, -0.25] | ends-with | IndexOrDocValuesQuery(indexQuery=kdouble:[2.5 TO Infinity], dvQuery=kdouble:[4612811918334230528 TO 9218868437227405312]) IndexOrDocValuesQuery(indexQuery=kdouble:[-0.25 TO Infinity], dvQuery=kdouble:[-4598175219545276417 TO 9218868437227405312])
+kdouble | [2.5, -0.25] | starts-with | IndexOrDocValuesQuery(indexQuery=kdouble:[2.5 TO Infinity], dvQuery=kdouble:[4612811918334230528 TO 9218868437227405312]) IndexOrDocValuesQuery(indexQuery=kdouble:[-0.25 TO Infinity], dvQuery=kdouble:[-4598175219545276417 TO 9218868437227405312])
+kdouble | [2.5, -0.25] | contains | IndexOrDocValuesQuery(indexQuery=kdouble:[2.5 TO Infinity], dvQuery=kdouble:[4612811918334230528 TO 9218868437227405312]) IndexOrDocValuesQuery(indexQuery=kdouble:[-0.25 TO Infinity], dvQuery=kdouble:[-4598175219545276417 TO 9218868437227405312])
+kdouble | [2.5, -0.25] | matches | IndexOrDocValuesQuery(indexQuery=kdouble:[2.5 TO Infinity], dvQuery=kdouble:[4612811918334230528 TO 9218868437227405312]) IndexOrDocValuesQuery(indexQuery=kdouble:[-0.25 TO Infinity], dvQuery=kdouble:[-4598175219545276417 TO 9218868437227405312])
+kdouble | [2.5, 2.5] | gt | IndexOrDocValuesQuery(indexQuery=kdouble:[2.5000000000000004 TO Infinity], dvQuery=kdouble:[4612811918334230529 TO 9218868437227405312])
+kdouble | [2.5, 2.5] | lt | IndexOrDocValuesQuery(indexQuery=kdouble:[-Infinity TO 2.4999999999999996], dvQuery=kdouble:[-9218868437227405313 TO 4612811918334230527])
+kdouble | [2.5, 2.5] | eq | IndexOrDocValuesQuery(indexQuery=kdouble:{2.5}, dvQuery=kdouble: [4612811918334230528])
+kdouble | [2.5, 2.5] | ge | IndexOrDocValuesQuery(indexQuery=kdouble:[2.5 TO Infinity], dvQuery=kdouble:[4612811918334230528 TO 9218868437227405312])
+kdouble | [2.5, 2.5] | le | IndexOrDocValuesQuery(indexQuery=kdouble:[-Infinity TO 2.5], dvQuery=kdouble:[-9218868437227405313 TO 4612811918334230528])
+kdouble | [2.5, 2.5] | ne | +FieldExistsQuery [field=kdouble] -IndexOrDocValuesQuery(indexQuery=kdouble:[2.5 TO 2.5], dvQuery=kdouble:[4612811918334230528 TO 4612811918334230528])
+kdouble | [2.5, 2.5] | ends-with | IndexOrDocValuesQuery(indexQuery=kdouble:[2.5 TO Infinity], dvQuery=kdouble:[4612811918334230528 TO 9218868437227405312]) IndexOrDocValuesQuery(indexQuery=kdouble:[2.5 TO Infinity], dvQuery=kdouble:[4612811918334230528 TO 9218868437227405312])
+kdouble | [2.5, 2.5] | starts-with | IndexOrDocValuesQuery(indexQuery=kdouble:[2.5 TO Infinity], dvQuery=kdouble:[4612811918334230528 TO 9218868437227405312]) IndexOrDocValuesQuery(indexQuery=kdouble:[2.5 TO Infinity], dvQuery=kdouble:[4612811918334230528 TO 9218868437227405312])
+kdouble | [2.5, 2.5] | contains | IndexOrDocValuesQuery(indexQuery=kdouble:[2.5 TO Infinity], dvQuery=kdouble:[4612811918334230528 TO 9218868437227405312]) IndexOrDocValuesQuery(indexQuery=kdouble:[2.5 TO Infinity], dvQuery=kdouble:[4612811918334230528 TO 9218868437227405312])
+kdouble | [2.5, 2.5] | matches | IndexOrDocValuesQuery(indexQuery=kdouble:[2.5 TO Infinity], dvQuery=kdouble:[4612811918334230528 TO 9218868437227405312]) IndexOrDocValuesQuery(indexQuery=kdouble:[2.5 TO Infinity], dvQuery=kdouble:[4612811918334230528 TO 9218868437227405312])
+kfloat | [2.5] | gt | IndexOrDocValuesQuery(indexQuery=kfloat:[2.5000002 TO Infinity], dvQuery=kfloat:[1075838977 TO 2139095040])
+kfloat | [2.5] | lt | IndexOrDocValuesQuery(indexQuery=kfloat:[-Infinity TO 2.4999998], dvQuery=kfloat:[-2139095041 TO 1075838975])
+kfloat | [2.5] | eq | IndexOrDocValuesQuery(indexQuery=kfloat:[2.5 TO 2.5], dvQuery=kfloat:[1075838976 TO 1075838976])
+kfloat | [2.5] | ge | IndexOrDocValuesQuery(indexQuery=kfloat:[2.5 TO Infinity], dvQuery=kfloat:[1075838976 TO 2139095040])
+kfloat | [2.5] | le | IndexOrDocValuesQuery(indexQuery=kfloat:[-Infinity TO 2.5], dvQuery=kfloat:[-2139095041 TO 1075838976])
+kfloat | [2.5] | ne | +FieldExistsQuery [field=kfloat] -IndexOrDocValuesQuery(indexQuery=kfloat:[2.5 TO 2.5], dvQuery=kfloat:[1075838976 TO 1075838976])
+kfloat | [2.5] | ends-with | IndexOrDocValuesQuery(indexQuery=kfloat:[2.5 TO Infinity], dvQuery=kfloat:[1075838976 TO 2139095040])
+kfloat | [2.5] | starts-with | IndexOrDocValuesQuery(indexQuery=kfloat:[2.5 TO Infinity], dvQuery=kfloat:[1075838976 TO 2139095040])
+kfloat | [2.5] | contains | IndexOrDocValuesQuery(indexQuery=kfloat:[2.5 TO Infinity], dvQuery=kfloat:[1075838976 TO 2139095040])
+kfloat | [2.5] | matches | IndexOrDocValuesQuery(indexQuery=kfloat:[2.5 TO Infinity], dvQuery=kfloat:[1075838976 TO 2139095040])
+kfloat | [2.5, 2.5] | gt | IndexOrDocValuesQuery(indexQuery=kfloat:[2.5000002 TO Infinity], dvQuery=kfloat:[1075838977 TO 2139095040])
+kfloat | [2.5, 2.5] | lt | IndexOrDocValuesQuery(indexQuery=kfloat:[-Infinity TO 2.4999998], dvQuery=kfloat:[-2139095041 TO 1075838975])
+kfloat | [2.5, 2.5] | eq | IndexOrDocValuesQuery(indexQuery=kfloat:{2.5}, dvQuery=kfloat: [1075838976])
+kfloat | [2.5, 2.5] | ge | IndexOrDocValuesQuery(indexQuery=kfloat:[2.5 TO Infinity], dvQuery=kfloat:[1075838976 TO 2139095040])
+kfloat | [2.5, 2.5] | le | IndexOrDocValuesQuery(indexQuery=kfloat:[-Infinity TO 2.5], dvQuery=kfloat:[-2139095041 TO 1075838976])
+kfloat | [2.5, 2.5] | ne | +FieldExistsQuery [field=kfloat] -IndexOrDocValuesQuery(indexQuery=kfloat:[2.5 TO 2.5], dvQuery=kfloat:[1075838976 TO 1075838976])
+kfloat | [2.5, 2.5] | ends-with | IndexOrDocValuesQuery(indexQuery=kfloat:[2.5 TO Infinity], dvQuery=kfloat:[1075838976 TO 2139095040]) IndexOrDocValuesQuery(indexQuery=kfloat:[2.5 TO Infinity], dvQuery=kfloat:[1075838976 TO 2139095040])
+kfloat | [2.5, 2.5] | starts-with | IndexOrDocValuesQuery(indexQuery=kfloat:[2.5 TO Infinity], dvQuery=kfloat:[1075838976 TO 2139095040]) IndexOrDocValuesQuery(indexQuery=kfloat:[2.5 TO Infinity], dvQuery=kfloat:[1075838976 TO 2139095040])
+kfloat | [2.5, 2.5] | contains | IndexOrDocValuesQuery(indexQuery=kfloat:[2.5 TO Infinity], dvQuery=kfloat:[1075838976 TO 2139095040]) IndexOrDocValuesQuery(indexQuery=kfloat:[2.5 TO Infinity], dvQuery=kfloat:[1075838976 TO 2139095040])
+kfloat | [2.5, 2.5] | matches | IndexOrDocValuesQuery(indexQuery=kfloat:[2.5 TO Infinity], dvQuery=kfloat:[1075838976 TO 2139095040]) IndexOrDocValuesQuery(indexQuery=kfloat:[2.5 TO Infinity], dvQuery=kfloat:[1075838976 TO 2139095040])
+kdate | [2012-01-20, -0800-02-11] | gt | kdate:[-52428276 TO 9223372036854775807]
+kdate | [2012-01-20, -0800-02-11] | lt | kdate:[-9223372036854775808 TO 131858707]
+kdate | [2012-01-20, -0800-02-11] | eq | IndexOrDocValuesQuery(indexQuery=kdate:{-52428277 131858708}, dvQuery=kdate: [-52428277, 131858708])
+kdate | [2012-01-20, -0800-02-11] | ge | kdate:[-52428277 TO 9223372036854775807]
+kdate | [2012-01-20, -0800-02-11] | le | kdate:[-9223372036854775808 TO 131858708]
+kdate | [2012-01-20, -0800-02-11] | ne | FieldExistsQuery [field=kdate]
+kdate | [2012-01-20, -0800-02-11] | ends-with | kdate:[131858708 TO 9223372036854775807] kdate:[-52428277 TO 9223372036854775807]
+kdate | [2012-01-20, -0800-02-11] | starts-with | kdate:[131858708 TO 9223372036854775807] kdate:[-52428277 TO 9223372036854775807]
+kdate | [2012-01-20, -0800-02-11] | contains | kdate:[131858708 TO 9223372036854775807] kdate:[-52428277 TO 9223372036854775807]
+kdate | [2012-01-20, -0800-02-11] | matches | kdate:[131858708 TO 9223372036854775807] kdate:[-52428277 TO 9223372036854775807]
+kdate | [2012-01-20, 2012-01-20] | gt | kdate:[131858709 TO 9223372036854775807]
+kdate | [2012-01-20, 2012-01-20] | lt | kdate:[-9223372036854775808 TO 131858707]
+kdate | [2012-01-20, 2012-01-20] | eq | IndexOrDocValuesQuery(indexQuery=kdate:{131858708}, dvQuery=kdate: [131858708])
+kdate | [2012-01-20, 2012-01-20] | ge | kdate:[131858708 TO 9223372036854775807]
+kdate | [2012-01-20, 2012-01-20] | le | kdate:[-9223372036854775808 TO 131858708]
+kdate | [2012-01-20, 2012-01-20] | ne | +FieldExistsQuery [field=kdate] -kdate:[131858708 TO 131858708]
+kdate | [2012-01-20, 2012-01-20] | ends-with | kdate:[131858708 TO 9223372036854775807] kdate:[131858708 TO 9223372036854775807]
+kdate | [2012-01-20, 2012-01-20] | starts-with | kdate:[131858708 TO 9223372036854775807] kdate:[131858708 TO 9223372036854775807]
+kdate | [2012-01-20, 2012-01-20] | contains | kdate:[131858708 TO 9223372036854775807] kdate:[131858708 TO 9223372036854775807]
+kdate | [2012-01-20, 2012-01-20] | matches | kdate:[131858708 TO 9223372036854775807] kdate:[131858708 TO 9223372036854775807]
+ktime | [10:00:00, 23:59:59+01:00] | gt | ktime:[94640400001 TO 9223372036854775807]
+ktime | [10:00:00, 23:59:59+01:00] | lt | ktime:[-9223372036854775808 TO 94690798999]
+ktime | [10:00:00, 23:59:59+01:00] | eq | IndexOrDocValuesQuery(indexQuery=ktime:{94640400000 94690799000}, dvQuery=ktime: [94640400000, 94690799000])
+ktime | [10:00:00, 23:59:59+01:00] | ge | ktime:[94640400000 TO 9223372036854775807]
+ktime | [10:00:00, 23:59:59+01:00] | le | ktime:[-9223372036854775808 TO 94690799000]
+ktime | [10:00:00, 23:59:59+01:00] | ne | FieldExistsQuery [field=ktime]
+ktime | [10:00:00, 23:59:59+01:00] | ends-with | ktime:[94640400000 TO 9223372036854775807] ktime:[94690799000 TO 9223372036854775807]
+ktime | [10:00:00, 23:59:59+01:00] | starts-with | ktime:[94640400000 TO 9223372036854775807] ktime:[94690799000 TO 9223372036854775807]
+ktime | [10:00:00, 23:59:59+01:00] | contains | ktime:[94640400000 TO 9223372036854775807] ktime:[94690799000 TO 9223372036854775807]
+ktime | [10:00:00, 23:59:59+01:00] | matches | ktime:[94640400000 TO 9223372036854775807] ktime:[94690799000 TO 9223372036854775807]
+ktime | [10:00:00, 10:00:00] | gt | ktime:[94640400001 TO 9223372036854775807]
+ktime | [10:00:00, 10:00:00] | lt | ktime:[-9223372036854775808 TO 94640399999]
+ktime | [10:00:00, 10:00:00] | eq | IndexOrDocValuesQuery(indexQuery=ktime:{94640400000}, dvQuery=ktime: [94640400000])
+ktime | [10:00:00, 10:00:00] | ge | ktime:[94640400000 TO 9223372036854775807]
+ktime | [10:00:00, 10:00:00] | le | ktime:[-9223372036854775808 TO 94640400000]
+ktime | [10:00:00, 10:00:00] | ne | +FieldExistsQuery [field=ktime] -ktime:[94640400000 TO 94640400000]
+ktime | [10:00:00, 10:00:00] | ends-with | ktime:[94640400000 TO 9223372036854775807] ktime:[94640400000 TO 9223372036854775807]
+ktime | [10:00:00, 10:00:00] | starts-with | ktime:[94640400000 TO 9223372036854775807] ktime:[94640400000 TO 9223372036854775807]
+ktime | [10:00:00, 10:00:00] | contains | ktime:[94640400000 TO 9223372036854775807] ktime:[94640400000 TO 9223372036854775807]
+ktime | [10:00:00, 10:00:00] | matches | ktime:[94640400000 TO 9223372036854775807] ktime:[94640400000 TO 9223372036854775807]
+kconvstring | [Foo,  FOO , ] | gt | kconvstring:{ TO *}
+kconvstring | [Foo,  FOO , ] | lt | kconvstring:{* TO foo}
+kconvstring | [Foo,  FOO , ] | eq | kconvstring:( foo)
+kconvstring | [Foo,  FOO , ] | ge | kconvstring:[ TO *}
+kconvstring | [Foo,  FOO , ] | le | kconvstring:{* TO foo]
+kconvstring | [Foo,  FOO , ] | ne | kconvstring:*
+kconvstring | [Foo,  FOO , ] | ends-with | kconvstring:*foo kconvstring:*foo kconvstring:*
+kconvstring | [Foo,  FOO , ] | starts-with | kconvstring:foo* kconvstring:foo* kconvstring:*
+kconvstring | [Foo,  FOO , ] | contains | kconvstring:*foo* kconvstring:*foo* kconvstring:**
+kconvstring | [Foo,  FOO , ] | matches | kconvstring:/Foo/ kconvstring:/ FOO / kconvstring://
+kconvstring | [Foo, Foo] | gt | kconvstring:{foo TO *}
+kconvstring | [Foo, Foo] | lt | kconvstring:{* TO foo}
+kconvstring | [Foo, Foo] | eq | kconvstring:foo
+kconvstring | [Foo, Foo] | ge | kconvstring:[foo TO *}
+kconvstring | [Foo, Foo] | le | kconvstring:{* TO foo]
+kconvstring | [Foo, Foo] | ne | +kconvstring:* -kconvstring:foo
+kconvstring | [Foo, Foo] | ends-with | kconvstring:*foo kconvstring:*foo
+kconvstring | [Foo, Foo] | starts-with | kconvstring:foo* kconvstring:foo*
+kconvstring | [Foo, Foo] | contains | kconvstring:*foo* kconvstring:*foo*
+kconvstring | [Foo, Foo] | matches | kconvstring:/Foo/ kconvstring:/Foo/
+knullconv | [ , foo] | gt | knullconv:{foo TO *}
+knullconv | [ , foo] | lt | knullconv:{* TO foo}
+knullconv | [ , foo] | eq | knullconv:foo
+knullconv | [ , foo] | ge | knullconv:[foo TO *}
+knullconv | [ , foo] | le | knullconv:{* TO foo]
+knullconv | [ , foo] | ne | FieldExistsQuery [field=knullconv]
+knullconv | [ , foo] | ends-with | MatchNoDocsQuery("") knullconv:*foo
+knullconv | [ , foo] | starts-with | MatchNoDocsQuery("") knullconv:foo*
+knullconv | [ , foo] | contains | MatchNoDocsQuery("") knullconv:*foo*
+knullconv | [ , foo] | matches | knullconv:/ / knullconv:/foo/
+knullconv | [ ,  ] | gt | MatchNoDocsQuery("")
+knullconv | [ ,  ] | lt | MatchNoDocsQuery("")
+knullconv | [ ,  ] | eq | MatchNoDocsQuery("")
+knullconv | [ ,  ] | ge | MatchNoDocsQuery("")
+knullconv | [ ,  ] | le | MatchNoDocsQuery("")
+knullconv | [ ,  ] | ne | FieldExistsQuery [field=knullconv]
+knullconv | [ ,  ] | ends-with | MatchNoDocsQuery("") MatchNoDocsQuery("")
+knullconv | [ ,  ] | starts-with | MatchNoDocsQuery("") MatchNoDocsQuery("")
+knullconv | [ ,  ] | contains | MatchNoDocsQuery("") MatchNoDocsQuery("")
+knullconv | [ ,  ] | matches | knullconv:/ / knullconv:/ /
+kconvdate | [1918-01-01, 0800-12-01] | gt | kconvdate:[52431874 TO 9223372036854775807]
+kconvdate | [1918-01-01, 0800-12-01] | lt | kconvdate:[-9223372036854775808 TO 125698304]
+kconvdate | [1918-01-01, 0800-12-01] | eq | IndexOrDocValuesQuery(indexQuery=kconvdate:{52431873 125698305}, dvQuery=kconvdate: [52431873, 125698305])
+kconvdate | [1918-01-01, 0800-12-01] | ge | kconvdate:[52431873 TO 9223372036854775807]
+kconvdate | [1918-01-01, 0800-12-01] | le | kconvdate:[-9223372036854775808 TO 125698305]
+kconvdate | [1918-01-01, 0800-12-01] | ne | FieldExistsQuery [field=kconvdate]
+kconvdate | [1918-01-01, 0800-12-01] | ends-with | kconvdate:[125698305 TO 9223372036854775807] kconvdate:[52431873 TO 9223372036854775807]
+kconvdate | [1918-01-01, 0800-12-01] | starts-with | kconvdate:[125698305 TO 9223372036854775807] kconvdate:[52431873 TO 9223372036854775807]
+kconvdate | [1918-01-01, 0800-12-01] | contains | kconvdate:[125698305 TO 9223372036854775807] kconvdate:[52431873 TO 9223372036854775807]
+kconvdate | [1918-01-01, 0800-12-01] | matches | kconvdate:[125698305 TO 9223372036854775807] kconvdate:[52431873 TO 9223372036854775807]
+kconvdate | [1918-01-01, 1918-01-01] | gt | kconvdate:[125698306 TO 9223372036854775807]
+kconvdate | [1918-01-01, 1918-01-01] | lt | kconvdate:[-9223372036854775808 TO 125698304]
+kconvdate | [1918-01-01, 1918-01-01] | eq | IndexOrDocValuesQuery(indexQuery=kconvdate:{125698305}, dvQuery=kconvdate: [125698305])
+kconvdate | [1918-01-01, 1918-01-01] | ge | kconvdate:[125698305 TO 9223372036854775807]
+kconvdate | [1918-01-01, 1918-01-01] | le | kconvdate:[-9223372036854775808 TO 125698305]
+kconvdate | [1918-01-01, 1918-01-01] | ne | +FieldExistsQuery [field=kconvdate] -kconvdate:[125698305 TO 125698305]
+kconvdate | [1918-01-01, 1918-01-01] | ends-with | kconvdate:[125698305 TO 9223372036854775807] kconvdate:[125698305 TO 9223372036854775807]
+kconvdate | [1918-01-01, 1918-01-01] | starts-with | kconvdate:[125698305 TO 9223372036854775807] kconvdate:[125698305 TO 9223372036854775807]
+kconvdate | [1918-01-01, 1918-01-01] | contains | kconvdate:[125698305 TO 9223372036854775807] kconvdate:[125698305 TO 9223372036854775807]
+kconvdate | [1918-01-01, 1918-01-01] | matches | kconvdate:[125698305 TO 9223372036854775807] kconvdate:[125698305 TO 9223372036854775807]
+kdatetime | [2012-01-20T10:00:00Z, 2012-01-20T11:00:00+01:00] | gt | kdatetime:{20120120100000000 TO *}
+kdatetime | [2012-01-20T10:00:00Z, 2012-01-20T11:00:00+01:00] | lt | kdatetime:{* TO 20120120100000000}
+kdatetime | [2012-01-20T10:00:00Z, 2012-01-20T11:00:00+01:00] | eq | kdatetime:20120120100000000
+kdatetime | [2012-01-20T10:00:00Z, 2012-01-20T11:00:00+01:00] | ge | kdatetime:[20120120100000000 TO *}
+kdatetime | [2012-01-20T10:00:00Z, 2012-01-20T11:00:00+01:00] | le | kdatetime:{* TO 20120120100000000]
+kdatetime | [2012-01-20T10:00:00Z, 2012-01-20T11:00:00+01:00] | ne | +kdatetime:* -kdatetime:20120120100000000
+kdatetime | [2012-01-20T10:00:00Z, 2012-01-20T11:00:00+01:00] | ends-with | kdatetime:{20120120100000000 TO *} kdatetime:{20120120100000000 TO *}
+kdatetime | [2012-01-20T10:00:00Z, 2012-01-20T11:00:00+01:00] | starts-with | kdatetime:{20120120100000000 TO *} kdatetime:{20120120100000000 TO *}
+kdatetime | [2012-01-20T10:00:00Z, 2012-01-20T11:00:00+01:00] | contains | kdatetime:{20120120100000000 TO *} kdatetime:{20120120100000000 TO *}
+kdatetime | [2012-01-20T10:00:00Z, 2012-01-20T11:00:00+01:00] | matches | kdatetime:{20120120100000000 TO *} kdatetime:{20120120100000000 TO *}
+kdatetime | [2012-01-20T10:00:00Z, 2012-01-20T10:00:00Z] | gt | kdatetime:{20120120100000000 TO *}
+kdatetime | [2012-01-20T10:00:00Z, 2012-01-20T10:00:00Z] | lt | kdatetime:{* TO 20120120100000000}
+kdatetime | [2012-01-20T10:00:00Z, 2012-01-20T10:00:00Z] | eq | kdatetime:20120120100000000
+kdatetime | [2012-01-20T10:00:00Z, 2012-01-20T10:00:00Z] | ge | kdatetime:[20120120100000000 TO *}
+kdatetime | [2012-01-20T10:00:00Z, 2012-01-20T10:00:00Z] | le | kdatetime:{* TO 20120120100000000]
+kdatetime | [2012-01-20T10:00:00Z, 2012-01-20T10:00:00Z] | ne | +kdatetime:* -kdatetime:20120120100000000
+kdatetime | [2012-01-20T10:00:00Z, 2012-01-20T10:00:00Z] | ends-with | kdatetime:{20120120100000000 TO *} kdatetime:{20120120100000000 TO *}
+kdatetime | [2012-01-20T10:00:00Z, 2012-01-20T10:00:00Z] | starts-with | kdatetime:{20120120100000000 TO *} kdatetime:{20120120100000000 TO *}
+kdatetime | [2012-01-20T10:00:00Z, 2012-01-20T10:00:00Z] | contains | kdatetime:{20120120100000000 TO *} kdatetime:{20120120100000000 TO *}
+kdatetime | [2012-01-20T10:00:00Z, 2012-01-20T10:00:00Z] | matches | kdatetime:{20120120100000000 TO *} kdatetime:{20120120100000000 TO *}
