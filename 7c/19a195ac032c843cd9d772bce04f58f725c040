@@ -1,0 +1,49 @@
+extensions/indexes/range/src/test/xquery/range/raw-text-key.xqm
+  s_ed1a0df9bb6790::t_50777f2baf10f2 1-26,29-35,37-48,62-82,84-154,156-225
+  s_ed1a0df9bb6790::t_b88e02c7ca7817 27-28,36,49-61,83,155,226-253
+extensions/indexes/range/src/test/xquery/unoptimized-known-failures.lst
+  s_ed1a0df9bb6790::t_c1a63baf6e9385 207-215
+  s_ed1a0df9bb6790::t_151a6b8dfcb2a9 220
+  s_ed1a0df9bb6790::t_891ebd50a4c817 216-219
+  s_ed1a0df9bb6790::t_3ef4f527092079 221
+exist-core/src/main/java/org/exist/xquery/IndexKeyTyping.java
+  s_ed1a0df9bb6790::t_bbaca2f76efcc4 92-95,100-131
+exist-core/src/test/java/org/exist/xquery/IndexKeyTypingTest.java
+  s_ed1a0df9bb6790::t_231828da6b6323 137-171
+extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/LuceneFieldNames.java
+  s_ed1a0df9bb6790::t_5a498eda9537be 62-63,144-155
+  s_ed1a0df9bb6790::t_c89ee69a45881c 156-165
+extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/LuceneIndex.java
+  s_ed1a0df9bb6790::t_6cda40516a6dec 85-86,88
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexConfigElement.java
+  s_ed1a0df9bb6790::t_d6d0f9fa2c5ca1 366-379
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexWorker.java
+  s_ed1a0df9bb6790::t_0ba481c541860e 611-646,648-651,653-655,659,661,668-684
+  s_ed1a0df9bb6790::t_35d70991de481b 141-144,555,591-601
+extensions/indexes/range/src/main/java/org/exist/indexing/range/TextCollector.java
+  s_ed1a0df9bb6790::t_202988c8be9d38 71-77,79-80,82-95,98-100,102-110
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/Lookup.java
+  s_ed1a0df9bb6790::t_114a000d59eec6 413-414,503,598-599,607,620-632,635-658
+  s_ed1a0df9bb6790::t_7cb9d71d6ca8c0 60-62,339,354-365,474
+extensions/indexes/range/src/test/xquery/range/types.xql
+  s_ed1a0df9bb6790::t_4942f64434d694 175,179
+  s_ed1a0df9bb6790::t_c4d3a25be981f5 218,222
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/OptimizeFieldPragma.java
+  s_ed1a0df9bb6790::t_fbf9e40c228b35 27,210,223,298-299,301,308-310,317,323-348
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7c19a195ac032c843cd9d772bce04f58f725c040",
+  "prompts": {},
+  "sessions": {
+    "s_ed1a0df9bb6790": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "694f502a-a02d-40aa-aedf-24233b28e273",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
