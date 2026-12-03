@@ -160,3 +160,4 @@ many-keys.xqm: join-uses-the-index
 many-keys.xqm: field-join-uses-the-index
 many-keys.xqm: not-equal-uses-the-index
 many-keys.xqm: less-than-uses-the-index
+many-keys.xqm: many-patterns-use-the-index
