@@ -1,0 +1,21 @@
+extensions/indexes/range/src/test/xquery/range/context-per-document.xqm
+  s_ed1a0df9bb6790::t_4d04ca294b13d0 1-134
+extensions/indexes/range/src/test/xquery/unoptimized-known-failures.lst
+  s_ed1a0df9bb6790::t_89cbbf0cb69af5 228-229
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ae35e2903a53a4104dfdd5865af3ba4969aabd49",
+  "prompts": {},
+  "sessions": {
+    "s_ed1a0df9bb6790": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "694f502a-a02d-40aa-aedf-24233b28e273",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
