@@ -408,8 +408,11 @@ public class NGramSearch extends Function implements Optimizable {
             } else {
                 if (token.startsWith("[")) {
                     Set<String> strings = new HashSet<>(token.length() - 2);
-                    for (int i = 1; i < token.length() - 1; i++)
-                        strings.add(Character.toString(token.charAt(i)));
+                    for (int i = 1; i < token.length() - 1;) {
+                        int codePoint = token.codePointAt(i);
+                        strings.add(new String(Character.toChars(codePoint)));
+                        i += Character.charCount(codePoint);
+                    }
                     expressions.add(new AlternativeStrings(this, strings));
                 } else {
                     expressions.add(new FixedString(this, unescape(token)));
