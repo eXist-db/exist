@@ -71,6 +71,8 @@ class RangeKeyQueryCharacterizationTest {
 
     private static final Path GOLDEN = Path.of("src/test/resources/org/exist/indexing/range/key-queries.golden");
 
+    private static final Path MANY_KEYS_GOLDEN = Path.of("src/test/resources/org/exist/indexing/range/many-key-queries.golden");
+
     private static final String COLLECTION_CONFIG = """
             <collection xmlns="http://exist-db.org/collection-config/1.0">
                 <index xmlns:xs="http://www.w3.org/2001/XMLSchema">
@@ -133,6 +135,68 @@ class RangeKeyQueryCharacterizationTest {
             Files.writeString(GOLDEN, actual, StandardCharsets.UTF_8);
         }
         assertEquals(Files.readString(GOLDEN, StandardCharsets.UTF_8), actual);
+    }
+
+    /**
+     * Pins the query for many keys ({@link RangeIndexWorker#keysQuery}): every key of a type at once, and its first key
+     * twice, with each operator.
+     */
+    @Test
+    void theQueryOfManyKeysOfEveryTypeAndOperatorIsUnchanged() throws Exception {
+        final BrokerPool pool = existEmbeddedServer.getBrokerPool();
+        final List<String> lines = new ArrayList<>();
+        try (final DBBroker broker = pool.get(Optional.of(pool.getSecurityManager().getSystemSubject()))) {
+            final DocumentSet docs = collection(broker).allDocs(broker, new DefaultDocumentSet(), false);
+            final RangeIndexWorker worker = (RangeIndexWorker) broker.getIndexController().getWorkerByIndexId(RangeIndex.ID);
+            for (final Case c : cases()) {
+                final QName qname = new QName(c.name());
+                final AtomicValue first = c.keys().getFirst();
+                for (final List<AtomicValue> keys : List.of(c.keys(), List.of(first, first))) {
+                    for (final RangeIndex.Operator operator : RangeIndex.Operator.values()) {
+                        lines.add(c.name() + " | " + names(keys) + " | " + operator
+                                + " | " + describeMany(worker, c.name(), qname, keys, operator, docs));
+                    }
+                }
+            }
+        }
+        final String actual = String.join("\n", lines) + "\n";
+        if (Boolean.getBoolean("key-queries.write")) {
+            Files.writeString(MANY_KEYS_GOLDEN, actual, StandardCharsets.UTF_8);
+        }
+        assertEquals(Files.readString(MANY_KEYS_GOLDEN, StandardCharsets.UTF_8), actual);
+    }
+
+    private static List<String> names(final List<AtomicValue> keys) throws Exception {
+        final List<String> names = new ArrayList<>(keys.size());
+        for (final AtomicValue key : keys) {
+            names.add(key.getStringValue());
+        }
+        return names;
+    }
+
+    private static Collection collection(final DBBroker broker) throws Exception {
+        final XmldbURI uri = XmldbURI.ROOT_COLLECTION_URI.append(COLLECTION_NAME);
+        Collection collection = broker.getCollection(uri);
+        if (collection == null) {
+            final TransactionManager transact = broker.getBrokerPool().getTransactionManager();
+            try (final Txn transaction = transact.beginTransaction()) {
+                collection = broker.getOrCreateCollection(transaction, uri);
+                broker.saveCollection(transaction, collection);
+                broker.getBrokerPool().getConfigurationManager().addConfiguration(transaction, broker, collection, COLLECTION_CONFIG);
+                broker.storeDocument(transaction, XmldbURI.create("test.xml"), new StringInputSource(DATA), MimeType.XML_TYPE, collection);
+                transact.commit(transaction);
+            }
+        }
+        return collection;
+    }
+
+    private static String describeMany(final RangeIndexWorker worker, final String field, final QName qname,
+            final List<AtomicValue> keys, final RangeIndex.Operator operator, final DocumentSet docs) {
+        try {
+            return worker.keysQuery(field, qname, keys.toArray(new AtomicValue[0]), operator, docs, 0, false).toString().replace("\n", " ");
+        } catch (final Exception e) {
+            return "ERR " + e.getClass().getSimpleName();
+        }
     }
 
     private static String describe(final RangeIndexWorker worker, final String field, final QName qname, final AtomicValue key,
