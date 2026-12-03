@@ -29,6 +29,7 @@ import org.exist.Namespaces;
 import org.exist.dom.QName;
 import org.exist.dom.memtree.MemTreeBuilder;
 import org.exist.xquery.value.BooleanValue;
+import org.exist.security.ExternalAccess;
 import org.exist.security.PermissionDeniedException;
 import org.exist.source.Source;
 import org.exist.source.SourceFactory;
@@ -412,6 +413,9 @@ public class JSON extends BasicFunction {
                     url = XmldbURI.EMBEDDED_SERVER_URI_PREFIX + url;
                 }
             }
+            // outside the database: read on behalf of the calling user
+            ExternalAccess.check(context.getBroker(), url, ExternalAccess.Mode.READ);
+
             // Only use direct file: access for URIs resolved from a relative path.
             // Absolute file: URIs go through SourceFactory for security.
             if (resolvedFromBaseUri && url.startsWith("file:")) {
