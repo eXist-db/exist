@@ -23,10 +23,12 @@ package org.exist.xquery.functions.fn;
 
 import org.apache.commons.io.IOUtils;
 import org.exist.dom.QName;
+import org.exist.security.ExternalAccess;
 import org.exist.security.PermissionDeniedException;
 import org.exist.source.FileSource;
 import org.exist.source.Source;
 import org.exist.source.SourceFactory;
+import org.exist.storage.DBBroker;
 import org.exist.xmldb.XmldbURI;
 import org.exist.xquery.*;
 import org.exist.xquery.value.*;
@@ -38,12 +40,15 @@ import java.net.URISyntaxException;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.charset.UnsupportedCharsetException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.exist.xquery.FunctionDSL.*;
 
 public class FunUnparsedText extends BasicFunction {
+
+    private static final String FILE_SCHEME = "file";
 
     private final static FunctionParameterSequenceType PARAM_HREF = optParam("href", Type.STRING, "the URI to load text from");
     private final static FunctionParameterSequenceType PARAM_ENCODING = optParam("encoding", Type.STRING, "character encoding of the resource");
@@ -358,6 +363,15 @@ public class FunUnparsedText extends BasicFunction {
         }
     }
 
+    /**
+     * Find the source of the text.
+     *
+     * A URI without a scheme is a resource of the database, as it is for fn:doc, fn:json-doc and
+     * fn:collection: it is looked up in the database and nowhere else. The file system of the server
+     * and a remote URL are only reached with a URI that says so with its scheme, either itself or,
+     * for a relative reference, through the static base URI, and only if {@link ExternalAccess}
+     * lets the calling user.
+     */
     private Source getSource(final String uriParam) throws XPathException {
         try {
             URI uri = new URI(uriParam);
@@ -365,50 +379,80 @@ public class FunUnparsedText extends BasicFunction {
                 throw new XPathException(this, ErrorCodes.FOUT1170, "href argument may not contain fragment identifier");
             }
 
-            // Resolve relative URIs against file: base URI directory
-            boolean resolvedFromBaseUri = false;
-            if (!uri.isAbsolute()) {
-                final AnyURIValue baseXdmUri = context.getBaseURI();
-                if (baseXdmUri != null && !baseXdmUri.equals(AnyURIValue.EMPTY_URI)) {
-                    String baseStr = baseXdmUri.toURI().toString();
-                    if (baseStr.startsWith("file:")) {
-                        final int lastSlash = baseStr.lastIndexOf('/');
-                        if (lastSlash >= 0) {
-                            baseStr = baseStr.substring(0, lastSlash + 1);
-                        }
-                        uri = new URI(baseStr).resolve(uri);
-                        resolvedFromBaseUri = true;
-                    }
+            if (uri.getScheme() == null) {
+                uri = resolveAgainstExternalBaseUri(uri);
+            }
+
+            final DBBroker broker = context.getBroker();
+            final Source source;
+            if (uri.getScheme() == null) {
+                source = SourceFactory.getSource(broker, null, databaseLocation(uri), false);
+            } else {
+                ExternalAccess.check(broker, uri, ExternalAccess.Mode.READ);
+                if (FILE_SCHEME.equalsIgnoreCase(uri.getScheme())) {
+                    source = fileSource(uri);
+                } else {
+                    source = SourceFactory.getSource(broker, null, uri.toASCIIString(), false);
                 }
             }
 
-            final String resolvedUri = uri.toASCIIString();
-
-            // Only use direct file: access for URIs resolved from a relative path
-            // against a file: base URI. Absolute file: URIs (e.g., file:///etc/passwd)
-            // must go through SourceFactory which enforces security checks.
-            if (resolvedFromBaseUri && resolvedUri.startsWith("file:")) {
-                final String filePath = resolvedUri.replaceFirst("^file:(?://[^/]*)?", "");
-                final Path path = Path.of(filePath);
-                if (java.nio.file.Files.isReadable(path)) {
-                    return new FileSource(path, false);
-                }
-                throw new XPathException(this, ErrorCodes.FOUT1170, "Could not find source for: " + uriParam);
-            }
-
-            final Source source = SourceFactory.getSource(context.getBroker(), "", resolvedUri, false);
             if (source == null) {
                 throw new XPathException(this, ErrorCodes.FOUT1170, "Could not find source for: " + uriParam);
             }
 
-            if (source instanceof FileSource && !context.getBroker().getCurrentSubject().hasDbaRole()) {
-                throw new PermissionDeniedException("non-dba user not allowed to read from file system");
+            if (source instanceof FileSource fileSource) {
+                // whatever the URI looked like: what is read from the file system is checked as such
+                ExternalAccess.check(broker, fileSource.getPath(), ExternalAccess.Mode.READ);
             }
 
             return source;
-        } catch (final IOException | PermissionDeniedException | URISyntaxException e) {
+        } catch (final IOException | PermissionDeniedException | URISyntaxException | IllegalArgumentException e) {
             throw new XPathException(this, ErrorCodes.FOUT1170, e.getMessage());
         }
+    }
+
+    /**
+     * Resolve a reference without a scheme against the static base URI, if that is outside the
+     * database, for example {@code file:} or {@code http:}.
+     */
+    private URI resolveAgainstExternalBaseUri(final URI uri) throws XPathException, URISyntaxException {
+        final AnyURIValue baseXdmUri = context.getBaseURI();
+        if (baseXdmUri == null || baseXdmUri.equals(AnyURIValue.EMPTY_URI)) {
+            return uri;
+        }
+        final String base = baseXdmUri.getStringValue();
+        if (ExternalAccess.classify(base) == ExternalAccess.Location.DATABASE) {
+            return uri;
+        }
+        final URI baseUri = new URI(base);
+        if (baseUri.isOpaque()) {
+            return uri;
+        }
+        return baseUri.resolve(uri);
+    }
+
+    /**
+     * The {@code xmldb:exist://} location of a reference without a scheme.
+     */
+    private String databaseLocation(final URI uri) throws XPathException, URISyntaxException {
+        XmldbURI path = XmldbURI.xmldbUriFor(uri.getRawPath(), false);
+        if (!path.isCollectionPathAbsolute()) {
+            final XmldbURI base = context.getBaseURI().toXmldbURI();
+            if (base == null || !base.isCollectionPathAbsolute()) {
+                throw new XPathException(this, ErrorCodes.FOUT1170, "$uri is a relative URI but there is no base-URI set");
+            }
+            path = base.resolveCollectionPath(path);
+        }
+        return XmldbURI.EMBEDDED_SERVER_URI_PREFIX + path.getRawCollectionPath();
+    }
+
+    private @Nullable Source fileSource(final URI uri) throws URISyntaxException {
+        final String host = uri.getHost();
+        if (host != null && !host.isEmpty() && !"localhost".equalsIgnoreCase(host)) {
+            return null;
+        }
+        final Path path = Path.of(new URI(FILE_SCHEME, null, uri.getPath(), null));
+        return Files.isReadable(path) && !Files.isDirectory(path) ? new FileSource(path, false) : null;
     }
 
     private URI toUri(final String uriStr) throws XPathException {

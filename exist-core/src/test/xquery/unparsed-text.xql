@@ -118,10 +118,99 @@ function upt:unparsed-text-lines-from-file-dba() {
         count(unparsed-text-lines($url))
 };
 
+(:~
+ : A file which exists on the file system of the server: the pom.xml of the module
+ : the tests run in, as a path with forward slashes.
+ :)
+declare %private function upt:existing-file() as xs:string {
+    translate(util:system-property("user.dir"), "\", "/") || "/pom.xml"
+};
+
+declare %private function upt:existing-file-uri() as xs:string {
+    let $path := upt:existing-file()
+    return
+        "file://" || (if (starts-with($path, "/")) then () else "/") || $path
+};
+
+declare
+    %test:assertTrue
+function upt:file-uri-dba() {
+    contains(unparsed-text(upt:existing-file-uri()), "<project")
+};
+
+declare
+    %test:assertTrue
+function upt:file-uri-available-dba() {
+    unparsed-text-available(upt:existing-file-uri())
+};
+
+(:~
+ : A URI without a scheme is a database resource, never a file: not even for a dba.
+ :)
 declare
     %test:assertError("FOUT1170")
-function upt:unparsed-text-from-file-not-allowed() {
-    system:as-user("guest", "guest", unparsed-text("file:///etc/passwd"))
+function upt:existing-file-uri-without-scheme() {
+    unparsed-text(upt:existing-file())
+};
+
+declare
+    %test:assertError("FOUT1170")
+function upt:existing-file-uri-without-scheme-lines() {
+    unparsed-text-lines(upt:existing-file())
+};
+
+declare
+    %test:assertFalse
+function upt:existing-file-uri-without-scheme-not-available() {
+    unparsed-text-available(upt:existing-file())
+};
+
+declare
+    %test:assertError("FOUT1170")
+function upt:missing-db-resource() {
+    unparsed-text("/db/test-unparsed-text/no-such-resource.txt")
+};
+
+declare
+    %test:assertError("FOUT1170")
+function upt:db-path-cannot-leave-the-db() {
+    unparsed-text("/db/test-unparsed-text/../.." || upt:existing-file())
+};
+
+declare
+    %test:user("guest", "guest")
+    %test:assertError("FOUT1170")
+function upt:file-uri-guest() {
+    unparsed-text(upt:existing-file-uri())
+};
+
+declare
+    %test:user("guest", "guest")
+    %test:assertFalse
+function upt:file-uri-not-available-to-guest() {
+    unparsed-text-available(upt:existing-file-uri())
+};
+
+declare
+    %test:user("guest", "guest")
+    %test:assertError("FOUT1170")
+function upt:file-uri-upper-case-scheme-guest() {
+    unparsed-text("FILE" || substring-after(upt:existing-file-uri(), "file"))
+};
+
+declare
+    %test:user("guest", "guest")
+    %test:assertFalse
+function upt:file-uri-upper-case-scheme-not-available-to-guest() {
+    unparsed-text-available("FILE" || substring-after(upt:existing-file-uri(), "file"))
+};
+
+declare
+    %test:assertTrue
+function upt:file-uri-upper-case-scheme-dba() {
+    let $uri := "FILE" || substring-after(upt:existing-file-uri(), "file")
+    return
+        contains(unparsed-text($uri), "<project")
 };
 
 declare
