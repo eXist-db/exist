@@ -155,3 +155,8 @@ types.xql: string-equals-2-ignore-case
 types.xql: string-equals-ignore-case
 not-equal.xqm: not-equal-uses-the-index
 wildcard-keys.xqm: contains-uses-the-index
+many-keys.xqm: equal-integers-use-the-index
+many-keys.xqm: join-uses-the-index
+many-keys.xqm: field-join-uses-the-index
+many-keys.xqm: not-equal-uses-the-index
+many-keys.xqm: less-than-uses-the-index
