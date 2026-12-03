@@ -255,3 +255,62 @@ declare
 function mk:less-than-uses-the-index() {
     count(collection("/db/mk-range")//mkitem[@mkn < (1 to 342)])
 };
+
+(: the functions of the module with many patterns: k1000 to k2199 hold 501 of the strings :)
+
+declare variable $mk:PATTERNS := for $i in 1000 to 2199 return string($i);
+
+declare
+    %test:assertEquals(501)
+function mk:starts-with-without-index() {
+    count(collection("/db/mk-none")//mkitem[some $p in $mk:PATTERNS satisfies starts-with(@mks, "k" || $p)])
+};
+
+declare
+    %test:assertEquals(501)
+function mk:starts-with-many-patterns() {
+    count(collection("/db/mk-range")//mkitem[range:starts-with(@mks, $mk:PATTERNS ! ("k" || .))])
+};
+
+declare
+    %test:assertEquals(501)
+function mk:ends-with-without-index() {
+    count(collection("/db/mk-none")//mkitem[some $p in $mk:PATTERNS satisfies ends-with(@mks, $p)])
+};
+
+declare
+    %test:assertEquals(501)
+function mk:ends-with-many-patterns() {
+    count(collection("/db/mk-range")//mkitem[range:ends-with(@mks, $mk:PATTERNS)])
+};
+
+declare
+    %test:assertEquals(501)
+function mk:contains-without-index() {
+    count(collection("/db/mk-none")//mkitem[some $p in $mk:PATTERNS satisfies contains(@mks, $p)])
+};
+
+declare
+    %test:assertEquals(501)
+function mk:contains-many-patterns() {
+    count(collection("/db/mk-range")//mkitem[range:contains(@mks, $mk:PATTERNS)])
+};
+
+declare
+    %test:assertEquals(501)
+function mk:matches-without-index() {
+    count(collection("/db/mk-none")//mkitem[some $p in $mk:PATTERNS satisfies matches(@mks, "^k" || $p || "$")])
+};
+
+declare
+    %test:assertEquals(501)
+function mk:matches-many-patterns() {
+    count(collection("/db/mk-range")//mkitem[range:matches(@mks, $mk:PATTERNS ! ("k" || .))])
+};
+
+declare
+    %test:stats
+    %test:assertXPath("exists($result//stats:index[@type eq 'new-range'][@optimization-level eq 'OPTIMIZED'])")
+function mk:many-patterns-use-the-index() {
+    count(collection("/db/mk-range")//mkitem[range:starts-with(@mks, $mk:PATTERNS ! ("k" || .))])
+};
