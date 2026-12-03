@@ -1,0 +1,37 @@
+exist-core/src/main/java/org/exist/xquery/IndexKeyTyping.java
+  s_ed1a0df9bb6790::t_bbaca2f76efcc4 92-95,100-131
+exist-core/src/test/java/org/exist/xquery/IndexKeyTypingTest.java
+  s_ed1a0df9bb6790::t_231828da6b6323 137-171
+extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/LuceneFieldNames.java
+  s_ed1a0df9bb6790::t_5a498eda9537be 62-63,144-155
+extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/LuceneIndex.java
+  s_ed1a0df9bb6790::t_6cda40516a6dec 85-86,88
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexConfigElement.java
+  s_ed1a0df9bb6790::t_d6d0f9fa2c5ca1 366-379
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexWorker.java
+  s_ed1a0df9bb6790::t_0ba481c541860e 551-554,599-634,636-639,641-643,647,649,656-672
+extensions/indexes/range/src/main/java/org/exist/indexing/range/TextCollector.java
+  s_ed1a0df9bb6790::t_202988c8be9d38 71-77,79-80,82-95,98-100,102-110
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/Lookup.java
+  s_ed1a0df9bb6790::t_114a000d59eec6 168-169,338-340,402-403,463-465,494,589-590,598,611-623,626-649
+extensions/indexes/range/src/test/xquery/range/types.xql
+  s_ed1a0df9bb6790::t_4942f64434d694 175,179
+extensions/indexes/range/src/test/xquery/unoptimized-known-failures.lst
+  s_ed1a0df9bb6790::t_151a6b8dfcb2a9 216
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5824da48c3eb58b3f2053af03c7d4fdf8e6f76b2",
+  "prompts": {},
+  "sessions": {
+    "s_ed1a0df9bb6790": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "694f502a-a02d-40aa-aedf-24233b28e273",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
