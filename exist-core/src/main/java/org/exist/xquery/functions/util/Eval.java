@@ -53,6 +53,7 @@ import org.exist.dom.memtree.NodeImpl;
 import org.exist.dom.memtree.ReferenceNode;
 import org.exist.dom.memtree.SAXAdapter;
 import org.exist.dom.persistent.LockedDocument;
+import org.exist.security.ExternalAccess;
 import org.exist.security.PermissionDeniedException;
 import org.exist.source.DBSource;
 import org.exist.source.FileSource;
@@ -436,9 +437,15 @@ public class Eval extends BasicFunction {
             }
 
         } catch (final XPathException e) {
-            try {
-                e.prependMessage("Error while evaluating expression: " + querySource.getContent() + ". ");
-            } catch (final IOException e1) {
+            if (Type.subTypeOf(expr.getType(), Type.ANY_URI)) {
+                // the caller named the query, it did not supply its text: say where it is from,
+                // not what it says, which may be something the caller cannot read otherwise
+                e.prependMessage("Error while evaluating expression from " + expr.getStringValue() + ". ");
+            } else {
+                try {
+                    e.prependMessage("Error while evaluating expression: " + querySource.getContent() + ". ");
+                } catch (final IOException e1) {
+                }
             }
 
             if (!pass) {
@@ -578,10 +585,17 @@ public class Eval extends BasicFunction {
         } else {
             // No. Load from file or URL
             try {
+                // outside the database: loaded on behalf of the calling user
+                ExternalAccess.check(context.getBroker(), location, ExternalAccess.Mode.READ);
+
                 //TODO: use URIs to ensure proper resolution of relative locations
                 querySource = SourceFactory.getSource(context.getBroker(), context.getModuleLoadPath(), location, true);
                 if (querySource == null) {
                     throw new XPathException(this, "source for query at " + location + " not found");
+                }
+                if (querySource instanceof FileSource fileSource) {
+                    // whatever the location looked like: what is read from the file system is checked as such
+                    ExternalAccess.check(context.getBroker(), fileSource.getPath(), ExternalAccess.Mode.READ);
                 }
             } catch (final MalformedURLException e) {
                 throw new XPathException(this, "source location for query at " + location + " should be a valid URL: " +
@@ -688,6 +702,13 @@ public class Eval extends BasicFunction {
         XMLReader xr = null;
         final XMLReaderPool parserPool = context.getBroker().getBrokerPool().getParserPool();
         try {
+            // fetched on behalf of the calling user
+            try {
+                ExternalAccess.check(context.getBroker(), uri, ExternalAccess.Mode.READ);
+            } catch (final PermissionDeniedException e) {
+                throw new XPathException(this, e.getMessage());
+            }
+
             final URL url = new URL(uri);
             final InputStreamReader isr = new InputStreamReader(UrlConnections.openStream(url, Timeouts.from(context.getBroker().getConfiguration())), UTF_8);
             final InputSource src = new InputSource(isr);
