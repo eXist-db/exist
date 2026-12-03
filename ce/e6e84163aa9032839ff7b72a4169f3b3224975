@@ -1,0 +1,47 @@
+exist-core/src/test/java/org/exist/test/pathshapes/PathShapes.java
+  s_451aad26aa0a37::t_99a1792eef07cd 1-599
+extensions/indexes/lucene/src/test/java/xquery/lucene/PathShapesTest.java
+  s_451aad26aa0a37::t_b2f215ac750d51 1-444
+extensions/indexes/lucene/src/test/xquery/lucene/ft-query-forms.xqm
+  s_451aad26aa0a37::t_46fbba74c4f4fb 211,221
+extensions/indexes/lucene/src/test/xquery/lucene/path-shapes.xqm
+  s_451aad26aa0a37::t_841da41716b217 1-672
+extensions/indexes/lucene/src/test/xquery/lucene/vector-embed.xqm
+  s_451aad26aa0a37::t_9844864b1dbffd 61,64,90,93
+extensions/indexes/lucene/src/test/xquery/unoptimized-known-failures.lst
+  s_451aad26aa0a37::t_6cf9eebb7cb213 4-15
+extensions/indexes/ngram/src/test/java/xquery/ngram/PathShapesTest.java
+  s_451aad26aa0a37::t_b4b1ba7dd1640f 1-171
+extensions/indexes/ngram/src/test/xquery/ngram/path-shapes.xqm
+  s_451aad26aa0a37::t_4acaeeab698e04 1-277
+extensions/indexes/ngram/src/test/xquery/unoptimized-known-failures.lst
+  s_451aad26aa0a37::t_34c0efde45734a 6-9
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/RangeQueryRewriter.java
+  s_451aad26aa0a37::t_f4b5f202c86dcb 178-180
+extensions/indexes/range/src/test/java/org/exist/xquery/modules/range/LiteralFlagsRewriteTest.java
+  s_451aad26aa0a37::t_ce1561ec0e726b 1-132
+extensions/indexes/range/src/test/java/xquery/range/PathShapesTest.java
+  s_451aad26aa0a37::t_a9deea7096f78e 1-864
+extensions/indexes/range/src/test/xquery/range/path-shapes-noindex.xqm
+  s_451aad26aa0a37::t_7120d8aa996619 1-559
+extensions/indexes/range/src/test/xquery/range/path-shapes.xqm
+  s_451aad26aa0a37::t_9df7c8061fb3dc 1-790
+extensions/indexes/range/src/test/xquery/unoptimized-known-failures.lst
+  s_451aad26aa0a37::t_7b71099b050fd9 167-176
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "cee6e84163aa9032839ff7b72a4169f3b3224975",
+  "prompts": {},
+  "sessions": {
+    "s_451aad26aa0a37": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8c7220da-83b5-4e5b-abbb-2a18d7e693d9",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
