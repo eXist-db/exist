@@ -25,13 +25,16 @@ import org.apache.lucene.index.Term;
 import org.apache.lucene.search.BooleanClause;
 import org.apache.lucene.search.BooleanQuery;
 import org.apache.lucene.search.FieldExistsQuery;
+import org.apache.lucene.search.IndexSearcher;
 import org.apache.lucene.search.MatchNoDocsQuery;
 import org.apache.lucene.search.Query;
+import org.apache.lucene.search.QueryVisitor;
 import org.apache.lucene.search.TermInSetQuery;
 import org.apache.lucene.search.TermQuery;
 import org.apache.lucene.search.TermRangeQuery;
 import org.apache.lucene.search.WildcardQuery;
 import org.apache.lucene.util.BytesRef;
+import org.apache.lucene.util.automaton.ByteRunAutomaton;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -39,12 +42,13 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Supplier;
 
 /**
  * A key of a comparison as the range index holds it: a point, a term, a text that the index holds nothing for, or a
  * query that a pattern made. A comparison with many keys is true for a node if it is true for one key, so the keys of
  * one operator are asked for in one small query (see {@link #anyOf}) instead of one clause per key, which Lucene limits
- * to 1,024.
+ * to 1,024; what is still too large is asked for in parts (see {@link #anyOfInParts}).
  */
 sealed interface IndexedKey {
 
@@ -135,6 +139,82 @@ sealed interface IndexedKey {
             case GT, GE -> bound(field, keys, operator, false);
             default -> or(keys.stream().map(key -> key.query(field, operator)).toList());
         };
+    }
+
+    /**
+     * The queries of many keys, each within Lucene's limit of clauses: one query as {@link #anyOf} builds it, or, if
+     * that is still larger than the limit, the queries of the two halves of the keys, and so on. A node that one key
+     * matches is found by the query of the part that holds the key, so the nodes of all parts together are the answer.
+     *
+     * @param field the Lucene field
+     * @param keys the keys, at least one
+     * @param operator the operator
+     * @param limit the most clauses one query may have
+     * @return the queries, at least one
+     */
+    static List<Query> anyOfInParts(final String field, final List<IndexedKey> keys, final RangeIndex.Operator operator,
+            final int limit) {
+        final Query query = anyOfOrNull(field, keys, operator);
+        if (keys.size() == 1 || query != null && clauses(query) <= limit) {
+            return List.of(query != null ? query : keys.getFirst().query(field, operator));
+        }
+        final int half = keys.size() / 2;
+        final List<Query> parts = new ArrayList<>(anyOfInParts(field, keys.subList(0, half), operator, limit));
+        parts.addAll(anyOfInParts(field, keys.subList(half, keys.size()), operator, limit));
+        return parts;
+    }
+
+    /**
+     * The queries of many keys within the limit that Lucene sets for every search.
+     *
+     * @param field the Lucene field
+     * @param keys the keys, at least one
+     * @param operator the operator
+     * @return the queries, at least one
+     */
+    static List<Query> anyOfInParts(final String field, final List<IndexedKey> keys, final RangeIndex.Operator operator) {
+        return anyOfInParts(field, keys, operator, IndexSearcher.getMaxClauseCount());
+    }
+
+    /** {@link #anyOf}, or null if Lucene refused to build a query of that many clauses. */
+    private static @Nullable Query anyOfOrNull(final String field, final List<IndexedKey> keys, final RangeIndex.Operator operator) {
+        try {
+            return anyOf(field, keys, operator);
+        } catch (final IndexSearcher.TooManyClauses e) {
+            return null;
+        }
+    }
+
+    /**
+     * Counts the clauses of a query as Lucene does before it searches: every leaf query and every set of terms is one.
+     *
+     * @param query the query
+     * @return the number of clauses
+     */
+    static int clauses(final Query query) {
+        final int[] count = {0};
+        query.visit(new QueryVisitor() {
+            @Override
+            public QueryVisitor getSubVisitor(final BooleanClause.Occur occur, final Query parent) {
+                return this;
+            }
+
+            @Override
+            public void visitLeaf(final Query leaf) {
+                count[0]++;
+            }
+
+            @Override
+            public void consumeTerms(final Query leaf, final Term... terms) {
+                count[0]++;
+            }
+
+            @Override
+            public void consumeTermsMatching(final Query leaf, final String field, final Supplier<ByteRunAutomaton> automaton) {
+                count[0]++;
+            }
+        });
+        return count[0];
     }
 
     private static Query equalToAny(final String field, final List<IndexedKey> keys) {

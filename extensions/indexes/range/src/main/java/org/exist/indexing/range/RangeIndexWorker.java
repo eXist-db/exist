@@ -143,18 +143,19 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
     }
 
     /**
-     * The query for the nodes that one of the keys matches with the operator, in a few clauses however many keys there
-     * are ({@link IndexedKey#anyOf}).
+     * The queries for the nodes that one of the keys matches with the operator: one query of a few clauses however many
+     * keys there are ({@link IndexedKey#anyOf}), or several if one would still be larger than Lucene allows
+     * ({@link IndexedKey#anyOfInParts}); the nodes they find together are the answer.
      *
      * @param xpathSyntax see {@link #toQuery(String, QName, AtomicValue, RangeIndex.Operator, DocumentSet, int, boolean)}
      */
-    Query keysQuery(final String field, final QName qname, final AtomicValue[] keys, final RangeIndex.Operator operator,
+    List<Query> keysQueries(final String field, final QName qname, final AtomicValue[] keys, final RangeIndex.Operator operator,
             final DocumentSet docs, final int matchFlags, final boolean xpathSyntax) throws XPathException {
         final List<IndexedKey> indexedKeys = new ArrayList<>(keys.length);
         for (final AtomicValue key : keys) {
             indexedKeys.add(indexedKey(field, qname, key, operator, docs, matchFlags, xpathSyntax));
         }
-        return IndexedKey.anyOf(field, indexedKeys, operator);
+        return IndexedKey.anyOfInParts(field, indexedKeys, operator);
     }
 
     /**
@@ -590,17 +591,16 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
             List<QName> definedIndexes = getDefinedIndexes(qnames);
             NodeSet resultSet = new NewArrayNodeSet();
             for (QName qname : definedIndexes) {
-                Query query;
                 String field = LuceneFieldNames.encodeQName(qname, index.getBrokerPool().getSymbols());
-                if (keys.length > 1) {
-                    query = keysQuery(field, qname, keys, operator, docs, matchFlags, xpathSyntax);
-                } else {
-                    query = toQuery(field, qname, keys[0], operator, docs, matchFlags, xpathSyntax);
-                }
+                final List<Query> queries = keys.length > 1
+                        ? keysQueries(field, qname, keys, operator, docs, matchFlags, xpathSyntax)
+                        : List.of(toQuery(field, qname, keys[0], operator, docs, matchFlags, xpathSyntax));
                 final short nodeType = qname.getNameType() == ElementValue.ATTRIBUTE ? Node.ATTRIBUTE_NODE : Node
                         .ELEMENT_NODE;
 
-                resultSet.addAll(doQuery(contextId, docs, contextSet, axis, searcher.searcher(), nodeType, query));
+                for (final Query query : queries) {
+                    resultSet.addAll(doQuery(contextId, docs, contextSet, axis, searcher.searcher(), nodeType, query));
+                }
             }
             return resultSet;
         });
@@ -617,26 +617,57 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
 
     public NodeSet queryField(int contextId, DocumentSet docs, NodeSet contextSet, Sequence fields, Sequence[] keys, RangeIndex.Operator[] operators, int axis) throws IOException, XPathException {
         return index.withSearcher(searcher -> {
-            BooleanQuery.Builder queryBuilder = new BooleanQuery.Builder();
+            // a node has to match every field; the keys of one field may be asked for in parts, each part with the
+            // conditions of the other fields, and the nodes of all parts together are the answer
+            final int fieldCount = fields.getItemCount();
+            List<List<Query>> conjunctions = List.of(List.of());
             int j = 0;
             for (SequenceIterator i = fields.iterate(); i.hasNext(); j++) {
-                String field = i.nextItem().getStringValue();
-                if (keys[j].getItemCount() > 1) {
-                    queryBuilder.add(keysQuery(field, null, atomized(keys[j]), operators[j], docs, 0, false), BooleanClause.Occur.MUST);
-                } else {
-                    Query q = toQuery(field, null, keys[j].itemAt(0).atomize(), operators[j], docs);
-                    queryBuilder.add(q, BooleanClause.Occur.MUST);
-                }
-            }
-            BooleanQuery query = queryBuilder.build();
-            Query qu = query;
-            if (query.clauses().size() == 1) {
-                qu = query.clauses().getFirst().query();
+                final String field = i.nextItem().getStringValue();
+                final List<Query> parts = keys[j].getItemCount() > 1
+                        ? fieldKeysQueries(field, atomized(keys[j]), operators[j], docs, fieldCount)
+                        : List.of(toQuery(field, null, keys[j].itemAt(0).atomize(), operators[j], docs));
+                conjunctions = withEachPart(conjunctions, parts);
             }
             final NodeSet resultSet = new NewArrayNodeSet();
-            resultSet.addAll(doQuery(contextId, docs, contextSet, axis, searcher.searcher(), Node.ELEMENT_NODE, qu));
+            for (final List<Query> conjunction : conjunctions) {
+                resultSet.addAll(doQuery(contextId, docs, contextSet, axis, searcher.searcher(), Node.ELEMENT_NODE, all(conjunction)));
+            }
             return resultSet;
         });
+    }
+
+    /** The keys of one of several fields, each part within an equal share of Lucene's limit of clauses. */
+    private List<Query> fieldKeysQueries(final String field, final AtomicValue[] keys, final RangeIndex.Operator operator,
+            final DocumentSet docs, final int fieldCount) throws XPathException {
+        final List<IndexedKey> indexedKeys = new ArrayList<>(keys.length);
+        for (final AtomicValue key : keys) {
+            indexedKeys.add(indexedKey(field, null, key, operator, docs, 0, false));
+        }
+        return IndexedKey.anyOfInParts(field, indexedKeys, operator, Math.max(1, IndexSearcher.getMaxClauseCount() / fieldCount));
+    }
+
+    private static List<List<Query>> withEachPart(final List<List<Query>> conjunctions, final List<Query> parts) {
+        final List<List<Query>> result = new ArrayList<>(conjunctions.size() * parts.size());
+        for (final List<Query> conjunction : conjunctions) {
+            for (final Query part : parts) {
+                final List<Query> extended = new ArrayList<>(conjunction);
+                extended.add(part);
+                result.add(extended);
+            }
+        }
+        return result;
+    }
+
+    private static Query all(final List<Query> queries) {
+        if (queries.size() == 1) {
+            return queries.getFirst();
+        }
+        final BooleanQuery.Builder builder = new BooleanQuery.Builder();
+        for (final Query query : queries) {
+            builder.add(query, BooleanClause.Occur.MUST);
+        }
+        return builder.build();
     }
 
 //    private OpenBitSet getDocs(DocumentSet docs, IndexSearcher searcher) throws IOException {
