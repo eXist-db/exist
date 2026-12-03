@@ -1,0 +1,85 @@
+exist-core/src/main/java/org/exist/xquery/IndexKeyTyping.java
+  s_d6c73a8978e367::t_035017db8589a4 1-23,27-57,60-82,116-178
+  s_d6c73a8978e367::t_137b14ff24c386 83-115
+  s_d6c73a8978e367::t_448223c35d2cb6 24-26
+  s_d6c73a8978e367::t_ff52231e7a2c67 58-59
+exist-core/src/test/java/org/exist/xquery/IndexKeyTypingTest.java
+  s_d6c73a8978e367::t_cc54c77958db9c 1-137
+exist-core/src/main/java/org/exist/xquery/GeneralComparison.java
+  s_d6c73a8978e367::t_03403769156b30 257,264-267,269,272-278,280-281,283,285-290,308-314
+  s_62dba22bee4c1d::t_6cf5f1e52e8201 315
+  s_d6c73a8978e367::t_62c12be95a7149 268,270-271
+  s_d6c73a8978e367::t_021b109cfb830e 291-307,857-858
+  s_d6c73a8978e367::t_eebd9547379caf 254-256,258,279,282,284
+exist-core/src/test/xquery/dates/dates.xml
+  s_62dba22bee4c1d::t_7dfac62ac701e9 67,72,77,82,87,92,97,102,107,112,117-138,141-145
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/OptimizeFieldPragma.java
+  s_d6c73a8978e367::t_b9c2b0daf5d283 305-308
+  s_d6c73a8978e367::t_89e1b4878a325e 318-328,331-333,336-341
+  s_d6c73a8978e367::t_332e687d9c69f5 329
+  s_d6c73a8978e367::t_30a9ba4bafbcab 334-335
+  s_d6c73a8978e367::t_3f7bcc9a8d3cd3 330
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/Lookup.java
+  s_d6c73a8978e367::t_c3cf58c276bbff 530-531
+  s_d6c73a8978e367::t_c7ee924e653121 579-609
+exist-core/src/main/java/org/exist/xquery/ValueComparison.java
+  s_d6c73a8978e367::t_f695513d54b74d 80-89
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/RangeQueryRewriter.java
+  s_d6c73a8978e367::t_4cdcde14287631 204-218
+extensions/indexes/range/src/test/xquery/range/comparison-typing.xqm
+  s_d6c73a8978e367::t_26561514e7abed 1-24,30-40,44-50,54-61,66-73,105-125,132-140,144-149,151-167,175-177,182-184,206-208,215-221,223-228,230-235,237-242,244-249,251-256,342
+  s_d6c73a8978e367::t_81dce6c7017470 25-29,187-188,194-196,200-202,206
+  s_d6c73a8978e367::t_004c29ef07bb24 41-43,51-53,62-65,74-76,150,168-174,178-181,185,189-193,197-199,203-205,209-214,222,229,236,243,250,257
+  s_545f96ebe4ea56::t_40d95646467ce7 79-83,88-100,105-106,126-131,141-143,259-316
+  s_545f96ebe4ea56::t_4cf746ca516a5e 84-87,101-104,317-342
+extensions/indexes/range/src/test/xquery/range/types.xql
+  s_d6c73a8978e367::t_e6afccbd4788ed 173-181,216-224,386,389-390,392
+exist-core/src/test/java/org/exist/xmldb/CollectionConfigurationTest.java
+  s_d6c73a8978e367::t_5004a771251335 34,1042-1052,1071,1076
+exist-core/src/test/java/org/exist/xquery/ValueIndexTest.java
+  s_d6c73a8978e367::t_4958a89793e91c 46-47,138,147,154,406-418
+extensions/indexes/range/src/test/xquery/unoptimized-known-failures.lst
+  s_d6c73a8978e367::t_d4231eee7b0d70 17-22
+  s_545f96ebe4ea56::t_e508f208f15da4 10-14
+  s_545f96ebe4ea56::t_4dff5bb9818d19 15-16
+exist-core/src/test/xquery/indexing/range.xml
+  s_d6c73a8978e367::t_b25c80ac9ab0f9 106-107
+extensions/indexes/range/src/test/java/org/exist/indexing/range/conversion/LowerCaseTestConverter.java
+  s_545f96ebe4ea56::t_65c8a72c680971 1-39
+extensions/indexes/range/src/test/java/org/exist/indexing/range/RangeKeyQueryCharacterizationTest.java
+  s_545f96ebe4ea56::t_a8be7687ebaa6b 1-159
+extensions/indexes/range/src/test/resources/org/exist/indexing/range/key-queries.golden
+  s_545f96ebe4ea56::t_7f527e983a620f 1-240
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1a190f8aab8dc292d3638c3f9e99e0bee6dd2b3d",
+  "prompts": {},
+  "sessions": {
+    "s_545f96ebe4ea56": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "61fdbb27-391e-401a-9dd6-2f0e8ba78e02",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_62dba22bee4c1d": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "baaec269-c1fa-400a-96c1-cec90b99f3af",
+        "model": "default"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_d6c73a8978e367": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7ab159da-4527-4105-88cc-2773ddae7785",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
