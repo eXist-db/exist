@@ -1,0 +1,34 @@
+extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/XMLToQuery.java
+  s_545f96ebe4ea56::t_062f91487e16ec 167-171,173,177-178,180-226,232-233,241,256-261,262,272-279,296-298
+  s_08a35b20d866fa::t_b366245c7b87fa 248-253,255,263-264
+extensions/indexes/lucene/src/test/xquery/lucene/xml-near-stop-word-terms.xqm
+  s_545f96ebe4ea56::t_1b8c5270d0e115 1-81
+extensions/indexes/ngram/src/test/xquery/ngram/reference-ngram.xqm
+  s_545f96ebe4ea56::t_d973778b94818e 53-54
+extensions/indexes/lucene/src/test/xquery/lucene/reference-lucene.xqm
+  s_545f96ebe4ea56::t_b5176ced09096c 30-34,50-63,86-95,106-108,212-266
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "aaf3289c9469af29a90cc5a26a32f9dd9b9338fa",
+  "prompts": {},
+  "sessions": {
+    "s_08a35b20d866fa": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a4d43f9a-9b92-4ee3-9546-4ed212585945",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_545f96ebe4ea56": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "61fdbb27-391e-401a-9dd6-2f0e8ba78e02",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
