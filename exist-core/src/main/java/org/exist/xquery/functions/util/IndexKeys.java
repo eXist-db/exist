@@ -37,6 +37,7 @@ import org.exist.util.ValueOccurrences;
 import org.exist.xquery.*;
 import org.exist.xquery.value.*;
 
+import java.time.LocalDate;
 import java.util.*;
 
 /**
@@ -46,6 +47,9 @@ import java.util.*;
 public class IndexKeys extends BasicFunction {
 	
 	protected static final Logger logger = LogManager.getLogger(IndexKeys.class);
+
+    /** The name the range index module has in {@code conf.xml}; the one the five argument form takes. */
+    private static final String RANGE_INDEX = "range-index";
 
     public final static FunctionSignature[] signatures = {
     	new FunctionSignature(
@@ -141,82 +145,166 @@ public class IndexKeys extends BasicFunction {
                 if (indexWorker == null) {
                     throw new XPathException(this, "Unknown index: " + args[4].itemAt(0).getStringValue());
                 }
-                final Map<String, Object> hints = new HashMap<>();
-                if (max != -1) {
-                    hints.put(IndexWorker.VALUE_COUNT, new IntegerValue(this, max));
-                }
-                if (indexWorker instanceof OrderedValuesIndex) {
-                    hints.put(OrderedValuesIndex.START_VALUE, args[1].getStringValue());
-                } else {
-                    logger.warn("{} isn't an instance of org.exist.indexing.OrderedValuesIndex. Start value '{}' ignored.", indexWorker.getClass().getName(), args[1]);
-                }
-                if (qnames != null) {
-                    final List<QName> qnameList = new ArrayList<>(qnames.getItemCount());
-                    for (final SequenceIterator i = qnames.iterate(); i.hasNext(); ) {
-                        final QNameValue qv = (QNameValue) i.nextItem();
-                        qnameList.add(qv.getQName());
-                    }
-                    hints.put(QNamedKeysIndex.QNAMES_KEY, qnameList);
-                }
-                final Occurrences[] occur = indexWorker.scanIndex(context, docs, nodes, hints);
-                //TODO : add an extra argument to pass the END_VALUE ?
-                final int len = (max != -1 && occur.length > max ? max : occur.length);
-                final Sequence[] params = new Sequence[2];
-                ValueSequence data = new ValueSequence();
-                for (int j = 0; j < len; j++) {
-                    params[0] = new StringValue(this, occur[j].getTerm().toString());
-                    data.add(new IntegerValue(this, occur[j].getOccurrences(),
-                            Type.UNSIGNED_INT));
-                    data.add(new IntegerValue(this, occur[j].getDocuments(),
-                            Type.UNSIGNED_INT));
-                    data.add(new IntegerValue(this, j + 1, Type.UNSIGNED_INT));
-                    params[1] = data;
-
-                    result.addAll(ref.evalFunction(Sequence.EMPTY_SEQUENCE, null, params));
-                    data.clear();
-                }
-                // no index specified: use the range index
+                reportWorkerKeys(ref, indexWorker, args[1].getStringValue(), nodes, docs, qnames, max, result);
+                // no index specified: use the legacy index, then a range index
             } else {
-                final Indexable indexable = (Indexable) args[1].itemAt(0);
-                ValueOccurrences[] occur = null;
-                // First check for indexes defined on qname
-                final QName[] allQNames = getDefinedIndexes(context.getBroker(), docs);
-                if (allQNames.length > 0) {
-                    occur = context.getBroker().getValueIndex().scanIndexKeys(docs, nodes, allQNames, indexable);
-                }
-                // Also check if there's an index defined by path
-                ValueOccurrences[] occur2 = context.getBroker().getValueIndex().scanIndexKeys(docs, nodes, indexable);
-                // Merge the two results
-                if (occur == null || occur.length == 0) {
-                    occur = occur2;
-                } else {
-                    ValueOccurrences[] t = new ValueOccurrences[occur.length + occur2.length];
-                    System.arraycopy(occur, 0, t, 0, occur.length);
-                    System.arraycopy(occur2, 0, t, occur.length, occur2.length);
-                    occur = t;
-                }
-
-                final int len = (max != -1 && occur.length > max ? max : occur.length);
-                final Sequence[] params = new Sequence[2];
-                ValueSequence data = new ValueSequence();
-                for (int j = 0; j < len; j++) {
-                    params[0] = occur[j].getValue();
-                    data.add(new IntegerValue(this, occur[j].getOccurrences(),
-                            Type.UNSIGNED_INT));
-                    data.add(new IntegerValue(this, occur[j].getDocuments(),
-                            Type.UNSIGNED_INT));
-                    data.add(new IntegerValue(this, j + 1, Type.UNSIGNED_INT));
-                    params[1] = data;
-
-                    result.addAll(ref.evalFunction(Sequence.EMPTY_SEQUENCE, null, params));
-                    data.clear();
-                }
+                reportKeysWithoutIndexName(ref, args[1], nodes, docs, qnames, max, result);
             }
         }
         logger.debug("Returning: {}", result.getItemCount());
         return result;
     }
 
+    /**
+     * The form without an index name: the keys of the legacy index, or, when it lists nothing for the nodes,
+     * those of the range index.
+     *
+     * @param ref the callback function
+     * @param start the start value, which may be empty
+     * @param nodes the nodes to restrict the scan to, or null
+     * @param docs the documents to scan
+     * @param qnames the names to restrict the scan to, or null
+     * @param max the maximum number of keys, or -1
+     * @param result receives what the callback returns
+     * @throws XPathException if the callback fails
+     */
+    private void reportKeysWithoutIndexName(final FunctionReference ref, final Sequence start, final NodeSet nodes,
+            final DocumentSet docs, final Sequence qnames, final int max, final Sequence result) throws XPathException {
+        final ValueOccurrences[] occur = scanLegacyIndex(docs, nodes, start);
+        if (occur.length == 0) {
+            // the legacy index holds nothing for these nodes: a range index configured for them answers instead
+            final IndexWorker rangeWorker = context.getBroker().getIndexController().getWorkerByIndexName(RANGE_INDEX);
+            if (rangeWorker != null) {
+                reportWorkerKeys(ref, rangeWorker, start.getStringValue(), nodes, docs, qnames, max, result);
+                return;
+            }
+        }
+        final int len = (max != -1 && occur.length > max ? max : occur.length);
+        final Sequence[] params = new Sequence[2];
+        final ValueSequence data = new ValueSequence();
+        for (int j = 0; j < len; j++) {
+            params[0] = occur[j].getValue();
+            data.add(new IntegerValue(this, occur[j].getOccurrences(),
+                    Type.UNSIGNED_INT));
+            data.add(new IntegerValue(this, occur[j].getDocuments(),
+                    Type.UNSIGNED_INT));
+            data.add(new IntegerValue(this, j + 1, Type.UNSIGNED_INT));
+            params[1] = data;
+
+            result.addAll(ref.evalFunction(Sequence.EMPTY_SEQUENCE, null, params));
+            data.clear();
+        }
+    }
+
+    /**
+     * Scans the legacy index for the keys of the indexes defined by name and by path. The legacy index types its keys
+     * by the start value: without one it has nothing to scan.
+     *
+     * @param docs the documents to scan
+     * @param nodes the nodes to restrict the scan to, or null
+     * @param start the start value, which may be empty
+     * @return the keys found, empty when there are none
+     * @throws XPathException if the start value is not an indexable value
+     */
+    private ValueOccurrences[] scanLegacyIndex(final DocumentSet docs, final NodeSet nodes, final Sequence start) throws XPathException {
+        if (start.isEmpty()) {
+            return new ValueOccurrences[0];
+        }
+        final Indexable indexable = (Indexable) start.itemAt(0);
+        ValueOccurrences[] occur = null;
+        // First check for indexes defined on qname
+        final QName[] allQNames = getDefinedIndexes(context.getBroker(), docs);
+        if (allQNames.length > 0) {
+            occur = context.getBroker().getValueIndex().scanIndexKeys(docs, nodes, allQNames, indexable);
+        }
+        // Also check if there's an index defined by path
+        final ValueOccurrences[] occur2 = context.getBroker().getValueIndex().scanIndexKeys(docs, nodes, indexable);
+        // Merge the two results
+        if (occur == null || occur.length == 0) {
+            return occur2;
+        }
+        final ValueOccurrences[] t = new ValueOccurrences[occur.length + occur2.length];
+        System.arraycopy(occur, 0, t, 0, occur.length);
+        System.arraycopy(occur2, 0, t, occur.length, occur2.length);
+        return t;
+    }
+
+    /**
+     * The key a worker lists as a value of its type: a number or a date for the keys of a numeric index, a string for
+     * the others.
+     *
+     * @param term the key as the worker lists it
+     * @return the key
+     * @throws XPathException if the key cannot be made a value
+     */
+    private AtomicValue toKey(final Comparable<?> term) throws XPathException {
+        if (term instanceof Long number) {
+            return new IntegerValue(this, number);
+        }
+        if (term instanceof Double number) {
+            return new DoubleValue(this, number);
+        }
+        if (term instanceof Float number) {
+            return new FloatValue(this, number);
+        }
+        if (term instanceof LocalDate date) {
+            // the index keeps a date in UTC
+            return new DateValue(this, date + "Z");
+        }
+        return new StringValue(this, term.toString());
+    }
+
+    /**
+     * Reports the keys an index worker holds for the given nodes or documents to the callback function.
+     *
+     * @param ref the callback function
+     * @param indexWorker the worker to scan
+     * @param startValue the value to start from, ignored by workers that cannot seek
+     * @param nodes the nodes to restrict the scan to, or null
+     * @param docs the documents to scan
+     * @param qnames the names to restrict the scan to, or null
+     * @param max the maximum number of keys, or -1
+     * @param result receives what the callback returns
+     * @throws XPathException if the callback fails
+     */
+    private void reportWorkerKeys(final FunctionReference ref, final IndexWorker indexWorker, final String startValue,
+            final NodeSet nodes, final DocumentSet docs, final Sequence qnames, final int max, final Sequence result)
+            throws XPathException {
+        final Map<String, Object> hints = new HashMap<>();
+        if (max != -1) {
+            hints.put(IndexWorker.VALUE_COUNT, new IntegerValue(this, max));
+        }
+        if (indexWorker instanceof OrderedValuesIndex) {
+            hints.put(OrderedValuesIndex.START_VALUE, startValue);
+        } else {
+            logger.warn("{} isn't an instance of org.exist.indexing.OrderedValuesIndex. Start value '{}' ignored.", indexWorker.getClass().getName(), startValue);
+        }
+        if (qnames != null) {
+            final List<QName> qnameList = new ArrayList<>(qnames.getItemCount());
+            for (final SequenceIterator i = qnames.iterate(); i.hasNext(); ) {
+                final QNameValue qv = (QNameValue) i.nextItem();
+                qnameList.add(qv.getQName());
+            }
+            hints.put(QNamedKeysIndex.QNAMES_KEY, qnameList);
+        }
+        final Occurrences[] occur = indexWorker.scanIndex(context, docs, nodes, hints);
+        //TODO : add an extra argument to pass the END_VALUE ?
+        final int len = (max != -1 && occur.length > max ? max : occur.length);
+        final Sequence[] params = new Sequence[2];
+        ValueSequence data = new ValueSequence();
+        for (int j = 0; j < len; j++) {
+            params[0] = toKey(occur[j].getTerm());
+            data.add(new IntegerValue(this, occur[j].getOccurrences(),
+                    Type.UNSIGNED_INT));
+            data.add(new IntegerValue(this, occur[j].getDocuments(),
+                    Type.UNSIGNED_INT));
+            data.add(new IntegerValue(this, j + 1, Type.UNSIGNED_INT));
+            params[1] = data;
+
+            result.addAll(ref.evalFunction(Sequence.EMPTY_SEQUENCE, null, params));
+            data.clear();
+        }
+    }
     
     @Override
 	public int getDependencies() {
