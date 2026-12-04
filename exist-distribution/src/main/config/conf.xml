@@ -58,7 +58,7 @@
         - http://exist-db.org/exist/apps/doc/documentation.xml
 
 -->
-<exist xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../schema/conf.xsd" schemaVersion="2.14.0">
+<exist xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../schema/conf.xsd" schemaVersion="2.15.0">
 
     <!-- 
         Configures the database backend.
@@ -997,6 +997,18 @@
             - url-read-timeout
                 Read timeout in milliseconds when reading from a URL: the
                 longest wait for data between two reads. 0 means no timeout.
+            - submission
+                Who may submit an XQuery and have it executed: the text of a
+                query which comes with a request to the REST server, to the
+                XML-RPC API, to the WebSocket endpoint /ws/eval, or to an
+                application which evaluates what it is sent. Executing a query which is stored in the database is
+                not affected, the permissions of the query decide about that.
+                "disabled": nobody.
+                "enabled": everybody, including guest.
+                "authenticated" (default): any user who is logged in, not guest.
+                The REST and the XML-RPC servlet can be restricted further
+                with their xquery-submission parameter in web.xml; a servlet
+                never allows more than what is set here.
             - url-access
                 Who may let the server fetch a remote URL (e.g. http, https),
                 for example as a stylesheet, a document or a text.
@@ -1012,7 +1024,7 @@
             raise-error-on-failed-retrieval="yes"
             resolve-namespace-as-url="no"
             url-connect-timeout="10000" url-read-timeout="30000"
-            url-access="dba">
+            url-access="dba" submission="authenticated">
         
         <builtin-modules>
 
@@ -1137,9 +1149,14 @@
             request. It checks if the persistent DOM is complete and all 
             pointers in the structural index point to valid storage addresses 
             containing valid nodes.
+
+        - submission:
+            who may submit an XUpdate and have it executed: "disabled",
+            "enabled" or "authenticated" (default), as for the submission
+            attribute of <xquery>.
         
     -->
-    <xupdate allowed-fragmentation="50000" enable-consistency-checks="no"/>
+    <xupdate allowed-fragmentation="50000" enable-consistency-checks="no" submission="authenticated"/>
 
     <!-- 
         Load this configuration into Saxon

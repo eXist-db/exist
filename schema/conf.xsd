@@ -8,7 +8,7 @@
 
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
            xmlns:vc="http://www.w3.org/2007/XMLSchema-versioning" vc:minVersion="1.1"
-           version="2.14.0">
+           version="2.15.0">
 
     <xs:include schemaLocation="schema-version-type.xsd"/>
 
@@ -1434,6 +1434,30 @@
                                 </xs:documentation>
                             </xs:annotation>
                         </xs:attribute>
+                        <xs:attribute name="submission" default="authenticated">
+                            <xs:annotation>
+                                <xs:documentation>
+                                    Who may submit an XQuery and have it executed: the text of a query which
+                                    comes with a request to the REST server, to the XML-RPC API, to the
+                                    WebSocket endpoint /ws/eval, or to an application which evaluates what
+                                    it is sent. Executing a query which is
+                                    stored in the database is not affected.
+                                    "disabled" — nobody.
+                                    "enabled" — everybody, including guest.
+                                    "authenticated" — any user who is logged in, not guest.
+                                    The REST and the XML-RPC servlet can be restricted further with their
+                                    xquery-submission parameter in web.xml; a servlet never allows more than
+                                    what is set here.
+                                </xs:documentation>
+                            </xs:annotation>
+                            <xs:simpleType>
+                                <xs:restriction base="xs:string">
+                                    <xs:enumeration value="disabled"/>
+                                    <xs:enumeration value="enabled"/>
+                                    <xs:enumeration value="authenticated"/>
+                                </xs:restriction>
+                            </xs:simpleType>
+                        </xs:attribute>
                         <xs:attribute name="url-access" default="dba">
                             <xs:annotation>
                                 <xs:documentation>
@@ -1458,6 +1482,21 @@
                 </xs:element>
                 <xs:element name="xupdate">
                     <xs:complexType>
+                        <xs:attribute name="submission" default="authenticated">
+                            <xs:annotation>
+                                <xs:documentation>
+                                    Who may submit an XUpdate and have it executed: "disabled", "enabled" or
+                                    "authenticated", as for the submission attribute of xquery.
+                                </xs:documentation>
+                            </xs:annotation>
+                            <xs:simpleType>
+                                <xs:restriction base="xs:string">
+                                    <xs:enumeration value="disabled"/>
+                                    <xs:enumeration value="enabled"/>
+                                    <xs:enumeration value="authenticated"/>
+                                </xs:restriction>
+                            </xs:simpleType>
+                        </xs:attribute>
                         <xs:attribute name="allowed-fragmentation" type="xs:integer" default="5">
                             <xs:annotation>
                                 <xs:documentation>

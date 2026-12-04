@@ -109,6 +109,13 @@
     -->
     <xsl:param name="vector-models" as="element(vector-models)?" select="()"/>
 
+    <!--
+        Who may submit an XQuery or an XUpdate. Tests submit both as guest, which the canonical
+        conf.xml does not allow. A servlet cannot allow more than the database, so this has to
+        be set here and not in a web.xml. Empty = keep canonical.
+    -->
+    <xsl:param name="submission" as="xs:string?" select="'enabled'"/>
+
     <!-- Identity transform: copy everything from canonical unless overridden below. -->
     <xsl:template match="@*|node()">
         <xsl:copy>
@@ -122,6 +129,10 @@
 
     <xsl:template match="db-connection/@files | recovery/@journal-dir">
         <xsl:attribute name="{local-name()}" select="$data-path"/>
+    </xsl:template>
+
+    <xsl:template match="(xquery | xupdate)/@submission[exists($submission)]">
+        <xsl:attribute name="submission" select="$submission"/>
     </xsl:template>
 
     <xsl:template match="catalog/@uri[exists($catalog-uri)]">

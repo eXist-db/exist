@@ -302,6 +302,10 @@ public class RpcConnection implements RpcAPI {
      */
     @Deprecated(since = "7.0")
     private CompiledXQuery compile(final DBBroker broker, final Source source, final Map<String, Object> parameters) throws XPathException, IOException, PermissionDeniedException {
+        if (source instanceof StringSource) {
+            // the text of the query came with the request; a stored query is up to its permissions
+            factory.getXQuerySubmission().check(user, "XQuery");
+        }
         final XQuery xquery = broker.getBrokerPool().getXQueryService();
         final XQueryPool pool = broker.getBrokerPool().getXQueryPool();
         CompiledXQuery compiled = pool.borrowCompiledXQuery(broker, source);
@@ -868,6 +872,7 @@ public class RpcConnection implements RpcAPI {
     }
 
     private int xupdate(final XmldbURI collUri, final String xupdate) throws PermissionDeniedException, EXistException {
+        factory.getXUpdateSubmission().check(user, "XUpdate");
         return withDb((broker, transaction) -> {
             try (final Collection collectionRef = this.<Collection>readCollection(collUri).apply((collection, broker1, transaction1) -> collection);
                  final Reader reader = new StringReader(xupdate)) {
@@ -897,6 +902,7 @@ public class RpcConnection implements RpcAPI {
     }
 
     private int xupdateResource(final XmldbURI docUri, final String xupdate) throws PermissionDeniedException, EXistException {
+        factory.getXUpdateSubmission().check(user, "XUpdate");
         return withDb((broker, transaction) -> {
             final MutableDocumentSet docs = this.<MutableDocumentSet>readDocument(docUri).apply((document, broker1, transaction1) -> {
                 //TODO : register a lock (which one ?) within the transaction ?

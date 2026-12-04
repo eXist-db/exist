@@ -35,6 +35,7 @@ import org.exist.security.internal.aider.UserAider;
 import org.exist.storage.BrokerPool;
 import org.exist.storage.DBBroker;
 import org.exist.storage.txn.Txn;
+import org.exist.security.Submission;
 import org.exist.test.ExistWebServer;
 import org.exist.util.LockException;
 import org.exist.util.MimeType;
@@ -190,6 +191,83 @@ public class EvalWebSocketEndpointTest {
             }
         }
         return result;
+    }
+
+    /**
+     * Who may submit an XQuery is configured for the database, and the endpoint follows it: guest
+     * has credentials, but is refused unless everybody may submit.
+     */
+    @Test
+    void guestIsRefusedUnlessEverybodyMaySubmit() throws Exception {
+        final org.exist.util.Configuration configuration = BrokerPool.getInstance().getConfiguration();
+        final Object configured = configuration.getProperty(Submission.PROPERTY_XQUERY_SUBMISSION);
+        try {
+            configuration.setProperty(Submission.PROPERTY_XQUERY_SUBMISSION, Submission.AUTHENTICATED);
+            assertEquals(CloseReason.CloseCodes.VIOLATED_POLICY, closeCodeAfterEval("guest", "guest"));
+            assertNull(closeCodeAfterEval("admin", ""), "A user who is logged in may submit");
+
+            configuration.setProperty(Submission.PROPERTY_XQUERY_SUBMISSION, Submission.DISABLED);
+            assertEquals(CloseReason.CloseCodes.VIOLATED_POLICY, closeCodeAfterEval("admin", ""));
+
+            configuration.setProperty(Submission.PROPERTY_XQUERY_SUBMISSION, Submission.ENABLED);
+            assertNull(closeCodeAfterEval("guest", "guest"), "Everybody may submit");
+        } finally {
+            configuration.setProperty(Submission.PROPERTY_XQUERY_SUBMISSION, configured);
+        }
+    }
+
+    /**
+     * Open a session, submit a query, and wait for its result or for the server to close the session.
+     *
+     * @return the code the server closed the session with, or null if the query was answered
+     */
+    private CloseReason.CloseCode closeCodeAfterEval(final String username, final String password) throws Exception {
+        final CountDownLatch done = new CountDownLatch(1);
+        final AtomicReference<CloseReason.CloseCode> closeCode = new AtomicReference<>();
+        final AtomicBoolean answered = new AtomicBoolean();
+
+        final WebSocketContainer container = ContainerProvider.getWebSocketContainer();
+        final Session session = container.connectToServer(new Endpoint() {
+            @Override
+            public void onOpen(final Session session, final EndpointConfig config) {
+                session.addMessageHandler(new MessageHandler.Whole<String>() {
+                    @Override
+                    public void onMessage(final String message) {
+                        try {
+                            final Map<String, Object> parsed = parseJson(message);
+                            if ("result".equals(parsed.get("type")) && Boolean.FALSE.equals(parsed.get("more"))) {
+                                answered.set(true);
+                                done.countDown();
+                            }
+                        } catch (final IOException e) {
+                            throw new UncheckedIOException(e);
+                        }
+                    }
+                });
+            }
+
+            @Override
+            public void onClose(final Session session, final CloseReason reason) {
+                closeCode.compareAndSet(null, reason.getCloseCode());
+                done.countDown();
+            }
+        }, createAuthConfig(username, password), getWsUri());
+
+        try {
+            try {
+                session.getBasicRemote().sendText(
+                        """
+                                {"action":"eval","id":"q-1","query":"1 + 1"}""");
+            } catch (final IOException | IllegalStateException e) {
+                // the server has closed the session already
+            }
+            assertTrue(done.await(5, TimeUnit.SECONDS), "Should be answered or closed within 5s");
+            return answered.get() ? null : closeCode.get();
+        } finally {
+            if (session.isOpen()) {
+                session.close();
+            }
+        }
     }
 
     @Test
