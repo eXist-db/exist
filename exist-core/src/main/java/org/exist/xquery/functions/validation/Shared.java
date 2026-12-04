@@ -39,6 +39,8 @@ import org.exist.dom.persistent.NodeProxy;
 import org.exist.dom.memtree.MemTreeBuilder;
 import org.exist.dom.memtree.NodeImpl;
 import org.exist.resolver.ResolverFactory;
+import org.exist.security.ExternalAccess;
+import org.exist.security.PermissionDeniedException;
 import org.exist.security.Subject;
 import org.exist.source.UrlConnections;
 import org.exist.source.UrlConnections.Timeouts;
@@ -124,6 +126,17 @@ public class Shared {
         return returnSources;
     }
 
+    /**
+     * An instance, a grammar or a catalog outside the database is read on behalf of the calling user.
+     */
+    static void checkRead(final XQueryContext context, final Item item, final String url) throws XPathException {
+        try {
+            ExternalAccess.check(context.getBroker(), url, ExternalAccess.Mode.READ);
+        } catch (final PermissionDeniedException e) {
+            throw new XPathException(item, e.getMessage());
+        }
+    }
+
     public static StreamSource getStreamSource(Item item, XQueryContext context) throws XPathException, IOException {
 
         final StreamSource streamSource = new StreamSource();
@@ -134,6 +147,8 @@ public class Shared {
             if (!(obj instanceof File inputFile)) {
                 throw new XPathException(item, "Passed java object should be a File");
             }
+
+            checkRead(context, item, inputFile.toURI().toString());
 
             final InputStream is = new FileInputStream(inputFile);
             streamSource.setInputStream(is);
@@ -146,6 +161,9 @@ public class Shared {
             String url = item.getStringValue();
 
             url = XmldbURI.embeddedServerUrl(url);
+
+            // fetched on behalf of the calling user
+            checkRead(context, item, url);
 
             final InputStream is = UrlConnections.openStream(new URL(url), Timeouts.from(context.getBroker().getConfiguration()));
             streamSource.setInputStream(is);
@@ -332,6 +350,14 @@ public class Shared {
         } else if (singleUrl.endsWith(".xml")) {
             if (LOG.isDebugEnabled()) {
                 LOG.debug("Using catalogs {}", String.join(" ", catalogUrls));
+            }
+            for (final String catalogUrl : catalogUrls) {
+                // a catalog outside the database is fetched on behalf of the calling user
+                try {
+                    ExternalAccess.check(broker, catalogUrl, ExternalAccess.Mode.READ);
+                } catch (final PermissionDeniedException e) {
+                    throw new XPathException(caller, e.getMessage());
+                }
             }
             return ResolverFactory.resolveCatalogs(broker, catalogUrls);
 

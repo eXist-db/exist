@@ -196,6 +196,8 @@ public class GrammarTooling extends BasicFunction  {
                 url = XmldbURI.embeddedServerUrl(url);
 
                 LOG.debug("Parsing {}", url);
+
+                Shared.checkRead(context, args[0].itemAt(0), url);
                 
                 // parse XSD grammar
                 try {
