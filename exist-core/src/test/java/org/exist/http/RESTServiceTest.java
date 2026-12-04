@@ -1929,6 +1929,8 @@ try {
         final HttpURLConnection connect = getConnection(docWithXslPiUri);
         try {
             connect.setRequestMethod("GET");
+            // asking for a stylesheet to be applied is for authenticated users by default
+            connect.setRequestProperty("Authorization", "Basic " + credentials);
             connect.connect();
 
             final int r = connect.getResponseCode();
