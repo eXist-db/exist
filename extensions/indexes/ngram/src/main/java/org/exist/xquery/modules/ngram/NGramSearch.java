@@ -410,7 +410,7 @@ public class NGramSearch extends Function implements Optimizable {
                     Set<String> strings = new HashSet<>(token.length() - 2);
                     for (int i = 1; i < token.length() - 1;) {
                         int codePoint = token.codePointAt(i);
-                        strings.add(new String(Character.toChars(codePoint)));
+                        strings.add(Character.toString(codePoint));
                         i += Character.charCount(codePoint);
                     }
                     expressions.add(new AlternativeStrings(this, strings));
