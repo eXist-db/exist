@@ -74,6 +74,7 @@ import org.exist.xquery.value.Type;
 import org.exist.xquery.value.ValueSequence;
 
 import org.w3c.dom.Element;
+import org.apache.xerces.xni.parser.XMLEntityResolver;
 import org.w3c.dom.ls.LSResourceResolver;
 import org.xml.sax.Attributes;
 import org.xml.sax.ContentHandler;
@@ -197,7 +198,7 @@ public class Jaxp extends BasicFunction {
         MemTreeBuilder instanceBuilder = target.instanceBuilder();
 
         InputSource instance = null;
-        LSResourceResolver catalogResolver = null;
+        CheckedResolver resolver = null;
         try {
             report.start();
 
@@ -215,13 +216,18 @@ public class Jaxp extends BasicFunction {
             // this SAX pipeline) and LSResourceResolver (for the XSD 1.1 validator below), so
             // directory-search catalogs work the same way regardless of which pipeline ends up
             // validating.
+            // The parser always gets a resolver: without one it fetches whatever the document
+            // points to, for anyone.
+            final LSResourceResolver catalogResolver;
             if (args.length == 2) {
                 LOG.debug("No Catalog specified");
+                catalogResolver = null;
 
             } else {
                 catalogResolver = Shared.resolveCatalogArgument(this, brokerPool, context.getBroker(), context.getSubject(), args[2]);
-                XercesXmlResolverAdapter.setXmlReaderEntityResolver(xmlReader, catalogResolver);
             }
+            resolver = new CheckedResolver(context.getBroker(), catalogResolver, args.length > 2 && args[2].isEmpty());
+            XercesXmlResolverAdapter.setXmlReaderEntityResolver(xmlReader, (XMLEntityResolver) resolver);
 
             // Use grammarpool
             final boolean useCache = ((BooleanValue) args[1].itemAt(0)).getValue();
@@ -247,7 +253,7 @@ public class Jaxp extends BasicFunction {
                 LOG.debug("Detected XSD 1.1 schema (vc:minVersion) via the instance's schemaLocation hint " +
                         "before parsing; using the XSD 1.1 validator directly.");
 
-                final Validator validator = newXsd11Validator(catalogResolver, useCache);
+                final Validator validator = newXsd11Validator(resolver, useCache);
                 validator.setErrorHandler(report);
                 validator.validate(new SAXSource(instance), new SAXResult(contenthandler));
 
@@ -257,7 +263,7 @@ public class Jaxp extends BasicFunction {
                 xmlReader.parse(instance);
                 LOG.debug("Stopped parsing document");
 
-                final ParseTarget retried = retryWithXsd11ValidatorIfNeeded(args, report, catalogResolver, contenthandler, instanceBuilder, useCache);
+                final ParseTarget retried = retryWithXsd11ValidatorIfNeeded(args, report, resolver, contenthandler, instanceBuilder, useCache);
                 contenthandler = retried.contenthandler();
                 instanceBuilder = retried.instanceBuilder();
             }
@@ -481,7 +487,7 @@ public class Jaxp extends BasicFunction {
      *         result (see {@code jaxp:xsd11_parse_single_root} in jaxp.xql).
      */
     private ParseTarget retryWithXsd11ValidatorIfNeeded(final Sequence[] args, final ValidationReport report,
-            @Nullable final LSResourceResolver catalogResolver, final ContentHandler contenthandler,
+            final CheckedResolver catalogResolver, final ContentHandler contenthandler,
             @Nullable final MemTreeBuilder instanceBuilder, final boolean useCache) throws XPathException, IOException, SAXException {
         // Three independent reasons retrying can't help, checked in order: the first pass
         // already succeeded; the failure isn't the cvc-elt.1.a signature retrying addresses;
@@ -493,7 +499,7 @@ public class Jaxp extends BasicFunction {
         if (!isMissingElementDeclaration(report)) {
             return new ParseTarget(contenthandler, instanceBuilder);
         }
-        if (catalogResolver == null && !hasSchemaLocationHint(contenthandler, instanceBuilder)) {
+        if (!catalogResolver.hasDelegate() && !hasSchemaLocationHint(contenthandler, instanceBuilder)) {
             return new ParseTarget(contenthandler, instanceBuilder);
         }
 
@@ -575,7 +581,7 @@ public class Jaxp extends BasicFunction {
      * {@link XercesXmlResolverAdapter#asLSResourceResolver}, mirroring how the
      * default SAXParser pipeline behaves for XSD 1.0.
      */
-    private Validator newXsd11Validator(@Nullable final LSResourceResolver resolver, final boolean useCache) throws SAXException {
+    private Validator newXsd11Validator(final CheckedResolver resolver, final boolean useCache) throws SAXException {
         final SchemaFactory schemaFactory = SchemaFactory.newInstance(XSD_1_1_NS);
         if (useCache) {
             LOG.debug("Grammar caching enabled for XSD 1.1 validator.");
@@ -587,13 +593,13 @@ public class Jaxp extends BasicFunction {
         }
         final Schema schema = schemaFactory.newSchema();
         final Validator validator = schema.newValidator();
-        if (resolver != null) {
+        {
             // org.xmlresolver.Resolver#resolveResource requires a non-null systemId before it will
             // consult its catalog at all (unlike SearchResourceResolver, which resolves purely by
             // namespace), so an OASIS catalog's <uri> entry keyed by namespace alone is otherwise
             // invisible to this dynamic-discovery validator when the instance carries no
             // schemaLocation hint.
-            validator.setResourceResolver(XercesXmlResolverAdapter.asLSResourceResolver(resolver));
+            validator.setResourceResolver(resolver);
         }
         return validator;
     }
