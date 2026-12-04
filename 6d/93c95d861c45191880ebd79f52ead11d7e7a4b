@@ -1,0 +1,20 @@
+extensions/indexes/range/src/test/java/xquery/range/SpikeIndexScanTest.java
+  s_08a35b20d866fa::t_26f69c13e6215e 102-107,250
+  s_08a35b20d866fa::t_41b71c70935a8a 352
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6d93c95d861c45191880ebd79f52ead11d7e7a4b",
+  "prompts": {},
+  "sessions": {
+    "s_08a35b20d866fa": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a4d43f9a-9b92-4ee3-9546-4ed212585945",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
