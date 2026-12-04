@@ -1,0 +1,24 @@
+exist-core/src/main/java/org/exist/xquery/functions/fn/FunId.java
+  s_08a35b20d866fa::t_89af2fb2735646 212-220,223
+exist-core/src/main/java/org/exist/xquery/functions/fn/FunElementWithId.java
+  s_08a35b20d866fa::t_e0e628f8dd4a0d 179-184,187
+  s_08a35b20d866fa::t_bbc02cb82d4955 46
+exist-core/src/test/xquery/id-in-predicate.xqm
+  s_08a35b20d866fa::t_c9c915d56d252c 1-122
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "88af0a8ae87b53499b93267cbc1ad6417412e319",
+  "prompts": {},
+  "sessions": {
+    "s_08a35b20d866fa": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a4d43f9a-9b92-4ee3-9546-4ed212585945",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
