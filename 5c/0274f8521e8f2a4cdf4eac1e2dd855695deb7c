@@ -1,0 +1,21 @@
+extensions/indexes/range/src/main/java/org/exist/indexing/range/NumericKeys.java
+  s_08a35b20d866fa::t_ce174fb4493131 135-139
+  s_08a35b20d866fa::t_fc8d4d7e004901 98-110
+  s_08a35b20d866fa::t_0555dc8cb9a513 79-82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5c0274f8521e8f2a4cdf4eac1e2dd855695deb7c",
+  "prompts": {},
+  "sessions": {
+    "s_08a35b20d866fa": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a4d43f9a-9b92-4ee3-9546-4ed212585945",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
