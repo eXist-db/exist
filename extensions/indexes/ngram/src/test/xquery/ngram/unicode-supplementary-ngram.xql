@@ -67,15 +67,19 @@ declare variable $unic-smp-n:CP_TO_GROUP := map:merge(
 );
 
 (:~
- : Test document: one p per supplementary codepoint (with @group), plus w elements for wildcard tests
- : (a lone SMP character, a lone SIP character, and two with a supplementary character adjacent to
- : literal ASCII text, one on either side).
- : @return document-node() root with 20 p children and 4 w children; each w has @which and content
+ : Test document: one p per supplementary codepoint (with @group), plus p elements for character-class
+ : tests and w elements for wildcard tests (a lone SMP character, a lone SIP character, and two with a
+ : supplementary character adjacent to literal ASCII text, one on either side).
+ : @return document-node() root with 20 codepoint-coverage p elements, 4 character-class p elements, and 4 w elements
  :)
 declare variable $unic-smp-n:XML as document-node() := document {
     <root>{
         for $cp in $unic-smp-n:ALL_CODEPOINTS
         return <p group="{ $unic-smp-n:CP_TO_GROUP($cp) }">{ codepoints-to-string($cp) }</p>,
+        <p id="wildcard-class-smp">{"x" || codepoints-to-string(119096) || "y"}</p>,
+        <p id="wildcard-class-smp-twice">{"x" || codepoints-to-string(119096) || codepoints-to-string(119096) || "y"}</p>,
+        <p id="wildcard-class-a">xay</p>,
+        <p id="wildcard-class-z">xzy</p>,
         <w which="smp">{ codepoints-to-string($unic-smp-n:CODEPOINTS("smp-dropped")[4]) }</w>,
         <w which="sip">{ codepoints-to-string($unic-smp-n:CODEPOINTS("sip-dropped")[1]) }</w>,
         <w which="mixed">{ "ab" || codepoints-to-string($unic-smp-n:CODEPOINTS("smp-dropped")[4]) }</w>,
@@ -209,6 +213,41 @@ declare
     %test:assertEquals(1)
 function unic-smp-n:ngram-wildcard-one-dot-sip() {
     count(collection($unic-smp-n:COLLECTION)//w[@which eq "sip"][ngram:wildcard-contains(., '.')])
+};
+
+(:~
+ : Asserts that a supplementary codepoint inside a wildcard character class is treated as one
+ : alternative, so the query matches the supplementary character and the ASCII alternative only.
+ : Regression test for issue #7090.
+ :
+ : @return xs:string comma-separated IDs of the matching elements
+ :)
+declare
+    %test:assertEquals("wildcard-class-a,wildcard-class-smp")
+function unic-smp-n:ngram-wildcard-supplementary-character-class() {
+    let $pattern := "x[a" || codepoints-to-string(119096) || "]y"
+    return string-join(
+        for $p in collection($unic-smp-n:COLLECTION)//p[ngram:wildcard-contains(., $pattern)]
+        order by string($p/@id)
+        return string($p/@id),
+        ","
+    )
+};
+
+(:~
+ : Asserts that a character class containing only a supplementary codepoint matches that one character.
+ : @return xs:string comma-separated IDs of the matching elements
+ :)
+declare
+    %test:assertEquals("wildcard-class-smp")
+function unic-smp-n:ngram-wildcard-supplementary-only-class() {
+    let $pattern := "x[" || codepoints-to-string(119096) || "]y"
+    return string-join(
+        for $p in collection($unic-smp-n:COLLECTION)//p[ngram:wildcard-contains(., $pattern)]
+        order by string($p/@id)
+        return string($p/@id),
+        ","
+    )
 };
 
 (:~
