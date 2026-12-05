@@ -87,6 +87,7 @@ class SubmissionTest {
     void restrictedWithoutConfiguration() {
         assertThat(Submission.xquery(null)).isEqualTo(Submission.AUTHENTICATED);
         assertThat(Submission.xupdate(null)).isEqualTo(Submission.AUTHENTICATED);
+        assertThat(Submission.xsl(null)).isEqualTo(Submission.AUTHENTICATED);
     }
 
     @ParameterizedTest(name = "database {0}, servlet {1}: {2}")
@@ -122,7 +123,7 @@ class SubmissionTest {
     /**
      * The conf.xml of the tests, with every submission attribute replaced.
      */
-    private static Configuration configuration(final Path existHomeDir, final String xquery, final String xupdate) throws Exception {
+    private static Configuration configuration(final Path existHomeDir, final String xquery, final String xupdate, final String transformer) throws Exception {
         final String canonical;
         try (InputStream in = SubmissionTest.class.getResourceAsStream("/conf.xml")) {
             canonical = new String(in.readAllBytes(), StandardCharsets.UTF_8);
@@ -130,7 +131,9 @@ class SubmissionTest {
         final String conf = canonical
                 .replaceAll("\\ssubmission=\"[^\"]*\"", "")
                 .replaceFirst("<xquery ", "<xquery " + xquery + " ")
-                .replaceFirst("<xupdate ", "<xupdate " + xupdate + " ");
+                .replaceFirst("<xupdate ", "<xupdate " + xupdate + " ")
+                // the element itself, not the example in the comment before it
+                .replaceFirst("(?m)^(\\s{1,4})<transformer ", "$1<transformer " + transformer + " ");
         final Path file = existHomeDir.resolve("test-conf.xml");
         Files.writeString(file, conf, StandardCharsets.UTF_8);
         return new Configuration(file.toString(), Optional.of(existHomeDir));
@@ -138,23 +141,33 @@ class SubmissionTest {
 
     @Test
     void restrictedUnlessConfigured(@TempDir final Path existHomeDir) throws Exception {
-        final Configuration configuration = configuration(existHomeDir, "", "");
+        final Configuration configuration = configuration(existHomeDir, "", "", "");
 
         assertThat(Submission.xquery(configuration)).isEqualTo(Submission.AUTHENTICATED);
         assertThat(Submission.xupdate(configuration)).isEqualTo(Submission.AUTHENTICATED);
+        assertThat(Submission.xsl(configuration)).isEqualTo(Submission.AUTHENTICATED);
     }
 
     @Test
     void configuredForEachOnItsOwn(@TempDir final Path existHomeDir) throws Exception {
-        final Configuration configuration = configuration(existHomeDir, "submission=\"enabled\"", "submission=\"disabled\"");
+        final Configuration configuration = configuration(existHomeDir, "submission=\"enabled\"", "submission=\"disabled\"", "");
 
         assertThat(Submission.xquery(configuration)).isEqualTo(Submission.ENABLED);
         assertThat(Submission.xupdate(configuration)).isEqualTo(Submission.DISABLED);
+        assertThat(Submission.xsl(configuration)).isEqualTo(Submission.AUTHENTICATED);
+    }
+
+    @Test
+    void stylesheetConfiguredOnItsOwn(@TempDir final Path existHomeDir) throws Exception {
+        final Configuration configuration = configuration(existHomeDir, "", "", "submission=\"enabled\"");
+
+        assertThat(Submission.xsl(configuration)).isEqualTo(Submission.ENABLED);
+        assertThat(Submission.xquery(configuration)).isEqualTo(Submission.AUTHENTICATED);
     }
 
     @Test
     void unknownValueIsRestricted(@TempDir final Path existHomeDir) throws Exception {
-        final Configuration configuration = configuration(existHomeDir, "submission=\"everyone\"", "");
+        final Configuration configuration = configuration(existHomeDir, "submission=\"everyone\"", "", "");
 
         assertThat(Submission.xquery(configuration)).isEqualTo(Submission.AUTHENTICATED);
     }

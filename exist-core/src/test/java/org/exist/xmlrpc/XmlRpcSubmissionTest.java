@@ -38,9 +38,9 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Who may submit a query or an update to the XML-RPC API is configured for the database, and can be
- * restricted further for the servlet with xquery-submission and xupdate-submission. A Java test,
- * because this is about what the transport lets through.
+ * Who may submit a query or an update to the XML-RPC API, or name a stylesheet, is configured for the
+ * database, and can be restricted further for the servlet with xquery-submission, xupdate-submission
+ * and xsl-submission. A Java test, because this is about what the transport lets through.
  */
 class XmlRpcSubmissionTest {
 
@@ -60,6 +60,8 @@ class XmlRpcSubmissionTest {
                 "let $c := xmldb:create-collection('/db', 'test-xmlrpc-submission') return ("
                         + "sm:chmod(xs:anyURI($c), 'rwxrwxrwx'), "
                         + "sm:chmod(xs:anyURI(xmldb:store($c, 'r.xml', <r/>)), 'rw-rw-rw-'), "
+                        + "sm:chmod(xs:anyURI(xmldb:store($c, 's.xsl', <xsl:stylesheet xmlns:xsl='http://www.w3.org/1999/XSL/Transform' version='1.0'>"
+                        + "<xsl:template match='/'><transformed/></xsl:template></xsl:stylesheet>)), 'rw-r--r--'), "
                         + "sm:chmod(xs:anyURI(xmldb:store($c, 'stored.xq', '1 + 1', 'application/xquery')), 'rwxr-xr-x'))",
                 new HashMap<>());
     }
@@ -68,6 +70,7 @@ class XmlRpcSubmissionTest {
         final org.exist.util.Configuration configuration = existEmbeddedServer.getBrokerPool().getConfiguration();
         configuration.setProperty(Submission.PROPERTY_XQUERY_SUBMISSION, database);
         configuration.setProperty(Submission.PROPERTY_XUPDATE_SUBMISSION, database);
+        configuration.setProperty(Submission.PROPERTY_XSL_SUBMISSION, database);
     }
 
     private static RpcConnection connection(final Submission xquerySubmission, final Submission xupdateSubmission, final String user) throws Exception {
@@ -83,6 +86,7 @@ class XmlRpcSubmissionTest {
 
         assertThat(factory.getXQuerySubmission()).isEqualTo(Submission.xquery(configuration));
         assertThat(factory.getXUpdateSubmission()).isEqualTo(Submission.xupdate(configuration));
+        assertThat(factory.getXslSubmission()).isEqualTo(Submission.xsl(configuration));
     }
 
 
@@ -90,18 +94,20 @@ class XmlRpcSubmissionTest {
     void servletCannotAllowMoreThanTheDatabase() throws Exception {
         try {
             configure(Submission.AUTHENTICATED);
-            XmldbRequestProcessorFactory factory = new XmldbRequestProcessorFactory("exist", true, Submission.ENABLED, Submission.ENABLED);
+            XmldbRequestProcessorFactory factory = new XmldbRequestProcessorFactory("exist", true, Submission.ENABLED, Submission.ENABLED, Submission.ENABLED);
             assertThat(factory.getXQuerySubmission()).isEqualTo(Submission.AUTHENTICATED);
             assertThat(factory.getXUpdateSubmission()).isEqualTo(Submission.AUTHENTICATED);
+            assertThat(factory.getXslSubmission()).isEqualTo(Submission.AUTHENTICATED);
 
             final RpcConnection guest = new RpcConnection(factory, null, factory.authenticate("guest", "guest"));
             assertThatThrownBy(() -> guest.executeQuery("1 + 1", new HashMap<>()))
                     .hasStackTraceContaining("not allowed to submit XQuery");
 
             configure(Submission.DISABLED);
-            factory = new XmldbRequestProcessorFactory("exist", true, Submission.ENABLED, Submission.AUTHENTICATED);
+            factory = new XmldbRequestProcessorFactory("exist", true, Submission.ENABLED, Submission.AUTHENTICATED, null);
             assertThat(factory.getXQuerySubmission()).isEqualTo(Submission.DISABLED);
             assertThat(factory.getXUpdateSubmission()).isEqualTo(Submission.DISABLED);
+            assertThat(factory.getXslSubmission()).isEqualTo(Submission.DISABLED);
         } finally {
             configure(Submission.ENABLED);
         }
@@ -155,6 +161,33 @@ class XmlRpcSubmissionTest {
                     .isInstanceOf(PermissionDeniedException.class)
                     .hasMessageContaining("not allowed to submit XUpdate");
         }
+    }
+
+    @ParameterizedTest(name = "xsl-submission {0}, {1}: allowed {2}")
+    @CsvSource({
+            "AUTHENTICATED, guest, false",
+            "AUTHENTICATED, admin, true",
+            "DISABLED,      admin, false",
+            "ENABLED,       guest, true",
+    })
+    void stylesheet(final Submission submission, final String user, final boolean allowed) throws Exception {
+        final XmldbRequestProcessorFactory factory = new XmldbRequestProcessorFactory("exist", true, Submission.ENABLED, Submission.ENABLED, submission);
+        final RpcConnection connection = new RpcConnection(factory, null, factory.authenticate(user, "admin".equals(user) ? "" : user));
+        final String document = COLLECTION + "/r.xml";
+        final HashMap<String, Object> documentsOwn = new HashMap<>();
+        documentsOwn.put("process-xsl-pi", "yes");
+
+        if (allowed) {
+            assertThat(connection.getDocumentAsString(document, 0, COLLECTION + "/s.xsl")).contains("<transformed/>");
+            assertThatCode(() -> connection.getDocumentAsString(document, documentsOwn)).doesNotThrowAnyException();
+        } else {
+            assertThatThrownBy(() -> connection.getDocumentAsString(document, 0, COLLECTION + "/s.xsl"))
+                    .hasStackTraceContaining("not allowed to submit a stylesheet");
+            assertThatThrownBy(() -> connection.getDocumentAsString(document, documentsOwn))
+                    .hasStackTraceContaining("not allowed to submit a stylesheet");
+        }
+        // a document without a stylesheet is not affected
+        assertThat(connection.getDocumentAsString(document, new HashMap<>())).contains("<r");
     }
 
     @Test

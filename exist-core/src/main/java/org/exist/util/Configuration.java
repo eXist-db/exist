@@ -798,6 +798,7 @@ public class Configuration implements ErrorHandler {
         }
 
         configureProperty(transformer, TRANSFORMER_CACHING_ATTRIBUTE, PROPERTY_CACHING_ATTRIBUTE, Configuration::asBoolean, FALSE);
+        configureProperty(transformer, Submission.SUBMISSION_ATTRIBUTE, Submission.PROPERTY_XSL_SUBMISSION, Submission::parse, Submission.DEFAULT);
     }
 
     private void configureParser(final Element parser) throws DatabaseConfigurationException {

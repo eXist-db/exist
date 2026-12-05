@@ -66,6 +66,7 @@ public class RpcServlet extends XmlRpcServlet {
     private boolean useDefaultUser = DEFAULT_USE_DEFAULT_USER;
     private @Nullable Submission xquerySubmission = null;
     private @Nullable Submission xupdateSubmission = null;
+    private @Nullable Submission xslSubmission = null;
     private Charset charset = null;
 
     @Override
@@ -80,6 +81,7 @@ public class RpcServlet extends XmlRpcServlet {
         // what is configured for the database applies; a parameter in web.xml can only restrict this servlet further
         this.xquerySubmission = Submission.parse(pConfig.getInitParameter("xquery-submission"));
         this.xupdateSubmission = Submission.parse(pConfig.getInitParameter("xupdate-submission"));
+        this.xslSubmission = Submission.parse(pConfig.getInitParameter("xsl-submission"));
 
         final String charset = pConfig.getInitParameter("charset");
         if (charset != null) {
@@ -87,7 +89,8 @@ public class RpcServlet extends XmlRpcServlet {
         }
 
         super.init(new FilteredServletConfig(pConfig, paramName -> (!"useDefaultUser".equals(paramName)) && (!"charset".equals(paramName))
-                && (!"xquery-submission".equals(paramName)) && (!"xupdate-submission".equals(paramName))));
+                && (!"xquery-submission".equals(paramName)) && (!"xupdate-submission".equals(paramName))
+                && (!"xsl-submission".equals(paramName))));
     }
 
     @Override
@@ -145,7 +148,7 @@ public class RpcServlet extends XmlRpcServlet {
     protected XmlRpcHandlerMapping newXmlRpcHandlerMapping() throws XmlRpcException {
         final DefaultHandlerMapping mapping = new DefaultHandlerMapping();
         mapping.setVoidMethodEnabled(true);
-        mapping.setRequestProcessorFactoryFactory(new XmldbRequestProcessorFactoryFactory(useDefaultUser, xquerySubmission, xupdateSubmission));
+        mapping.setRequestProcessorFactoryFactory(new XmldbRequestProcessorFactoryFactory(useDefaultUser, xquerySubmission, xupdateSubmission, xslSubmission));
         mapping.loadDefault(RpcConnection.class);
         return mapping;
     }
@@ -154,10 +157,10 @@ public class RpcServlet extends XmlRpcServlet {
         private final AtomicLazyValE<RequestProcessorFactory, XmlRpcException> instance;
 
         public XmldbRequestProcessorFactoryFactory(final boolean useDefaultUser, @Nullable final Submission xquerySubmission,
-                @Nullable final Submission xupdateSubmission) {
+                @Nullable final Submission xupdateSubmission, @Nullable final Submission xslSubmission) {
             instance = new AtomicLazyValE<>(() -> {
                 try {
-                    return Right(new XmldbRequestProcessorFactory("exist", useDefaultUser, xquerySubmission, xupdateSubmission));
+                    return Right(new XmldbRequestProcessorFactory("exist", useDefaultUser, xquerySubmission, xupdateSubmission, xslSubmission));
                 } catch (final EXistException e) {
                     return Left(new XmlRpcException("Failed to initialize XMLRPC interface: " + e.getMessage(), e));
                 }

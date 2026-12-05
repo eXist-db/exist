@@ -64,6 +64,8 @@
             conf.xml: "disabled", "enabled" or "authenticated".
             Executing a query which is stored in the database is not
             affected, the permissions of the query decide about that.
+            Who may name a stylesheet with a request is configured
+            likewise, with the submission attribute of <transformer>.
 
             Set these parameters only to restrict this servlet further:
             the stricter of the two settings applies, a parameter never
@@ -75,6 +77,10 @@
         </init-param>
         <init-param>
             <param-name>xupdate-submission</param-name>
+            <param-value>authenticated</param-value>
+        </init-param>
+        <init-param>
+            <param-name>xsl-submission</param-name>
             <param-value>authenticated</param-value>
         </init-param>
         -->
@@ -219,13 +225,20 @@
 
             - authenticated
                 Allows any authenticated (non-guest) user to have
-                a stylesheet applied. This is also what applies
-                when the parameter is not set.
+                a stylesheet applied
         -->
+        <!--
+            Not set: who may name a stylesheet is configured for the
+            whole database, with the submission attribute of
+            <transformer> in conf.xml, which also applies to the
+            XML-RPC API. Set the parameter only to restrict this servlet
+            further: the stricter of the two settings applies.
+
         <init-param>
             <param-name>xsl-submission</param-name>
             <param-value>authenticated</param-value>
         </init-param>
+        -->
 
 
         <load-on-startup>2</load-on-startup>
