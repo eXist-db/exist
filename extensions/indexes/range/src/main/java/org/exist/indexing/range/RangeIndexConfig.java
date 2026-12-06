@@ -168,6 +168,17 @@ public class RangeIndexConfig {
         return analyzer;
     }
 
+    /**
+     * The type of the index defined for the name.
+     *
+     * @param qname the name of the indexed element or attribute
+     * @return the type, or {@link Type#ITEM} if there is no index for the name
+     */
+    public int getType(final QName qname) {
+        final RangeIndexConfigElement idxConf = paths.get(qname);
+        return idxConf == null ? Type.ITEM : idxConf.getType();
+    }
+
     public boolean isCaseSensitive(QName qname, String fieldName) {
         boolean caseSensitive = true;
         if (qname != null) {

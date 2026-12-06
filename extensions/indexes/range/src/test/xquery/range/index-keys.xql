@@ -39,6 +39,10 @@ declare variable $rtik:COLLECTION_CONFIG :=
                 <create match="//tei:div">
                     <field name="who" match="tei:sp/@who" type="xs:string"/>
                 </create>
+                <!-- typed keys: integer, double and date have no terms in the Lucene index -->
+                <create qname="tei:rtikn" type="xs:integer"/>
+                <create qname="tei:rtikx" type="xs:double"/>
+                <create qname="tei:rtikd" type="xs:date"/>
                 <create qname="tei:test">
                     <field name="elem-field" match="tei:elem" type="xs:string" case="no"/>
                 </create>
@@ -84,6 +88,15 @@ declare variable $rtik:DATA :=
                     <elem>b</elem>
                     <elem>y</elem>
                 </test>
+                <stats>
+                    <rtikn>10</rtikn>
+                    <rtikn>20</rtikn>
+                    <rtikn>20</rtikn>
+                    <rtikx>0.5</rtikx>
+                    <rtikx>2.5</rtikx>
+                    <rtikd>2020-02-01</rtikd>
+                    <rtikd>2020-01-15</rtikd>
+                </stats>
             </body>
         </text>
     </TEI>;
@@ -121,6 +134,83 @@ declare
 function rtik:index-keys() {
  let $keys := util:index-keys(collection($rtik:COLLECTION)//tei:speaker, (), function($key, $nums) { $key }, (), "range-index")
  return count($keys)
+};
+
+(: The form without an index name asked only the legacy index, so a collection configured with a range index alone listed nothing. :)
+declare
+%test:assertEquals("First Witch:2,2,1", "Second Witch:2,2,2", "Third Witch:2,2,3")
+function rtik:index-keys-without-an-index-name() {
+  util:index-keys(collection($rtik:COLLECTION)//tei:speaker, (), function($key, $nums) { $key || ":" || string-join($nums ! string(), ",") }, ())
+};
+
+declare
+%test:assertTrue
+function rtik:index-keys-without-an-index-name-matches-the-named-form() {
+  let $callback := function($key, $nums) { $key || ":" || string-join($nums ! string(), ",") }
+  return deep-equal(
+    util:index-keys(collection($rtik:COLLECTION)//tei:speaker, (), $callback, ()),
+    util:index-keys(collection($rtik:COLLECTION)//tei:speaker, (), $callback, (), "range-index"))
+};
+
+declare
+%test:assertEquals("First Witch", "Second Witch")
+function rtik:index-keys-without-an-index-name-stops-at-the-maximum() {
+  util:index-keys(collection($rtik:COLLECTION)//tei:speaker, (), function($key, $nums) { $key }, 2)
+};
+
+(: For a string key the start value is a prefix, as for the legacy index (NativeValueIndex.scanIndexKeys truncates right) and as the
+   documentation of range:index-keys-for-field says; only a key of another type is "greater than" the start value. :)
+declare
+%test:assertEquals("Second Witch")
+function rtik:index-keys-without-an-index-name-takes-a-string-start-value-as-a-prefix() {
+  util:index-keys(collection($rtik:COLLECTION)//tei:speaker, "Second", function($key, $nums) { $key }, ())
+};
+
+(: An empty string is the start value the tests of the legacy index use for "from the first key". :)
+declare
+%test:assertEquals("First Witch", "Second Witch", "Third Witch")
+function rtik:index-keys-without-an-index-name-starts-at-the-empty-string() {
+  util:index-keys(collection($rtik:COLLECTION)//tei:speaker, "", function($key, $nums) { $key }, ())
+};
+
+(: Integer, double and date values are Lucene numeric fields, which have no terms: they were never listed, with or without a start
+   value. The key comes back with its type, and a start value that is not a string is a lower bound, as for the legacy index. :)
+declare variable $rtik:TYPED := function($key, $nums) { string($key) || ":" || (if ($key instance of xs:integer) then "integer" else if ($key instance of xs:double) then "double" else if ($key instance of xs:date) then "date" else "other") || ":" || string-join($nums ! string(), ",") };
+
+declare
+%test:assertEquals("10:integer:2,2,1", "20:integer:4,2,2")
+function rtik:index-keys-lists-integer-keys() {
+  util:index-keys(collection($rtik:COLLECTION)//tei:rtikn, (), $rtik:TYPED, (), "range-index")
+};
+
+declare
+%test:assertEquals("20:integer:4,2,1")
+function rtik:index-keys-starts-integer-keys-at-the-start-value() {
+  util:index-keys(collection($rtik:COLLECTION)//tei:rtikn, 15, $rtik:TYPED, ())
+};
+
+declare
+%test:assertEquals("0.5:double:2,2,1", "2.5:double:2,2,2")
+function rtik:index-keys-lists-double-keys() {
+  util:index-keys(collection($rtik:COLLECTION)//tei:rtikx, (), $rtik:TYPED, ())
+};
+
+declare
+%test:assertEquals("2020-01-15Z:date:2,2,1", "2020-02-01Z:date:2,2,2")
+function rtik:index-keys-lists-date-keys() {
+  util:index-keys(collection($rtik:COLLECTION)//tei:rtikd, (), $rtik:TYPED, (), "range-index")
+};
+
+declare
+%test:assertEquals("2020-02-01Z:date:2,2,1")
+function rtik:index-keys-starts-date-keys-at-the-start-value() {
+  util:index-keys(collection($rtik:COLLECTION)//tei:rtikd, xs:date("2020-01-20"), $rtik:TYPED, ())
+};
+
+declare
+%test:assertEquals("10:integer:2,2,1")
+function rtik:index-keys-stops-integer-keys-at-the-maximum() {
+  util:index-keys(collection($rtik:COLLECTION)//tei:rtikn, (), $rtik:TYPED, 1, "range-index")
 };
 
 (: Deliberately without a context: this call reads every document of the database. The field "who" is defined
