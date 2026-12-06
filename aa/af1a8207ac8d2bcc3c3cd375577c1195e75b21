@@ -1,0 +1,22 @@
+extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/XMLToQuery.java
+  s_545f96ebe4ea56::t_583c97e2723113 27,54,122-130,132
+  s_545f96ebe4ea56::t_e4626c70e3ad50 55,57
+extensions/indexes/lucene/src/test/xquery/lucene/xml-phrase-positions.xqm
+  s_545f96ebe4ea56::t_050e7bc2c58f4c 1-79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "aaaf1a8207ac8d2bcc3c3cd375577c1195e75b21",
+  "prompts": {},
+  "sessions": {
+    "s_545f96ebe4ea56": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "61fdbb27-391e-401a-9dd6-2f0e8ba78e02",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
