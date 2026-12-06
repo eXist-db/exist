@@ -1,0 +1,19 @@
+exist-core/src/test/java/org/exist/test/xqsuite/XQSuiteTestEngineTest.java
+  s_90d07903265d5e::t_f1d5e02dd2ae45 234-236
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ec30fdf0b7d1195376aeaa67014074c5748aef00",
+  "prompts": {},
+  "sessions": {
+    "s_90d07903265d5e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2c9e5e8d-ab14-4661-ad8d-0ab7cb8f57ab",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
