@@ -1,0 +1,21 @@
+exist-architecture-tests/src/test/java/org/exist/architecture/OptimizerRules.java
+  s_ef2621e0b5f380::t_61dd957bdd61eb 74-77
+exist-architecture-tests/src/test/java/org/exist/architecture/LocaleRules.java
+  s_ef2621e0b5f380::t_3a3d09a4b71fb3 67-70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "163dc079527e3e9fa2e101cfc5525d9c4da44ab5",
+  "prompts": {},
+  "sessions": {
+    "s_ef2621e0b5f380": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7acbff4d-42b5-4337-8320-e69c4258fcf6",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
