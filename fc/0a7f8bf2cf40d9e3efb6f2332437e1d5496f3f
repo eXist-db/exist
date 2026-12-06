@@ -1,0 +1,138 @@
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexAnalyzer.java
+  s_5e34de9e897872::t_c4fb7acc02b90b 38,99-116
+exist-core/src/main/java/org/exist/xquery/GeneralComparison.java
+  s_5e34de9e897872::t_89a461911d60dc 290
+  s_5e34de9e897872::t_42a1b1dc692205 286-287
+  s_5e34de9e897872::t_fa104995a920d4 291-293
+  s_5e34de9e897872::t_33cdc1e0ad2972 38,83-84,254-255,261-285,294-325,448,539,901,1356-1387,1410-1422
+  s_8c882bcb6b3111::t_34c99b41785668 38,83-84,254-255,261-286,261-269,271-274,290-306,295-306,308-310,313-325,448,539,901,1356,1360-1387,1411,1413,1417,1419
+  s_8c882bcb6b3111::t_664d661868e1ba 1414-1416
+  s_8c882bcb6b3111::t_6b181ab63fe9c3 1357-1359
+  s_8c882bcb6b3111::t_1a10945500467e 1410
+  s_8c882bcb6b3111::t_ca1465b2de58c0 1412
+  s_8c882bcb6b3111::t_103e8087f1a441 1418
+  s_8c882bcb6b3111::t_50959c96809795 1420-1422
+  s_b8fe46c1fb9a2b::t_2303f1b1b2097f 307,311-312
+  s_8c882bcb6b3111::t_d726cf64f0ea04 270,275-286,290-294,541
+  s_8c882bcb6b3111::t_7a671069b81913 54,164,1313-1338
+  s_dbe48f241c601f::t_536ae387020851 287-289
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/IndexCollation.java
+  s_5e34de9e897872::t_86d15b9aa46f7f 63,75-87,93-94,98,115,119
+  s_5e34de9e897872::t_06e4b3f50fa7f4 1-62,64-74,88-92,95-97,99-114,116-118,120-121
+  s_8c882bcb6b3111::t_34159cdfb71195 1-74,76-79,88-98,103-121
+  s_dbe48f241c601f::t_0ffb4b0cf35904 99-102
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/Lookup.java
+  s_5e34de9e897872::t_91e3c129b53e05 570
+  s_5e34de9e897872::t_7605d86df66e56 529-530,553-569,571-577
+  s_8c882bcb6b3111::t_670842e1d34563 529-530,553-569,571-577
+extensions/indexes/range/src/test/xquery/unoptimized-known-failures.lst
+  s_5e34de9e897872::t_6cbc82122fd0c9 103-104
+  s_5e34de9e897872::t_5c42c8ca50c4b0 5-9,105
+  s_8c882bcb6b3111::t_818acda9482cc4 5,7-9,105
+  s_b8fe46c1fb9a2b::t_8ed64884a4cd51 6
+  s_8c882bcb6b3111::t_57626f6900e94a 84-87
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/OptimizeFieldPragma.java
+  s_5e34de9e897872::t_b9bcf6ab806793 290-307
+  s_5e34de9e897872::t_2a1e3632c9f9ce 209,287-289,308-313
+  s_8c882bcb6b3111::t_446a2905097090 209,287,292-305,308-313
+  s_b8fe46c1fb9a2b::t_605546b0679e55 288-289
+extensions/indexes/range/src/test/xquery/range/collation-filter.xqm
+  s_5e34de9e897872::t_7a5c440ee4a7a9 1-108
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexConfigElement.java
+  s_5e34de9e897872::t_1e673556d24957 330-346
+  s_5e34de9e897872::t_de2234adcb85c5 24,42,64,99,319-329,347-348
+  s_8c882bcb6b3111::t_935e1b070382c1 42,64,99,319-329,331,334,337-339,342,344,347-348
+  s_8c882bcb6b3111::t_853ebe8589c208 24
+exist-core/src/main/java/org/exist/xquery/FunctionFactory.java
+  s_e5206c93453c00::t_8e29f344156600 199
+  s_8c882bcb6b3111::t_d25555434e0367 199
+extensions/indexes/range/src/test/xquery/range/collation-case-no.xqm
+  s_e5206c93453c00::t_96c24bbe15df63 1-87
+  s_dbe48f241c601f::t_dc916ebd19f0a7 1-87
+extensions/indexes/range/src/test/xquery/range/collation-default.xqm
+  s_5e34de9e897872::t_35fcadd96ee66a 1-183
+  s_8c882bcb6b3111::t_5b497fa4b1a5ea 1-57,62-98,116-160,165,169,174,178
+  s_8c882bcb6b3111::t_89e9da9d6f2db1 161-164,166-168
+  s_8c882bcb6b3111::t_77fc63d75a9341 170-173,175-177
+  s_b8fe46c1fb9a2b::t_69602e85c92f1c 58-61,99-115
+extensions/indexes/range/src/test/xquery/range/collation.xqm
+  s_e5206c93453c00::t_1ec5a35b862146 1-161
+  s_8c882bcb6b3111::t_b72d09a29b828c 1-98,107-143,149,151-153,156,161
+  s_8c882bcb6b3111::t_ad30c92eb55cd3 144-148,150,154-155,157-160
+  s_b8fe46c1fb9a2b::t_aee1bfffe80053 99-106
+exist-core/src/test/xquery/general-comparison-in-memory.xqm
+  s_8c882bcb6b3111::t_3fae28753545d1 1-68
+exist-core/src/main/java/org/exist/xquery/ValueComparison.java
+  s_8c882bcb6b3111::t_5d1d6c30529be4 70-79
+extensions/indexes/range/src/test/xquery/range/rhs-path.xqm
+  s_8c882bcb6b3111::t_190edf3ee1cf69 1-35,37-45,47-53,55-108,110,112-117,119-121,123-128,130-132,134-164
+  s_ef2621e0b5f380::t_28b7ebb80e0d17 36,46,54,109,111,118,122,129,133
+exist-core/src/main/java/org/exist/xquery/IndexKeyTyping.java
+  s_d6c73a8978e367::t_035017db8589a4 1-140
+exist-core/src/test/java/org/exist/xquery/IndexKeyTypingTest.java
+  s_d6c73a8978e367::t_cc54c77958db9c 1-137
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fc0a7f8bf2cf40d9e3efb6f2332437e1d5496f3f",
+  "prompts": {},
+  "sessions": {
+    "s_5e34de9e897872": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1ea269f3-fb71-4a92-bd7f-c0feda020567",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_8c882bcb6b3111": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b6a6bfdf-b5e2-4144-8709-3a7e650445e6",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_b8fe46c1fb9a2b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9716f6ad-0727-4703-b03d-36a0a69e60ee",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_d6c73a8978e367": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7ab159da-4527-4105-88cc-2773ddae7785",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_dbe48f241c601f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2b0cd8e7-27ee-4754-abbb-745510d5fd50",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_e5206c93453c00": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "91285408-4d6c-4cd6-9ef8-568e634eef07",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_ef2621e0b5f380": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7acbff4d-42b5-4337-8320-e69c4258fcf6",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
