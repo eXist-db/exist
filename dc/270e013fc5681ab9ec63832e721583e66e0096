@@ -1,0 +1,44 @@
+exist-core/src/test/java/org/exist/test/xqsuite/XQSuiteTestEngineTest.java
+  s_c60092ea2f1956::t_33e634a2dd8c14 93-109
+  s_c60092ea2f1956::t_1db7c5f59690fe 214-233,237-252,255
+  s_c60092ea2f1956::t_c9affa060f07d4 253-254,258-259
+  s_90d07903265d5e::t_f1d5e02dd2ae45 234-236
+exist-core/src/test/resources/org/exist/test/runner/global-trace.xqm
+  s_c60092ea2f1956::t_a8483abeacbc93 1-35
+exist-core/src/test/resources/org/exist/test/runner/keyword-prefix.xqm
+  s_c60092ea2f1956::t_c8c2779bb52ff9 1-33
+exist-core/src/test/resources/org/exist/test/runner/one-bad-file/a-no-tests.xqm
+  s_c60092ea2f1956::t_60e6c5e708185e 1-28
+exist-core/src/test/resources/org/exist/test/runner/one-bad-file/b-single-test.xqm
+  s_c60092ea2f1956::t_25b358da4afcf2 1-32
+exist-core/src/test/java/org/exist/test/runner/XQueryTestRunner.java
+  s_c60092ea2f1956::t_be5169c8956d2b 87,97,101
+  s_90d07903265d5e::t_99bf68183ea132 88
+exist-core/src/test/java/org/exist/test/xqsuite/XQSuiteTestEngine.java
+  s_c60092ea2f1956::t_dd42312b1d2b13 57-58,147-154,157-158,175-190,200-202,207-227,257-259
+  s_c60092ea2f1956::t_62bb9362db10f9 83-85
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "dc270e013fc5681ab9ec63832e721583e66e0096",
+  "prompts": {},
+  "sessions": {
+    "s_90d07903265d5e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2c9e5e8d-ab14-4661-ad8d-0ab7cb8f57ab",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_c60092ea2f1956": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "10e3d3d6-62a5-4cfe-ab8b-32ba0a15b58c",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
