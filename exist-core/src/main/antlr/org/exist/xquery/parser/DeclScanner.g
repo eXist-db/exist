@@ -23,6 +23,7 @@ header {
 	package org.exist.xquery.parser;
 	
 	import org.exist.xquery.XPathException;
+	import org.exist.util.XMLNames;
 }
 
 /**
@@ -79,10 +80,14 @@ versionDecl throws XPathException
 		}
 	)?
 	( 
-		"module" "namespace" prefix:NCNAME EQ uri:STRING_LITERAL SEMICOLON
+		"module" "namespace" prefix:. EQ uri:STRING_LITERAL SEMICOLON
 		{
-			modulePrefix = prefix.getText();
-			moduleNamespace = uri.getText();
+			// XQuery permits keyword tokens as QName prefixes. Accept any token here,
+			// then validate that it is an NCName before identifying the source as a module.
+			if (XMLNames.isNCName(prefix.getText())) {
+				modulePrefix = prefix.getText();
+				moduleNamespace = uri.getText();
+			}
 		}
 	)?
 	{
