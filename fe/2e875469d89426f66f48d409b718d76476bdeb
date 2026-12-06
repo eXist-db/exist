@@ -1,0 +1,19 @@
+exist-core/src/test/java/org/exist/test/runner/XQueryTestRunner.java
+  s_90d07903265d5e::t_99bf68183ea132 88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fe2e875469d89426f66f48d409b718d76476bdeb",
+  "prompts": {},
+  "sessions": {
+    "s_90d07903265d5e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2c9e5e8d-ab14-4661-ad8d-0ab7cb8f57ab",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
