@@ -1,0 +1,21 @@
+extensions/indexes/lucene/src/test/xquery/lucene/parenthesized-context.xql
+  s_e291c5a1704927::t_e30b79dde45396 353
+extensions/indexes/lucene/src/test/xquery/lucene/parenthesized-location-step.xql
+  s_e291c5a1704927::t_40f9fb51e0a3bc 167,178,189,200
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f9107170687586876d1ce7ee023cead24bc60a26",
+  "prompts": {},
+  "sessions": {
+    "s_e291c5a1704927": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5859a35c-13ef-4612-8412-72db76b0df89",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
