@@ -1,0 +1,25 @@
+exist-architecture-tests/AGENTS.md
+  s_e291c5a1704927::t_1196383b03221b 35-46
+exist-architecture-tests/pom.xml
+  s_e291c5a1704927::t_96a7548f666cce 280-284
+exist-architecture-tests/src/test/java/org/exist/architecture/PendingTestsTest.java
+  s_e291c5a1704927::t_170731c1d5c6c5 1-123
+exist-architecture-tests/src/test/resources/pending-without-reason.txt
+  s_e291c5a1704927::t_fc156396eb6a4a 1-48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ec72719c9be2bdc953a521713b2511ba948de8ee",
+  "prompts": {},
+  "sessions": {
+    "s_e291c5a1704927": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5859a35c-13ef-4612-8412-72db76b0df89",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
