@@ -1,0 +1,30 @@
+extensions/indexes/range/src/main/java/org/exist/indexing/range/NumericKey.java
+  s_451aad26aa0a37::t_967195e0443bfe 103-178
+  s_451aad26aa0a37::t_2d3deba0e2f6bc 37
+extensions/indexes/range/src/test/java/org/exist/indexing/range/RangeKeyQueryCharacterizationTest.java
+  s_451aad26aa0a37::t_33b546a217a1d7 140-193,196,198-201
+  s_451aad26aa0a37::t_03c0e9ce7d766f 74-75
+  s_451aad26aa0a37::t_f121a06b3afc5a 194-195,197
+extensions/indexes/range/src/main/java/org/exist/indexing/range/IndexedKey.java
+  s_451aad26aa0a37::t_22742c98a48b26 1-286
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexWorker.java
+  s_451aad26aa0a37::t_1de9b196f5ec70 142-164,169,173,177,180,183-184,194-196,199,203,205,207,210-214,245,249-250,254,256-257,259,596,609-617,625
+extensions/indexes/range/src/test/resources/org/exist/indexing/range/many-key-queries.golden
+  s_451aad26aa0a37::t_64baaa26c51a2e 1-300
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0895e1d70d765256de97aaca3006a7ec2f4c95dc",
+  "prompts": {},
+  "sessions": {
+    "s_451aad26aa0a37": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8c7220da-83b5-4e5b-abbb-2a18d7e693d9",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}

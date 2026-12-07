@@ -1,0 +1,21 @@
+extensions/indexes/range/src/test/xquery/range/many-keys.xqm
+  s_451aad26aa0a37::t_9f022e6c789b63 258-316
+extensions/indexes/range/src/test/xquery/unoptimized-known-failures.lst
+  s_451aad26aa0a37::t_fd22a99ec6e307 162
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bd480c200976dd9b0873c7afc234161ea3a5d4ec",
+  "prompts": {},
+  "sessions": {
+    "s_451aad26aa0a37": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8c7220da-83b5-4e5b-abbb-2a18d7e693d9",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
