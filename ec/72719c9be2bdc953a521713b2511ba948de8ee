@@ -6,6 +6,8 @@ exist-architecture-tests/src/test/java/org/exist/architecture/PendingTestsTest.j
   s_e291c5a1704927::t_170731c1d5c6c5 1-123
 exist-architecture-tests/src/test/resources/pending-without-reason.txt
   s_e291c5a1704927::t_fc156396eb6a4a 1-48
+exist-core/src/main/java/org/exist/Indexer.java
+  s_d6c73a8978e367::t_50b774c9e2039a 728
 ---
 {
   "schema_version": "authorship/3.0.0",
@@ -13,6 +15,14 @@ exist-architecture-tests/src/test/resources/pending-without-reason.txt
   "base_commit_sha": "ec72719c9be2bdc953a521713b2511ba948de8ee",
   "prompts": {},
   "sessions": {
+    "s_d6c73a8978e367": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7ab159da-4527-4105-88cc-2773ddae7785",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
     "s_e291c5a1704927": {
       "agent_id": {
         "tool": "claude",

@@ -3,6 +3,7 @@ exist-core/src/main/java/org/exist/xquery/GeneralComparison.java
   s_dbe48f241c601f::t_536ae387020851 287-289
 exist-core/src/main/java/org/exist/xquery/ValueComparison.java
   s_8c882bcb6b3111::t_5d1d6c30529be4 70-79
+  s_8c882bcb6b3111::t_4ff9e6fcd4ed86 79
 extensions/indexes/range/src/test/xquery/range/rhs-path.xqm
   s_8c882bcb6b3111::t_190edf3ee1cf69 1-35,37-45,47-53,55-108,110,112-117,119-121,123-128,130-132,134-164
   s_ef2621e0b5f380::t_28b7ebb80e0d17 36,46,54,109,111,118,122,129,133

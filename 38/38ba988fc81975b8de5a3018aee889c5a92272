@@ -23,6 +23,8 @@ extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/RangeQuery
   s_d6c73a8978e367::t_4cdcde14287631 204-218
 extensions/indexes/range/src/test/xquery/range/comparison-typing.xqm
   s_d6c73a8978e367::t_26561514e7abed 1-202
+exist-core/src/main/java/org/exist/Indexer.java
+  s_545f96ebe4ea56::t_df5bdba3451268 791
 ---
 {
   "schema_version": "authorship/3.0.0",
@@ -30,6 +32,14 @@ extensions/indexes/range/src/test/xquery/range/comparison-typing.xqm
   "base_commit_sha": "3838ba988fc81975b8de5a3018aee889c5a92272",
   "prompts": {},
   "sessions": {
+    "s_545f96ebe4ea56": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "61fdbb27-391e-401a-9dd6-2f0e8ba78e02",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
     "s_62dba22bee4c1d": {
       "agent_id": {
         "tool": "cursor",
