@@ -147,6 +147,12 @@ public class ComplexRangeIndexConfigElement extends RangeIndexConfigElement {
     }
 
     @Override
+    KeyDomain getDomain(final String fieldName) {
+        final RangeIndexConfigField field = fields.get(fieldName);
+        return field == null ? null : field.getDomain();
+    }
+
+    @Override
     public org.exist.indexing.range.conversion.TypeConverter getTypeConverter(String fieldName) {
         RangeIndexConfigField field = fields.get(fieldName);
         if (field != null) {

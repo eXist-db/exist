@@ -23,10 +23,7 @@ package org.exist.indexing.range;
 
 import com.ibm.icu.text.Collator;
 import org.apache.lucene.analysis.Analyzer;
-import org.apache.lucene.document.*;
-import org.apache.lucene.util.BytesRef;
-import org.apache.lucene.util.BytesRefBuilder;
-import org.apache.lucene.util.NumericUtils;
+import org.apache.lucene.document.Field;
 import org.exist.dom.QName;
 import org.exist.indexing.lucene.LuceneIndexConfig;
 import org.exist.indexing.range.conversion.TypeConverter;
@@ -59,6 +56,7 @@ public class RangeIndexConfigElement {
     private static final int LONG_YEAR_DIGITS = 10;
 
     private int type = Type.STRING;
+    private KeyDomain domain = KeyDomain.TEXT;
     private RangeIndexConfigElement nextConfig = null;
     protected boolean isQNameIndex = false;
     protected RangeIndexAnalyzer analyzer = new RangeIndexAnalyzer();
@@ -88,7 +86,9 @@ public class RangeIndexConfigElement {
         String typeStr = node.getAttribute(TYPE_ATTR);
         if (!typeStr.isEmpty()) {
             try {
-                this.type = indexType(Type.getType(typeStr));
+                final int declared = Type.getType(typeStr);
+                this.domain = KeyDomain.of(declared);
+                this.type = domain.keyType(declared);
             } catch (XPathException e) {
                 throw new DatabaseConfigurationException("Invalid type declared for range index on " + match + ": " + typeStr);
             }
@@ -148,114 +148,12 @@ public class RangeIndexConfigElement {
         }
         // no converter: handle default types
         try {
-            return typedField(fieldName, getType(fieldName), content);
+            final KeyDomain fieldDomain = getDomain(fieldName);
+            return (fieldDomain != null ? fieldDomain : KeyDomain.TEXT).field(fieldName, content);
         } catch (NumberFormatException | XPathException e) {
             // wrong type: ignore
         }
         return null;
-    }
-
-    /**
-     * The type that the index holds the values of a declared type as: the types derived from {@code xs:integer} are held
-     * as {@code xs:integer} and those derived from {@code xs:string} as {@code xs:string}, so that a value or a key
-     * outside the derived type compares as it does without an index. {@code xs:float} is held as {@code xs:double},
-     * which is how an untyped value compares with a number, even with a float.
-     *
-     * @param declared the type of the configuration
-     * @return the type of the index
-     */
-    static int indexType(final int declared) {
-        if (Type.subTypeOf(declared, Type.INTEGER)) {
-            return Type.INTEGER;
-        }
-        if (Type.subTypeOf(declared, Type.STRING)) {
-            return Type.STRING;
-        }
-        return declared == Type.FLOAT ? Type.DOUBLE : declared;
-    }
-
-    /**
-     * The Lucene field of a value, read from the text as XPath casts it.
-     */
-    private static Field typedField(final String fieldName, final int fieldType, final String content) throws XPathException {
-        return switch (fieldType) {
-            // integers and decimals are held as doubles, which is how an untyped value compares with a number: "5.0" is
-            // found by 5, and "5.5" is above it
-            case Type.INTEGER, Type.DECIMAL, Type.DOUBLE ->
-                    new DoubleField(fieldName, ((DoubleValue) cast(content, Type.DOUBLE)).getDouble(), Field.Store.NO);
-            // "1" and "0" are held as "true" and "false", which sort as the booleans do
-            case Type.BOOLEAN -> new TextField(fieldName, cast(content, Type.BOOLEAN).getStringValue(), Field.Store.NO);
-            case Type.DATE -> new LongField(fieldName, dateToLong(new DateValue(content)), Field.Store.NO);
-            case Type.TIME -> new LongField(fieldName, timeToLong(new TimeValue(content)), Field.Store.NO);
-            case Type.DATE_TIME -> new TextField(fieldName, dateTimeToString(new DateTimeValue(content)), Field.Store.NO);
-            default -> new TextField(fieldName, content, Field.Store.NO);
-        };
-    }
-
-    private static AtomicValue cast(final String content, final int type) throws XPathException {
-        return new StringValue(content).convertTo(type);
-    }
-
-    public static BytesRef convertToBytes(final AtomicValue content) throws XPathException {
-        final BytesRefBuilder bytes = new BytesRefBuilder();
-        final byte[] data;
-        switch(content.getType()) {
-            case Type.INTEGER:
-            case Type.LONG:
-            case Type.UNSIGNED_LONG:
-                data = new byte[Long.BYTES];
-                NumericUtils.longToSortableBytes(((IntegerValue)content).getLong(), data, 0);
-                bytes.append(data, 0, data.length);
-                break;
-
-            case Type.SHORT:
-            case Type.UNSIGNED_SHORT:
-            case Type.INT:
-            case Type.UNSIGNED_INT:
-                data = new byte[Integer.BYTES];
-                NumericUtils.intToSortableBytes(((IntegerValue)content).getInt(), data, 0);
-                bytes.append(data, 0, data.length);
-                break;
-
-            case Type.DECIMAL:
-                data = new byte[Long.BYTES];
-                NumericUtils.longToSortableBytes(NumericUtils.doubleToSortableLong(((DecimalValue)content).getDouble()), data, 0);
-                bytes.append(data, 0, data.length);
-                break;
-
-            case Type.DOUBLE:
-                data = new byte[Long.BYTES];
-                NumericUtils.longToSortableBytes(NumericUtils.doubleToSortableLong(((DoubleValue)content).getDouble()), data, 0);
-                bytes.append(data, 0, data.length);
-                break;
-
-            case Type.FLOAT:
-                data = new byte[Integer.BYTES];
-                NumericUtils.intToSortableBytes(NumericUtils.floatToSortableInt(((FloatValue)content).getValue()), data, 0);
-                bytes.append(data, 0, data.length);
-                break;
-
-            case Type.DATE:
-                data = new byte[Long.BYTES];
-                NumericUtils.longToSortableBytes(dateToLong((DateValue)content), data, 0);
-                bytes.append(data, 0, data.length);
-                break;
-
-            case Type.TIME:
-                data = new byte[Long.BYTES];
-                NumericUtils.longToSortableBytes(timeToLong((TimeValue) content), data, 0);
-                bytes.append(data, 0, data.length);
-                break;
-
-            case Type.DATE_TIME:
-                final String dt = dateTimeToString((DateTimeValue) content);
-                bytes.copyChars(dt);
-                break;
-
-            default:
-                bytes.copyChars(content.getStringValue());
-        }
-        return bytes.toBytesRef();
     }
 
     public static long dateToLong(DateValue date) {
@@ -384,6 +282,21 @@ public class RangeIndexConfigElement {
 
     public int getType() {
         return type;
+    }
+
+    /**
+     * @param fieldName the field, ignored by a configuration without fields
+     * @return the domain of the index, or null if the configuration has no such field
+     */
+    @Nullable KeyDomain getDomain(final String fieldName) {
+        return domain;
+    }
+
+    /**
+     * @return the domain of the index
+     */
+    KeyDomain getDomain() {
+        return domain;
     }
 
     public TypeConverter getTypeConverter(String fieldName) {

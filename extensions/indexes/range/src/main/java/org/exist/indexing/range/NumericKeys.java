@@ -30,7 +30,6 @@ import org.apache.lucene.index.SortedNumericDocValues;
 import org.apache.lucene.search.DocIdSetIterator;
 import org.apache.lucene.util.Bits;
 import org.apache.lucene.util.BytesRef;
-import org.apache.lucene.util.NumericUtils;
 import org.exist.dom.persistent.DocumentImpl;
 import org.exist.dom.persistent.DocumentSet;
 import org.exist.dom.persistent.NodeSet;
@@ -38,15 +37,8 @@ import org.exist.numbering.NodeId;
 import org.exist.storage.BrokerPool;
 import org.exist.util.ByteConversion;
 import org.exist.util.Occurrences;
-import org.exist.xquery.XPathException;
-import org.exist.xquery.value.DateValue;
-import org.exist.xquery.value.NumericValue;
-import org.exist.xquery.value.StringValue;
-import org.exist.xquery.value.Type;
 
 import java.io.IOException;
-import java.time.DateTimeException;
-import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.Map;
 
@@ -54,13 +46,8 @@ import static org.exist.indexing.lucene.LuceneFieldNames.FIELD_DOC_ID;
 import static org.exist.indexing.lucene.LuceneFieldNames.FIELD_NODE_ID;
 
 /**
- * Lists the keys of a range index on integer, decimal, double or date values.
- *
- * Such a value is written as a Lucene numeric field: points and sorted numeric doc values, and no terms. The listing of
- * the keys of a string index walks the terms of a field and finds nothing here, so the keys are read from the doc
- * values and decoded to the Java type that stands for the index type: {@link Double} and
- * {@link LocalDate}. An integer index holds doubles; it lists a whole number as a {@link Long} and any other value,
- * such as 5.5 or INF, as a {@link Double}.
+ * Lists the keys of a range index that are held as points: they have no terms to walk, so they are read from the doc
+ * values, as {@link KeyDomain#listed} gives them.
  */
 final class NumericKeys {
 
@@ -75,82 +62,12 @@ final class NumericKeys {
     }
 
     /**
-     * Whether an index of this type writes numeric fields that {@link #scan} lists.
-     *
-     * @param type the type of the index, a constant of {@link Type}
-     * @return true for the integer, decimal, double and date types
-     */
-    static boolean isNumeric(final int type) {
-        return isIntegral(type) || type == Type.DOUBLE || type == Type.DECIMAL || type == Type.DATE;
-    }
-
-    private static boolean isIntegral(final int type) {
-        return Type.subTypeOf(type, Type.INTEGER);
-    }
-
-    /**
-     * Decodes a doc value to the key it stands for, the inverse of
-     * {@link RangeIndexConfigElement#convertToField(String, String)}.
-     *
-     * @param type the type of the index
-     * @param value the doc value
-     * @return the key, or null if the value stands for none
-     */
-    @SuppressWarnings("rawtypes")
-    static Comparable decode(final int type, final long value) {
-        if (isIntegral(type)) {
-            return integral(NumericUtils.sortableLongToDouble(value));
-        }
-        return switch (type) {
-            case Type.DOUBLE, Type.DECIMAL -> NumericUtils.sortableLongToDouble(value);
-            case Type.DATE -> decodeDate(value);
-            default -> null;
-        };
-    }
-
-    @SuppressWarnings("rawtypes")
-    private static Comparable integral(final double value) {
-        if (value == Math.rint(value) && value >= Long.MIN_VALUE && value < Long.MAX_VALUE) {
-            return (long) value;
-        }
-        return value;
-    }
-
-    private static LocalDate decodeDate(final long value) {
-        try {
-            return LocalDate.of((int) (value >> 16), (int) ((value >> 8) & 0xFF), (int) (value & 0xFF));
-        } catch (final DateTimeException e) {
-            return null;
-        }
-    }
-
-    /**
-     * Reads the start value of a listing as a key of the index type: keys below it are not listed.
-     *
-     * @param type the type of the index
-     * @param start the start value as text, or null or empty for none
-     * @return the lower bound, or null if there is none
-     * @throws XPathException if the start value cannot be cast to the type that the index holds
-     */
-    @SuppressWarnings("rawtypes")
-    static Comparable lowerBound(final int type, final String start) throws XPathException {
-        if (start == null || start.isEmpty()) {
-            return null;
-        }
-        if (type == Type.DATE) {
-            return decode(type, RangeIndexConfigElement.dateToLong(new DateValue(start.trim())));
-        }
-        // as XPath casts, which reads INF and -INF
-        return ((NumericValue) new StringValue(start).convertTo(Type.DOUBLE)).getDouble();
-    }
-
-    /**
      * Adds the keys of a numeric field, with the documents they occur in and how often, to the map.
      *
      * @param pool the broker pool, which makes the node ids
      * @param reader the reader of the index
      * @param field the name of the field
-     * @param type the type of the index
+     * @param domain the domain of the index
      * @param docs the documents to list the keys of
      * @param nodes the nodes to restrict the listing to, or null
      * @param lower the lowest key to list, or null
@@ -158,7 +75,7 @@ final class NumericKeys {
      * @throws IOException if the index cannot be read
      */
     @SuppressWarnings({"rawtypes", "unchecked"})
-    static void scan(final BrokerPool pool, final IndexReader reader, final String field, final int type, final DocumentSet docs,
+    static void scan(final BrokerPool pool, final IndexReader reader, final String field, final KeyDomain domain, final DocumentSet docs,
             final NodeSet nodes, final Comparable lower, final Map<Comparable, Occurrences> map) throws IOException {
         for (final LeafReaderContext context : reader.leaves()) {
             final LeafReader leafReader = context.reader();
@@ -180,7 +97,7 @@ final class NumericKeys {
                     continue;
                 }
                 for (int i = 0; i < values.docValueCount(); i++) {
-                    final Comparable key = decode(type, values.nextValue());
+                    final Comparable key = domain.listed(values.nextValue());
                     if (key != null && (lower == null || ORDER.compare(key, lower) >= 0)) {
                         final Occurrences occurrences = map.computeIfAbsent(key, Occurrences::new);
                         occurrences.addDocument(doc);

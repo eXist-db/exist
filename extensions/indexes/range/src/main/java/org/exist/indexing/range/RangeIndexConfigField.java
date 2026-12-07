@@ -48,6 +48,7 @@ public class RangeIndexConfigField {
     private NodePath path = null;
     private NodePath relPath = null;
     private int type = Type.STRING;
+    private KeyDomain domain = KeyDomain.TEXT;
     private TypeConverter typeConverter = null;
     protected boolean includeNested = false;
     protected int wsTreatment = XMLString.SUPPRESS_NONE;
@@ -77,7 +78,9 @@ public class RangeIndexConfigField {
         String typeStr = elem.getAttribute("type");
         if (!typeStr.isEmpty()) {
             try {
-                this.type = RangeIndexConfigElement.indexType(Type.getType(typeStr));
+                final int declared = Type.getType(typeStr);
+                this.domain = KeyDomain.of(declared);
+                this.type = domain.keyType(declared);
             } catch (XPathException e) {
                 throw new DatabaseConfigurationException("Invalid type declared for range index on " + match + ": " + typeStr);
             }
@@ -119,6 +122,10 @@ public class RangeIndexConfigField {
 
     public int getType() {
         return type;
+    }
+
+    KeyDomain getDomain() {
+        return domain;
     }
 
     public TypeConverter getTypeConverter() {

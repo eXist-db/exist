@@ -78,6 +78,16 @@ sealed interface IndexedKey {
     }
 
     /**
+     * The key of a number, a date or a time.
+     *
+     * @param point the point
+     * @return the key; for NaN the key that equals nothing
+     */
+    static IndexedKey point(final NumericKey point) {
+        return point.isNaN() ? new Absent() : new Point(point);
+    }
+
+    /**
      * A key held as a term: a string as the index analyzed it, or the bytes of another type.
      *
      * @param bytes the term; null for a comparison of order whose key has no bound, which every term matches
@@ -95,8 +105,8 @@ sealed interface IndexedKey {
     }
 
     /**
-     * A text that a converter indexes nothing for: it is equal to no indexed text, so only != finds anything, every
-     * node of the field.
+     * A key that equals no indexed value, NaN or a text that a converter indexes nothing for: only != finds anything,
+     * every node of the field.
      */
     record Absent() implements IndexedKey {
         @Override
@@ -277,8 +287,7 @@ sealed interface IndexedKey {
 
     /**
      * A node's value is below one of the keys if it is below the largest, and above one if it is above the smallest:
-     * the comparison asks for that key only, one per kind. NaN is neither, and a text the converter indexes nothing
-     * for matches nothing.
+     * the comparison asks for that key only, one per kind. A key that equals nothing is neither below nor above.
      */
     private static Query bound(final String field, final List<IndexedKey> keys, final RangeIndex.Operator operator,
             final boolean largest) {
@@ -287,12 +296,12 @@ sealed interface IndexedKey {
         final List<Query> queries = new ArrayList<>();
         for (final IndexedKey key : keys) {
             switch (key) {
-                case final Point p when !p.point().isNaN() -> keepExtreme(extremes, p.point(), largest);
+                case final Point p -> keepExtreme(extremes, p.point(), largest);
                 case final TermKey t -> termBound = termBound == null
                         ? t
                         : extremeTerm(termBound, t, largest);
                 case final Pattern p -> queries.add(p.built());
-                default -> { /* NaN and absent texts match nothing */ }
+                case final Absent ignored -> { /* matches nothing */ }
             }
         }
         for (final NumericKey point : extremes) {

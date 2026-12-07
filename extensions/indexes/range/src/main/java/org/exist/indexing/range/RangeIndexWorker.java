@@ -75,7 +75,7 @@ import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.io.StringReader;
 import java.util.*;
-import java.util.function.ToIntFunction;
+import java.util.function.Function;
 
 import static org.exist.indexing.lucene.LuceneFieldNames.FIELD_ADDRESS;
 import static org.exist.indexing.lucene.LuceneFieldNames.FIELD_DOC_ID;
@@ -178,7 +178,7 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
         }
         final NumericKey point = NumericKey.of(converted);
         if (point != null) {
-            return new IndexedKey.Point(point);
+            return IndexedKey.point(point);
         }
         final AtomicValue text = converted.stringValue() != null
                 ? new StringValue(converted.stringValue())
@@ -254,12 +254,7 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
      */
     private static IndexedKey pointOrTermKey(final AtomicValue content, final @Nullable BytesRef key)
             throws XPathException {
-        // numbers, dates and times are Lucene points, asked for by NumericKey; everything else is a term
-        final NumericKey numeric = NumericKey.of(content);
-        if (numeric != null) {
-            return new IndexedKey.Point(numeric);
-        }
-        return new IndexedKey.TermKey(key != null ? key : RangeIndexConfigElement.convertToBytes(content));
+        return KeyDomain.of(content.getType()).key(content, key);
     }
 
     /**
@@ -1101,10 +1096,10 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
                 final List<Occurrences> occur = new ArrayList<>(map.values());
 
                 // a numeric field has no terms, and a field of text has no numeric keys
-                final int type = getIndexType(config -> config.getType(field), docs);
-                if (NumericKeys.isNumeric(type)) {
+                final KeyDomain domain = getDomain(config -> config.getDomain(field), docs);
+                if (domain != null && domain.listsDocValues()) {
                     final TreeMap<Comparable, Occurrences> numericKeys = new TreeMap<>(NumericKeys.ORDER);
-                    scanNumericKeys(reader, field, type, docs, null, start, max, numericKeys);
+                    scanNumericKeys(reader, field, domain, docs, null, start, max, numericKeys);
                     occur.addAll(numericKeys.values());
                 }
                 return occur.toArray(new Occurrences[0]);
@@ -1121,9 +1116,9 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
             final TreeMap<Comparable, Occurrences> numericKeys = new TreeMap<>(NumericKeys.ORDER);
             for (QName qname : qnames) {
                 String field = LuceneFieldNames.encodeQName(qname, index.getBrokerPool().getSymbols());
-                final int type = getIndexType(config -> config.getType(qname), docs);
-                if (NumericKeys.isNumeric(type)) {
-                    scanNumericKeys(reader, field, type, docs, nodes, start, max, numericKeys);
+                final KeyDomain domain = getDomain(config -> config.getDomain(qname), docs);
+                if (domain != null && domain.listsDocValues()) {
+                    scanNumericKeys(reader, field, domain, docs, nodes, start, max, numericKeys);
                 } else {
                     scan(docs, nodes, start, end, max, map, reader, field);
                 }
@@ -1135,13 +1130,13 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
     }
 
     /**
-     * Lists the keys of an integer, decimal, double or date index, which has no terms to walk. A start value
+     * Lists the keys of an index of numbers or dates, which has no terms to walk. A start value
      * that is not of the index type lists nothing. A negative maximum is no maximum.
      */
-    private void scanNumericKeys(final IndexReader reader, final String field, final int type, final DocumentSet docs,
+    private void scanNumericKeys(final IndexReader reader, final String field, final KeyDomain domain, final DocumentSet docs,
             final NodeSet nodes, final String start, final long max, final TreeMap<Comparable, Occurrences> keys) throws IOException {
         try {
-            NumericKeys.scan(index.getBrokerPool(), reader, field, type, docs, nodes, NumericKeys.lowerBound(type, start), keys);
+            NumericKeys.scan(index.getBrokerPool(), reader, field, domain, docs, nodes, domain.lowerBound(start), keys);
         } catch (final XPathException e) {
             return;
         }
@@ -1151,19 +1146,20 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
     }
 
     /**
-     * The type of the index that the collections of the documents define for a name or a field.
+     * The domain of the index that the collections of the documents define for a name or a field, or null.
      */
-    private int getIndexType(final ToIntFunction<RangeIndexConfig> typeOf, final DocumentSet docs) {
+    private @Nullable KeyDomain getDomain(final Function<RangeIndexConfig, KeyDomain> domainOf, final DocumentSet docs) {
         for (final Iterator<Collection> i = docs.getCollectionIterator(); i.hasNext(); ) {
             final IndexSpec idxConf = i.next().getIndexConfiguration(broker);
             if (idxConf != null) {
                 final RangeIndexConfig config = (RangeIndexConfig) idxConf.getCustomIndexSpec(RangeIndex.ID);
-                if (config != null && typeOf.applyAsInt(config) != Type.ITEM) {
-                    return typeOf.applyAsInt(config);
+                final KeyDomain domain = config == null ? null : domainOf.apply(config);
+                if (domain != null) {
+                    return domain;
                 }
             }
         }
-        return Type.ITEM;
+        return null;
     }
 
     private void scan(DocumentSet docs, NodeSet nodes, String start, String end, long max, TreeMap<String, Occurrences> map, IndexReader reader, String field) throws IOException {

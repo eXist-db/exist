@@ -209,6 +209,23 @@ public class RangeIndexConfig {
         return idxConf == null ? Type.ITEM : idxConf.getType();
     }
 
+    @Nullable KeyDomain getDomain(final QName qname) {
+        final RangeIndexConfigElement idxConf = paths.get(qname);
+        return idxConf == null ? null : idxConf.getDomain();
+    }
+
+    @Nullable KeyDomain getDomain(final String field) {
+        for (final RangeIndexConfigElement conf : paths.values()) {
+            if (conf.isComplex()) {
+                final KeyDomain domain = conf.getDomain(field);
+                if (domain != null) {
+                    return domain;
+                }
+            }
+        }
+        return null;
+    }
+
     public boolean isCaseSensitive(QName qname, String fieldName) {
         boolean caseSensitive = true;
         if (qname != null) {
@@ -271,12 +288,10 @@ public class RangeIndexConfig {
     private class PathIterator implements Iterator<RangeIndexConfigElement> {
 
         private RangeIndexConfigElement nextConfig;
-        private NodePath path;
         private boolean atLast = false;
 
         protected void reset(NodePath path) {
             this.atLast = false;
-            this.path = path;
             nextConfig = paths.get(path.getLastComponent());
             if (nextConfig == null) {
                 atLast = true;

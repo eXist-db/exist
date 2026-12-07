@@ -45,7 +45,7 @@ class IndexedKeyTest {
     private static List<IndexedKey> integers(final int count) throws Exception {
         final List<IndexedKey> keys = new ArrayList<>(count);
         for (int i = 1; i <= count; i++) {
-            keys.add(new IndexedKey.Point(NumericKey.of(new IntegerValue(i))));
+            keys.add(KeyDomain.INTEGER.key(new IntegerValue(i), null));
         }
         return keys;
     }
