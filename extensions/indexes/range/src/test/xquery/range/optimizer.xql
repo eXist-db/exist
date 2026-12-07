@@ -1002,7 +1002,7 @@ function ot:issue2363-formulation2-optimized() {
  : @see https://github.com/eXist-db/exist/pull/6310
  :)
 declare
-    %test:pending("Pull #6310: Distribute outer path over union-step branches")
+    %test:pending("#2363: a predicate on a parenthesised union gets no index")
     %test:stats
     %test:assertXPath("$result//stats:index[@type eq 'new-range'][@optimization-level eq 'OPTIMIZED']")
 function ot:issue2363-formulation3-optimized() {
