@@ -27,6 +27,7 @@ import org.apache.lucene.document.LongField;
 import org.apache.lucene.document.TextField;
 import org.apache.lucene.util.BytesRef;
 import org.apache.lucene.util.NumericUtils;
+import org.exist.indexing.lucene.LuceneFieldNames;
 import org.exist.xquery.XPathException;
 import org.exist.xquery.value.AtomicValue;
 import org.exist.xquery.value.DateTimeValue;
@@ -39,6 +40,7 @@ import org.exist.xquery.value.Type;
 import org.jspecify.annotations.Nullable;
 import java.time.DateTimeException;
 import java.time.LocalDate;
+import java.util.List;
 
 /**
  * How the range index compares values. The {@code type} of a configuration selects a domain, and the domain alone says
@@ -187,6 +189,20 @@ enum KeyDomain {
         return switch (this) {
             case INTEGER, NUMBER, DATE, CONVERTED_INTEGER, CONVERTED_FLOAT, CONVERTED_NUMBER -> true;
             case TEXT, BOOLEAN, TIME, DATE_TIME -> false;
+        };
+    }
+
+    /**
+     * @param name the configured or encoded name
+     * @return the Lucene fields that hold the doc values a listing of this domain reads
+     */
+    List<String> listedFields(final String name) {
+        return switch (this) {
+            case INTEGER, NUMBER, CONVERTED_NUMBER -> List.of(LuceneFieldNames.pointField(name, 0.0));
+            case DATE -> List.of(LuceneFieldNames.pointField(name, 0L));
+            case CONVERTED_INTEGER -> List.of(LuceneFieldNames.pointField(name, 0L), LuceneFieldNames.pointField(name, 0));
+            case CONVERTED_FLOAT -> List.of(LuceneFieldNames.pointField(name, 0.0f));
+            case TEXT, BOOLEAN, TIME, DATE_TIME -> List.of();
         };
     }
 

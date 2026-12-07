@@ -84,9 +84,10 @@ public class LuceneIndex extends AbstractIndex implements RawBackupSupport {
      * cannot read. 2: the index's own field names have a colon, see {@link LuceneFieldNames}. 3: a vector field's
      * vectors are in the field {@link LuceneFieldNames#vectorField}, by name and dimension. 4: a typed range index reads
      * values as XPath casts them, holds integers and floats as double points and the types derived from {@code xs:string} as strings,
-     * and marks the years of an {@code xs:dateTime} outside 0000 to 9999.
+     * and marks the years of an {@code xs:dateTime} outside 0000 to 9999. 5: a field that holds
+     * other than text is named after the kind of its content too, see {@link LuceneFieldNames#fieldName} (#7124).
      */
-    public static final String FORMAT = "4";
+    public static final String FORMAT = "5";
 
     /**
      * The key in the user data of a commit that marks an index emptied because it was too old to open: it is rebuilt at

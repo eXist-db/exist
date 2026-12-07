@@ -826,7 +826,7 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
         return index.withReader(reader -> {
             for (LeafReaderContext context : reader.leaves()) {
                 for (FieldInfo info : context.reader().getFieldInfos()) {
-                    QName name = LuceneFieldNames.decodeQName(info.name, index.getBrokerPool().getSymbols());
+                    QName name = LuceneFieldNames.decodeQName(LuceneFieldNames.logicalName(info.name), index.getBrokerPool().getSymbols());
                     if (name != null && (qname == null || matchQName(qname, name)) && !indexes.contains(name)) {
                         indexes.add(name);
                     }

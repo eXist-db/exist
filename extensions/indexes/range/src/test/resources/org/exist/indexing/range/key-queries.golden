@@ -88,166 +88,166 @@ kcase | xs:string FOO BAR | ends-with | kcase:*foo bar
 kcase | xs:string FOO BAR | starts-with | kcase:foo bar*
 kcase | xs:string FOO BAR | contains | kcase:*foo bar*
 kcase | xs:string FOO BAR | matches | kcase:/FOO BAR/
-kinteger | xs:integer 5 | gt | IndexOrDocValuesQuery(indexQuery=kinteger:[5.000000000000001 TO Infinity], dvQuery=kinteger:[4617315517961601025 TO 9218868437227405312])
-kinteger | xs:integer 5 | lt | IndexOrDocValuesQuery(indexQuery=kinteger:[-Infinity TO 4.999999999999999], dvQuery=kinteger:[-9218868437227405313 TO 4617315517961601023])
-kinteger | xs:integer 5 | eq | IndexOrDocValuesQuery(indexQuery=kinteger:[5.0 TO 5.0], dvQuery=kinteger:[4617315517961601024 TO 4617315517961601024])
-kinteger | xs:integer 5 | ge | IndexOrDocValuesQuery(indexQuery=kinteger:[5.0 TO Infinity], dvQuery=kinteger:[4617315517961601024 TO 9218868437227405312])
-kinteger | xs:integer 5 | le | IndexOrDocValuesQuery(indexQuery=kinteger:[-Infinity TO 5.0], dvQuery=kinteger:[-9218868437227405313 TO 4617315517961601024])
-kinteger | xs:integer 5 | ne | +FieldExistsQuery [field=kinteger] -IndexOrDocValuesQuery(indexQuery=kinteger:[5.0 TO 5.0], dvQuery=kinteger:[4617315517961601024 TO 4617315517961601024])
-kinteger | xs:integer 5 | ends-with | IndexOrDocValuesQuery(indexQuery=kinteger:[5.0 TO Infinity], dvQuery=kinteger:[4617315517961601024 TO 9218868437227405312])
-kinteger | xs:integer 5 | starts-with | IndexOrDocValuesQuery(indexQuery=kinteger:[5.0 TO Infinity], dvQuery=kinteger:[4617315517961601024 TO 9218868437227405312])
-kinteger | xs:integer 5 | contains | IndexOrDocValuesQuery(indexQuery=kinteger:[5.0 TO Infinity], dvQuery=kinteger:[4617315517961601024 TO 9218868437227405312])
-kinteger | xs:integer 5 | matches | IndexOrDocValuesQuery(indexQuery=kinteger:[5.0 TO Infinity], dvQuery=kinteger:[4617315517961601024 TO 9218868437227405312])
-kinteger | xs:integer -3 | gt | IndexOrDocValuesQuery(indexQuery=kinteger:[-2.9999999999999996 TO Infinity], dvQuery=kinteger:[-4613937818241073152 TO 9218868437227405312])
-kinteger | xs:integer -3 | lt | IndexOrDocValuesQuery(indexQuery=kinteger:[-Infinity TO -3.0000000000000004], dvQuery=kinteger:[-9218868437227405313 TO -4613937818241073154])
-kinteger | xs:integer -3 | eq | IndexOrDocValuesQuery(indexQuery=kinteger:[-3.0 TO -3.0], dvQuery=kinteger:[-4613937818241073153 TO -4613937818241073153])
-kinteger | xs:integer -3 | ge | IndexOrDocValuesQuery(indexQuery=kinteger:[-3.0 TO Infinity], dvQuery=kinteger:[-4613937818241073153 TO 9218868437227405312])
-kinteger | xs:integer -3 | le | IndexOrDocValuesQuery(indexQuery=kinteger:[-Infinity TO -3.0], dvQuery=kinteger:[-9218868437227405313 TO -4613937818241073153])
-kinteger | xs:integer -3 | ne | +FieldExistsQuery [field=kinteger] -IndexOrDocValuesQuery(indexQuery=kinteger:[-3.0 TO -3.0], dvQuery=kinteger:[-4613937818241073153 TO -4613937818241073153])
-kinteger | xs:integer -3 | ends-with | IndexOrDocValuesQuery(indexQuery=kinteger:[-3.0 TO Infinity], dvQuery=kinteger:[-4613937818241073153 TO 9218868437227405312])
-kinteger | xs:integer -3 | starts-with | IndexOrDocValuesQuery(indexQuery=kinteger:[-3.0 TO Infinity], dvQuery=kinteger:[-4613937818241073153 TO 9218868437227405312])
-kinteger | xs:integer -3 | contains | IndexOrDocValuesQuery(indexQuery=kinteger:[-3.0 TO Infinity], dvQuery=kinteger:[-4613937818241073153 TO 9218868437227405312])
-kinteger | xs:integer -3 | matches | IndexOrDocValuesQuery(indexQuery=kinteger:[-3.0 TO Infinity], dvQuery=kinteger:[-4613937818241073153 TO 9218868437227405312])
-klong | xs:long 5 | gt | IndexOrDocValuesQuery(indexQuery=klong:[5.000000000000001 TO Infinity], dvQuery=klong:[4617315517961601025 TO 9218868437227405312])
-klong | xs:long 5 | lt | IndexOrDocValuesQuery(indexQuery=klong:[-Infinity TO 4.999999999999999], dvQuery=klong:[-9218868437227405313 TO 4617315517961601023])
-klong | xs:long 5 | eq | IndexOrDocValuesQuery(indexQuery=klong:[5.0 TO 5.0], dvQuery=klong:[4617315517961601024 TO 4617315517961601024])
-klong | xs:long 5 | ge | IndexOrDocValuesQuery(indexQuery=klong:[5.0 TO Infinity], dvQuery=klong:[4617315517961601024 TO 9218868437227405312])
-klong | xs:long 5 | le | IndexOrDocValuesQuery(indexQuery=klong:[-Infinity TO 5.0], dvQuery=klong:[-9218868437227405313 TO 4617315517961601024])
-klong | xs:long 5 | ne | +FieldExistsQuery [field=klong] -IndexOrDocValuesQuery(indexQuery=klong:[5.0 TO 5.0], dvQuery=klong:[4617315517961601024 TO 4617315517961601024])
-klong | xs:long 5 | ends-with | IndexOrDocValuesQuery(indexQuery=klong:[5.0 TO Infinity], dvQuery=klong:[4617315517961601024 TO 9218868437227405312])
-klong | xs:long 5 | starts-with | IndexOrDocValuesQuery(indexQuery=klong:[5.0 TO Infinity], dvQuery=klong:[4617315517961601024 TO 9218868437227405312])
-klong | xs:long 5 | contains | IndexOrDocValuesQuery(indexQuery=klong:[5.0 TO Infinity], dvQuery=klong:[4617315517961601024 TO 9218868437227405312])
-klong | xs:long 5 | matches | IndexOrDocValuesQuery(indexQuery=klong:[5.0 TO Infinity], dvQuery=klong:[4617315517961601024 TO 9218868437227405312])
-klong | xs:long -3 | gt | IndexOrDocValuesQuery(indexQuery=klong:[-2.9999999999999996 TO Infinity], dvQuery=klong:[-4613937818241073152 TO 9218868437227405312])
-klong | xs:long -3 | lt | IndexOrDocValuesQuery(indexQuery=klong:[-Infinity TO -3.0000000000000004], dvQuery=klong:[-9218868437227405313 TO -4613937818241073154])
-klong | xs:long -3 | eq | IndexOrDocValuesQuery(indexQuery=klong:[-3.0 TO -3.0], dvQuery=klong:[-4613937818241073153 TO -4613937818241073153])
-klong | xs:long -3 | ge | IndexOrDocValuesQuery(indexQuery=klong:[-3.0 TO Infinity], dvQuery=klong:[-4613937818241073153 TO 9218868437227405312])
-klong | xs:long -3 | le | IndexOrDocValuesQuery(indexQuery=klong:[-Infinity TO -3.0], dvQuery=klong:[-9218868437227405313 TO -4613937818241073153])
-klong | xs:long -3 | ne | +FieldExistsQuery [field=klong] -IndexOrDocValuesQuery(indexQuery=klong:[-3.0 TO -3.0], dvQuery=klong:[-4613937818241073153 TO -4613937818241073153])
-klong | xs:long -3 | ends-with | IndexOrDocValuesQuery(indexQuery=klong:[-3.0 TO Infinity], dvQuery=klong:[-4613937818241073153 TO 9218868437227405312])
-klong | xs:long -3 | starts-with | IndexOrDocValuesQuery(indexQuery=klong:[-3.0 TO Infinity], dvQuery=klong:[-4613937818241073153 TO 9218868437227405312])
-klong | xs:long -3 | contains | IndexOrDocValuesQuery(indexQuery=klong:[-3.0 TO Infinity], dvQuery=klong:[-4613937818241073153 TO 9218868437227405312])
-klong | xs:long -3 | matches | IndexOrDocValuesQuery(indexQuery=klong:[-3.0 TO Infinity], dvQuery=klong:[-4613937818241073153 TO 9218868437227405312])
-kint | xs:int 5 | gt | IndexOrDocValuesQuery(indexQuery=kint:[5.000000000000001 TO Infinity], dvQuery=kint:[4617315517961601025 TO 9218868437227405312])
-kint | xs:int 5 | lt | IndexOrDocValuesQuery(indexQuery=kint:[-Infinity TO 4.999999999999999], dvQuery=kint:[-9218868437227405313 TO 4617315517961601023])
-kint | xs:int 5 | eq | IndexOrDocValuesQuery(indexQuery=kint:[5.0 TO 5.0], dvQuery=kint:[4617315517961601024 TO 4617315517961601024])
-kint | xs:int 5 | ge | IndexOrDocValuesQuery(indexQuery=kint:[5.0 TO Infinity], dvQuery=kint:[4617315517961601024 TO 9218868437227405312])
-kint | xs:int 5 | le | IndexOrDocValuesQuery(indexQuery=kint:[-Infinity TO 5.0], dvQuery=kint:[-9218868437227405313 TO 4617315517961601024])
-kint | xs:int 5 | ne | +FieldExistsQuery [field=kint] -IndexOrDocValuesQuery(indexQuery=kint:[5.0 TO 5.0], dvQuery=kint:[4617315517961601024 TO 4617315517961601024])
-kint | xs:int 5 | ends-with | IndexOrDocValuesQuery(indexQuery=kint:[5.0 TO Infinity], dvQuery=kint:[4617315517961601024 TO 9218868437227405312])
-kint | xs:int 5 | starts-with | IndexOrDocValuesQuery(indexQuery=kint:[5.0 TO Infinity], dvQuery=kint:[4617315517961601024 TO 9218868437227405312])
-kint | xs:int 5 | contains | IndexOrDocValuesQuery(indexQuery=kint:[5.0 TO Infinity], dvQuery=kint:[4617315517961601024 TO 9218868437227405312])
-kint | xs:int 5 | matches | IndexOrDocValuesQuery(indexQuery=kint:[5.0 TO Infinity], dvQuery=kint:[4617315517961601024 TO 9218868437227405312])
-kint | xs:int -3 | gt | IndexOrDocValuesQuery(indexQuery=kint:[-2.9999999999999996 TO Infinity], dvQuery=kint:[-4613937818241073152 TO 9218868437227405312])
-kint | xs:int -3 | lt | IndexOrDocValuesQuery(indexQuery=kint:[-Infinity TO -3.0000000000000004], dvQuery=kint:[-9218868437227405313 TO -4613937818241073154])
-kint | xs:int -3 | eq | IndexOrDocValuesQuery(indexQuery=kint:[-3.0 TO -3.0], dvQuery=kint:[-4613937818241073153 TO -4613937818241073153])
-kint | xs:int -3 | ge | IndexOrDocValuesQuery(indexQuery=kint:[-3.0 TO Infinity], dvQuery=kint:[-4613937818241073153 TO 9218868437227405312])
-kint | xs:int -3 | le | IndexOrDocValuesQuery(indexQuery=kint:[-Infinity TO -3.0], dvQuery=kint:[-9218868437227405313 TO -4613937818241073153])
-kint | xs:int -3 | ne | +FieldExistsQuery [field=kint] -IndexOrDocValuesQuery(indexQuery=kint:[-3.0 TO -3.0], dvQuery=kint:[-4613937818241073153 TO -4613937818241073153])
-kint | xs:int -3 | ends-with | IndexOrDocValuesQuery(indexQuery=kint:[-3.0 TO Infinity], dvQuery=kint:[-4613937818241073153 TO 9218868437227405312])
-kint | xs:int -3 | starts-with | IndexOrDocValuesQuery(indexQuery=kint:[-3.0 TO Infinity], dvQuery=kint:[-4613937818241073153 TO 9218868437227405312])
-kint | xs:int -3 | contains | IndexOrDocValuesQuery(indexQuery=kint:[-3.0 TO Infinity], dvQuery=kint:[-4613937818241073153 TO 9218868437227405312])
-kint | xs:int -3 | matches | IndexOrDocValuesQuery(indexQuery=kint:[-3.0 TO Infinity], dvQuery=kint:[-4613937818241073153 TO 9218868437227405312])
-kshort | xs:short 5 | gt | IndexOrDocValuesQuery(indexQuery=kshort:[5.000000000000001 TO Infinity], dvQuery=kshort:[4617315517961601025 TO 9218868437227405312])
-kshort | xs:short 5 | lt | IndexOrDocValuesQuery(indexQuery=kshort:[-Infinity TO 4.999999999999999], dvQuery=kshort:[-9218868437227405313 TO 4617315517961601023])
-kshort | xs:short 5 | eq | IndexOrDocValuesQuery(indexQuery=kshort:[5.0 TO 5.0], dvQuery=kshort:[4617315517961601024 TO 4617315517961601024])
-kshort | xs:short 5 | ge | IndexOrDocValuesQuery(indexQuery=kshort:[5.0 TO Infinity], dvQuery=kshort:[4617315517961601024 TO 9218868437227405312])
-kshort | xs:short 5 | le | IndexOrDocValuesQuery(indexQuery=kshort:[-Infinity TO 5.0], dvQuery=kshort:[-9218868437227405313 TO 4617315517961601024])
-kshort | xs:short 5 | ne | +FieldExistsQuery [field=kshort] -IndexOrDocValuesQuery(indexQuery=kshort:[5.0 TO 5.0], dvQuery=kshort:[4617315517961601024 TO 4617315517961601024])
-kshort | xs:short 5 | ends-with | IndexOrDocValuesQuery(indexQuery=kshort:[5.0 TO Infinity], dvQuery=kshort:[4617315517961601024 TO 9218868437227405312])
-kshort | xs:short 5 | starts-with | IndexOrDocValuesQuery(indexQuery=kshort:[5.0 TO Infinity], dvQuery=kshort:[4617315517961601024 TO 9218868437227405312])
-kshort | xs:short 5 | contains | IndexOrDocValuesQuery(indexQuery=kshort:[5.0 TO Infinity], dvQuery=kshort:[4617315517961601024 TO 9218868437227405312])
-kshort | xs:short 5 | matches | IndexOrDocValuesQuery(indexQuery=kshort:[5.0 TO Infinity], dvQuery=kshort:[4617315517961601024 TO 9218868437227405312])
-kdecimal | xs:decimal 2.5 | gt | IndexOrDocValuesQuery(indexQuery=kdecimal:[2.5000000000000004 TO Infinity], dvQuery=kdecimal:[4612811918334230529 TO 9218868437227405312])
-kdecimal | xs:decimal 2.5 | lt | IndexOrDocValuesQuery(indexQuery=kdecimal:[-Infinity TO 2.4999999999999996], dvQuery=kdecimal:[-9218868437227405313 TO 4612811918334230527])
-kdecimal | xs:decimal 2.5 | eq | IndexOrDocValuesQuery(indexQuery=kdecimal:[2.5 TO 2.5], dvQuery=kdecimal:[4612811918334230528 TO 4612811918334230528])
-kdecimal | xs:decimal 2.5 | ge | IndexOrDocValuesQuery(indexQuery=kdecimal:[2.5 TO Infinity], dvQuery=kdecimal:[4612811918334230528 TO 9218868437227405312])
-kdecimal | xs:decimal 2.5 | le | IndexOrDocValuesQuery(indexQuery=kdecimal:[-Infinity TO 2.5], dvQuery=kdecimal:[-9218868437227405313 TO 4612811918334230528])
-kdecimal | xs:decimal 2.5 | ne | +FieldExistsQuery [field=kdecimal] -IndexOrDocValuesQuery(indexQuery=kdecimal:[2.5 TO 2.5], dvQuery=kdecimal:[4612811918334230528 TO 4612811918334230528])
-kdecimal | xs:decimal 2.5 | ends-with | IndexOrDocValuesQuery(indexQuery=kdecimal:[2.5 TO Infinity], dvQuery=kdecimal:[4612811918334230528 TO 9218868437227405312])
-kdecimal | xs:decimal 2.5 | starts-with | IndexOrDocValuesQuery(indexQuery=kdecimal:[2.5 TO Infinity], dvQuery=kdecimal:[4612811918334230528 TO 9218868437227405312])
-kdecimal | xs:decimal 2.5 | contains | IndexOrDocValuesQuery(indexQuery=kdecimal:[2.5 TO Infinity], dvQuery=kdecimal:[4612811918334230528 TO 9218868437227405312])
-kdecimal | xs:decimal 2.5 | matches | IndexOrDocValuesQuery(indexQuery=kdecimal:[2.5 TO Infinity], dvQuery=kdecimal:[4612811918334230528 TO 9218868437227405312])
-kdecimal | xs:decimal -0.25 | gt | IndexOrDocValuesQuery(indexQuery=kdecimal:[-0.24999999999999997 TO Infinity], dvQuery=kdecimal:[-4598175219545276416 TO 9218868437227405312])
-kdecimal | xs:decimal -0.25 | lt | IndexOrDocValuesQuery(indexQuery=kdecimal:[-Infinity TO -0.25000000000000006], dvQuery=kdecimal:[-9218868437227405313 TO -4598175219545276418])
-kdecimal | xs:decimal -0.25 | eq | IndexOrDocValuesQuery(indexQuery=kdecimal:[-0.25 TO -0.25], dvQuery=kdecimal:[-4598175219545276417 TO -4598175219545276417])
-kdecimal | xs:decimal -0.25 | ge | IndexOrDocValuesQuery(indexQuery=kdecimal:[-0.25 TO Infinity], dvQuery=kdecimal:[-4598175219545276417 TO 9218868437227405312])
-kdecimal | xs:decimal -0.25 | le | IndexOrDocValuesQuery(indexQuery=kdecimal:[-Infinity TO -0.25], dvQuery=kdecimal:[-9218868437227405313 TO -4598175219545276417])
-kdecimal | xs:decimal -0.25 | ne | +FieldExistsQuery [field=kdecimal] -IndexOrDocValuesQuery(indexQuery=kdecimal:[-0.25 TO -0.25], dvQuery=kdecimal:[-4598175219545276417 TO -4598175219545276417])
-kdecimal | xs:decimal -0.25 | ends-with | IndexOrDocValuesQuery(indexQuery=kdecimal:[-0.25 TO Infinity], dvQuery=kdecimal:[-4598175219545276417 TO 9218868437227405312])
-kdecimal | xs:decimal -0.25 | starts-with | IndexOrDocValuesQuery(indexQuery=kdecimal:[-0.25 TO Infinity], dvQuery=kdecimal:[-4598175219545276417 TO 9218868437227405312])
-kdecimal | xs:decimal -0.25 | contains | IndexOrDocValuesQuery(indexQuery=kdecimal:[-0.25 TO Infinity], dvQuery=kdecimal:[-4598175219545276417 TO 9218868437227405312])
-kdecimal | xs:decimal -0.25 | matches | IndexOrDocValuesQuery(indexQuery=kdecimal:[-0.25 TO Infinity], dvQuery=kdecimal:[-4598175219545276417 TO 9218868437227405312])
-kdouble | xs:double 2.5 | gt | IndexOrDocValuesQuery(indexQuery=kdouble:[2.5000000000000004 TO Infinity], dvQuery=kdouble:[4612811918334230529 TO 9218868437227405312])
-kdouble | xs:double 2.5 | lt | IndexOrDocValuesQuery(indexQuery=kdouble:[-Infinity TO 2.4999999999999996], dvQuery=kdouble:[-9218868437227405313 TO 4612811918334230527])
-kdouble | xs:double 2.5 | eq | IndexOrDocValuesQuery(indexQuery=kdouble:[2.5 TO 2.5], dvQuery=kdouble:[4612811918334230528 TO 4612811918334230528])
-kdouble | xs:double 2.5 | ge | IndexOrDocValuesQuery(indexQuery=kdouble:[2.5 TO Infinity], dvQuery=kdouble:[4612811918334230528 TO 9218868437227405312])
-kdouble | xs:double 2.5 | le | IndexOrDocValuesQuery(indexQuery=kdouble:[-Infinity TO 2.5], dvQuery=kdouble:[-9218868437227405313 TO 4612811918334230528])
-kdouble | xs:double 2.5 | ne | +FieldExistsQuery [field=kdouble] -IndexOrDocValuesQuery(indexQuery=kdouble:[2.5 TO 2.5], dvQuery=kdouble:[4612811918334230528 TO 4612811918334230528])
-kdouble | xs:double 2.5 | ends-with | IndexOrDocValuesQuery(indexQuery=kdouble:[2.5 TO Infinity], dvQuery=kdouble:[4612811918334230528 TO 9218868437227405312])
-kdouble | xs:double 2.5 | starts-with | IndexOrDocValuesQuery(indexQuery=kdouble:[2.5 TO Infinity], dvQuery=kdouble:[4612811918334230528 TO 9218868437227405312])
-kdouble | xs:double 2.5 | contains | IndexOrDocValuesQuery(indexQuery=kdouble:[2.5 TO Infinity], dvQuery=kdouble:[4612811918334230528 TO 9218868437227405312])
-kdouble | xs:double 2.5 | matches | IndexOrDocValuesQuery(indexQuery=kdouble:[2.5 TO Infinity], dvQuery=kdouble:[4612811918334230528 TO 9218868437227405312])
-kdouble | xs:double -0.25 | gt | IndexOrDocValuesQuery(indexQuery=kdouble:[-0.24999999999999997 TO Infinity], dvQuery=kdouble:[-4598175219545276416 TO 9218868437227405312])
-kdouble | xs:double -0.25 | lt | IndexOrDocValuesQuery(indexQuery=kdouble:[-Infinity TO -0.25000000000000006], dvQuery=kdouble:[-9218868437227405313 TO -4598175219545276418])
-kdouble | xs:double -0.25 | eq | IndexOrDocValuesQuery(indexQuery=kdouble:[-0.25 TO -0.25], dvQuery=kdouble:[-4598175219545276417 TO -4598175219545276417])
-kdouble | xs:double -0.25 | ge | IndexOrDocValuesQuery(indexQuery=kdouble:[-0.25 TO Infinity], dvQuery=kdouble:[-4598175219545276417 TO 9218868437227405312])
-kdouble | xs:double -0.25 | le | IndexOrDocValuesQuery(indexQuery=kdouble:[-Infinity TO -0.25], dvQuery=kdouble:[-9218868437227405313 TO -4598175219545276417])
-kdouble | xs:double -0.25 | ne | +FieldExistsQuery [field=kdouble] -IndexOrDocValuesQuery(indexQuery=kdouble:[-0.25 TO -0.25], dvQuery=kdouble:[-4598175219545276417 TO -4598175219545276417])
-kdouble | xs:double -0.25 | ends-with | IndexOrDocValuesQuery(indexQuery=kdouble:[-0.25 TO Infinity], dvQuery=kdouble:[-4598175219545276417 TO 9218868437227405312])
-kdouble | xs:double -0.25 | starts-with | IndexOrDocValuesQuery(indexQuery=kdouble:[-0.25 TO Infinity], dvQuery=kdouble:[-4598175219545276417 TO 9218868437227405312])
-kdouble | xs:double -0.25 | contains | IndexOrDocValuesQuery(indexQuery=kdouble:[-0.25 TO Infinity], dvQuery=kdouble:[-4598175219545276417 TO 9218868437227405312])
-kdouble | xs:double -0.25 | matches | IndexOrDocValuesQuery(indexQuery=kdouble:[-0.25 TO Infinity], dvQuery=kdouble:[-4598175219545276417 TO 9218868437227405312])
-kfloat | xs:float 2.5 | gt | IndexOrDocValuesQuery(indexQuery=kfloat:[2.5000000000000004 TO Infinity], dvQuery=kfloat:[4612811918334230529 TO 9218868437227405312])
-kfloat | xs:float 2.5 | lt | IndexOrDocValuesQuery(indexQuery=kfloat:[-Infinity TO 2.4999999999999996], dvQuery=kfloat:[-9218868437227405313 TO 4612811918334230527])
-kfloat | xs:float 2.5 | eq | IndexOrDocValuesQuery(indexQuery=kfloat:[2.5 TO 2.5], dvQuery=kfloat:[4612811918334230528 TO 4612811918334230528])
-kfloat | xs:float 2.5 | ge | IndexOrDocValuesQuery(indexQuery=kfloat:[2.5 TO Infinity], dvQuery=kfloat:[4612811918334230528 TO 9218868437227405312])
-kfloat | xs:float 2.5 | le | IndexOrDocValuesQuery(indexQuery=kfloat:[-Infinity TO 2.5], dvQuery=kfloat:[-9218868437227405313 TO 4612811918334230528])
-kfloat | xs:float 2.5 | ne | +FieldExistsQuery [field=kfloat] -IndexOrDocValuesQuery(indexQuery=kfloat:[2.5 TO 2.5], dvQuery=kfloat:[4612811918334230528 TO 4612811918334230528])
-kfloat | xs:float 2.5 | ends-with | IndexOrDocValuesQuery(indexQuery=kfloat:[2.5 TO Infinity], dvQuery=kfloat:[4612811918334230528 TO 9218868437227405312])
-kfloat | xs:float 2.5 | starts-with | IndexOrDocValuesQuery(indexQuery=kfloat:[2.5 TO Infinity], dvQuery=kfloat:[4612811918334230528 TO 9218868437227405312])
-kfloat | xs:float 2.5 | contains | IndexOrDocValuesQuery(indexQuery=kfloat:[2.5 TO Infinity], dvQuery=kfloat:[4612811918334230528 TO 9218868437227405312])
-kfloat | xs:float 2.5 | matches | IndexOrDocValuesQuery(indexQuery=kfloat:[2.5 TO Infinity], dvQuery=kfloat:[4612811918334230528 TO 9218868437227405312])
-kdate | xs:date 2012-01-20 | gt | kdate:[131858709 TO 9223372036854775807]
-kdate | xs:date 2012-01-20 | lt | kdate:[-9223372036854775808 TO 131858707]
-kdate | xs:date 2012-01-20 | eq | kdate:[131858708 TO 131858708]
-kdate | xs:date 2012-01-20 | ge | kdate:[131858708 TO 9223372036854775807]
-kdate | xs:date 2012-01-20 | le | kdate:[-9223372036854775808 TO 131858708]
-kdate | xs:date 2012-01-20 | ne | +FieldExistsQuery [field=kdate] -kdate:[131858708 TO 131858708]
-kdate | xs:date 2012-01-20 | ends-with | kdate:[131858708 TO 9223372036854775807]
-kdate | xs:date 2012-01-20 | starts-with | kdate:[131858708 TO 9223372036854775807]
-kdate | xs:date 2012-01-20 | contains | kdate:[131858708 TO 9223372036854775807]
-kdate | xs:date 2012-01-20 | matches | kdate:[131858708 TO 9223372036854775807]
-kdate | xs:date -0800-02-11 | gt | kdate:[-52428276 TO 9223372036854775807]
-kdate | xs:date -0800-02-11 | lt | kdate:[-9223372036854775808 TO -52428278]
-kdate | xs:date -0800-02-11 | eq | kdate:[-52428277 TO -52428277]
-kdate | xs:date -0800-02-11 | ge | kdate:[-52428277 TO 9223372036854775807]
-kdate | xs:date -0800-02-11 | le | kdate:[-9223372036854775808 TO -52428277]
-kdate | xs:date -0800-02-11 | ne | +FieldExistsQuery [field=kdate] -kdate:[-52428277 TO -52428277]
-kdate | xs:date -0800-02-11 | ends-with | kdate:[-52428277 TO 9223372036854775807]
-kdate | xs:date -0800-02-11 | starts-with | kdate:[-52428277 TO 9223372036854775807]
-kdate | xs:date -0800-02-11 | contains | kdate:[-52428277 TO 9223372036854775807]
-kdate | xs:date -0800-02-11 | matches | kdate:[-52428277 TO 9223372036854775807]
-ktime | xs:time 10:00:00 | gt | ktime:[94640400001 TO 9223372036854775807]
-ktime | xs:time 10:00:00 | lt | ktime:[-9223372036854775808 TO 94640399999]
-ktime | xs:time 10:00:00 | eq | ktime:[94640400000 TO 94640400000]
-ktime | xs:time 10:00:00 | ge | ktime:[94640400000 TO 9223372036854775807]
-ktime | xs:time 10:00:00 | le | ktime:[-9223372036854775808 TO 94640400000]
-ktime | xs:time 10:00:00 | ne | +FieldExistsQuery [field=ktime] -ktime:[94640400000 TO 94640400000]
-ktime | xs:time 10:00:00 | ends-with | ktime:[94640400000 TO 9223372036854775807]
-ktime | xs:time 10:00:00 | starts-with | ktime:[94640400000 TO 9223372036854775807]
-ktime | xs:time 10:00:00 | contains | ktime:[94640400000 TO 9223372036854775807]
-ktime | xs:time 10:00:00 | matches | ktime:[94640400000 TO 9223372036854775807]
-ktime | xs:time 23:59:59+01:00 | gt | ktime:[94690799001 TO 9223372036854775807]
-ktime | xs:time 23:59:59+01:00 | lt | ktime:[-9223372036854775808 TO 94690798999]
-ktime | xs:time 23:59:59+01:00 | eq | ktime:[94690799000 TO 94690799000]
-ktime | xs:time 23:59:59+01:00 | ge | ktime:[94690799000 TO 9223372036854775807]
-ktime | xs:time 23:59:59+01:00 | le | ktime:[-9223372036854775808 TO 94690799000]
-ktime | xs:time 23:59:59+01:00 | ne | +FieldExistsQuery [field=ktime] -ktime:[94690799000 TO 94690799000]
-ktime | xs:time 23:59:59+01:00 | ends-with | ktime:[94690799000 TO 9223372036854775807]
-ktime | xs:time 23:59:59+01:00 | starts-with | ktime:[94690799000 TO 9223372036854775807]
-ktime | xs:time 23:59:59+01:00 | contains | ktime:[94690799000 TO 9223372036854775807]
-ktime | xs:time 23:59:59+01:00 | matches | ktime:[94690799000 TO 9223372036854775807]
+kinteger | xs:integer 5 | gt | IndexOrDocValuesQuery(indexQuery=double:kinteger:[5.000000000000001 TO Infinity], dvQuery=double:kinteger:[4617315517961601025 TO 9218868437227405312])
+kinteger | xs:integer 5 | lt | IndexOrDocValuesQuery(indexQuery=double:kinteger:[-Infinity TO 4.999999999999999], dvQuery=double:kinteger:[-9218868437227405313 TO 4617315517961601023])
+kinteger | xs:integer 5 | eq | IndexOrDocValuesQuery(indexQuery=double:kinteger:[5.0 TO 5.0], dvQuery=double:kinteger:[4617315517961601024 TO 4617315517961601024])
+kinteger | xs:integer 5 | ge | IndexOrDocValuesQuery(indexQuery=double:kinteger:[5.0 TO Infinity], dvQuery=double:kinteger:[4617315517961601024 TO 9218868437227405312])
+kinteger | xs:integer 5 | le | IndexOrDocValuesQuery(indexQuery=double:kinteger:[-Infinity TO 5.0], dvQuery=double:kinteger:[-9218868437227405313 TO 4617315517961601024])
+kinteger | xs:integer 5 | ne | +FieldExistsQuery [field=double:kinteger] -IndexOrDocValuesQuery(indexQuery=double:kinteger:[5.0 TO 5.0], dvQuery=double:kinteger:[4617315517961601024 TO 4617315517961601024])
+kinteger | xs:integer 5 | ends-with | IndexOrDocValuesQuery(indexQuery=double:kinteger:[5.0 TO Infinity], dvQuery=double:kinteger:[4617315517961601024 TO 9218868437227405312])
+kinteger | xs:integer 5 | starts-with | IndexOrDocValuesQuery(indexQuery=double:kinteger:[5.0 TO Infinity], dvQuery=double:kinteger:[4617315517961601024 TO 9218868437227405312])
+kinteger | xs:integer 5 | contains | IndexOrDocValuesQuery(indexQuery=double:kinteger:[5.0 TO Infinity], dvQuery=double:kinteger:[4617315517961601024 TO 9218868437227405312])
+kinteger | xs:integer 5 | matches | IndexOrDocValuesQuery(indexQuery=double:kinteger:[5.0 TO Infinity], dvQuery=double:kinteger:[4617315517961601024 TO 9218868437227405312])
+kinteger | xs:integer -3 | gt | IndexOrDocValuesQuery(indexQuery=double:kinteger:[-2.9999999999999996 TO Infinity], dvQuery=double:kinteger:[-4613937818241073152 TO 9218868437227405312])
+kinteger | xs:integer -3 | lt | IndexOrDocValuesQuery(indexQuery=double:kinteger:[-Infinity TO -3.0000000000000004], dvQuery=double:kinteger:[-9218868437227405313 TO -4613937818241073154])
+kinteger | xs:integer -3 | eq | IndexOrDocValuesQuery(indexQuery=double:kinteger:[-3.0 TO -3.0], dvQuery=double:kinteger:[-4613937818241073153 TO -4613937818241073153])
+kinteger | xs:integer -3 | ge | IndexOrDocValuesQuery(indexQuery=double:kinteger:[-3.0 TO Infinity], dvQuery=double:kinteger:[-4613937818241073153 TO 9218868437227405312])
+kinteger | xs:integer -3 | le | IndexOrDocValuesQuery(indexQuery=double:kinteger:[-Infinity TO -3.0], dvQuery=double:kinteger:[-9218868437227405313 TO -4613937818241073153])
+kinteger | xs:integer -3 | ne | +FieldExistsQuery [field=double:kinteger] -IndexOrDocValuesQuery(indexQuery=double:kinteger:[-3.0 TO -3.0], dvQuery=double:kinteger:[-4613937818241073153 TO -4613937818241073153])
+kinteger | xs:integer -3 | ends-with | IndexOrDocValuesQuery(indexQuery=double:kinteger:[-3.0 TO Infinity], dvQuery=double:kinteger:[-4613937818241073153 TO 9218868437227405312])
+kinteger | xs:integer -3 | starts-with | IndexOrDocValuesQuery(indexQuery=double:kinteger:[-3.0 TO Infinity], dvQuery=double:kinteger:[-4613937818241073153 TO 9218868437227405312])
+kinteger | xs:integer -3 | contains | IndexOrDocValuesQuery(indexQuery=double:kinteger:[-3.0 TO Infinity], dvQuery=double:kinteger:[-4613937818241073153 TO 9218868437227405312])
+kinteger | xs:integer -3 | matches | IndexOrDocValuesQuery(indexQuery=double:kinteger:[-3.0 TO Infinity], dvQuery=double:kinteger:[-4613937818241073153 TO 9218868437227405312])
+klong | xs:long 5 | gt | IndexOrDocValuesQuery(indexQuery=double:klong:[5.000000000000001 TO Infinity], dvQuery=double:klong:[4617315517961601025 TO 9218868437227405312])
+klong | xs:long 5 | lt | IndexOrDocValuesQuery(indexQuery=double:klong:[-Infinity TO 4.999999999999999], dvQuery=double:klong:[-9218868437227405313 TO 4617315517961601023])
+klong | xs:long 5 | eq | IndexOrDocValuesQuery(indexQuery=double:klong:[5.0 TO 5.0], dvQuery=double:klong:[4617315517961601024 TO 4617315517961601024])
+klong | xs:long 5 | ge | IndexOrDocValuesQuery(indexQuery=double:klong:[5.0 TO Infinity], dvQuery=double:klong:[4617315517961601024 TO 9218868437227405312])
+klong | xs:long 5 | le | IndexOrDocValuesQuery(indexQuery=double:klong:[-Infinity TO 5.0], dvQuery=double:klong:[-9218868437227405313 TO 4617315517961601024])
+klong | xs:long 5 | ne | +FieldExistsQuery [field=double:klong] -IndexOrDocValuesQuery(indexQuery=double:klong:[5.0 TO 5.0], dvQuery=double:klong:[4617315517961601024 TO 4617315517961601024])
+klong | xs:long 5 | ends-with | IndexOrDocValuesQuery(indexQuery=double:klong:[5.0 TO Infinity], dvQuery=double:klong:[4617315517961601024 TO 9218868437227405312])
+klong | xs:long 5 | starts-with | IndexOrDocValuesQuery(indexQuery=double:klong:[5.0 TO Infinity], dvQuery=double:klong:[4617315517961601024 TO 9218868437227405312])
+klong | xs:long 5 | contains | IndexOrDocValuesQuery(indexQuery=double:klong:[5.0 TO Infinity], dvQuery=double:klong:[4617315517961601024 TO 9218868437227405312])
+klong | xs:long 5 | matches | IndexOrDocValuesQuery(indexQuery=double:klong:[5.0 TO Infinity], dvQuery=double:klong:[4617315517961601024 TO 9218868437227405312])
+klong | xs:long -3 | gt | IndexOrDocValuesQuery(indexQuery=double:klong:[-2.9999999999999996 TO Infinity], dvQuery=double:klong:[-4613937818241073152 TO 9218868437227405312])
+klong | xs:long -3 | lt | IndexOrDocValuesQuery(indexQuery=double:klong:[-Infinity TO -3.0000000000000004], dvQuery=double:klong:[-9218868437227405313 TO -4613937818241073154])
+klong | xs:long -3 | eq | IndexOrDocValuesQuery(indexQuery=double:klong:[-3.0 TO -3.0], dvQuery=double:klong:[-4613937818241073153 TO -4613937818241073153])
+klong | xs:long -3 | ge | IndexOrDocValuesQuery(indexQuery=double:klong:[-3.0 TO Infinity], dvQuery=double:klong:[-4613937818241073153 TO 9218868437227405312])
+klong | xs:long -3 | le | IndexOrDocValuesQuery(indexQuery=double:klong:[-Infinity TO -3.0], dvQuery=double:klong:[-9218868437227405313 TO -4613937818241073153])
+klong | xs:long -3 | ne | +FieldExistsQuery [field=double:klong] -IndexOrDocValuesQuery(indexQuery=double:klong:[-3.0 TO -3.0], dvQuery=double:klong:[-4613937818241073153 TO -4613937818241073153])
+klong | xs:long -3 | ends-with | IndexOrDocValuesQuery(indexQuery=double:klong:[-3.0 TO Infinity], dvQuery=double:klong:[-4613937818241073153 TO 9218868437227405312])
+klong | xs:long -3 | starts-with | IndexOrDocValuesQuery(indexQuery=double:klong:[-3.0 TO Infinity], dvQuery=double:klong:[-4613937818241073153 TO 9218868437227405312])
+klong | xs:long -3 | contains | IndexOrDocValuesQuery(indexQuery=double:klong:[-3.0 TO Infinity], dvQuery=double:klong:[-4613937818241073153 TO 9218868437227405312])
+klong | xs:long -3 | matches | IndexOrDocValuesQuery(indexQuery=double:klong:[-3.0 TO Infinity], dvQuery=double:klong:[-4613937818241073153 TO 9218868437227405312])
+kint | xs:int 5 | gt | IndexOrDocValuesQuery(indexQuery=double:kint:[5.000000000000001 TO Infinity], dvQuery=double:kint:[4617315517961601025 TO 9218868437227405312])
+kint | xs:int 5 | lt | IndexOrDocValuesQuery(indexQuery=double:kint:[-Infinity TO 4.999999999999999], dvQuery=double:kint:[-9218868437227405313 TO 4617315517961601023])
+kint | xs:int 5 | eq | IndexOrDocValuesQuery(indexQuery=double:kint:[5.0 TO 5.0], dvQuery=double:kint:[4617315517961601024 TO 4617315517961601024])
+kint | xs:int 5 | ge | IndexOrDocValuesQuery(indexQuery=double:kint:[5.0 TO Infinity], dvQuery=double:kint:[4617315517961601024 TO 9218868437227405312])
+kint | xs:int 5 | le | IndexOrDocValuesQuery(indexQuery=double:kint:[-Infinity TO 5.0], dvQuery=double:kint:[-9218868437227405313 TO 4617315517961601024])
+kint | xs:int 5 | ne | +FieldExistsQuery [field=double:kint] -IndexOrDocValuesQuery(indexQuery=double:kint:[5.0 TO 5.0], dvQuery=double:kint:[4617315517961601024 TO 4617315517961601024])
+kint | xs:int 5 | ends-with | IndexOrDocValuesQuery(indexQuery=double:kint:[5.0 TO Infinity], dvQuery=double:kint:[4617315517961601024 TO 9218868437227405312])
+kint | xs:int 5 | starts-with | IndexOrDocValuesQuery(indexQuery=double:kint:[5.0 TO Infinity], dvQuery=double:kint:[4617315517961601024 TO 9218868437227405312])
+kint | xs:int 5 | contains | IndexOrDocValuesQuery(indexQuery=double:kint:[5.0 TO Infinity], dvQuery=double:kint:[4617315517961601024 TO 9218868437227405312])
+kint | xs:int 5 | matches | IndexOrDocValuesQuery(indexQuery=double:kint:[5.0 TO Infinity], dvQuery=double:kint:[4617315517961601024 TO 9218868437227405312])
+kint | xs:int -3 | gt | IndexOrDocValuesQuery(indexQuery=double:kint:[-2.9999999999999996 TO Infinity], dvQuery=double:kint:[-4613937818241073152 TO 9218868437227405312])
+kint | xs:int -3 | lt | IndexOrDocValuesQuery(indexQuery=double:kint:[-Infinity TO -3.0000000000000004], dvQuery=double:kint:[-9218868437227405313 TO -4613937818241073154])
+kint | xs:int -3 | eq | IndexOrDocValuesQuery(indexQuery=double:kint:[-3.0 TO -3.0], dvQuery=double:kint:[-4613937818241073153 TO -4613937818241073153])
+kint | xs:int -3 | ge | IndexOrDocValuesQuery(indexQuery=double:kint:[-3.0 TO Infinity], dvQuery=double:kint:[-4613937818241073153 TO 9218868437227405312])
+kint | xs:int -3 | le | IndexOrDocValuesQuery(indexQuery=double:kint:[-Infinity TO -3.0], dvQuery=double:kint:[-9218868437227405313 TO -4613937818241073153])
+kint | xs:int -3 | ne | +FieldExistsQuery [field=double:kint] -IndexOrDocValuesQuery(indexQuery=double:kint:[-3.0 TO -3.0], dvQuery=double:kint:[-4613937818241073153 TO -4613937818241073153])
+kint | xs:int -3 | ends-with | IndexOrDocValuesQuery(indexQuery=double:kint:[-3.0 TO Infinity], dvQuery=double:kint:[-4613937818241073153 TO 9218868437227405312])
+kint | xs:int -3 | starts-with | IndexOrDocValuesQuery(indexQuery=double:kint:[-3.0 TO Infinity], dvQuery=double:kint:[-4613937818241073153 TO 9218868437227405312])
+kint | xs:int -3 | contains | IndexOrDocValuesQuery(indexQuery=double:kint:[-3.0 TO Infinity], dvQuery=double:kint:[-4613937818241073153 TO 9218868437227405312])
+kint | xs:int -3 | matches | IndexOrDocValuesQuery(indexQuery=double:kint:[-3.0 TO Infinity], dvQuery=double:kint:[-4613937818241073153 TO 9218868437227405312])
+kshort | xs:short 5 | gt | IndexOrDocValuesQuery(indexQuery=double:kshort:[5.000000000000001 TO Infinity], dvQuery=double:kshort:[4617315517961601025 TO 9218868437227405312])
+kshort | xs:short 5 | lt | IndexOrDocValuesQuery(indexQuery=double:kshort:[-Infinity TO 4.999999999999999], dvQuery=double:kshort:[-9218868437227405313 TO 4617315517961601023])
+kshort | xs:short 5 | eq | IndexOrDocValuesQuery(indexQuery=double:kshort:[5.0 TO 5.0], dvQuery=double:kshort:[4617315517961601024 TO 4617315517961601024])
+kshort | xs:short 5 | ge | IndexOrDocValuesQuery(indexQuery=double:kshort:[5.0 TO Infinity], dvQuery=double:kshort:[4617315517961601024 TO 9218868437227405312])
+kshort | xs:short 5 | le | IndexOrDocValuesQuery(indexQuery=double:kshort:[-Infinity TO 5.0], dvQuery=double:kshort:[-9218868437227405313 TO 4617315517961601024])
+kshort | xs:short 5 | ne | +FieldExistsQuery [field=double:kshort] -IndexOrDocValuesQuery(indexQuery=double:kshort:[5.0 TO 5.0], dvQuery=double:kshort:[4617315517961601024 TO 4617315517961601024])
+kshort | xs:short 5 | ends-with | IndexOrDocValuesQuery(indexQuery=double:kshort:[5.0 TO Infinity], dvQuery=double:kshort:[4617315517961601024 TO 9218868437227405312])
+kshort | xs:short 5 | starts-with | IndexOrDocValuesQuery(indexQuery=double:kshort:[5.0 TO Infinity], dvQuery=double:kshort:[4617315517961601024 TO 9218868437227405312])
+kshort | xs:short 5 | contains | IndexOrDocValuesQuery(indexQuery=double:kshort:[5.0 TO Infinity], dvQuery=double:kshort:[4617315517961601024 TO 9218868437227405312])
+kshort | xs:short 5 | matches | IndexOrDocValuesQuery(indexQuery=double:kshort:[5.0 TO Infinity], dvQuery=double:kshort:[4617315517961601024 TO 9218868437227405312])
+kdecimal | xs:decimal 2.5 | gt | IndexOrDocValuesQuery(indexQuery=double:kdecimal:[2.5000000000000004 TO Infinity], dvQuery=double:kdecimal:[4612811918334230529 TO 9218868437227405312])
+kdecimal | xs:decimal 2.5 | lt | IndexOrDocValuesQuery(indexQuery=double:kdecimal:[-Infinity TO 2.4999999999999996], dvQuery=double:kdecimal:[-9218868437227405313 TO 4612811918334230527])
+kdecimal | xs:decimal 2.5 | eq | IndexOrDocValuesQuery(indexQuery=double:kdecimal:[2.5 TO 2.5], dvQuery=double:kdecimal:[4612811918334230528 TO 4612811918334230528])
+kdecimal | xs:decimal 2.5 | ge | IndexOrDocValuesQuery(indexQuery=double:kdecimal:[2.5 TO Infinity], dvQuery=double:kdecimal:[4612811918334230528 TO 9218868437227405312])
+kdecimal | xs:decimal 2.5 | le | IndexOrDocValuesQuery(indexQuery=double:kdecimal:[-Infinity TO 2.5], dvQuery=double:kdecimal:[-9218868437227405313 TO 4612811918334230528])
+kdecimal | xs:decimal 2.5 | ne | +FieldExistsQuery [field=double:kdecimal] -IndexOrDocValuesQuery(indexQuery=double:kdecimal:[2.5 TO 2.5], dvQuery=double:kdecimal:[4612811918334230528 TO 4612811918334230528])
+kdecimal | xs:decimal 2.5 | ends-with | IndexOrDocValuesQuery(indexQuery=double:kdecimal:[2.5 TO Infinity], dvQuery=double:kdecimal:[4612811918334230528 TO 9218868437227405312])
+kdecimal | xs:decimal 2.5 | starts-with | IndexOrDocValuesQuery(indexQuery=double:kdecimal:[2.5 TO Infinity], dvQuery=double:kdecimal:[4612811918334230528 TO 9218868437227405312])
+kdecimal | xs:decimal 2.5 | contains | IndexOrDocValuesQuery(indexQuery=double:kdecimal:[2.5 TO Infinity], dvQuery=double:kdecimal:[4612811918334230528 TO 9218868437227405312])
+kdecimal | xs:decimal 2.5 | matches | IndexOrDocValuesQuery(indexQuery=double:kdecimal:[2.5 TO Infinity], dvQuery=double:kdecimal:[4612811918334230528 TO 9218868437227405312])
+kdecimal | xs:decimal -0.25 | gt | IndexOrDocValuesQuery(indexQuery=double:kdecimal:[-0.24999999999999997 TO Infinity], dvQuery=double:kdecimal:[-4598175219545276416 TO 9218868437227405312])
+kdecimal | xs:decimal -0.25 | lt | IndexOrDocValuesQuery(indexQuery=double:kdecimal:[-Infinity TO -0.25000000000000006], dvQuery=double:kdecimal:[-9218868437227405313 TO -4598175219545276418])
+kdecimal | xs:decimal -0.25 | eq | IndexOrDocValuesQuery(indexQuery=double:kdecimal:[-0.25 TO -0.25], dvQuery=double:kdecimal:[-4598175219545276417 TO -4598175219545276417])
+kdecimal | xs:decimal -0.25 | ge | IndexOrDocValuesQuery(indexQuery=double:kdecimal:[-0.25 TO Infinity], dvQuery=double:kdecimal:[-4598175219545276417 TO 9218868437227405312])
+kdecimal | xs:decimal -0.25 | le | IndexOrDocValuesQuery(indexQuery=double:kdecimal:[-Infinity TO -0.25], dvQuery=double:kdecimal:[-9218868437227405313 TO -4598175219545276417])
+kdecimal | xs:decimal -0.25 | ne | +FieldExistsQuery [field=double:kdecimal] -IndexOrDocValuesQuery(indexQuery=double:kdecimal:[-0.25 TO -0.25], dvQuery=double:kdecimal:[-4598175219545276417 TO -4598175219545276417])
+kdecimal | xs:decimal -0.25 | ends-with | IndexOrDocValuesQuery(indexQuery=double:kdecimal:[-0.25 TO Infinity], dvQuery=double:kdecimal:[-4598175219545276417 TO 9218868437227405312])
+kdecimal | xs:decimal -0.25 | starts-with | IndexOrDocValuesQuery(indexQuery=double:kdecimal:[-0.25 TO Infinity], dvQuery=double:kdecimal:[-4598175219545276417 TO 9218868437227405312])
+kdecimal | xs:decimal -0.25 | contains | IndexOrDocValuesQuery(indexQuery=double:kdecimal:[-0.25 TO Infinity], dvQuery=double:kdecimal:[-4598175219545276417 TO 9218868437227405312])
+kdecimal | xs:decimal -0.25 | matches | IndexOrDocValuesQuery(indexQuery=double:kdecimal:[-0.25 TO Infinity], dvQuery=double:kdecimal:[-4598175219545276417 TO 9218868437227405312])
+kdouble | xs:double 2.5 | gt | IndexOrDocValuesQuery(indexQuery=double:kdouble:[2.5000000000000004 TO Infinity], dvQuery=double:kdouble:[4612811918334230529 TO 9218868437227405312])
+kdouble | xs:double 2.5 | lt | IndexOrDocValuesQuery(indexQuery=double:kdouble:[-Infinity TO 2.4999999999999996], dvQuery=double:kdouble:[-9218868437227405313 TO 4612811918334230527])
+kdouble | xs:double 2.5 | eq | IndexOrDocValuesQuery(indexQuery=double:kdouble:[2.5 TO 2.5], dvQuery=double:kdouble:[4612811918334230528 TO 4612811918334230528])
+kdouble | xs:double 2.5 | ge | IndexOrDocValuesQuery(indexQuery=double:kdouble:[2.5 TO Infinity], dvQuery=double:kdouble:[4612811918334230528 TO 9218868437227405312])
+kdouble | xs:double 2.5 | le | IndexOrDocValuesQuery(indexQuery=double:kdouble:[-Infinity TO 2.5], dvQuery=double:kdouble:[-9218868437227405313 TO 4612811918334230528])
+kdouble | xs:double 2.5 | ne | +FieldExistsQuery [field=double:kdouble] -IndexOrDocValuesQuery(indexQuery=double:kdouble:[2.5 TO 2.5], dvQuery=double:kdouble:[4612811918334230528 TO 4612811918334230528])
+kdouble | xs:double 2.5 | ends-with | IndexOrDocValuesQuery(indexQuery=double:kdouble:[2.5 TO Infinity], dvQuery=double:kdouble:[4612811918334230528 TO 9218868437227405312])
+kdouble | xs:double 2.5 | starts-with | IndexOrDocValuesQuery(indexQuery=double:kdouble:[2.5 TO Infinity], dvQuery=double:kdouble:[4612811918334230528 TO 9218868437227405312])
+kdouble | xs:double 2.5 | contains | IndexOrDocValuesQuery(indexQuery=double:kdouble:[2.5 TO Infinity], dvQuery=double:kdouble:[4612811918334230528 TO 9218868437227405312])
+kdouble | xs:double 2.5 | matches | IndexOrDocValuesQuery(indexQuery=double:kdouble:[2.5 TO Infinity], dvQuery=double:kdouble:[4612811918334230528 TO 9218868437227405312])
+kdouble | xs:double -0.25 | gt | IndexOrDocValuesQuery(indexQuery=double:kdouble:[-0.24999999999999997 TO Infinity], dvQuery=double:kdouble:[-4598175219545276416 TO 9218868437227405312])
+kdouble | xs:double -0.25 | lt | IndexOrDocValuesQuery(indexQuery=double:kdouble:[-Infinity TO -0.25000000000000006], dvQuery=double:kdouble:[-9218868437227405313 TO -4598175219545276418])
+kdouble | xs:double -0.25 | eq | IndexOrDocValuesQuery(indexQuery=double:kdouble:[-0.25 TO -0.25], dvQuery=double:kdouble:[-4598175219545276417 TO -4598175219545276417])
+kdouble | xs:double -0.25 | ge | IndexOrDocValuesQuery(indexQuery=double:kdouble:[-0.25 TO Infinity], dvQuery=double:kdouble:[-4598175219545276417 TO 9218868437227405312])
+kdouble | xs:double -0.25 | le | IndexOrDocValuesQuery(indexQuery=double:kdouble:[-Infinity TO -0.25], dvQuery=double:kdouble:[-9218868437227405313 TO -4598175219545276417])
+kdouble | xs:double -0.25 | ne | +FieldExistsQuery [field=double:kdouble] -IndexOrDocValuesQuery(indexQuery=double:kdouble:[-0.25 TO -0.25], dvQuery=double:kdouble:[-4598175219545276417 TO -4598175219545276417])
+kdouble | xs:double -0.25 | ends-with | IndexOrDocValuesQuery(indexQuery=double:kdouble:[-0.25 TO Infinity], dvQuery=double:kdouble:[-4598175219545276417 TO 9218868437227405312])
+kdouble | xs:double -0.25 | starts-with | IndexOrDocValuesQuery(indexQuery=double:kdouble:[-0.25 TO Infinity], dvQuery=double:kdouble:[-4598175219545276417 TO 9218868437227405312])
+kdouble | xs:double -0.25 | contains | IndexOrDocValuesQuery(indexQuery=double:kdouble:[-0.25 TO Infinity], dvQuery=double:kdouble:[-4598175219545276417 TO 9218868437227405312])
+kdouble | xs:double -0.25 | matches | IndexOrDocValuesQuery(indexQuery=double:kdouble:[-0.25 TO Infinity], dvQuery=double:kdouble:[-4598175219545276417 TO 9218868437227405312])
+kfloat | xs:float 2.5 | gt | IndexOrDocValuesQuery(indexQuery=double:kfloat:[2.5000000000000004 TO Infinity], dvQuery=double:kfloat:[4612811918334230529 TO 9218868437227405312])
+kfloat | xs:float 2.5 | lt | IndexOrDocValuesQuery(indexQuery=double:kfloat:[-Infinity TO 2.4999999999999996], dvQuery=double:kfloat:[-9218868437227405313 TO 4612811918334230527])
+kfloat | xs:float 2.5 | eq | IndexOrDocValuesQuery(indexQuery=double:kfloat:[2.5 TO 2.5], dvQuery=double:kfloat:[4612811918334230528 TO 4612811918334230528])
+kfloat | xs:float 2.5 | ge | IndexOrDocValuesQuery(indexQuery=double:kfloat:[2.5 TO Infinity], dvQuery=double:kfloat:[4612811918334230528 TO 9218868437227405312])
+kfloat | xs:float 2.5 | le | IndexOrDocValuesQuery(indexQuery=double:kfloat:[-Infinity TO 2.5], dvQuery=double:kfloat:[-9218868437227405313 TO 4612811918334230528])
+kfloat | xs:float 2.5 | ne | +FieldExistsQuery [field=double:kfloat] -IndexOrDocValuesQuery(indexQuery=double:kfloat:[2.5 TO 2.5], dvQuery=double:kfloat:[4612811918334230528 TO 4612811918334230528])
+kfloat | xs:float 2.5 | ends-with | IndexOrDocValuesQuery(indexQuery=double:kfloat:[2.5 TO Infinity], dvQuery=double:kfloat:[4612811918334230528 TO 9218868437227405312])
+kfloat | xs:float 2.5 | starts-with | IndexOrDocValuesQuery(indexQuery=double:kfloat:[2.5 TO Infinity], dvQuery=double:kfloat:[4612811918334230528 TO 9218868437227405312])
+kfloat | xs:float 2.5 | contains | IndexOrDocValuesQuery(indexQuery=double:kfloat:[2.5 TO Infinity], dvQuery=double:kfloat:[4612811918334230528 TO 9218868437227405312])
+kfloat | xs:float 2.5 | matches | IndexOrDocValuesQuery(indexQuery=double:kfloat:[2.5 TO Infinity], dvQuery=double:kfloat:[4612811918334230528 TO 9218868437227405312])
+kdate | xs:date 2012-01-20 | gt | long:kdate:[131858709 TO 9223372036854775807]
+kdate | xs:date 2012-01-20 | lt | long:kdate:[-9223372036854775808 TO 131858707]
+kdate | xs:date 2012-01-20 | eq | long:kdate:[131858708 TO 131858708]
+kdate | xs:date 2012-01-20 | ge | long:kdate:[131858708 TO 9223372036854775807]
+kdate | xs:date 2012-01-20 | le | long:kdate:[-9223372036854775808 TO 131858708]
+kdate | xs:date 2012-01-20 | ne | +FieldExistsQuery [field=long:kdate] -long:kdate:[131858708 TO 131858708]
+kdate | xs:date 2012-01-20 | ends-with | long:kdate:[131858708 TO 9223372036854775807]
+kdate | xs:date 2012-01-20 | starts-with | long:kdate:[131858708 TO 9223372036854775807]
+kdate | xs:date 2012-01-20 | contains | long:kdate:[131858708 TO 9223372036854775807]
+kdate | xs:date 2012-01-20 | matches | long:kdate:[131858708 TO 9223372036854775807]
+kdate | xs:date -0800-02-11 | gt | long:kdate:[-52428276 TO 9223372036854775807]
+kdate | xs:date -0800-02-11 | lt | long:kdate:[-9223372036854775808 TO -52428278]
+kdate | xs:date -0800-02-11 | eq | long:kdate:[-52428277 TO -52428277]
+kdate | xs:date -0800-02-11 | ge | long:kdate:[-52428277 TO 9223372036854775807]
+kdate | xs:date -0800-02-11 | le | long:kdate:[-9223372036854775808 TO -52428277]
+kdate | xs:date -0800-02-11 | ne | +FieldExistsQuery [field=long:kdate] -long:kdate:[-52428277 TO -52428277]
+kdate | xs:date -0800-02-11 | ends-with | long:kdate:[-52428277 TO 9223372036854775807]
+kdate | xs:date -0800-02-11 | starts-with | long:kdate:[-52428277 TO 9223372036854775807]
+kdate | xs:date -0800-02-11 | contains | long:kdate:[-52428277 TO 9223372036854775807]
+kdate | xs:date -0800-02-11 | matches | long:kdate:[-52428277 TO 9223372036854775807]
+ktime | xs:time 10:00:00 | gt | long:ktime:[94640400001 TO 9223372036854775807]
+ktime | xs:time 10:00:00 | lt | long:ktime:[-9223372036854775808 TO 94640399999]
+ktime | xs:time 10:00:00 | eq | long:ktime:[94640400000 TO 94640400000]
+ktime | xs:time 10:00:00 | ge | long:ktime:[94640400000 TO 9223372036854775807]
+ktime | xs:time 10:00:00 | le | long:ktime:[-9223372036854775808 TO 94640400000]
+ktime | xs:time 10:00:00 | ne | +FieldExistsQuery [field=long:ktime] -long:ktime:[94640400000 TO 94640400000]
+ktime | xs:time 10:00:00 | ends-with | long:ktime:[94640400000 TO 9223372036854775807]
+ktime | xs:time 10:00:00 | starts-with | long:ktime:[94640400000 TO 9223372036854775807]
+ktime | xs:time 10:00:00 | contains | long:ktime:[94640400000 TO 9223372036854775807]
+ktime | xs:time 10:00:00 | matches | long:ktime:[94640400000 TO 9223372036854775807]
+ktime | xs:time 23:59:59+01:00 | gt | long:ktime:[94690799001 TO 9223372036854775807]
+ktime | xs:time 23:59:59+01:00 | lt | long:ktime:[-9223372036854775808 TO 94690798999]
+ktime | xs:time 23:59:59+01:00 | eq | long:ktime:[94690799000 TO 94690799000]
+ktime | xs:time 23:59:59+01:00 | ge | long:ktime:[94690799000 TO 9223372036854775807]
+ktime | xs:time 23:59:59+01:00 | le | long:ktime:[-9223372036854775808 TO 94690799000]
+ktime | xs:time 23:59:59+01:00 | ne | +FieldExistsQuery [field=long:ktime] -long:ktime:[94690799000 TO 94690799000]
+ktime | xs:time 23:59:59+01:00 | ends-with | long:ktime:[94690799000 TO 9223372036854775807]
+ktime | xs:time 23:59:59+01:00 | starts-with | long:ktime:[94690799000 TO 9223372036854775807]
+ktime | xs:time 23:59:59+01:00 | contains | long:ktime:[94690799000 TO 9223372036854775807]
+ktime | xs:time 23:59:59+01:00 | matches | long:ktime:[94690799000 TO 9223372036854775807]
 kconvstring | xs:string Foo | gt | kconvstring:{foo TO *}
 kconvstring | xs:string Foo | lt | kconvstring:{* TO foo}
 kconvstring | xs:string Foo | eq | kconvstring:foo
@@ -283,7 +283,7 @@ knullconv | xs:string   | lt | MatchNoDocsQuery("")
 knullconv | xs:string   | eq | MatchNoDocsQuery("")
 knullconv | xs:string   | ge | MatchNoDocsQuery("")
 knullconv | xs:string   | le | MatchNoDocsQuery("")
-knullconv | xs:string   | ne | FieldExistsQuery [field=knullconv]
+knullconv | xs:string   | ne | FieldExistsQuery [field=knullconv] FieldExistsQuery [field=long:knullconv] FieldExistsQuery [field=int:knullconv] FieldExistsQuery [field=double:knullconv] FieldExistsQuery [field=float:knullconv] FieldExistsQuery [field=bin:knullconv]
 knullconv | xs:string   | ends-with | MatchNoDocsQuery("")
 knullconv | xs:string   | starts-with | MatchNoDocsQuery("")
 knullconv | xs:string   | contains | MatchNoDocsQuery("")
@@ -298,26 +298,26 @@ knullconv | xs:string foo | ends-with | knullconv:*foo
 knullconv | xs:string foo | starts-with | knullconv:foo*
 knullconv | xs:string foo | contains | knullconv:*foo*
 knullconv | xs:string foo | matches | knullconv:/foo/
-kconvdate | xs:date 1918-01-01 | gt | kconvdate:[125698306 TO 9223372036854775807]
-kconvdate | xs:date 1918-01-01 | lt | kconvdate:[-9223372036854775808 TO 125698304]
-kconvdate | xs:date 1918-01-01 | eq | kconvdate:[125698305 TO 125698305]
-kconvdate | xs:date 1918-01-01 | ge | kconvdate:[125698305 TO 9223372036854775807]
-kconvdate | xs:date 1918-01-01 | le | kconvdate:[-9223372036854775808 TO 125698305]
-kconvdate | xs:date 1918-01-01 | ne | +FieldExistsQuery [field=kconvdate] -kconvdate:[125698305 TO 125698305]
-kconvdate | xs:date 1918-01-01 | ends-with | kconvdate:[125698305 TO 9223372036854775807]
-kconvdate | xs:date 1918-01-01 | starts-with | kconvdate:[125698305 TO 9223372036854775807]
-kconvdate | xs:date 1918-01-01 | contains | kconvdate:[125698305 TO 9223372036854775807]
-kconvdate | xs:date 1918-01-01 | matches | kconvdate:[125698305 TO 9223372036854775807]
-kconvdate | xs:date 0800-12-01 | gt | kconvdate:[52431874 TO 9223372036854775807]
-kconvdate | xs:date 0800-12-01 | lt | kconvdate:[-9223372036854775808 TO 52431872]
-kconvdate | xs:date 0800-12-01 | eq | kconvdate:[52431873 TO 52431873]
-kconvdate | xs:date 0800-12-01 | ge | kconvdate:[52431873 TO 9223372036854775807]
-kconvdate | xs:date 0800-12-01 | le | kconvdate:[-9223372036854775808 TO 52431873]
-kconvdate | xs:date 0800-12-01 | ne | +FieldExistsQuery [field=kconvdate] -kconvdate:[52431873 TO 52431873]
-kconvdate | xs:date 0800-12-01 | ends-with | kconvdate:[52431873 TO 9223372036854775807]
-kconvdate | xs:date 0800-12-01 | starts-with | kconvdate:[52431873 TO 9223372036854775807]
-kconvdate | xs:date 0800-12-01 | contains | kconvdate:[52431873 TO 9223372036854775807]
-kconvdate | xs:date 0800-12-01 | matches | kconvdate:[52431873 TO 9223372036854775807]
+kconvdate | xs:date 1918-01-01 | gt | long:kconvdate:[125698306 TO 9223372036854775807]
+kconvdate | xs:date 1918-01-01 | lt | long:kconvdate:[-9223372036854775808 TO 125698304]
+kconvdate | xs:date 1918-01-01 | eq | long:kconvdate:[125698305 TO 125698305]
+kconvdate | xs:date 1918-01-01 | ge | long:kconvdate:[125698305 TO 9223372036854775807]
+kconvdate | xs:date 1918-01-01 | le | long:kconvdate:[-9223372036854775808 TO 125698305]
+kconvdate | xs:date 1918-01-01 | ne | +FieldExistsQuery [field=long:kconvdate] -long:kconvdate:[125698305 TO 125698305]
+kconvdate | xs:date 1918-01-01 | ends-with | long:kconvdate:[125698305 TO 9223372036854775807]
+kconvdate | xs:date 1918-01-01 | starts-with | long:kconvdate:[125698305 TO 9223372036854775807]
+kconvdate | xs:date 1918-01-01 | contains | long:kconvdate:[125698305 TO 9223372036854775807]
+kconvdate | xs:date 1918-01-01 | matches | long:kconvdate:[125698305 TO 9223372036854775807]
+kconvdate | xs:date 0800-12-01 | gt | long:kconvdate:[52431874 TO 9223372036854775807]
+kconvdate | xs:date 0800-12-01 | lt | long:kconvdate:[-9223372036854775808 TO 52431872]
+kconvdate | xs:date 0800-12-01 | eq | long:kconvdate:[52431873 TO 52431873]
+kconvdate | xs:date 0800-12-01 | ge | long:kconvdate:[52431873 TO 9223372036854775807]
+kconvdate | xs:date 0800-12-01 | le | long:kconvdate:[-9223372036854775808 TO 52431873]
+kconvdate | xs:date 0800-12-01 | ne | +FieldExistsQuery [field=long:kconvdate] -long:kconvdate:[52431873 TO 52431873]
+kconvdate | xs:date 0800-12-01 | ends-with | long:kconvdate:[52431873 TO 9223372036854775807]
+kconvdate | xs:date 0800-12-01 | starts-with | long:kconvdate:[52431873 TO 9223372036854775807]
+kconvdate | xs:date 0800-12-01 | contains | long:kconvdate:[52431873 TO 9223372036854775807]
+kconvdate | xs:date 0800-12-01 | matches | long:kconvdate:[52431873 TO 9223372036854775807]
 kdatetime | xs:dateTime 2012-01-20T10:00:00Z | gt | kdatetime:{20120120100000000 TO *}
 kdatetime | xs:dateTime 2012-01-20T10:00:00Z | lt | kdatetime:{* TO 20120120100000000}
 kdatetime | xs:dateTime 2012-01-20T10:00:00Z | eq | kdatetime:20120120100000000

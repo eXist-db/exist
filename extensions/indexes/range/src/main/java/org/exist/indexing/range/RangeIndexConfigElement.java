@@ -25,6 +25,7 @@ import com.ibm.icu.text.Collator;
 import org.apache.lucene.analysis.Analyzer;
 import org.apache.lucene.document.Field;
 import org.exist.dom.QName;
+import org.exist.indexing.lucene.LuceneFieldNames;
 import org.exist.indexing.lucene.LuceneIndexConfig;
 import org.exist.indexing.range.conversion.TypeConverter;
 import org.exist.storage.NodePath;
@@ -155,15 +156,25 @@ public class RangeIndexConfigElement {
     }
 
     public Field convertToField(String fieldName, String content) throws IOException {
+        final Field field = build(fieldName, fieldName, content);
+        if (field == null) {
+            return null;
+        }
+        // build it again if content of its kind is held under another name
+        final String luceneName = LuceneFieldNames.fieldName(fieldName, field);
+        return luceneName.equals(fieldName) ? field : build(fieldName, luceneName, content);
+    }
+
+    private Field build(final String fieldName, final String luceneName, final String content) throws IOException {
         // check if a converter is defined for this index to handle on-the-fly conversions
         final TypeConverter custom = getTypeConverter(fieldName);
         if (custom != null) {
-            return custom.toField(fieldName, content);
+            return custom.toField(luceneName, content);
         }
         // no converter: handle default types
         try {
             final KeyDomain fieldDomain = getDomain(fieldName);
-            return (fieldDomain != null ? fieldDomain : KeyDomain.TEXT).field(fieldName, content);
+            return (fieldDomain != null ? fieldDomain : KeyDomain.TEXT).field(luceneName, content);
         } catch (NumberFormatException | XPathException e) {
             // wrong type: ignore
         }

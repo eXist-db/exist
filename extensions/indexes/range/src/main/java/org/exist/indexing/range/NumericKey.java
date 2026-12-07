@@ -26,6 +26,7 @@ import org.apache.lucene.document.Field;
 import org.apache.lucene.document.FloatField;
 import org.apache.lucene.document.IntField;
 import org.apache.lucene.document.LongField;
+import org.exist.indexing.lucene.LuceneFieldNames;
 import org.apache.lucene.search.MatchNoDocsQuery;
 import org.apache.lucene.search.Query;
 import org.apache.lucene.util.NumericUtils;
@@ -105,7 +106,8 @@ record NumericKey(Number value) implements Comparable<NumericKey> {
      * @param field the Lucene field
      * @return the query
      */
-    Query exact(final String field) {
+    Query exact(final String name) {
+        final String field = luceneField(name);
         return switch (value) {
             case final Long l -> LongField.newExactQuery(field, l);
             case final Integer i -> IntField.newExactQuery(field, i);
@@ -122,11 +124,12 @@ record NumericKey(Number value) implements Comparable<NumericKey> {
      * @param keys the values, at least one, all of one kind ({@link #sameKind})
      * @return the query
      */
-    static Query exactAny(final String field, final List<NumericKey> keys) {
+    static Query exactAny(final String name, final List<NumericKey> keys) {
         final NumericKey first = keys.getFirst();
         if (keys.size() == 1) {
-            return first.exact(field);
+            return first.exact(name);
         }
+        final String field = first.luceneField(name);
         return switch (first.value) {
             case final Long ignored -> LongField.newSetQuery(field, keys.stream().mapToLong(k -> k.value.longValue()).toArray());
             case final Integer ignored -> IntField.newSetQuery(field, keys.stream().mapToInt(k -> k.value.intValue()).toArray());
@@ -134,6 +137,14 @@ record NumericKey(Number value) implements Comparable<NumericKey> {
             case final Float ignored -> FloatField.newSetQuery(field, floats(keys));
             default -> throw new IllegalStateException("not a point: " + first.value.getClass());
         };
+    }
+
+    /**
+     * @param name the configured or encoded name
+     * @return the Lucene field with the points of this key's kind
+     */
+    String luceneField(final String name) {
+        return LuceneFieldNames.pointField(name, value);
     }
 
     private static float[] floats(final List<NumericKey> keys) {
@@ -203,7 +214,8 @@ record NumericKey(Number value) implements Comparable<NumericKey> {
      * @param operator the operator
      * @return the query
      */
-    Query range(final String field, final RangeIndex.Operator operator) {
+    Query range(final String name, final RangeIndex.Operator operator) {
+        final String field = luceneField(name);
         if (isPastTheEnd(operator)) {
             return new MatchNoDocsQuery();
         }

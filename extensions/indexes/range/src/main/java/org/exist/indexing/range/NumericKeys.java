@@ -77,6 +77,14 @@ final class NumericKeys {
     @SuppressWarnings({"rawtypes", "unchecked"})
     static void scan(final BrokerPool pool, final IndexReader reader, final String field, final KeyDomain domain, final DocumentSet docs,
             final NodeSet nodes, final Comparable lower, final Map<Comparable, Occurrences> map) throws IOException {
+        for (final String luceneField : domain.listedFields(field)) {
+            scanField(pool, reader, luceneField, domain, docs, nodes, lower, map);
+        }
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static void scanField(final BrokerPool pool, final IndexReader reader, final String field, final KeyDomain domain,
+            final DocumentSet docs, final NodeSet nodes, final Comparable lower, final Map<Comparable, Occurrences> map) throws IOException {
         for (final LeafReaderContext context : reader.leaves()) {
             final LeafReader leafReader = context.reader();
             final SortedNumericDocValues values = leafReader.getSortedNumericDocValues(field);
