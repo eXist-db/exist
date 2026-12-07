@@ -1,0 +1,49 @@
+exist-core/src/main/java/org/exist/collections/CollectionConfigurationManager.java
+  s_e291c5a1704927::t_f15415c8e362df 155-171,190
+exist-core/src/main/java/org/exist/indexing/IndexConfigurationProblem.java
+  s_e291c5a1704927::t_06e56ca43f5d48 1-46
+exist-core/src/main/java/org/exist/indexing/ReportsConfigurationProblems.java
+  s_e291c5a1704927::t_f2a2ca7f92f680 1-36
+exist-core/src/main/java/org/exist/xquery/functions/system/SystemModule.java
+  s_e291c5a1704927::t_beb11ac29e760a 72
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndex.java
+  s_e291c5a1704927::t_aecbee97a38774 41-43
+extensions/indexes/range/src/test/java/org/exist/indexing/range/RangeIndexConfigTest.java
+  s_e291c5a1704927::t_7a52f1f735cb13 40,78-79,103-105
+exist-core/src/main/java/org/exist/storage/IndexSpec.java
+  s_e291c5a1704927::t_1cbf379b2759b6 24-25,123-135
+exist-core/src/main/java/org/exist/xquery/functions/system/GetIndexProblems.java
+  s_e291c5a1704927::t_f7e554dacc9589 1-153
+extensions/indexes/range/src/main/java/org/exist/indexing/range/ComplexRangeIndexConfigElement.java
+  s_e291c5a1704927::t_73ce8a0830082c 27,52-54,73,85-112,165-166,169
+extensions/indexes/range/src/main/java/org/exist/indexing/range/ComplexTextCollector.java
+  s_e291c5a1704927::t_f71b16d8ba782c 73-74
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexConfig.java
+  s_e291c5a1704927::t_7ff0f93e5ffe28 28-29,44,57-58,75,131,144-146,152-194
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexConfigElement.java
+  s_e291c5a1704927::t_95fd8953eb775c 44,69-70,126,129,149-155,169-186
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexConfigField.java
+  s_e291c5a1704927::t_02b4047cd48bd3 34,37,54-55,97,100,123-141,166-176
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/OptimizeFieldPragma.java
+  s_e291c5a1704927::t_3b113c7cf2da82 307-308,310,315,335-336,341,349
+extensions/indexes/range/src/test/xquery/range/field-overlap.xqm
+  s_e291c5a1704927::t_2af4388ebf9681 75-81,101-103,238-263
+extensions/indexes/range/src/test/xquery/range/index-problems.xqm
+  s_e291c5a1704927::t_4e8188bde21bd1 1-170
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e8c835a46e4e3f860aa934083fb3b5d26939ae2f",
+  "prompts": {},
+  "sessions": {
+    "s_e291c5a1704927": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5859a35c-13ef-4612-8412-72db76b0df89",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
