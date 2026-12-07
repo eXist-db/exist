@@ -1,0 +1,76 @@
+exist-core/src/main/java/org/exist/xquery/GeneralComparison.java
+  h_ff0005bef58c9d 54,164,254-258,264-315,343-344,607,868-869,1379-1404
+exist-core/src/main/java/org/exist/xquery/IndexKeyTyping.java
+  h_ff0005bef58c9d 1-178
+exist-core/src/main/java/org/exist/xquery/ValueComparison.java
+  h_ff0005bef58c9d 74-83,140-149
+exist-core/src/test/java/org/exist/xmldb/CollectionConfigurationTest.java
+  h_ff0005bef58c9d 34,1042-1052,1071,1076
+exist-core/src/test/java/org/exist/xquery/IndexKeyTypingTest.java
+  h_ff0005bef58c9d 1-120
+exist-core/src/test/java/org/exist/xquery/ValueIndexTest.java
+  h_ff0005bef58c9d 46-47,138,147,154,406-418
+exist-core/src/test/xquery/dates/dates.xml
+  h_ff0005bef58c9d 67,72,77,82,87,92,97,102,107,112,117-138,141-145
+exist-core/src/test/xquery/general-comparison-in-memory.xqm
+  h_ff0005bef58c9d 1-68
+exist-core/src/test/xquery/indexing/range.xml
+  h_ff0005bef58c9d 106-107
+extensions/indexes/range/src/main/java/org/exist/indexing/range/IndexedKey.java
+  h_ff0005bef58c9d 1-366
+extensions/indexes/range/src/main/java/org/exist/indexing/range/NumericKey.java
+  h_ff0005bef58c9d 1-238
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexConfig.java
+  h_ff0005bef58c9d 29,172-199
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexWorker.java
+  h_ff0005bef58c9d 50,74,106-107,110,142-185,187,195-197,200-277,279,595-597,601-603,609-617,620-623,626-630,633-635,640-672,892-907
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/Lookup.java
+  h_ff0005bef58c9d 530-531,579-609
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/OptimizeFieldPragma.java
+  h_ff0005bef58c9d 305-308,318-341
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/RangeQueryRewriter.java
+  h_ff0005bef58c9d 216-230
+extensions/indexes/range/src/test/java/org/exist/indexing/range/IndexedKeyTest.java
+  h_ff0005bef58c9d 1-103
+extensions/indexes/range/src/test/java/org/exist/indexing/range/NumericKeyTest.java
+  h_ff0005bef58c9d 1-52
+extensions/indexes/range/src/test/java/org/exist/indexing/range/RangeKeyQueryCharacterizationTest.java
+  h_ff0005bef58c9d 1-235
+extensions/indexes/range/src/test/java/org/exist/indexing/range/conversion/FloatTestConverter.java
+  h_ff0005bef58c9d 1-36
+extensions/indexes/range/src/test/java/org/exist/indexing/range/conversion/LowerCaseTestConverter.java
+  h_ff0005bef58c9d 1-39
+extensions/indexes/range/src/test/java/org/exist/indexing/range/conversion/NullForBlankTestConverter.java
+  h_ff0005bef58c9d 1-37
+extensions/indexes/range/src/test/resources/org/exist/indexing/range/key-queries.golden
+  h_ff0005bef58c9d 1-340
+extensions/indexes/range/src/test/resources/org/exist/indexing/range/many-key-queries.golden
+  h_ff0005bef58c9d 1-300
+extensions/indexes/range/src/test/xquery/range-reference/reference-matches.xqm
+  h_ff0005bef58c9d 31-34,68-78,95,99-105,161-224
+extensions/indexes/range/src/test/xquery/range/comparison-typing.xqm
+  h_ff0005bef58c9d 1-429
+extensions/indexes/range/src/test/xquery/range/many-keys.xqm
+  h_ff0005bef58c9d 1-316
+extensions/indexes/range/src/test/xquery/range/not-equal.xqm
+  h_ff0005bef58c9d 1-120
+extensions/indexes/range/src/test/xquery/range/rhs-path.xqm
+  h_ff0005bef58c9d 1-164
+extensions/indexes/range/src/test/xquery/range/types.xql
+  h_ff0005bef58c9d 173-181,216-224,386,389-390,392
+extensions/indexes/range/src/test/xquery/range/wildcard-keys.xqm
+  h_ff0005bef58c9d 1-116
+extensions/indexes/range/src/test/xquery/unoptimized-known-failures.lst
+  h_ff0005bef58c9d 10-31,110-113,160-167
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "28c2e432f2e87d8444e5f39d37dd488180f270d2",
+  "prompts": {},
+  "humans": {
+    "h_ff0005bef58c9d": {
+      "author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
