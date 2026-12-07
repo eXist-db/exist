@@ -1,0 +1,46 @@
+extensions/indexes/range/src/test/xquery/unoptimized-known-failures.lst
+  s_1f331c880903fa::t_e02ebf9ffc7b80 73-76
+  s_1f331c880903fa::t_6025757bfb2847 68-72
+exist-core/src/main/java/org/exist/xquery/value/FunctionReference.java
+  s_1f331c880903fa::t_670a88bf975652 145-150
+exist-core/src/main/java/org/exist/xquery/WhereToFilter.java
+  s_1f331c880903fa::t_5b611bf3395bda 1-288
+exist-core/src/main/java/org/exist/xquery/XQueryContext.java
+  s_1f331c880903fa::t_9495ad88e9c3ad 1956-1965
+exist-core/src/main/java/org/exist/xquery/ForExpr.java
+  s_1f331c880903fa::t_174d3556570fe5 83-87
+exist-core/src/main/java/org/exist/xquery/BindingExpression.java
+  s_1f331c880903fa::t_09e6ec8e2a2bce 27,64-68
+exist-core/src/main/java/org/exist/xquery/WhereFilterRewriter.java
+  s_1f331c880903fa::t_8deb49f1fe7e10 1-25,29-36,38-49,69
+exist-core/src/main/java/org/exist/xquery/WhereClause.java
+  s_1f331c880903fa::t_b0156d7bcc2e6f 197
+extensions/indexes/range/src/test/xquery/range/where-filter.xqm
+  s_1f331c880903fa::t_9c60e9cb07f0a3 1-30,34-37,38-75,76,82-83,89-90,96-97,103-104,110-112,118-175,183,187,195,199,203,208,212,217,233,240,244,248,252
+  s_1f331c880903fa::t_17182c74e0333d 176-177,184-186,188-189,196-198,200-202,204-207,209-211,213-216,218-219,234,241-243,245-247,249-251
+  s_c60092ea2f1956::t_feeaf9cf6fc481 31-33,77-81,84-88,91-95,98-102,105-109,113-117,178-182,190-194,220-232,235-239
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "90e24f9afaf35b045ec1b4c86063b8913a3bb7ee",
+  "prompts": {},
+  "sessions": {
+    "s_1f331c880903fa": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "13be2ca6-6005-4f13-bdc2-c0444d9df3ea",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_c60092ea2f1956": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "10e3d3d6-62a5-4cfe-ab8b-32ba0a15b58c",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
