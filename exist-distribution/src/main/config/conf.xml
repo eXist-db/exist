@@ -1027,6 +1027,10 @@
                 "dba" (default): only members of the dba group.
                 "authenticated": any user who is logged in, not guest.
                 "all": everybody, including guest.
+                The HTTP client module (http:send-request) follows this
+                setting for requests which only retrieve (GET, HEAD, OPTIONS).
+                Requests which send data (POST, PUT, DELETE, ...) are for
+                members of the dba group only, whatever this is set to.
                 The file system of the server is for members of the dba group
                 only, whatever this is set to.
     -->
