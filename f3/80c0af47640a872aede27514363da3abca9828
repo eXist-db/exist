@@ -28,18 +28,440 @@
   s_115f25b00d973c::t_a92040c82c0ff8 56-92,171,340-399,483-501,556-563,616-644,668-702,716-725,750-752,955-1085,1095-1196,1254-1259,1364-6849,6971-7057,7066-7145,7170-8235
 .moderne/context/test-quality-issues.csv
   s_115f25b00d973c::t_bfd2a98010f8af 2-4,19-20,41,58-61,64-65,79-83,85-93,125,127-128,137-143,159,163-175,181-183,189-192,196-219,238,309-317,323,325,329-330,332-333,338-339,343-405,422-425,435-897,1120-1172,1175-1219,1222-1233,1238-1279,1281-1286,1298-1348,1357-1366,1371,1391-1419,1473-1515,1526-1553,1556-1573,1599-1616,1618-1620,1628-1631,1653,1656-1671,1716-1763
+extensions/indexes/range/src/test/xquery/range/eq-cardinality.xqm
+  s_8c882bcb6b3111::t_0326d0cb5646b8 1-152
+exist-core/src/main/java/org/exist/xquery/ValueComparison.java
+  s_8c882bcb6b3111::t_4ff9e6fcd4ed86 30,40,74-129,129
+  s_dbe48f241c601f::t_9b1c146c15723d 28-29
+  s_8c882bcb6b3111::t_5d1d6c30529be4 82,129
+  s_d6c73a8978e367::t_f695513d54b74d 129
+extensions/indexes/lucene/src/test/java/xquery/lucene/VectorSearchTests.java
+  s_19aec81a054b3b::t_ddd0deb3d1e8e1 40
+exist-core/src/main/java/org/exist/storage/dom/DOMFile.java
+  s_b8937517cb3141::t_accca4d08e02a3 2194,2201-2202
+extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/XMLToQuery.java
+  s_545f96ebe4ea56::t_e4626c70e3ad50 53,55
+  s_545f96ebe4ea56::t_ffbf951c979e89 179,183,185,188-189
+  s_545f96ebe4ea56::t_062f91487e16ec 183,185,188-189,212
+extensions/indexes/ngram/src/main/java/org/exist/xquery/modules/ngram/NGramSearch.java
+  s_545f96ebe4ea56::t_31a84daf706b0d 413-415
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexAnalyzer.java
+  s_5e34de9e897872::t_c4fb7acc02b90b 38,99-116
+exist-core/src/main/java/org/exist/xquery/GeneralComparison.java
+  s_5e34de9e897872::t_89a461911d60dc 287
+  s_5e34de9e897872::t_42a1b1dc692205 284-285
+  s_5e34de9e897872::t_fa104995a920d4 288-290
+  s_5e34de9e897872::t_33cdc1e0ad2972 38,82-83,252-253,259-283,291-322,445,536,899,1328-1359,1382-1394
+  s_8c882bcb6b3111::t_34c99b41785668 38,82-83,252-253,259-284,259-267,269-272,287-303,292-303,305-307,310-322,445,536,899,1328,1332-1359,1383,1385,1389,1391
+  s_8c882bcb6b3111::t_664d661868e1ba 1386-1388
+  s_8c882bcb6b3111::t_6b181ab63fe9c3 1329-1331
+  s_8c882bcb6b3111::t_1a10945500467e 1382
+  s_8c882bcb6b3111::t_ca1465b2de58c0 1384
+  s_8c882bcb6b3111::t_103e8087f1a441 1390
+  s_8c882bcb6b3111::t_50959c96809795 1392-1394
+  s_b8fe46c1fb9a2b::t_2303f1b1b2097f 304,308-309
+  s_8c882bcb6b3111::t_d726cf64f0ea04 268,273-284,287-291
+  s_dbe48f241c601f::t_536ae387020851 285
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/IndexCollation.java
+  s_5e34de9e897872::t_86d15b9aa46f7f 63,75-87,93-94,98,115,119
+  s_5e34de9e897872::t_06e4b3f50fa7f4 1-62,64-74,88-92,95-97,99-114,116-118,120-121
+  s_8c882bcb6b3111::t_34159cdfb71195 1-74,76-79,88-98,103-121
+  s_dbe48f241c601f::t_0ffb4b0cf35904 99-102
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/Lookup.java
+  s_5e34de9e897872::t_91e3c129b53e05 570
+  s_5e34de9e897872::t_7605d86df66e56 529-530,529,553-569,571-577
+  s_8c882bcb6b3111::t_670842e1d34563 529-530,529,553-569,571-577
+extensions/indexes/range/src/test/xquery/unoptimized-known-failures.lst
+  s_5e34de9e897872::t_6cbc82122fd0c9 99-100
+  s_5e34de9e897872::t_5c42c8ca50c4b0 5-9,101
+  s_8c882bcb6b3111::t_818acda9482cc4 5,7-9,101
+  s_b8fe46c1fb9a2b::t_8ed64884a4cd51 6
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/OptimizeFieldPragma.java
+  s_5e34de9e897872::t_b9bcf6ab806793 290-307,290-304,305-307
+  s_5e34de9e897872::t_2a1e3632c9f9ce 209,287-289,308-313
+  s_8c882bcb6b3111::t_446a2905097090 209,287,292-305,292-304,305,308-313
+  s_b8fe46c1fb9a2b::t_605546b0679e55 288-289
+extensions/indexes/range/src/test/xquery/range/collation-filter.xqm
+  s_5e34de9e897872::t_7a5c440ee4a7a9 1-108
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexConfigElement.java
+  s_5e34de9e897872::t_1e673556d24957 330-346
+  s_5e34de9e897872::t_de2234adcb85c5 24,42,64,99,319-329,347-348
+  s_8c882bcb6b3111::t_935e1b070382c1 42,64,99,319-329,331,334,337-339,342,344,347-348
+  s_8c882bcb6b3111::t_853ebe8589c208 24
+exist-core/src/main/java/org/exist/xquery/FunctionFactory.java
+  s_e5206c93453c00::t_8e29f344156600 199
+  s_8c882bcb6b3111::t_d25555434e0367 199
+extensions/indexes/range/src/test/xquery/range/collation-case-no.xqm
+  s_e5206c93453c00::t_96c24bbe15df63 1-87
+  s_dbe48f241c601f::t_dc916ebd19f0a7 1-87
+extensions/indexes/range/src/test/xquery/range/collation-default.xqm
+  s_5e34de9e897872::t_35fcadd96ee66a 1-183
+  s_8c882bcb6b3111::t_5b497fa4b1a5ea 1-57,62-98,116-160,165,169,174,178
+  s_8c882bcb6b3111::t_89e9da9d6f2db1 161-164,166-168
+  s_8c882bcb6b3111::t_77fc63d75a9341 170-173,175-177
+  s_b8fe46c1fb9a2b::t_69602e85c92f1c 58-61,99-115
+extensions/indexes/range/src/test/xquery/range/collation.xqm
+  s_e5206c93453c00::t_1ec5a35b862146 1-161
+  s_8c882bcb6b3111::t_b72d09a29b828c 1-98,107-143,149,151-153,156,161
+  s_8c882bcb6b3111::t_ad30c92eb55cd3 144-148,150,154-155,157-160
+  s_b8fe46c1fb9a2b::t_aee1bfffe80053 99-106
+exist-core/src/main/java/org/exist/DtdAttributeTypes.java
+  s_256fa431ac2c84::t_2d702662a7616c 1-26,30-32,34-36,40-41,45-50,52-55,61-65,67-73,77,78-84,87-88,90-91,94-96,97,101,105-106,108,114,116-122,124-126
+  s_256fa431ac2c84::t_c623c49e58f51c 77
+exist-core/src/main/java/org/exist/Indexer.java
+  s_256fa431ac2c84::t_eb2276b905ccf9 83-85,163,166-173,350-352,354-356,583,592-593,629-633,635-638,641-643,645-651,656,660-661,858-860,873-875,931,933-934
+  s_256fa431ac2c84::t_3394bb92eb415c 164,213,362-366,926,943
+  s_256fa431ac2c84::t_03cb63d1473bdb 201
+  s_256fa431ac2c84::t_3ccd4c392b82a6 594
+  s_256fa431ac2c84::t_dfe10c5eb74bd0 215,221-225,652-655
+  s_545f96ebe4ea56::t_df5bdba3451268 813
+exist-core/src/main/java/org/exist/backup/SystemExport.java
+  s_256fa431ac2c84::t_b54066b2f1ba8d 738
+  s_256fa431ac2c84::t_86a5cc029ccd2b 171,199,358
+  s_d6c73a8978e367::t_f2197c1ecb1c86 82,175-177,179,216-275
+exist-core/src/main/java/org/exist/dom/persistent/DocumentImpl.java
+  s_256fa431ac2c84::t_53d36a76a49e17 89-90
+  s_256fa431ac2c84::t_cac417cf2b4a98 891-908,961
+  s_256fa431ac2c84::t_e6c260b92005ac 712-716,1330,1508,1685,1769,1810,1851,1861
+  s_256fa431ac2c84::t_2a31d7d9fb3d95 882,909-935
+  s_d6c73a8978e367::t_9e9c886b27ec38 1907,1911
+exist-core/src/main/java/org/exist/dom/persistent/DocumentTypeImpl.java
+  s_256fa431ac2c84::t_4ec2444074ff26 31,40,47-59,64,93,95,102-104,107,110-114,128,159-162
+  s_256fa431ac2c84::t_76eb2ab3f35503 108-109,126-127,129-139
+  s_256fa431ac2c84::t_fe69b8c8398d2c 60
+exist-core/src/main/java/org/exist/indexing/AbstractMatchListener.java
+  s_256fa431ac2c84::t_1e0a3f267321bd 150-154
+exist-core/src/main/java/org/exist/storage/serializers/AbstractChainOfReceivers.java
+  s_256fa431ac2c84::t_a7ae05f736bd86 173-179
+exist-core/src/main/java/org/exist/storage/serializers/XIncludeFilter.java
+  s_256fa431ac2c84::t_d2730a34940545 367-372
+exist-core/src/main/java/org/exist/util/serializer/AdaptiveWriter.java
+  s_256fa431ac2c84::t_85ac4950781146 303-304,307
+  s_256fa431ac2c84::t_2c66370c0010fa 305-306
+exist-core/src/main/java/org/exist/util/serializer/CharacterMappingWriter.java
+  s_256fa431ac2c84::t_0906d1d62d613d 203-207
+exist-core/src/main/java/org/exist/util/serializer/MicroXmlWriter.java
+  s_256fa431ac2c84::t_b35afa034ac31a 168-169,172
+  s_256fa431ac2c84::t_d610a065c41d0b 170-171
+exist-core/src/main/java/org/exist/util/serializer/Receiver.java
+  s_256fa431ac2c84::t_4f27e6ab9b9c6a 73-87
+exist-core/src/main/java/org/exist/util/serializer/ReceiverToSAX.java
+  s_256fa431ac2c84::t_92f10b8adf1939 171-181
+exist-core/src/main/java/org/exist/util/serializer/SAXSerializer.java
+  s_256fa431ac2c84::t_16bd8a32a17546 421-429
+  s_256fa431ac2c84::t_98bc383c5d33ed 119,123-127,137
+  s_d6c73a8978e367::t_4dfd03603f4f0f 142-147,149,160-165,167-168,170-194,200,202-220,222-224,227,229-235,236,238,239-255,257-258,260-277,279-288
+exist-core/src/main/java/org/exist/util/serializer/SerializerWriter.java
+  s_256fa431ac2c84::t_2c6aff19bca31e 84-97
+exist-core/src/main/java/org/exist/util/serializer/TEXTWriter.java
+  s_256fa431ac2c84::t_a634f3d295189e 227-228,231
+  s_256fa431ac2c84::t_2de0ea2a2f184d 229-230
+exist-core/src/main/java/org/exist/util/serializer/XHTMLWriter.java
+  s_256fa431ac2c84::t_f90519da69bf35 904,925,928
+  s_256fa431ac2c84::t_50f1540815ef1e 926-927
+exist-core/src/main/java/org/exist/util/serializer/XMLWriter.java
+  s_256fa431ac2c84::t_f82b874dea45aa 698-699,704,711-714
+  s_256fa431ac2c84::t_8a6cb6131e3558 700-703,705-710,715-724
+  s_256fa431ac2c84::t_a17f9328d46e5f 268,873-874,999
+exist-core/src/test/java/org/exist/DtdAttributeTypesTest.java
+  s_256fa431ac2c84::t_706fc88af7fa3c 1-28,29-32,34-44,60-69,71-83,94-99,101-103,109,113-114
+exist-core/src/test/java/org/exist/dom/persistent/DocumentTypeImplTest.java
+  s_256fa431ac2c84::t_89575b8a12b0f6 1-73,75-92
+  s_256fa431ac2c84::t_47447ae90807cb 74
+exist-core/src/test/java/org/exist/storage/DtdAttributeTypesRestartTest.java
+  s_256fa431ac2c84::t_5a88fcca1eca53 1-23,24-25,26-27,28-31,32-61,63-65,67-82
+  s_256fa431ac2c84::t_73b32f41ca1d56 62,66
+exist-core/src/test/java/org/exist/storage/DtdAttributeTypesRoundTripTest.java
+  s_256fa431ac2c84::t_8687f7c22ef531 1-30,31-37,38-64,66-67,68,70-101,103-114,127-173
+  s_256fa431ac2c84::t_ae62900e8c3cd4 65,69
+  s_256fa431ac2c84::t_32419f78f42eb1 115-126
+exist-core/src/test/java/org/exist/validation/DtdGrammarCacheTest.java
+  s_256fa431ac2c84::t_4df466664c530e 38-40,42,108-142
+exist-core/src/main/java/org/exist/dom/persistent/DocumentMetadata.java
+  s_256fa431ac2c84::t_093c6690b75ecb 115
+exist-core/src/test/java/org/exist/util/serializer/InternalSubsetWriterTest.java
+  s_256fa431ac2c84::t_e0a2dbc5da7daf 1-23,25-71,92-97
+  h_ff0005bef58c9d 72-74,76-91
+  s_d6c73a8978e367::t_d1a68ba19fbc03 24,75
+exist-core/src/test/java/org/exist/storage/DtdAttributeTypesTestSupport.java
+  s_256fa431ac2c84::t_3a077173695f49 1-70
+exist-core/src/main/java/org/exist/util/XMLReaderPool.java
+  s_256fa431ac2c84::t_adaf3158c9d25e 25-26,33-34,45-46,104,113-127
+exist-core/src/main/java/org/exist/validation/DtdEntityRestorer.java
+  s_256fa431ac2c84::t_efb269b66a69d7 65-66,69,72,79,84,94
+exist-core/src/main/java/org/exist/validation/ReaderGrammarPool.java
+  s_256fa431ac2c84::t_a7d7dfcf52b6b0 24-25,31-41,46,50-57,61-65,68-77,101-107,109-110,119,123-132,134-156,158-165,177-190,203-207,232-243
+  s_256fa431ac2c84::t_daef8486990008 122,133,166-167
+  s_256fa431ac2c84::t_ab5de6ee566774 26-27,111-118
+exist-core/src/main/java/org/exist/xquery/functions/validation/Jaxp.java
+  s_256fa431ac2c84::t_ffc5d99cd321c6 59,230-231
+  s_d6c73a8978e367::t_748191715469c2 195-197,427-435
+exist-core/src/test/java/org/exist/validation/DtdGrammarSeedingTest.java
+  s_256fa431ac2c84::t_cc179f459569ff 1-37,40,42,44-62,64-119,263-282
+  s_256fa431ac2c84::t_f27897fe5a2121 38-39,41,43,184,188-189,191-208,259-262
+  s_256fa431ac2c84::t_5141f120a21037 187,190,209-258
+  s_256fa431ac2c84::t_2c2c0cf047c3b9 185-186
+  s_256fa431ac2c84::t_6aec68cda543e2 63
+  s_256fa431ac2c84::t_210f7271a9613a 120-183
+exist-core/src/test/java/org/exist/validation/ReaderGrammarPoolTest.java
+  s_256fa431ac2c84::t_18b42e8798afba 1-28,30,34-35,38-39,41-63,107
+exist-core/src/main/java/org/exist/storage/serializers/NativeSerializer.java
+  s_256fa431ac2c84::t_dab92e5d23e669 142-144
+  s_d6c73a8978e367::t_acafdfc6e70522 120-133,139,141,146,148,161
+  s_d6c73a8978e367::t_640fe394ffa817 351
+exist-core/src/main/java/org/exist/dom/persistent/BinaryDocument.java
+  s_256fa431ac2c84::t_f3f78b7ef1d93d 187,225
+exist-core/src/test/java/org/exist/backup/SystemExportImportTest.java
+  s_256fa431ac2c84::t_bf094a002d8e39 58,66-67,103,125-128,141,187-193,265
+exist-core/src/test/java/org/exist/storage/DtdAttributeTypesRecoveryTest.java
+  s_256fa431ac2c84::t_cfee8ed6165b7c 1-24,27-33,35-51,58-86,88-98,99-105,107-110,113-115,127-128,130-135,142,143,159,162-163,165-166
+  s_256fa431ac2c84::t_76e2ad604c8db0 34,111-112,116-126,129,136-141,144-158,160-161,164
+  s_256fa431ac2c84::t_cc34343443c7a6 52-57,87
+  s_d6c73a8978e367::t_c1ce9c691b3547 25-26,106
+exist-core/src/test/java/org/exist/validation/DtdInternalSubsetIsolationTest.java
+  s_256fa431ac2c84::t_7f8a1c550f27b7 60
+exist-core/src/test/java/org/exist/util/serializer/SAXSerializerNamespacesTest.java
+  s_d6c73a8978e367::t_00b51c3130d5b7 1-26,29-31,34-88,122-153,155,157-159,174-187
+exist-core/src/main/java/org/exist/collections/MutableCollection.java
+  s_256fa431ac2c84::t_70657f251cbf9b 2080-2082,2086,2088-2090
+  s_256fa431ac2c84::t_81d0f6c6423c8a 2066-2067
+exist-core/src/test/java/org/exist/collections/CollectionValidationModeTest.java
+  s_256fa431ac2c84::t_a9088dfb806afa 1-38,40-42,46-88,89-91,93-94
+  s_256fa431ac2c84::t_aa9086bbca486e 43-45
+  h_ff0005bef58c9d 39,92
+exist-core/src/test/java/org/exist/validation/DatabaseInsertResourcesNoValidationTest.java
+  s_256fa431ac2c84::t_b4d51491c4981a 55
+exist-core/src/test/java/org/exist/validation/Xsd11StoreTimeValidationTest.java
+  s_256fa431ac2c84::t_650e8f5bb2767a 95
+  s_256fa431ac2c84::t_8bfb773c41e149 159-160
+exist-core/src/main/java/org/exist/collections/CollectionConfiguration.java
+  s_256fa431ac2c84::t_776d16efe57e7d 211-216
+exist-core/src/main/java/org/exist/util/XMLReaderObjectFactory.java
+  s_256fa431ac2c84::t_8b026546c717e8 215-221
+exist-distribution/src/main/config/conf.xml
+  s_256fa431ac2c84::t_d901a4a7c7d724 892-899
+  s_256fa431ac2c84::t_f2a21b904b8a48 939-945
+schema/conf.xsd
+  s_256fa431ac2c84::t_5e076dcb796385 1258-1264
+  s_256fa431ac2c84::t_a23fd33a456c9e 1209-1219
+exist-distribution/src/main/config/collection.xconf.init
+  s_256fa431ac2c84::t_cfddfecef158b3 2
+schema/collection.xconf.xsd
+  s_256fa431ac2c84::t_6f1d7a7df87850 9,328-334
+exist-core/src/main/java/org/exist/validation/GrammarPool.java
+  s_256fa431ac2c84::t_dd0118577c3265 35,61-67,87,99-110,164-166,231-241,268,294-304
+exist-core/src/main/java/org/exist/util/serializer/json/JSONWriter.java
+  h_ff0005bef58c9d 306-310
+exist-core/src/test/java/org/exist/backup/SystemExportIncrementalTest.java
+  s_d6c73a8978e367::t_a6b3fa7c2fceda 1-142
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexWorker.java
+  s_545f96ebe4ea56::t_d5cf27bd89bdbc 330-332
+  s_545f96ebe4ea56::t_d109d1d326c6a7 330
+  s_545f96ebe4ea56::t_9c332aec41f3c8 331-332
+  s_451aad26aa0a37::t_dc2cc844fb166d 689
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/RangeQueryRewriter.java
+  s_ef2621e0b5f380::t_138dcab36ea03e 135,137,139,146-147
 ---
 {
   "schema_version": "authorship/3.0.0",
   "git_ai_version": "1.7.7",
   "base_commit_sha": "f380c0af47640a872aede27514363da3abca9828",
   "prompts": {},
+  "humans": {
+    "h_ff0005bef58c9d": {
+      "author": "duncdrum <d.paterson@me.com>"
+    }
+  },
   "sessions": {
+    "s_08a35b20d866fa": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a4d43f9a-9b92-4ee3-9546-4ed212585945",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
     "s_115f25b00d973c": {
       "agent_id": {
         "tool": "claude",
         "id": "3305caa2-2f17-4bf2-a1cf-609d49cf42c8",
         "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_19aec81a054b3b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "142f6088-4463-4f99-95e9-91a245386216",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_1f331c880903fa": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "13be2ca6-6005-4f13-bdc2-c0444d9df3ea",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_256fa431ac2c84": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5e921159-6ba0-446d-ac90-e43a2e227a13",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_451aad26aa0a37": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8c7220da-83b5-4e5b-abbb-2a18d7e693d9",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_4a4268170fc9f6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b6fa90da-7800-4d88-a97a-be47d61b7453",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_545f96ebe4ea56": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "61fdbb27-391e-401a-9dd6-2f0e8ba78e02",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_5e34de9e897872": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1ea269f3-fb71-4a92-bd7f-c0feda020567",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_62dba22bee4c1d": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "baaec269-c1fa-400a-96c1-cec90b99f3af",
+        "model": "default"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_62ed092db78105": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7678b2d0-6028-41de-8652-335086b8ea9a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_849c5b760f4834": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "29af98cb-55cf-4943-ba9b-1389a16f1bd6",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_8c882bcb6b3111": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b6a6bfdf-b5e2-4144-8709-3a7e650445e6",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_90d07903265d5e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2c9e5e8d-ab14-4661-ad8d-0ab7cb8f57ab",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_a0c6f8ca19f6ac": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3e970738-1d80-4dfe-8537-af66c9d76480",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_b8937517cb3141": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d23063c9-7640-4f61-a683-097abe3099a0",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_b8fe46c1fb9a2b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9716f6ad-0727-4703-b03d-36a0a69e60ee",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_c60092ea2f1956": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "10e3d3d6-62a5-4cfe-ab8b-32ba0a15b58c",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_cda7b57354762d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9b56b1e3-1c21-445f-b4ef-9451f54523c2",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_d6c73a8978e367": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7ab159da-4527-4105-88cc-2773ddae7785",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_dbe48f241c601f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2b0cd8e7-27ee-4754-abbb-745510d5fd50",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_e291c5a1704927": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5859a35c-13ef-4612-8412-72db76b0df89",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_e5206c93453c00": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "91285408-4d6c-4cd6-9ef8-568e634eef07",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_ef2621e0b5f380": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7acbff4d-42b5-4337-8320-e69c4258fcf6",
+        "model": "claude-sonnet-5-5"
       },
       "human_author": "duncdrum <d.paterson@me.com>"
     }
