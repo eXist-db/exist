@@ -1,0 +1,19 @@
+extensions/indexes/lucene/src/test/xquery/lucene/vector-search.xqm
+  s_e291c5a1704927::t_77084a73f36e40 212-215,222-223,762
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8d340d144f02ad3d592900898b294fe58d4d8804",
+  "prompts": {},
+  "sessions": {
+    "s_e291c5a1704927": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5859a35c-13ef-4612-8412-72db76b0df89",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
