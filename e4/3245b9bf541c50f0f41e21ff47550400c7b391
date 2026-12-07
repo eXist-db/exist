@@ -1,0 +1,47 @@
+extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/LuceneIndexWorker.java
+  s_e291c5a1704927::t_815ccce8faeb92 1612,1616-1626,1886-1888,1924-1928,1937-1939,1960-1964,1988-1989
+extensions/indexes/range/src/main/java/org/exist/indexing/range/IndexedKey.java
+  s_e291c5a1704927::t_21c71dbe72640a 39-40,76,116,132-140,284-288
+extensions/indexes/range/src/main/java/org/exist/indexing/range/KeyDomain.java
+  s_e291c5a1704927::t_6c1264f60b1e9a 30,43,195-208
+extensions/indexes/range/src/main/java/org/exist/indexing/range/NumericKey.java
+  s_e291c5a1704927::t_7c6fcf3eda54ac 29,109-110,127,130,132,142-149,217-218
+extensions/indexes/range/src/main/java/org/exist/indexing/range/NumericKeys.java
+  s_e291c5a1704927::t_7f1981e6376cd8 80-87
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexConfigElement.java
+  s_e291c5a1704927::t_0975f3a4610e2e 28,189-198,202,207
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexWorker.java
+  s_e291c5a1704927::t_1fff8929f7a62b 931
+extensions/indexes/range/src/test/resources/org/exist/indexing/range/key-queries.golden
+  s_e291c5a1704927::t_71c2af88fa77c9 91-250,286,301-320
+extensions/indexes/range/src/test/resources/org/exist/indexing/range/many-key-queries.golden
+  s_e291c5a1704927::t_bde6cc0c60d9c8 41-220,246,256,261-280
+extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/LuceneFieldConfig.java
+  s_e291c5a1704927::t_477756d5bf4309 44,172-173,228,237,243-256,304
+extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/LuceneFieldNames.java
+  s_e291c5a1704927::t_74cc3f35eab340 24-29,36,71-79,117-182
+extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/LuceneIndex.java
+  s_e291c5a1704927::t_a13c3b5f24aa51 88-89,91
+extensions/indexes/lucene/src/test/xquery/lucene/field-two-types.xqm
+  s_e291c5a1704927::t_49292bc02d478e 1-131
+extensions/indexes/range/src/test/xquery/range/name-two-types-one-config.xqm
+  s_e291c5a1704927::t_d668f1f955b9e5 1-71
+extensions/indexes/range/src/test/xquery/range/name-two-types.xqm
+  s_e291c5a1704927::t_dedda8805506a9 1-95
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e43245b9bf541c50f0f41e21ff47550400c7b391",
+  "prompts": {},
+  "sessions": {
+    "s_e291c5a1704927": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5859a35c-13ef-4612-8412-72db76b0df89",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
