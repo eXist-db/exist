@@ -1,0 +1,19 @@
+extensions/indexes/lucene/src/test/xquery/lucene/vector-embed.xqm
+  s_e291c5a1704927::t_d19744a18bff7e 64,93
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9ce9a241a94277a302c1ec27ae55743913c5a147",
+  "prompts": {},
+  "sessions": {
+    "s_e291c5a1704927": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5859a35c-13ef-4612-8412-72db76b0df89",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
