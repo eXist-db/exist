@@ -1,0 +1,25 @@
+extensions/indexes/ngram/src/test/xquery/ngram/match-highlighting-ngram.xql
+  s_e291c5a1704927::t_ee28f8c7e6f276 158,178
+extensions/indexes/lucene/src/test/xquery/lucene/match-highlighting.xql
+  s_e291c5a1704927::t_75d72c1f003319 126,136,156,176
+extensions/indexes/lucene/src/test/xquery/lucene/ft-query-forms.xqm
+  s_e291c5a1704927::t_36027ae26f8f2b 962,965-968
+extensions/indexes/lucene/src/test/xquery/lucene/ft-search-binary.xqm
+  s_e291c5a1704927::t_885db1c7175b82 285,287-288,309-315
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f927a0a90694ba83529c18106e02003dec94b516",
+  "prompts": {},
+  "sessions": {
+    "s_e291c5a1704927": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5859a35c-13ef-4612-8412-72db76b0df89",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
