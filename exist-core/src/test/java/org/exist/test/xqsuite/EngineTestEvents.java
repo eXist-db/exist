@@ -55,13 +55,16 @@ final class EngineTestEvents implements TestEvents {
     private final Set<XQTestDescriptor> done = new HashSet<>();
 
     private final KnownFailures knownFailures;
+    /** the suite runs without the optimizer, so the statistics of a query say nothing */
+    private final boolean withoutOptimizer;
 
     EngineTestEvents(final FileDescriptor file, final EngineExecutionListener listener, final Runnable activity) {
-        this(file, listener, activity, KnownFailures.NONE);
+        this(file, listener, activity, KnownFailures.NONE, false);
     }
 
     EngineTestEvents(final FileDescriptor file, final EngineExecutionListener listener, final Runnable activity,
-            final KnownFailures knownFailures) {
+            final KnownFailures knownFailures, final boolean withoutOptimizer) {
+        this.withoutOptimizer = withoutOptimizer;
         this.file = file;
         this.listener = listener;
         this.activity = activity;
@@ -121,6 +124,12 @@ final class EngineTestEvents implements TestEvents {
         final XQTestDescriptor test = running(testName);
         done.add(test);
         TestExecutionResult result = pending.remove(test);
+        if (withoutOptimizer && test.isOfStatistics()) {
+            // not told to the known failures: a listed one counts as not run, so it is not reported as stale
+            listener.executionFinished(test, TestExecutionResult.aborted(new TestAbortedException(
+                    "A test of the query statistics needs the optimizer, which the suite runs without")));
+            return;
+        }
         final boolean hasFailed = result != null && result.getStatus() == TestExecutionResult.Status.FAILED;
         if (knownFailures.finished(test.getDisplayName(), hasFailed)) {
             final Throwable reason = result.getThrowable().orElse(null);

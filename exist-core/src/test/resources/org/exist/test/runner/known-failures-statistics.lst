@@ -1,0 +1,3 @@
+# listed tests that read the query statistics: without the optimizer they are not run as such, so neither is stale
+statistics-test.xqm: reads-statistics-and-fails
+statistics-test.xqm: reads-statistics-and-passes

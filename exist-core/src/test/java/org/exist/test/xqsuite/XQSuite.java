@@ -94,7 +94,8 @@ public @interface XQSuite {
      * Configuration properties of the embedded database the suite runs against, each as
      * {@code name=value}. For example {@code "xquery.enable-query-rewriting=no"} runs the files without
      * the optimizer, so that a second suite over the same files checks that the optimizer does not change
-     * their results.
+     * their results. In such a suite a test of the query statistics ({@code %test:stats}) is reported as left out: it
+     * asserts what the optimizer did.
      *
      * @return the configuration properties to set
      */

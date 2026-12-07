@@ -22,6 +22,9 @@
 package org.exist.test.xqsuite;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.platform.engine.TestExecutionResult;
 import org.junit.platform.engine.reporting.ReportEntry;
 import org.junit.platform.engine.support.descriptor.FilePosition;
@@ -32,6 +35,7 @@ import org.junit.platform.testkit.engine.Event;
 import org.opentest4j.AssertionFailedError;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -84,6 +88,19 @@ class XQSuiteTestEngineTest {
 
     @XQSuite(value = FIXTURES + "single-test.xqm", knownFailures = FIXTURES + "known-failures-stale.lst", fixture = true)
     static class StaleKnownFailure {
+    }
+
+    @XQSuite(value = FIXTURES + "statistics-test.xqm", fixture = true)
+    static class Statistics {
+    }
+
+    @XQSuite(value = FIXTURES + "statistics-test.xqm", properties = "xquery.enable-query-rewriting=no", fixture = true)
+    static class StatisticsWithoutOptimizer {
+    }
+
+    @XQSuite(value = FIXTURES + "statistics-test.xqm", properties = "xquery.enable-query-rewriting=no",
+            knownFailures = FIXTURES + "known-failures-statistics.lst", fixture = true)
+    static class ListedStatisticsWithoutOptimizer {
     }
 
     @XQSuite(value = FIXTURES + "single-test.xqm", properties = "no-separator", fixture = true)
@@ -249,6 +266,36 @@ class XQSuiteTestEngineTest {
         assertEquals(1, failedSuites.size());
         final String message = failedSuites.get(0).getRequiredPayload(TestExecutionResult.class).getThrowable().orElseThrow().getMessage();
         assertTrue(message.endsWith(System.lineSeparator() + "single-test.xqm: f1"), message);
+    }
+
+    /** the fixture, how many tests start, and how many of them succeed, fail or are left out */
+    static Stream<Arguments> statisticsTestRuns() {
+        return Stream.of(
+                Arguments.of(Statistics.class, 3, 2, 1, 0),
+                Arguments.of(StatisticsWithoutOptimizer.class, 3, 1, 0, 2));
+    }
+
+    @SuppressWarnings("PMD.JUnitTestsShouldIncludeAssert") // assertion is delegated to assertStatistics, which asserts internally
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("statisticsTestRuns")
+    void statisticsTestsAreCheckedWithTheOptimizerAndLeftOutWithoutIt(final Class<?> fixture, final int started,
+            final int succeeded, final int failed, final int aborted) {
+        run(fixture).testEvents().assertStatistics(
+                stats -> stats.started(started).succeeded(succeeded).failed(failed).aborted(aborted));
+    }
+
+    @Test
+    void statisticsTestLeftOutWithoutTheOptimizerSaysWhy() {
+        final EngineExecutionResults results = run(StatisticsWithoutOptimizer.class);
+        final String message = results.testEvents().aborted().list().get(0).getRequiredPayload(TestExecutionResult.class)
+                .getThrowable().orElseThrow().getMessage();
+        assertTrue(message.contains("needs the optimizer"), message);
+    }
+
+    @SuppressWarnings("PMD.JUnitTestsShouldIncludeAssert") // assertion is delegated to assertStatistics, which asserts internally
+    @Test
+    void listedStatisticsTestLeftOutIsNotStale() {
+        run(ListedStatisticsWithoutOptimizer.class).containerEvents().assertStatistics(stats -> stats.failed(0));
     }
 
     @Test

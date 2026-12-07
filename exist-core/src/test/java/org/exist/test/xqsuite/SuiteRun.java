@@ -21,6 +21,8 @@
  */
 package org.exist.test.xqsuite;
 
+import java.util.Arrays;
+import org.exist.xquery.XQueryContext;
 import org.exist.storage.BrokerPool;
 import org.exist.xquery.XQueryWatchDog;
 import org.junit.platform.engine.CancellationToken;
@@ -86,6 +88,7 @@ final class SuiteRun {
     private final Duration hangThreshold;
 
     private final KnownFailures knownFailures;
+    private final boolean withoutOptimizer;
 
     SuiteRun(final SuiteDescriptor suite, final EngineExecutionListener listener, final BrokerPool brokerPool, final XQSuiteSettings settings,
             final CancellationToken cancellation) {
@@ -95,6 +98,7 @@ final class SuiteRun {
     SuiteRun(final SuiteDescriptor suite, final EngineExecutionListener listener, final BrokerPool brokerPool, final XQSuiteSettings settings,
             final CancellationToken cancellation, final KnownFailures knownFailures) {
         this.knownFailures = knownFailures;
+        this.withoutOptimizer = disablesOptimizer(suite);
         this.suite = suite;
         this.listener = listener;
         this.brokerPool = brokerPool;
@@ -253,6 +257,13 @@ final class SuiteRun {
 
     private enum State { PENDING, RUNNING, DONE, ABANDONED }
 
+    /** Whether the suite turns the optimizer off, see {@link XQSuite#properties()}. */
+    private static boolean disablesOptimizer(final SuiteDescriptor suite) {
+        final XQSuite annotation = suite.suiteClass().getAnnotation(XQSuite.class);
+        return annotation != null && Arrays.asList(annotation.properties())
+                .contains(XQueryContext.PROPERTY_ENABLE_QUERY_REWRITING + "=no");
+    }
+
     private final class FileRun implements Runnable {
         private final FileDescriptor file;
         private final EngineTestEvents events;
@@ -265,7 +276,7 @@ final class SuiteRun {
 
         FileRun(final FileDescriptor file) {
             this.file = file;
-            this.events = new EngineTestEvents(file, listener, this::touch, knownFailures);
+            this.events = new EngineTestEvents(file, listener, this::touch, knownFailures, withoutOptimizer);
         }
 
         private void touch() {
