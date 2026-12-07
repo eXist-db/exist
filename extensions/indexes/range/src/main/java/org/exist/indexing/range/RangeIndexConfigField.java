@@ -77,7 +77,7 @@ public class RangeIndexConfigField {
         String typeStr = elem.getAttribute("type");
         if (!typeStr.isEmpty()) {
             try {
-                this.type = Type.getType(typeStr);
+                this.type = RangeIndexConfigElement.indexType(Type.getType(typeStr));
             } catch (XPathException e) {
                 throw new DatabaseConfigurationException("Invalid type declared for range index on " + match + ": " + typeStr);
             }

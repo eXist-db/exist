@@ -54,6 +54,10 @@ public class RangeIndexConfigElement {
     protected final static String FILTER_ELEMENT = "filter";
 
     protected NodePath path = null;
+    // added to a negative year of an xs:dateTime, so that its digits sort as the years do
+    private static final int YEAR_OFFSET = 1_000_000_000;
+    private static final int LONG_YEAR_DIGITS = 10;
+
     private int type = Type.STRING;
     private RangeIndexConfigElement nextConfig = null;
     protected boolean isQNameIndex = false;
@@ -84,7 +88,7 @@ public class RangeIndexConfigElement {
         String typeStr = node.getAttribute(TYPE_ATTR);
         if (!typeStr.isEmpty()) {
             try {
-                this.type = Type.getType(typeStr);
+                this.type = indexType(Type.getType(typeStr));
             } catch (XPathException e) {
                 throw new DatabaseConfigurationException("Invalid type declared for range index on " + match + ": " + typeStr);
             }
@@ -143,46 +147,53 @@ public class RangeIndexConfigElement {
             return custom.toField(fieldName, content);
         }
         // no converter: handle default types
-        final int fieldType = getType(fieldName);
         try {
-            switch (fieldType) {
-                case Type.INTEGER:
-                case Type.LONG:
-                case Type.UNSIGNED_LONG:
-                    long lvalue = Long.parseLong(content);
-                    return new LongField(fieldName, lvalue, Field.Store.NO);
-                case Type.INT:
-                case Type.UNSIGNED_INT:
-                case Type.SHORT:
-                case Type.UNSIGNED_SHORT:
-                    int ivalue = Integer.parseInt(content);
-                    return new IntField(fieldName, ivalue, Field.Store.NO);
-                case Type.DECIMAL:
-                case Type.DOUBLE:
-                    double dvalue = Double.parseDouble(content);
-                    return new DoubleField(fieldName, dvalue, Field.Store.NO);
-                case Type.FLOAT:
-                    float fvalue = Float.parseFloat(content);
-                    return new FloatField(fieldName, fvalue, Field.Store.NO);
-                case Type.DATE:
-                    DateValue dv = new DateValue(content);
-                    long dl = dateToLong(dv);
-                    return new LongField(fieldName, dl, Field.Store.NO);
-                case Type.TIME:
-                    TimeValue tv = new TimeValue(content);
-                    long tl = timeToLong(tv);
-                    return new LongField(fieldName, tl, Field.Store.NO);
-                case Type.DATE_TIME:
-                    DateTimeValue dtv = new DateTimeValue(content);
-                    String dateStr = dateTimeToString(dtv);
-                    return new TextField(fieldName, dateStr, Field.Store.NO);
-                default:
-                    return new TextField(fieldName, content, Field.Store.NO);
-            }
+            return typedField(fieldName, getType(fieldName), content);
         } catch (NumberFormatException | XPathException e) {
             // wrong type: ignore
         }
         return null;
+    }
+
+    /**
+     * The type that the index holds the values of a declared type as: the types derived from {@code xs:integer} are held
+     * as {@code xs:integer} and those derived from {@code xs:string} as {@code xs:string}, so that a value or a key
+     * outside the derived type compares as it does without an index. {@code xs:float} is held as {@code xs:double},
+     * which is how an untyped value compares with a number, even with a float.
+     *
+     * @param declared the type of the configuration
+     * @return the type of the index
+     */
+    static int indexType(final int declared) {
+        if (Type.subTypeOf(declared, Type.INTEGER)) {
+            return Type.INTEGER;
+        }
+        if (Type.subTypeOf(declared, Type.STRING)) {
+            return Type.STRING;
+        }
+        return declared == Type.FLOAT ? Type.DOUBLE : declared;
+    }
+
+    /**
+     * The Lucene field of a value, read from the text as XPath casts it.
+     */
+    private static Field typedField(final String fieldName, final int fieldType, final String content) throws XPathException {
+        return switch (fieldType) {
+            // integers and decimals are held as doubles, which is how an untyped value compares with a number: "5.0" is
+            // found by 5, and "5.5" is above it
+            case Type.INTEGER, Type.DECIMAL, Type.DOUBLE ->
+                    new DoubleField(fieldName, ((DoubleValue) cast(content, Type.DOUBLE)).getDouble(), Field.Store.NO);
+            // "1" and "0" are held as "true" and "false", which sort as the booleans do
+            case Type.BOOLEAN -> new TextField(fieldName, cast(content, Type.BOOLEAN).getStringValue(), Field.Store.NO);
+            case Type.DATE -> new LongField(fieldName, dateToLong(new DateValue(content)), Field.Store.NO);
+            case Type.TIME -> new LongField(fieldName, timeToLong(new TimeValue(content)), Field.Store.NO);
+            case Type.DATE_TIME -> new TextField(fieldName, dateTimeToString(new DateTimeValue(content)), Field.Store.NO);
+            default -> new TextField(fieldName, content, Field.Store.NO);
+        };
+    }
+
+    private static AtomicValue cast(final String content, final int type) throws XPathException {
+        return new StringValue(content).convertTo(type);
     }
 
     public static BytesRef convertToBytes(final AtomicValue content) throws XPathException {
@@ -265,8 +276,24 @@ public class RangeIndexConfigElement {
         formatNumber(utccal.getHour(), 2, sb);
         formatNumber(utccal.getDay(), 2, sb);
         formatNumber(utccal.getMonth(), 2, sb);
-        formatNumber(utccal.getYear(), 4, sb);
+        formatYear(utccal.getYear(), sb);
         return sb.toString();
+    }
+
+    /**
+     * Puts the year before the rest of a dateTime term, so that the terms sort as the years do. The years 0000 to 9999
+     * take four digits. Any other year takes a mark that sorts before or after the digits, and ten digits.
+     */
+    private static void formatYear(final int year, final StringBuilder sb) {
+        if (year < 0) {
+            formatNumber(year + YEAR_OFFSET, LONG_YEAR_DIGITS, sb);
+            sb.insert(0, '-');
+        } else if (year > 9999) {
+            formatNumber(year, LONG_YEAR_DIGITS, sb);
+            sb.insert(0, 'A');
+        } else {
+            formatNumber(year, 4, sb);
+        }
     }
 
     public static void formatNumber(int number, int digits, StringBuilder sb) {

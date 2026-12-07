@@ -40,27 +40,36 @@ import org.exist.util.ByteConversion;
 import org.exist.util.Occurrences;
 import org.exist.xquery.XPathException;
 import org.exist.xquery.value.DateValue;
+import org.exist.xquery.value.NumericValue;
+import org.exist.xquery.value.StringValue;
 import org.exist.xquery.value.Type;
 
 import java.io.IOException;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.DateTimeException;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.Map;
 
 import static org.exist.indexing.lucene.LuceneFieldNames.FIELD_DOC_ID;
 import static org.exist.indexing.lucene.LuceneFieldNames.FIELD_NODE_ID;
 
 /**
- * Lists the keys of a range index on integer, decimal, double, float or date values.
+ * Lists the keys of a range index on integer, decimal, double or date values.
  *
  * Such a value is written as a Lucene numeric field: points and sorted numeric doc values, and no terms. The listing of
  * the keys of a string index walks the terms of a field and finds nothing here, so the keys are read from the doc
- * values and decoded to the Java type that stands for the index type: {@link Long} for the integer types,
- * {@link Double}, {@link Float} and {@link LocalDate}.
+ * values and decoded to the Java type that stands for the index type: {@link Double} and
+ * {@link LocalDate}. An integer index holds doubles; it lists a whole number as a {@link Long} and any other value,
+ * such as 5.5 or INF, as a {@link Double}.
  */
 final class NumericKeys {
+
+    /** The order of the keys: numbers by value, whatever their Java type, everything else by its own order. */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    static final Comparator<Comparable> ORDER = (a, b) ->
+            a instanceof final Number x && b instanceof final Number y
+                    ? Double.compare(x.doubleValue(), y.doubleValue())
+                    : a.compareTo(b);
 
     private NumericKeys() {
     }
@@ -69,17 +78,14 @@ final class NumericKeys {
      * Whether an index of this type writes numeric fields that {@link #scan} lists.
      *
      * @param type the type of the index, a constant of {@link Type}
-     * @return true for the integer, decimal, double, float and date types
+     * @return true for the integer, decimal, double and date types
      */
     static boolean isNumeric(final int type) {
-        return isIntegral(type) || type == Type.DOUBLE || type == Type.DECIMAL || type == Type.FLOAT || type == Type.DATE;
+        return isIntegral(type) || type == Type.DOUBLE || type == Type.DECIMAL || type == Type.DATE;
     }
 
     private static boolean isIntegral(final int type) {
-        return switch (type) {
-            case Type.INTEGER, Type.LONG, Type.UNSIGNED_LONG, Type.INT, Type.UNSIGNED_INT, Type.SHORT, Type.UNSIGNED_SHORT -> true;
-            default -> false;
-        };
+        return Type.subTypeOf(type, Type.INTEGER);
     }
 
     /**
@@ -93,14 +99,21 @@ final class NumericKeys {
     @SuppressWarnings("rawtypes")
     static Comparable decode(final int type, final long value) {
         if (isIntegral(type)) {
-            return value;
+            return integral(NumericUtils.sortableLongToDouble(value));
         }
         return switch (type) {
             case Type.DOUBLE, Type.DECIMAL -> NumericUtils.sortableLongToDouble(value);
-            case Type.FLOAT -> NumericUtils.sortableIntToFloat((int) value);
             case Type.DATE -> decodeDate(value);
             default -> null;
         };
+    }
+
+    @SuppressWarnings("rawtypes")
+    private static Comparable integral(final double value) {
+        if (value == Math.rint(value) && value >= Long.MIN_VALUE && value < Long.MAX_VALUE) {
+            return (long) value;
+        }
+        return value;
     }
 
     private static LocalDate decodeDate(final long value) {
@@ -117,26 +130,18 @@ final class NumericKeys {
      * @param type the type of the index
      * @param start the start value as text, or null or empty for none
      * @return the lower bound, or null if there is none
-     * @throws NumberFormatException if the start value is not a number of the index type
-     * @throws XPathException if the start value is not a date
+     * @throws XPathException if the start value cannot be cast to the type that the index holds
      */
     @SuppressWarnings("rawtypes")
     static Comparable lowerBound(final int type, final String start) throws XPathException {
         if (start == null || start.isEmpty()) {
             return null;
         }
-        if (isIntegral(type)) {
-            try {
-                return new BigDecimal(start.trim()).setScale(0, RoundingMode.CEILING).longValueExact();
-            } catch (final ArithmeticException e) {
-                throw new NumberFormatException(e.getMessage());
-            }
+        if (type == Type.DATE) {
+            return decode(type, RangeIndexConfigElement.dateToLong(new DateValue(start.trim())));
         }
-        return switch (type) {
-            case Type.DOUBLE, Type.DECIMAL -> Double.parseDouble(start.trim());
-            case Type.FLOAT -> Float.parseFloat(start.trim());
-            default -> decode(type, RangeIndexConfigElement.dateToLong(new DateValue(start.trim())));
-        };
+        // as XPath casts, which reads INF and -INF
+        return ((NumericValue) new StringValue(start).convertTo(Type.DOUBLE)).getDouble();
     }
 
     /**
@@ -149,7 +154,7 @@ final class NumericKeys {
      * @param docs the documents to list the keys of
      * @param nodes the nodes to restrict the listing to, or null
      * @param lower the lowest key to list, or null
-     * @param map receives the keys
+     * @param map receives the keys, ordered by {@link #ORDER}
      * @throws IOException if the index cannot be read
      */
     @SuppressWarnings({"rawtypes", "unchecked"})
@@ -176,7 +181,7 @@ final class NumericKeys {
                 }
                 for (int i = 0; i < values.docValueCount(); i++) {
                     final Comparable key = decode(type, values.nextValue());
-                    if (key != null && (lower == null || key.compareTo(lower) >= 0)) {
+                    if (key != null && (lower == null || ORDER.compare(key, lower) >= 0)) {
                         final Occurrences occurrences = map.computeIfAbsent(key, Occurrences::new);
                         occurrences.addDocument(doc);
                         occurrences.addOccurrences(1);

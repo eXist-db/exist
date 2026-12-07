@@ -75,6 +75,7 @@ import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.io.StringReader;
 import java.util.*;
+import java.util.function.ToIntFunction;
 
 import static org.exist.indexing.lucene.LuceneFieldNames.FIELD_ADDRESS;
 import static org.exist.indexing.lucene.LuceneFieldNames.FIELD_DOC_ID;
@@ -201,7 +202,7 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
                 return stringKey;
             }
         }
-        return pointOrTermKey(content, key, operator);
+        return pointOrTermKey(content, key);
     }
 
     /**
@@ -251,19 +252,14 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
      *
      * @param key the analyzed key of a string, null for any other key
      */
-    private static IndexedKey pointOrTermKey(final AtomicValue content, final BytesRef key, final RangeIndex.Operator operator)
+    private static IndexedKey pointOrTermKey(final AtomicValue content, final @Nullable BytesRef key)
             throws XPathException {
         // numbers, dates and times are Lucene points, asked for by NumericKey; everything else is a term
         final NumericKey numeric = NumericKey.of(content);
         if (numeric != null) {
             return new IndexedKey.Point(numeric);
         }
-        if (operator == RangeIndex.Operator.EQ || operator == RangeIndex.Operator.NE) {
-            return new IndexedKey.TermKey(RangeIndexConfigElement.convertToBytes(content));
-        }
-        return new IndexedKey.TermKey(content.getType() == Type.DATE_TIME
-                ? RangeIndexConfigElement.convertToBytes(content)
-                : key);
+        return new IndexedKey.TermKey(key != null ? key : RangeIndexConfigElement.convertToBytes(content));
     }
 
     /**
@@ -1102,9 +1098,16 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
             return index.withReader(reader -> {
                 TreeMap<String, Occurrences> map = new TreeMap<>();
                 scan(docs, null, start, null, max, map, reader, field);
+                final List<Occurrences> occur = new ArrayList<>(map.values());
 
-                Occurrences[] occur = new Occurrences[map.size()];
-                return map.values().toArray(occur);
+                // a numeric field has no terms, and a field of text has no numeric keys
+                final int type = getIndexType(config -> config.getType(field), docs);
+                if (NumericKeys.isNumeric(type)) {
+                    final TreeMap<Comparable, Occurrences> numericKeys = new TreeMap<>(NumericKeys.ORDER);
+                    scanNumericKeys(reader, field, type, docs, null, start, max, numericKeys);
+                    occur.addAll(numericKeys.values());
+                }
+                return occur.toArray(new Occurrences[0]);
             });
         } catch (IOException e) {
             LOG.warn("Failed to scan index: {}", e.getMessage(), e);
@@ -1115,10 +1118,10 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
     private Occurrences[] scanIndexByQName(List<QName> qnames, DocumentSet docs, NodeSet nodes, String start, String end, long max) throws IOException {
         return index.withReader(reader -> {
             TreeMap<String, Occurrences> map = new TreeMap<>();
-            final TreeMap<Comparable, Occurrences> numericKeys = new TreeMap<>();
+            final TreeMap<Comparable, Occurrences> numericKeys = new TreeMap<>(NumericKeys.ORDER);
             for (QName qname : qnames) {
                 String field = LuceneFieldNames.encodeQName(qname, index.getBrokerPool().getSymbols());
-                final int type = getIndexType(qname, docs);
+                final int type = getIndexType(config -> config.getType(qname), docs);
                 if (NumericKeys.isNumeric(type)) {
                     scanNumericKeys(reader, field, type, docs, nodes, start, max, numericKeys);
                 } else {
@@ -1132,31 +1135,31 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
     }
 
     /**
-     * Lists the keys of an integer, decimal, double, float or date index, which has no terms to walk. A start value
-     * that is not of the index type lists nothing.
+     * Lists the keys of an integer, decimal, double or date index, which has no terms to walk. A start value
+     * that is not of the index type lists nothing. A negative maximum is no maximum.
      */
     private void scanNumericKeys(final IndexReader reader, final String field, final int type, final DocumentSet docs,
             final NodeSet nodes, final String start, final long max, final TreeMap<Comparable, Occurrences> keys) throws IOException {
         try {
             NumericKeys.scan(index.getBrokerPool(), reader, field, type, docs, nodes, NumericKeys.lowerBound(type, start), keys);
-        } catch (final NumberFormatException | XPathException e) {
+        } catch (final XPathException e) {
             return;
         }
-        while (keys.size() > max) {
+        while (max >= 0 && keys.size() > max) {
             keys.pollLastEntry();
         }
     }
 
     /**
-     * The type of the index that the collections of the documents define for the name.
+     * The type of the index that the collections of the documents define for a name or a field.
      */
-    private int getIndexType(final QName qname, final DocumentSet docs) {
+    private int getIndexType(final ToIntFunction<RangeIndexConfig> typeOf, final DocumentSet docs) {
         for (final Iterator<Collection> i = docs.getCollectionIterator(); i.hasNext(); ) {
             final IndexSpec idxConf = i.next().getIndexConfiguration(broker);
             if (idxConf != null) {
                 final RangeIndexConfig config = (RangeIndexConfig) idxConf.getCustomIndexSpec(RangeIndex.ID);
-                if (config != null && config.getType(qname) != Type.ITEM) {
-                    return config.getType(qname);
+                if (config != null && typeOf.applyAsInt(config) != Type.ITEM) {
+                    return typeOf.applyAsInt(config);
                 }
             }
         }
