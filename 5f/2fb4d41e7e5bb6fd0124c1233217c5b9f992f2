@@ -1,0 +1,37 @@
+extensions/indexes/range/src/main/java/org/exist/indexing/range/ComplexRangeIndexConfigElement.java
+  s_e291c5a1704927::t_0a9d12724d9981 149-154
+extensions/indexes/range/src/main/java/org/exist/indexing/range/IndexedKey.java
+  s_e291c5a1704927::t_db4ab598a97d07 80-89,108-109,290,299,302
+extensions/indexes/range/src/main/java/org/exist/indexing/range/KeyDomain.java
+  s_e291c5a1704927::t_946bbfba25f601 1-217
+extensions/indexes/range/src/main/java/org/exist/indexing/range/NumericKey.java
+  s_e291c5a1704927::t_cb1ab7ed14a1ec 54-55,57-66,109-111,114-117,139,156,185
+extensions/indexes/range/src/main/java/org/exist/indexing/range/NumericKeys.java
+  s_e291c5a1704927::t_d7e9b08910283a 49-50,70,78,100
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexConfig.java
+  s_e291c5a1704927::t_52d56e1af2d5da 39,212-228
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexConfigElement.java
+  s_e291c5a1704927::t_b012847fd3be54 26,59,89-91,151-152,287-301
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexConfigField.java
+  s_e291c5a1704927::t_2d4a0998727d60 51,81-83,127-130
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexWorker.java
+  s_e291c5a1704927::t_76247c945f210e 78,183,257,1201-1202,1204,1221-1223,1235,1238,1241,1251,1253,1258-1260,1264
+extensions/indexes/range/src/test/java/org/exist/indexing/range/IndexedKeyTest.java
+  s_e291c5a1704927::t_edad5d976b0a8b 48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5f2fb4d41e7e5bb6fd0124c1233217c5b9f992f2",
+  "prompts": {},
+  "sessions": {
+    "s_e291c5a1704927": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5859a35c-13ef-4612-8412-72db76b0df89",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
