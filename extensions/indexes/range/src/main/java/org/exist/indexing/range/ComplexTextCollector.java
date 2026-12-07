@@ -70,7 +70,8 @@ public class ComplexTextCollector implements TextCollector {
     @Override
     public void characters(AbstractCharacterData text, NodePath path) {
         for (final Open field : open) {
-            if (field.config().includeNested() || field.config().match(path)) {
+            // not nested: the text of the field's own element only, also where its path matches an element inside it
+            if (field.config().includeNested() || path.length() == field.depth()) {
                 field.field().append(text.getXMLString());
                 length += text.getXMLString().length();
             }

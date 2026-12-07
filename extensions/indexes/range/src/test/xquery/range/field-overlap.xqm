@@ -72,6 +72,13 @@ declare variable $rfo:CONFIG :=
                     <field name="rfo-upd-outer" match="sec"/>
                     <field name="rfo-upd-inner" match="sec/note"/>
                 </create>
+                <create qname="rfodeep">
+                    <field name="rfo-deep" match="//p" nested="no"/>
+                </create>
+                <create qname="rfouri">
+                    <field name="rfo-uri-ci" match="url" type="xs:anyURI" case="no"/>
+                    <field name="rfo-uri-cs" match="url"/>
+                </create>
             </range>
         </index>
     </collection>;
@@ -91,6 +98,9 @@ declare variable $rfo:DOC :=
         <rfotyped id="d1"><d>2020-01-01</d></rfotyped>
         <rfotyped id="d2"><d> 2020-01-01 </d></rfotyped>
         <rfoupd id="u1"><sec>before <note>mid</note> after</sec></rfoupd>
+        <rfodeep id="p1"><p>a<p>b</p></p></rfodeep>
+        <rfouri id="i1"><url>HTTP://A</url></rfouri>
+        <rfouri id="i2"><url>http://a</url></rfouri>
     </rfo>;
 
 declare
@@ -224,4 +234,30 @@ function rfo:an-update-keeps-both-fields() {
     update insert <note>new </note> preceding collection($rfo:COLLECTION)//rfoupd/sec/note,
     collection($rfo:COLLECTION)//range:field-eq("rfo-upd-outer", "before new mid after")/@id/string(),
     collection($rfo:COLLECTION)//range:field-eq("rfo-upd-inner", "new ")/@id/string()
+};
+
+(: found by review :)
+
+declare
+    %test:assertEquals("n1")
+function rfo:a-comparison-with-an-inner-element-is-not-answered-by-the-field-around-it() {
+    string-join(collection($rfo:COLLECTION)//rfonested[sec/note = "mid"]/@id, " ")
+};
+
+declare
+    %test:assertEquals("l1")
+function rfo:a-lone-field-does-not-answer-for-an-element-inside-its-own() {
+    string-join(collection($rfo:COLLECTION)//rfoalone[sec/note = "mid"]/@id, " ")
+};
+
+declare
+    %test:assertEquals("p1")
+function rfo:a-field-that-is-not-nested-keeps-out-the-text-of-a-match-inside-it() {
+    string-join(collection($rfo:COLLECTION)//range:field-eq("rfo-deep", "a")/@id, " ")
+};
+
+declare
+    %test:assertEquals("i1")
+function rfo:a-case-insensitive-uri-field-comes-after-a-field-that-compares-as-written() {
+    string-join(collection($rfo:COLLECTION)//rfouri[url = "HTTP://A"]/@id, " ")
 };

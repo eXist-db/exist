@@ -21,6 +21,8 @@
  */
 package org.exist.storage;
 
+import org.exist.indexing.IndexConfigurationProblem;
+import org.exist.indexing.ReportsConfigurationProblems;
 import org.exist.Namespaces;
 import org.exist.collections.CollectionConfiguration;
 import org.exist.dom.QName;
@@ -116,6 +118,19 @@ public class IndexSpec {
      */
     public Object getCustomIndexSpec(String id) {
         return customIndexSpecs == null ? null : customIndexSpecs.get(id);
+    }
+
+    /**
+     * @return the problems that the indexes found in their parts of the configuration
+     */
+    public List<IndexConfigurationProblem> getConfigurationProblems() {
+        if (customIndexSpecs == null) {
+            return List.of();
+        }
+        return customIndexSpecs.values().stream()
+                .filter(ReportsConfigurationProblems.class::isInstance)
+                .flatMap(spec -> ((ReportsConfigurationProblems) spec).getConfigurationProblems().stream())
+                .toList();
     }
 
     /**

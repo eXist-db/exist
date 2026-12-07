@@ -31,8 +31,10 @@ import org.exist.xquery.XPathException;
 import org.exist.xquery.value.Type;
 import org.w3c.dom.Element;
 
+import org.jspecify.annotations.Nullable;
 import java.lang.reflect.InvocationTargetException;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * Handles configuration of a field within an index definition:
@@ -49,6 +51,8 @@ public class RangeIndexConfigField {
     private NodePath relPath = null;
     private int type = Type.STRING;
     private KeyDomain domain = KeyDomain.TEXT;
+    // a converter that the configuration names and that could not be created
+    @Nullable private String missingConverter = null;
     private TypeConverter typeConverter = null;
     protected boolean includeNested = false;
     protected int wsTreatment = XMLString.SUPPRESS_NONE;
@@ -90,8 +94,10 @@ public class RangeIndexConfigField {
                 typeConverter = (TypeConverter) customClass.getDeclaredConstructor().newInstance();
             } catch (ClassNotFoundException e) {
                 RangeIndex.LOG.warn("Class for custom-type not found: {}", custom);
+                missingConverter = custom;
             } catch (InstantiationException | IllegalAccessException | NoSuchMethodException | InvocationTargetException e) {
                 RangeIndex.LOG.warn("Failed to initialize custom-type: {}", custom, e);
+                missingConverter = custom;
             }
         }
         // after the converter, which the type of the keys depends on
@@ -112,6 +118,25 @@ public class RangeIndexConfigField {
         }
 
         caseSensitive = Configuration.parseBooleanAttribute(elem, "case", true);
+    }
+
+    /**
+     * @param other another field of the same configuration
+     * @return whether both hold the same values: the same nodes, read and compared alike
+     */
+    boolean repeats(final RangeIndexConfigField other) {
+        return path.toString().equals(other.path.toString()) && domain == other.domain && type == other.type
+                && includeNested == other.includeNested && wsTreatment == other.wsTreatment
+                && caseSensitive == other.caseSensitive
+                && Objects.equals(RangeIndexConfigElement.converterClass(typeConverter),
+                        RangeIndexConfigElement.converterClass(other.typeConverter));
+    }
+
+    /**
+     * @return the converter that the configuration names and that could not be created, or null
+     */
+    @Nullable String getMissingConverter() {
+        return missingConverter;
     }
 
     public String getName() {
@@ -136,6 +161,17 @@ public class RangeIndexConfigField {
 
     public boolean match(NodePath other) {
         return path.match(other);
+    }
+
+    /**
+     * @param other the path of a node
+     * @return whether the field is of that node: {@link #match} also takes a node inside one of the field, whose text
+     *     the field holds only as a part
+     */
+    boolean isOf(final NodePath other) {
+        final NodePath own = new NodePath(path);
+        own.setIncludeDescendants(false);
+        return own.match(other);
     }
 
     public boolean match(NodePath parentPath, NodePath other) {

@@ -42,6 +42,7 @@ import javax.xml.datatype.XMLGregorianCalendar;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.util.Map;
+import java.util.Objects;
 
 import static org.exist.indexing.lucene.LuceneIndexConfig.MATCH_ATTR;
 import static org.exist.indexing.lucene.LuceneIndexConfig.QNAME_ATTR;
@@ -66,6 +67,8 @@ public class RangeIndexConfigElement {
     protected boolean usesCollation = false;
     @Nullable protected String collation = null;
     protected int wsTreatment = XMLString.SUPPRESS_NONE;
+    // a converter that the configuration names and that could not be created
+    @Nullable private String missingConverter = null;
     private TypeConverter typeConverter = null;
 
     public RangeIndexConfigElement(Element node, Map<String, String> namespaces) throws DatabaseConfigurationException {
@@ -121,8 +124,10 @@ public class RangeIndexConfigElement {
                 typeConverter = (TypeConverter) customClass.getDeclaredConstructor().newInstance();
             } catch (ClassNotFoundException e) {
                 RangeIndex.LOG.warn("Class for custom-type not found: {}", custom);
+                missingConverter = custom;
             } catch (InstantiationException | IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
                 RangeIndex.LOG.warn("Failed to initialize custom-type: {}", custom, e);
+                missingConverter = custom;
             }
         }
         // after the converter, which the type of the keys depends on
@@ -143,6 +148,13 @@ public class RangeIndexConfigElement {
     }
 
     /**
+     * @return the converter that the configuration names and that could not be created, or null
+     */
+    @Nullable String getMissingConverter() {
+        return missingConverter;
+    }
+
+    /**
      * The text that the index reads of a collected field. A value that is cast to a type is read as written: in lower
      * case, as {@code case="no"} asks for, "INF" or "2020-01-01T00:00:00Z" cannot be read.
      *
@@ -153,6 +165,24 @@ public class RangeIndexConfigElement {
     String indexedText(final String fieldName, final TextCollector.Field collected) {
         final boolean cast = getTypeConverter(fieldName) == null && getDomain(fieldName) != KeyDomain.TEXT;
         return cast ? collected.getRawContent() : collected.getContent();
+    }
+
+    /**
+     * @param other an earlier configuration of the same name
+     * @return whether this configuration indexes nothing that the other does not: a configuration with fields or with
+     *     filters is never taken to repeat one
+     */
+    boolean repeats(final RangeIndexConfigElement other) {
+        return !isComplex() && !other.isComplex() && !hasFilters() && !other.hasFilters()
+                && isQNameIndex == other.isQNameIndex && path.toString().equals(other.path.toString())
+                && domain == other.domain && type == other.type && includeNested == other.includeNested
+                && wsTreatment == other.wsTreatment && caseSensitive == other.caseSensitive
+                && Objects.equals(collation, other.collation)
+                && Objects.equals(converterClass(typeConverter), converterClass(other.typeConverter));
+    }
+
+    static Class<?> converterClass(@Nullable final TypeConverter converter) {
+        return converter == null ? null : converter.getClass();
     }
 
     public Field convertToField(String fieldName, String content) throws IOException {

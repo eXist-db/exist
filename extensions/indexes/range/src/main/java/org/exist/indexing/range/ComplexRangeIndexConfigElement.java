@@ -24,6 +24,7 @@ package org.exist.indexing.range;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.lucene.analysis.Analyzer;
+import org.exist.indexing.IndexConfigurationProblem;
 import org.exist.dom.QName;
 import org.exist.storage.NodePath;
 import org.exist.util.DatabaseConfigurationException;
@@ -48,6 +49,9 @@ public class ComplexRangeIndexConfigElement extends RangeIndexConfigElement {
 
     // in the order of the configuration, which decides between fields that match the same node
     private Map<String, RangeIndexConfigField> fields = new LinkedHashMap<>();
+    // how each field is named in a problem
+    private final Map<String, String> definitions = new HashMap<>();
+    private final List<IndexConfigurationProblem> problems = new ArrayList<>();
 
 
     protected ArrayList<RangeIndexConfigCondition> conditions = new ArrayList<>();
@@ -66,8 +70,7 @@ public class ComplexRangeIndexConfigElement extends RangeIndexConfigElement {
             if (child.getNodeType() == Node.ELEMENT_NODE) {
                 switch (child.getLocalName()) {
                     case FIELD_ELEMENT -> {
-                        RangeIndexConfigField field = new RangeIndexConfigField(path, (Element) child, namespaces);
-                        fields.put(field.getName(), field);
+                        addField(new RangeIndexConfigField(path, (Element) child, namespaces), (Element) child);
                     }
                     case CONDITION_ELEMENT ->
                             conditions.add(new RangeIndexConfigAttributeCondition((Element) child, path, namespaces));
@@ -77,6 +80,34 @@ public class ComplexRangeIndexConfigElement extends RangeIndexConfigElement {
                 }
             }
         }
+    }
+
+    /** Keeps the first definition of a name, and reports a later one, or a field that repeats another. */
+    private void addField(final RangeIndexConfigField field, final Element element) {
+        final String definition = describe(element);
+        final RangeIndexConfigField sameName = fields.get(field.getName());
+        if (sameName != null) {
+            problems.add(new IndexConfigurationProblem(IndexConfigurationProblem.Severity.ERROR, RangeIndex.PROBLEM_INDEX,
+                    definition, definitions.get(sameName.getName()), "ignored: the first definition of the name applies"));
+            return;
+        }
+        fields.values().stream().filter(field::repeats).findFirst().ifPresent(other ->
+                problems.add(new IndexConfigurationProblem(IndexConfigurationProblem.Severity.WARNING,
+                        RangeIndex.PROBLEM_INDEX, definition, definitions.get(other.getName()),
+                        "both fields hold the same values")));
+        fields.put(field.getName(), field);
+        definitions.put(field.getName(), definition);
+        if (field.getMissingConverter() != null) {
+            problems.add(RangeIndexConfig.missingConverter(definition, field.getMissingConverter()));
+        }
+    }
+
+    private static String describe(final Element field) {
+        return "field \"" + field.getAttribute("name") + "\" match=\"" + field.getAttribute("match") + '"';
+    }
+
+    List<IndexConfigurationProblem> getConfigurationProblems() {
+        return problems;
     }
 
     @Override
@@ -131,11 +162,11 @@ public class ComplexRangeIndexConfigElement extends RangeIndexConfigElement {
     }
 
     /**
-     * @param path a path
-     * @return the fields that match the path, in the order of the configuration
+     * @param path the path of a node
+     * @return the fields of that node, whose values are its text, in the order of the configuration
      */
     public List<RangeIndexConfigField> getFields(final NodePath path) {
-        return fields.values().stream().filter(field -> field.match(path)).toList();
+        return fields.values().stream().filter(field -> field.isOf(path)).toList();
     }
 
     /**
