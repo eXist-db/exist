@@ -1,0 +1,29 @@
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/OptimizeFieldPragma.java
+  s_e291c5a1704927::t_d96224809ba0c2 24,290-293,300,304-311,313-332
+extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/LuceneIndex.java
+  s_e291c5a1704927::t_d9cc8d335fc52a 88,90
+extensions/indexes/range/src/main/java/org/exist/indexing/range/ComplexRangeIndexConfigElement.java
+  s_e291c5a1704927::t_0d67228383f741 49-50,133-147
+extensions/indexes/range/src/test/xquery/range/field-overlap.xqm
+  s_e291c5a1704927::t_464386a180d850 1-227
+extensions/indexes/range/src/main/java/org/exist/indexing/range/ComplexTextCollector.java
+  s_e291c5a1704927::t_84721cd0617b7f 36-37,47-48,50,56-58,63-64,72-74,97-100
+extensions/indexes/range/src/test/xquery/unoptimized-known-failures.lst
+  s_e291c5a1704927::t_8d53b4f0b2dcaf 55-57,164
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "10aceb1ce25969041057feb90e8a27b1db28f333",
+  "prompts": {},
+  "sessions": {
+    "s_e291c5a1704927": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5859a35c-13ef-4612-8412-72db76b0df89",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
