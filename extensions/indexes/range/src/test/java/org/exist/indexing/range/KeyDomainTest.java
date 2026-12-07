@@ -41,7 +41,7 @@ class KeyDomainTest {
     };
 
     private static int keyType(final int declared, final boolean converted) {
-        return KeyDomain.of(declared).keyType(declared, converted);
+        return KeyDomain.of(declared, converted).keyType(declared);
     }
 
     @Test
@@ -56,6 +56,7 @@ class KeyDomainTest {
         assertEquals(Type.INTEGER, keyType(Type.INTEGER, true));
         assertEquals(Type.INTEGER, keyType(Type.BYTE, true));
         assertEquals(Type.DECIMAL, keyType(Type.DECIMAL, true));
+        assertEquals(Type.FLOAT, keyType(Type.FLOAT, true));
     }
 
     @Test

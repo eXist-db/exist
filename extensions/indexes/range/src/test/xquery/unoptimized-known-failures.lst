@@ -57,6 +57,10 @@ typed-values.xqm: boolean-field-uses-the-index
 typed-values.xqm: boolean-range-uses-the-index
 typed-values.xqm: byte-field-uses-the-index
 typed-values.xqm: byte-range-uses-the-index
+typed-values.xqm: casedatetime-field-uses-the-index
+typed-values.xqm: casedatetime-range-uses-the-index
+typed-values.xqm: casedouble-field-uses-the-index
+typed-values.xqm: casedouble-range-uses-the-index
 typed-values.xqm: datetime-field-uses-the-index
 typed-values.xqm: datetime-range-uses-the-index
 typed-values.xqm: decimal-field-uses-the-index
@@ -79,4 +83,8 @@ typed-values.xqm: token-field-uses-the-index
 typed-values.xqm: token-range-uses-the-index
 typed-values.xqm: unsignedint-field-uses-the-index
 typed-values.xqm: unsignedint-range-uses-the-index
+# eXist without an index raises FORG0001 for "TRUE" in a boolean index; the index leaves out a text its type cannot read
+# (permanent, #7172: the index never stored that text, so it cannot raise the error when the query runs)
+typed-values.xqm: field-case-insensitive-boolean-does-not-read-upper-case
+typed-values.xqm: range-case-insensitive-boolean-does-not-read-upper-case
 

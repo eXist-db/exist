@@ -98,7 +98,7 @@ final class NumericKeys {
                 }
                 for (int i = 0; i < values.docValueCount(); i++) {
                     final Comparable key = domain.listed(values.nextValue());
-                    if (key != null && (lower == null || ORDER.compare(key, lower) >= 0)) {
+                    if (key != null && (lower == null || atLeast(key, lower))) {
                         final Occurrences occurrences = map.computeIfAbsent(key, Occurrences::new);
                         occurrences.addDocument(doc);
                         occurrences.addOccurrences(1);
@@ -106,6 +106,15 @@ final class NumericKeys {
                 }
             }
         }
+    }
+
+    /** Whether a key is listed from a start value; NaN is not at least any value. */
+    @SuppressWarnings("rawtypes")
+    private static boolean atLeast(final Comparable key, final Comparable lower) {
+        if (key instanceof final Number number && Double.isNaN(number.doubleValue())) {
+            return false;
+        }
+        return ORDER.compare(key, lower) >= 0;
     }
 
     private static int docId(final LeafReader leafReader, final SortedNumericDocValues sortedDocIds,

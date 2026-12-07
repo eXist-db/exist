@@ -540,7 +540,8 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
                         contentField = field.getName();
                     else
                         contentField = LuceneFieldNames.encodeQName(pending.getQName(), index.getBrokerPool().getSymbols());
-                    Field fld = pending.getConfig().convertToField(contentField, field.getContent().toString());
+                    final String text = pending.getConfig().indexedText(contentField, field);
+                    Field fld = pending.getConfig().convertToField(contentField, text);
                     if (fld != null) {
                         // Register field analyzer so TextField tokenization at index time matches query-time analyzeContent.
                         Analyzer fieldAnalyzer = pending.getConfig().getAnalyzer(contentField);
@@ -550,7 +551,7 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
                         }
                         if (LOG.isDebugEnabled()) {
                             LOG.debug("INDEX field={} content={} analyzer={}",
-                                    contentField, field.getContent().toString(), fieldAnalyzer != null ? fieldAnalyzer.getClass().getSimpleName() : "null");
+                                    contentField, text, fieldAnalyzer != null ? fieldAnalyzer.getClass().getSimpleName() : "null");
                         }
                         doc.add(fld);
                     }
@@ -1091,15 +1092,17 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
     public Occurrences[] scanIndexByField(String field, DocumentSet docs, String start, long max) {
         try {
             return index.withReader(reader -> {
+                // range:index-keys-for-field passes a negative maximum for none
+                final long limit = max < 0 ? Long.MAX_VALUE : max;
                 TreeMap<String, Occurrences> map = new TreeMap<>();
-                scan(docs, null, start, null, max, map, reader, field);
+                scan(docs, null, start, null, limit, map, reader, field);
                 final List<Occurrences> occur = new ArrayList<>(map.values());
 
                 // a numeric field has no terms, and a field of text has no numeric keys
                 final KeyDomain domain = getDomain(config -> config.getDomain(field), docs);
                 if (domain != null && domain.listsDocValues()) {
                     final TreeMap<Comparable, Occurrences> numericKeys = new TreeMap<>(NumericKeys.ORDER);
-                    scanNumericKeys(reader, field, domain, docs, null, start, max, numericKeys);
+                    scanNumericKeys(reader, field, domain, docs, null, start, limit, numericKeys);
                     occur.addAll(numericKeys.values());
                 }
                 return occur.toArray(new Occurrences[0]);

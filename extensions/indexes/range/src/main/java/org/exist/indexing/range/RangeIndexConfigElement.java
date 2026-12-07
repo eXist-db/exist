@@ -125,8 +125,8 @@ public class RangeIndexConfigElement {
             }
         }
         // after the converter, which the type of the keys depends on
-        domain = KeyDomain.of(type);
-        type = domain.keyType(type, typeConverter != null);
+        domain = KeyDomain.of(type, typeConverter != null);
+        type = domain.keyType(type);
     }
 
     private void parseChildren(final Node root) throws DatabaseConfigurationException {
@@ -139,6 +139,19 @@ public class RangeIndexConfigElement {
             }
             child = child.getNextSibling();
         }
+    }
+
+    /**
+     * The text that the index reads of a collected field. A value that is cast to a type is read as written: in lower
+     * case, as {@code case="no"} asks for, "INF" or "2020-01-01T00:00:00Z" cannot be read.
+     *
+     * @param fieldName the field
+     * @param collected what was collected of the node
+     * @return the text for {@link #convertToField}
+     */
+    String indexedText(final String fieldName, final TextCollector.Field collected) {
+        final boolean cast = getTypeConverter(fieldName) == null && getDomain(fieldName) != KeyDomain.TEXT;
+        return cast ? collected.getRawContent() : collected.getContent();
     }
 
     public Field convertToField(String fieldName, String content) throws IOException {

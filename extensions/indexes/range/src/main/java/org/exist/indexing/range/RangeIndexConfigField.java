@@ -95,8 +95,8 @@ public class RangeIndexConfigField {
             }
         }
         // after the converter, which the type of the keys depends on
-        domain = KeyDomain.of(type);
-        type = domain.keyType(type, typeConverter != null);
+        domain = KeyDomain.of(type, typeConverter != null);
+        type = domain.keyType(type);
 
         includeNested = Configuration.parseBooleanAttribute(elem, "nested", true);
         path.setIncludeDescendants(includeNested);

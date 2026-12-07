@@ -47,6 +47,10 @@ import java.time.LocalDate;
  * <p>An index never changes an answer, so a domain is a way in which XPath compares the untyped text of a node. All
  * numbers are one way, xs:double, whatever numeric type a configuration names.</p>
  *
+ * <p>A converter writes the field itself and is given the text of a key, so a numeric type with a converter has a domain
+ * of its own: its keys keep the configured type, whose text a double would write differently (1000000 as 1.0E6), and
+ * its listing reads what such a converter writes.</p>
+ *
  * <p>Text is held as terms. Numbers, dates and times are held as Lucene points and sorted numeric doc values, which
  * have no terms.</p>
  */
@@ -71,7 +75,16 @@ enum KeyDomain {
     TIME,
 
     /** Held as terms that sort as the values do. */
-    DATE_TIME;
+    DATE_TIME,
+
+    /** xs:integer with a converter, which writes a long or an int field. */
+    CONVERTED_INTEGER,
+
+    /** xs:float with a converter, which writes a float field. */
+    CONVERTED_FLOAT,
+
+    /** xs:decimal or xs:double with a converter, which writes a double field. */
+    CONVERTED_NUMBER;
 
     /**
      * @param type a constant of {@link Type}: the type of a configuration or of a key
@@ -92,28 +105,38 @@ enum KeyDomain {
     }
 
     /**
+     * @param declared the type of a configuration
+     * @param converted whether the configuration has a converter
+     * @return the domain of the configuration
+     */
+    static KeyDomain of(final int declared, final boolean converted) {
+        final KeyDomain domain = of(declared);
+        if (!converted) {
+            return domain;
+        }
+        return switch (domain) {
+            case INTEGER -> CONVERTED_INTEGER;
+            case NUMBER -> declared == Type.FLOAT ? CONVERTED_FLOAT : CONVERTED_NUMBER;
+            default -> domain;
+        };
+    }
+
+    /**
      * The type that a key is cast to before the index is asked, and that decides which comparisons the index answers.
      * A value or a key outside a derived type compares as it does without an index, so every numeric type gives
-     * xs:double and a type derived from xs:string gives xs:string.
-     *
-     * <p>A converter is given the text of a key, which a double writes in its own way (1000000 as 1.0E6), so with a
-     * converter a numeric key keeps the type of the configuration: xs:integer for the types derived from it.</p>
+     * xs:double and a type derived from xs:string gives xs:string. With a converter a numeric type is kept, as
+     * xs:integer for the types derived from it.
      *
      * @param declared the type of the configuration
-     * @param converted whether the configuration has a converter
      * @return the type of the keys
      */
-    int keyType(final int declared, final boolean converted) {
-        if (!converted && (this == INTEGER || this == NUMBER)) {
-            return Type.DOUBLE;
-        }
-        if (this == INTEGER) {
-            return Type.INTEGER;
-        }
-        if (Type.subTypeOf(declared, Type.STRING)) {
-            return Type.STRING;
-        }
-        return declared == Type.FLOAT ? Type.DOUBLE : declared;
+    int keyType(final int declared) {
+        return switch (this) {
+            case INTEGER, NUMBER -> Type.DOUBLE;
+            case CONVERTED_INTEGER -> Type.INTEGER;
+            case CONVERTED_FLOAT, CONVERTED_NUMBER -> declared;
+            case TEXT, BOOLEAN, DATE, TIME, DATE_TIME -> Type.subTypeOf(declared, Type.STRING) ? Type.STRING : declared;
+        };
     }
 
     /**
@@ -128,7 +151,8 @@ enum KeyDomain {
         return switch (this) {
             case TEXT -> new TextField(name, content, Field.Store.NO);
             case BOOLEAN -> new TextField(name, cast(content, Type.BOOLEAN).getStringValue(), Field.Store.NO);
-            case INTEGER, NUMBER -> new DoubleField(name, number(content), Field.Store.NO);
+            case INTEGER, NUMBER, CONVERTED_INTEGER, CONVERTED_FLOAT, CONVERTED_NUMBER ->
+                    new DoubleField(name, number(content), Field.Store.NO);
             case DATE -> new LongField(name, RangeIndexConfigElement.dateToLong(new DateValue(content)), Field.Store.NO);
             case TIME -> new LongField(name, RangeIndexConfigElement.timeToLong(new TimeValue(content)), Field.Store.NO);
             case DATE_TIME -> new TextField(name,
@@ -149,7 +173,8 @@ enum KeyDomain {
             case TEXT, BOOLEAN -> new IndexedKey.TermKey(analyzed != null ? analyzed : new BytesRef(content.getStringValue()));
             case DATE_TIME -> new IndexedKey.TermKey(
                     new BytesRef(RangeIndexConfigElement.dateTimeToString((DateTimeValue) content)));
-            case INTEGER, NUMBER -> IndexedKey.point(NumericKey.of(((NumericValue) content).getDouble()));
+            case INTEGER, NUMBER, CONVERTED_INTEGER, CONVERTED_FLOAT, CONVERTED_NUMBER ->
+                    IndexedKey.point(NumericKey.of(positiveZero(((NumericValue) content).getDouble())));
             case DATE -> IndexedKey.point(NumericKey.of(RangeIndexConfigElement.dateToLong((DateValue) content)));
             case TIME -> IndexedKey.point(NumericKey.of(RangeIndexConfigElement.timeToLong((TimeValue) content)));
         };
@@ -159,20 +184,25 @@ enum KeyDomain {
      * @return whether the keys are listed from the doc values; the keys of text are listed from the terms
      */
     boolean listsDocValues() {
-        return this == INTEGER || this == NUMBER || this == DATE;
+        return switch (this) {
+            case INTEGER, NUMBER, DATE, CONVERTED_INTEGER, CONVERTED_FLOAT, CONVERTED_NUMBER -> true;
+            case TEXT, BOOLEAN, TIME, DATE_TIME -> false;
+        };
     }
 
     /**
      * The key that a doc value stands for in a listing.
      *
      * @param value the doc value
-     * @return a {@link Long}, {@link Double} or {@link LocalDate}, or null if the value stands for none
+     * @return a {@link Long}, {@link Double}, {@link Float} or {@link LocalDate}, or null if the value stands for none
      */
     @SuppressWarnings("rawtypes")
     @Nullable Comparable listed(final long value) {
         return switch (this) {
             case INTEGER -> integral(NumericUtils.sortableLongToDouble(value));
-            case NUMBER -> NumericUtils.sortableLongToDouble(value);
+            case NUMBER, CONVERTED_NUMBER -> NumericUtils.sortableLongToDouble(value);
+            case CONVERTED_INTEGER -> value;
+            case CONVERTED_FLOAT -> NumericUtils.sortableIntToFloat((int) value);
             case DATE -> date(value);
             case TEXT, BOOLEAN, TIME, DATE_TIME -> null;
         };
@@ -202,7 +232,12 @@ enum KeyDomain {
 
     /** As XPath casts, which reads INF and -INF. */
     private static double number(final String content) throws XPathException {
-        return ((NumericValue) cast(content, Type.DOUBLE)).getDouble();
+        return positiveZero(((NumericValue) cast(content, Type.DOUBLE)).getDouble());
+    }
+
+    /** XPath finds -0 equal to 0, Lucene orders it below: the index holds and asks for 0. */
+    private static double positiveZero(final double value) {
+        return value + 0.0;
     }
 
     /** A whole number that a long holds as that, so that 5 is listed as an integer; 5.5 and INF stay doubles. */

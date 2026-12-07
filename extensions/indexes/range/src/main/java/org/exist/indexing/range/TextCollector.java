@@ -68,20 +68,46 @@ public interface TextCollector {
             this.caseSensitive = caseSensitive;
         }
 
+        /**
+         * The text as the index's configuration treats it: in lower case for {@code case="no"}, with its whitespace
+         * trimmed or normalized for {@code whitespace="trim|normalize"}. The collected text itself is left as it is, see
+         * {@link #getRawContent()}.
+         *
+         * @return the treated text
+         */
         public String getContent() {
-            if (!caseSensitive) {
-                content = content.transformToLower();
+            if (caseSensitive && wsTreatment == XMLString.SUPPRESS_NONE) {
+                return content.toString();
             }
-            if (wsTreatment != XMLString.SUPPRESS_NONE) {
-                final XMLString normalized = content.normalize(wsTreatment);
-                try {
-                    return normalized.toString();
-                } finally {
-                    if (normalized != content) {
-                        normalized.reset();
+            // both treatments change the string they are called on: work on a copy
+            final XMLString treated = new XMLString(content);
+            try {
+                if (!caseSensitive) {
+                    treated.transformToLower();
+                }
+                if (wsTreatment != XMLString.SUPPRESS_NONE) {
+                    final XMLString normalized = treated.normalize(wsTreatment);
+                    try {
+                        return normalized.toString();
+                    } finally {
+                        if (normalized != treated) {
+                            normalized.reset();
+                        }
                     }
                 }
+                return treated.toString();
+            } finally {
+                treated.reset();
             }
+        }
+
+        /**
+         * The text as it was collected, before the configuration's case and whitespace treatment: what a comparison
+         * of the node's string value sees.
+         *
+         * @return the collected text
+         */
+        public String getRawContent() {
             return content.toString();
         }
 

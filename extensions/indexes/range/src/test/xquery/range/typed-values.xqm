@@ -52,6 +52,13 @@ declare variable $tyv:RANGE :=
                 <create qname="tyvtoken" type="xs:token"/>
                 <create qname="tyvlong" type="xs:long"/>
                 <create qname="tyvfloatprecision" type="xs:float"/>
+                <create qname="tyvcasedouble" type="xs:double" case="no"/>
+                <create qname="tyvcasedatetime" type="xs:dateTime" case="no"/>
+                <create qname="tyvcaseboolean" type="xs:boolean" case="no"/>
+                <create qname="tyvzerointeger" type="xs:integer"/>
+                <create qname="tyvzerodouble" type="xs:double"/>
+                <create qname="tyvconvertedinteger" type="xs:integer" converter="org.exist.indexing.range.conversion.LongTextConverter"/>
+                <create qname="tyvconvertedfloat" type="xs:float" converter="org.exist.indexing.range.conversion.FloatTextConverter"/>
             </range>
         </index>
     </collection>;
@@ -73,6 +80,13 @@ declare variable $tyv:FIELD :=
                     <field name="tyvftoken" match="tyvtoken" type="xs:token"/>
                     <field name="tyvflong" match="tyvlong" type="xs:long"/>
                     <field name="tyvffloatprecision" match="tyvfloatprecision" type="xs:float"/>
+                    <field name="tyvfcasedouble" match="tyvcasedouble" type="xs:double" case="no"/>
+                    <field name="tyvfcasedatetime" match="tyvcasedatetime" type="xs:dateTime" case="no"/>
+                    <field name="tyvfcaseboolean" match="tyvcaseboolean" type="xs:boolean" case="no"/>
+                    <field name="tyvfzerointeger" match="tyvzerointeger" type="xs:integer"/>
+                    <field name="tyvfzerodouble" match="tyvzerodouble" type="xs:double"/>
+                    <field name="tyvfconvertedinteger" match="tyvconvertedinteger" type="xs:integer" converter="org.exist.indexing.range.conversion.LongTextConverter"/>
+                    <field name="tyvfconvertedfloat" match="tyvconvertedfloat" type="xs:float" converter="org.exist.indexing.range.conversion.FloatTextConverter"/>
                 </create>
             </range>
         </index>
@@ -91,7 +105,14 @@ declare variable $tyv:XML :=
         <tyve tyvid="1"><tyvdatetime>2020-01-01T00:00:00</tyvdatetime></tyve>, <tyve tyvid="2"><tyvdatetime>10000-01-01T00:00:00</tyvdatetime></tyve>, <tyve tyvid="3"><tyvdatetime>-0001-06-15T00:00:00</tyvdatetime></tyve>, <tyve tyvid="4"><tyvdatetime>1000-01-01T00:00:00</tyvdatetime></tyve>, <tyve tyvid="5"><tyvdatetime>-0002-01-01T00:00:00</tyvdatetime></tyve>,
         <tyve tyvid="1"><tyvtoken>abc</tyvtoken></tyve>, <tyve tyvid="2"><tyvtoken> abc </tyvtoken></tyve>, <tyve tyvid="3"><tyvtoken>a b</tyvtoken></tyve>,
         <tyve tyvid="1"><tyvlong>5</tyvlong></tyve>, <tyve tyvid="2"><tyvlong>5.0</tyvlong></tyve>, <tyve tyvid="3"><tyvlong>5.5</tyvlong></tyve>, <tyve tyvid="4"><tyvlong>1e2</tyvlong></tyve>, <tyve tyvid="5"><tyvlong>1</tyvlong></tyve>, <tyve tyvid="6"><tyvlong>INF</tyvlong></tyve>,
-        <tyve tyvid="1"><tyvfloatprecision>0.1</tyvfloatprecision></tyve>, <tyve tyvid="2"><tyvfloatprecision>16777216</tyvfloatprecision></tyve>, <tyve tyvid="3"><tyvfloatprecision>16777217</tyvfloatprecision></tyve>, <tyve tyvid="4"><tyvfloatprecision>1e39</tyvfloatprecision></tyve>, <tyve tyvid="5"><tyvfloatprecision>1.5</tyvfloatprecision></tyve>
+        <tyve tyvid="1"><tyvfloatprecision>0.1</tyvfloatprecision></tyve>, <tyve tyvid="2"><tyvfloatprecision>16777216</tyvfloatprecision></tyve>, <tyve tyvid="3"><tyvfloatprecision>16777217</tyvfloatprecision></tyve>, <tyve tyvid="4"><tyvfloatprecision>1e39</tyvfloatprecision></tyve>, <tyve tyvid="5"><tyvfloatprecision>1.5</tyvfloatprecision></tyve>,
+        <tyve tyvid="1"><tyvcasedouble>INF</tyvcasedouble></tyve>, <tyve tyvid="2"><tyvcasedouble>2</tyvcasedouble></tyve>,
+        <tyve tyvid="1"><tyvcasedatetime>2020-01-01T00:00:00Z</tyvcasedatetime></tyve>,
+        <tyve tyvid="1"><tyvcaseboolean>TRUE</tyvcaseboolean></tyve>, <tyve tyvid="2"><tyvcaseboolean>true</tyvcaseboolean></tyve>,
+        <tyve tyvid="1"><tyvzerointeger>-0</tyvzerointeger></tyve>, <tyve tyvid="2"><tyvzerointeger>0</tyvzerointeger></tyve>, <tyve tyvid="3"><tyvzerointeger>7</tyvzerointeger></tyve>,
+        <tyve tyvid="1"><tyvzerodouble>-0</tyvzerodouble></tyve>, <tyve tyvid="2"><tyvzerodouble>0</tyvzerodouble></tyve>, <tyve tyvid="3"><tyvzerodouble>7</tyvzerodouble></tyve>,
+        <tyve tyvid="1"><tyvconvertedinteger>5</tyvconvertedinteger></tyve>, <tyve tyvid="2"><tyvconvertedinteger>7</tyvconvertedinteger></tyve>,
+        <tyve tyvid="1"><tyvconvertedfloat>1.5</tyvconvertedfloat></tyve>, <tyve tyvid="2"><tyvconvertedfloat>2.5</tyvconvertedfloat></tyve>
     }</tyvroot>;
 
 declare
@@ -657,7 +678,47 @@ function tyv:float-precision-set-of-keys($c as xs:string) {
     string-join(collection("/db/tyv-" || $c)//tyve[tyvfloatprecision = (0.1, 16777217)]/@tyvid, " ")
 };
 
+declare
+    %test:args("none") %test:assertEquals("1 2")
+    %test:args("range") %test:assertEquals("1 2")
+    %test:args("field") %test:assertEquals("1 2")
+function tyv:case-insensitive-double-reads-infinity($c as xs:string) {
+    string-join(collection("/db/tyv-" || $c)//tyve[tyvcasedouble > 0]/@tyvid, " ")
+};
+
+declare
+    %test:args("none") %test:assertEquals("1")
+    %test:args("range") %test:assertEquals("1")
+    %test:args("field") %test:assertEquals("1")
+function tyv:case-insensitive-datetime-is-read($c as xs:string) {
+    string-join(collection("/db/tyv-" || $c)//tyve[tyvcasedatetime > xs:dateTime('2000-01-01T00:00:00Z')]/@tyvid, " ")
+};
+
 (: the keys that the index lists :)
+
+declare
+    %test:assertEquals("5:integer", "7:integer")
+function tyv:lists-keys-of-a-converted-integer-index() {
+    util:index-keys(collection("/db/tyv-range")//tyvconvertedinteger, (), function($k, $n) { string($k) || ":" || (if ($k instance of xs:integer) then "integer" else "double") }, (), "range-index")
+};
+
+declare
+    %test:assertEquals("1.5", "2.5")
+function tyv:lists-keys-of-a-converted-float-index() {
+    util:index-keys(collection("/db/tyv-range")//tyvconvertedfloat, (), function($k, $n) { string($k) }, (), "range-index")
+};
+
+declare
+    %test:assertEquals("3")
+function tyv:lists-no-nan-from-a-start-value() {
+    count(util:index-keys(collection("/db/tyv-range")//tyvdouble, "0", function($k, $n) { $k }, (), "range-index"))
+};
+
+declare
+    %test:assertEquals("3")
+function tyv:lists-keys-of-a-text-field-without-a-maximum() {
+    count(collection("/db/tyv-field")/range:index-keys-for-field("tyvftoken", function($k, $n) { $k }, ()))
+};
 
 declare
     %test:assertEquals("0.1:double", "1.5:double", "1.6777216E7:double", "1.6777217E7:double", "1.0E39:double")
@@ -678,7 +739,7 @@ function tyv:lists-integer-keys-from-a-start-value() {
 };
 
 declare
-    %test:assertEquals("5")
+    %test:assertEquals("4")
 function tyv:lists-double-keys-from-minus-infinity() {
     count(util:index-keys(collection("/db/tyv-range")//tyvdouble, "-INF", function($k, $n) { $k }, (), "range-index"))
 };
@@ -692,31 +753,31 @@ function tyv:lists-datetime-keys-by-their-year() {
 declare
     %test:assertEquals("-1", "5", "100", "200")
 function tyv:lists-keys-of-a-derived-integer-field() {
-    range:index-keys-for-field("tyvfbyte", function($k, $n) { $k }, 100)
+    collection("/db/tyv-field")/range:index-keys-for-field("tyvfbyte", function($k, $n) { $k }, 100)
 };
 
 declare
     %test:assertEquals("1", "5", "5.5", "100", "Infinity")
 function tyv:lists-keys-of-an-integer-field() {
-    range:index-keys-for-field("tyvflong", function($k, $n) { $k }, 100)
+    collection("/db/tyv-field")/range:index-keys-for-field("tyvflong", function($k, $n) { $k }, 100)
 };
 
 declare
     %test:assertEquals("100", "200")
 function tyv:lists-keys-of-a-field-from-a-start-value() {
-    range:index-keys-for-field("tyvfbyte", "50", function($k, $n) { $k }, 100)
+    collection("/db/tyv-field")/range:index-keys-for-field("tyvfbyte", "50", function($k, $n) { $k }, 100)
 };
 
 declare
     %test:assertEquals("-1", "5")
 function tyv:lists-keys-of-a-field-up-to-the-maximum() {
-    range:index-keys-for-field("tyvfbyte", function($k, $n) { $k }, 2)
+    collection("/db/tyv-field")/range:index-keys-for-field("tyvfbyte", function($k, $n) { $k }, 2)
 };
 
 declare
     %test:assertEquals("-1", "5", "100", "200")
 function tyv:lists-keys-of-a-field-without-a-maximum() {
-    range:index-keys-for-field("tyvfbyte", function($k, $n) { $k }, ())
+    collection("/db/tyv-field")/range:index-keys-for-field("tyvfbyte", function($k, $n) { $k }, ())
 };
 
 (: range functions, which cast their key to the type of the index :)
@@ -763,6 +824,90 @@ declare
     %test:assertXPath("exists($result//stats:index[@type eq 'new-range'][@optimization-level eq 'OPTIMIZED'])")
 function tyv:decimal-key-on-an-integer-field-uses-the-index() {
     count(collection("/db/tyv-field")//tyve[tyvlong = 5.5])
+};
+
+declare
+    %test:assertEquals("1 2")
+function tyv:range-integer-minus-zero-equals-zero() {
+    string-join(collection("/db/tyv-range")//tyve[tyvzerointeger = 0]/@tyvid, " ")
+};
+
+declare
+    %test:assertEquals("1 2 3")
+function tyv:range-integer-minus-zero-is-not-below-zero() {
+    string-join(collection("/db/tyv-range")//tyve[tyvzerointeger >= 0]/@tyvid, " ")
+};
+
+declare
+    %test:assertEquals("1 2")
+function tyv:range-double-minus-zero-equals-zero() {
+    string-join(collection("/db/tyv-range")//tyve[tyvzerodouble = 0]/@tyvid, " ")
+};
+
+declare
+    %test:assertEquals("")
+function tyv:range-double-nothing-is-below-zero() {
+    string-join(collection("/db/tyv-range")//tyve[tyvzerodouble < 0]/@tyvid, " ")
+};
+
+declare
+    %test:assertEquals("2")
+function tyv:range-case-insensitive-boolean-does-not-read-upper-case() {
+    string-join(collection("/db/tyv-range")//tyve[tyvcaseboolean = true()]/@tyvid, " ")
+};
+
+declare
+    %test:assertEquals("1")
+function tyv:range-converted-integer-is-found() {
+    string-join(collection("/db/tyv-range")//tyve[tyvconvertedinteger = 5]/@tyvid, " ")
+};
+
+declare
+    %test:assertEquals("1")
+function tyv:range-converted-float-is-found() {
+    string-join(collection("/db/tyv-range")//tyve[tyvconvertedfloat = xs:float("1.5")]/@tyvid, " ")
+};
+
+declare
+    %test:assertEquals("1 2")
+function tyv:field-integer-minus-zero-equals-zero() {
+    string-join(collection("/db/tyv-field")//tyve[tyvzerointeger = 0]/@tyvid, " ")
+};
+
+declare
+    %test:assertEquals("1 2 3")
+function tyv:field-integer-minus-zero-is-not-below-zero() {
+    string-join(collection("/db/tyv-field")//tyve[tyvzerointeger >= 0]/@tyvid, " ")
+};
+
+declare
+    %test:assertEquals("1 2")
+function tyv:field-double-minus-zero-equals-zero() {
+    string-join(collection("/db/tyv-field")//tyve[tyvzerodouble = 0]/@tyvid, " ")
+};
+
+declare
+    %test:assertEquals("")
+function tyv:field-double-nothing-is-below-zero() {
+    string-join(collection("/db/tyv-field")//tyve[tyvzerodouble < 0]/@tyvid, " ")
+};
+
+declare
+    %test:assertEquals("2")
+function tyv:field-case-insensitive-boolean-does-not-read-upper-case() {
+    string-join(collection("/db/tyv-field")//tyve[tyvcaseboolean = true()]/@tyvid, " ")
+};
+
+declare
+    %test:assertEquals("1")
+function tyv:field-converted-integer-is-found() {
+    string-join(collection("/db/tyv-field")//tyve[tyvconvertedinteger = 5]/@tyvid, " ")
+};
+
+declare
+    %test:assertEquals("1")
+function tyv:field-converted-float-is-found() {
+    string-join(collection("/db/tyv-field")//tyve[tyvconvertedfloat = xs:float("1.5")]/@tyvid, " ")
 };
 
 (: the index answered :)
@@ -933,4 +1078,32 @@ declare
     %test:assertXPath("exists($result//stats:index[@type eq 'new-range'][@optimization-level eq 'OPTIMIZED'])")
 function tyv:floatprecision-field-uses-the-index() {
     count(collection("/db/tyv-field")//tyve[tyvfloatprecision = 0.1])
+};
+
+declare
+    %test:stats
+    %test:assertXPath("exists($result//stats:index[@type eq 'new-range'][@optimization-level eq 'OPTIMIZED'])")
+function tyv:casedouble-range-uses-the-index() {
+    count(collection("/db/tyv-range")//tyve[tyvcasedouble > 0])
+};
+
+declare
+    %test:stats
+    %test:assertXPath("exists($result//stats:index[@type eq 'new-range'][@optimization-level eq 'OPTIMIZED'])")
+function tyv:casedouble-field-uses-the-index() {
+    count(collection("/db/tyv-field")//tyve[tyvcasedouble > 0])
+};
+
+declare
+    %test:stats
+    %test:assertXPath("exists($result//stats:index[@type eq 'new-range'][@optimization-level eq 'OPTIMIZED'])")
+function tyv:casedatetime-range-uses-the-index() {
+    count(collection("/db/tyv-range")//tyve[tyvcasedatetime > xs:dateTime('2000-01-01T00:00:00Z')])
+};
+
+declare
+    %test:stats
+    %test:assertXPath("exists($result//stats:index[@type eq 'new-range'][@optimization-level eq 'OPTIMIZED'])")
+function tyv:casedatetime-field-uses-the-index() {
+    count(collection("/db/tyv-field")//tyve[tyvcasedatetime > xs:dateTime('2000-01-01T00:00:00Z')])
 };
