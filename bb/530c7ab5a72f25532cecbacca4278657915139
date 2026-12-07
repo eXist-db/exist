@@ -1,0 +1,23 @@
+exist-core/src/test/xquery/indexing/indexes-base-uri.xq
+  s_e291c5a1704927::t_8fb096332bb682 32-40,45,55,57-61,65,67-71,75,77-81,85,87-91
+extensions/indexes/range/src/test/xquery/range/index-keys.xql
+  s_e291c5a1704927::t_76bcff5292f1a7 226,228
+extensions/indexes/range/src/test/xquery/range/optimizer.xql
+  s_e291c5a1704927::t_dcdb3ed70b5d29 1005
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bb530c7ab5a72f25532cecbacca4278657915139",
+  "prompts": {},
+  "sessions": {
+    "s_e291c5a1704927": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5859a35c-13ef-4612-8412-72db76b0df89",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
