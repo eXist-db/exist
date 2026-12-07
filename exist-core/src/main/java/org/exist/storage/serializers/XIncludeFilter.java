@@ -35,7 +35,6 @@ import org.exist.source.DBSource;
 import org.exist.source.Source;
 import org.exist.source.StringSource;
 import org.exist.source.UrlConnections;
-import org.exist.source.UrlConnections.Timeouts;
 import org.exist.storage.XQueryPool;
 import com.evolvedbinary.j8fu.Either;
 import org.exist.util.XMLReaderPool;
@@ -1128,7 +1127,8 @@ public class XIncludeFilter implements Receiver {
                                                   final java.nio.charset.Charset charset) {
         try {
             final URI externalUri = new URI(href);
-            final URLConnection con = UrlConnections.open(externalUri.toURL(), Timeouts.from(serializer.broker.getConfiguration()));
+            // read on behalf of the user for whom the document is serialized
+            final URLConnection con = UrlConnections.open(serializer.broker, externalUri.toURL());
             try (final InputStream is = con.getInputStream()) {
                 return new String(is.readAllBytes(), charset);
             }
@@ -1140,7 +1140,8 @@ public class XIncludeFilter implements Receiver {
 
     private Either<ResourceError, org.exist.dom.memtree.DocumentImpl> parseExternal(final URI externalUri) throws ParserConfigurationException, SAXException {
         try {
-            final URLConnection con = UrlConnections.open(externalUri.toURL(), Timeouts.from(serializer.broker.getConfiguration()));
+            // read on behalf of the user for whom the document is serialized
+            final URLConnection con = UrlConnections.open(serializer.broker, externalUri.toURL());
             if (con instanceof HttpURLConnection httpConnection && httpConnection.getResponseCode() != HttpURLConnection.HTTP_OK) {
                 return Either.Left(new ResourceError("XInclude: unable to retrieve from URI: " + externalUri + ", server returned response code: " + httpConnection.getResponseCode()));
             }
@@ -1164,6 +1165,8 @@ public class XIncludeFilter implements Receiver {
                     parserPool.returnXMLReader(reader);
                 }
             }
+        } catch (final PermissionDeniedException e) {
+            return Either.Left(new ResourceError("XInclude: " + e.getMessage(), e));
         } catch (final IOException e) {
             return Either.Left(new ResourceError("XInclude: unable to retrieve and parse document from URI: " + externalUri, e));
         }

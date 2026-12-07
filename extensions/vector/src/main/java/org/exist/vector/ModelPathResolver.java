@@ -167,7 +167,7 @@ public final class ModelPathResolver {
   private static boolean downloadFile(final String urlStr, final Path target) {
     try {
       final URL url = URI.create(urlStr).toURL();
-      try (InputStream in = new BufferedInputStream(UrlConnections.openStream(url, Timeouts.current()))) {
+      try (InputStream in = new BufferedInputStream(UrlConnections.openStreamTrusted(url, Timeouts.current()))) {
         Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);
       }
       return true;

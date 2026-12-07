@@ -170,7 +170,7 @@ public class SearchResourceResolver implements XMLEntityResolver, LSResourceReso
         } catch (final PermissionDeniedException e) {
             throw new XNIException(e.getMessage(), e);
         }
-        final InputStream is = UrlConnections.openStream(URI.create(resourcePath).toURL(), Timeouts.from(brokerPool.getConfiguration()));
+        final InputStream is = UrlConnections.openStreamTrusted(URI.create(resourcePath).toURL(), Timeouts.from(brokerPool.getConfiguration()));
 
         final XMLInputSource xis = new XMLInputSource(xri.getPublicId(), xri.getExpandedSystemId(), xri.getBaseSystemId(), is, UTF_8.name());
 
@@ -209,7 +209,7 @@ public class SearchResourceResolver implements XMLEntityResolver, LSResourceReso
         }
 
         try {
-            final InputStream is = UrlConnections.openStream(URI.create(resourcePath).toURL(), Timeouts.from(brokerPool.getConfiguration()));
+            final InputStream is = UrlConnections.openStreamTrusted(URI.create(resourcePath).toURL(), Timeouts.from(brokerPool.getConfiguration()));
             return new DatabaseLSInput(publicId, systemId, baseURI, is);
         } catch (final IOException e) {
             LOG.error("Could not open resolved schema resource '{}': {}", resourcePath, e.getMessage());

@@ -96,7 +96,8 @@ public class URLSource extends AbstractSource {
     }
 
     private URLConnection openConnection() throws IOException {
-        final URLConnection conn = UrlConnections.open(url, timeouts);
+        // whoever created this source decided that the URL may be read, see SourceFactory
+        final URLConnection conn = UrlConnections.openTrusted(url, timeouts);
         if (conn instanceof HttpURLConnection httpConnection) {
             httpConnection.setRequestProperty("Accept", ACCEPT_HEADER);
         }

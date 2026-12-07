@@ -43,7 +43,6 @@ import org.exist.security.ExternalAccess;
 import org.exist.security.PermissionDeniedException;
 import org.exist.security.Subject;
 import org.exist.source.UrlConnections;
-import org.exist.source.UrlConnections.Timeouts;
 import org.exist.storage.BrokerPool;
 import org.exist.storage.DBBroker;
 import org.exist.storage.serializers.Serializer;
@@ -165,7 +164,12 @@ public class Shared {
             // fetched on behalf of the calling user
             checkRead(context, item, url);
 
-            final InputStream is = UrlConnections.openStream(new URL(url), Timeouts.from(context.getBroker().getConfiguration()));
+            final InputStream is;
+            try {
+                is = UrlConnections.openStream(context.getBroker(), new URL(url));
+            } catch (final PermissionDeniedException e) {
+                throw new XPathException(item, e.getMessage());
+            }
             streamSource.setInputStream(is);
             streamSource.setSystemId(url);
 

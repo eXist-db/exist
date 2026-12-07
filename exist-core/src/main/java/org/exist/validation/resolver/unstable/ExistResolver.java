@@ -131,7 +131,7 @@ public class ExistResolver implements EntityResolver2, URIResolver {
 
             } else {
                 checkRead(bPool, path);
-                    final InputStream is = UrlConnections.openStream(URI.create(path).toURL(), Timeouts.from(bPool.getConfiguration()));
+                final InputStream is = UrlConnections.openStreamTrusted(URI.create(path).toURL(), Timeouts.from(bPool.getConfiguration()));
                 inputsource.setByteStream(is);
                 inputsource.setSystemId(path);
             }
@@ -155,7 +155,7 @@ public class ExistResolver implements EntityResolver2, URIResolver {
 
                 } else {
                     checkRead(bPool, path);
-                    final InputStream is = UrlConnections.openStream(URI.create(path).toURL(), Timeouts.from(bPool.getConfiguration()));
+                    final InputStream is = UrlConnections.openStreamTrusted(URI.create(path).toURL(), Timeouts.from(bPool.getConfiguration()));
                     streamsource.setInputStream(is);
                     streamsource.setSystemId(path);
                 }

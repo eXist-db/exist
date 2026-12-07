@@ -77,10 +77,10 @@ import org.exist.numbering.NodeId;
 import org.exist.repo.ExistRepository;
 import org.exist.security.AuthenticationException;
 import org.exist.security.Permission;
+import org.exist.security.ExternalAccess;
 import org.exist.security.PermissionDeniedException;
 import org.exist.security.Subject;
 import org.exist.source.*;
-import org.exist.source.UrlConnections.Timeouts;
 import org.exist.stax.ExtendedXMLStreamReader;
 import org.exist.storage.BrokerPool;
 import org.exist.storage.DBBroker;
@@ -3049,6 +3049,8 @@ public class XQueryContext implements BinaryValueManager, Context {
                 contextPath = moduleLoadPath;
             }
 
+            // on behalf of the user who runs the query, also when the importing module is itself a
+            // file on the server: a module outside the database is imported for a dba only
             moduleSource = SourceFactory.getSource(getBroker(), contextPath, location, true);
             if (moduleSource == null) {
                 throw moduleLoadException("Source for module '" + namespaceURI + "' " +
@@ -3732,13 +3734,17 @@ public class XQueryContext implements BinaryValueManager, Context {
 
                     // Load and parse the XML document
                     final java.io.InputStream is;
-                    if ("file".equals(resolvedUri.getScheme())) {
+                    // read on behalf of the user who runs the query
+                    if ("file".equalsIgnoreCase(resolvedUri.getScheme())) {
+                        ExternalAccess.check(getBroker(), resolvedUri, ExternalAccess.Mode.READ);
                         is = new java.io.FileInputStream(new java.io.File(resolvedUri));
                     } else if (resolvedUri.getScheme() == null) {
                         // Bare path — try as file
-                        is = new java.io.FileInputStream(resolvedUri.getPath());
+                        final Path file = Path.of(resolvedUri.getPath());
+                        ExternalAccess.check(getBroker(), file, ExternalAccess.Mode.READ);
+                        is = new java.io.FileInputStream(file.toFile());
                     } else {
-                        is = UrlConnections.openStream(resolvedUri.toURL(), Timeouts.from(getConfiguration()));
+                        is = UrlConnections.openStream(getBroker(), resolvedUri.toURL());
                     }
 
                     try (is) {

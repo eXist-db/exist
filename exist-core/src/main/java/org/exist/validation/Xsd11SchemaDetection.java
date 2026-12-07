@@ -199,7 +199,7 @@ public final class Xsd11SchemaDetection {
                 return cached;
             }
 
-            try (final InputStream is = UrlConnections.openStream(resolvedUri.toURL(), Timeouts.current())) {
+            try (final InputStream is = UrlConnections.openStreamTrusted(resolvedUri.toURL(), Timeouts.current())) {
                 final InputSource schemaSource = new InputSource(is);
                 schemaSource.setSystemId(resolvedUri.toString());
                 final RootElementInfo schemaRootElement = peekRootElement(schemaSource);

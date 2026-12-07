@@ -33,6 +33,7 @@
 package org.exist.xquery.functions.util;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.StringWriter;
 import java.net.MalformedURLException;
@@ -61,7 +62,6 @@ import org.exist.source.Source;
 import org.exist.source.SourceFactory;
 import org.exist.source.StringSource;
 import org.exist.source.UrlConnections;
-import org.exist.source.UrlConnections.Timeouts;
 import org.exist.storage.DBBroker;
 import org.exist.storage.XQueryPool;
 import org.exist.storage.lock.Lock.LockMode;
@@ -703,14 +703,14 @@ public class Eval extends BasicFunction {
         final XMLReaderPool parserPool = context.getBroker().getBrokerPool().getParserPool();
         try {
             // fetched on behalf of the calling user
+            final URL url = new URL(uri);
+            final InputStream is;
             try {
-                ExternalAccess.check(context.getBroker(), uri, ExternalAccess.Mode.READ);
+                is = UrlConnections.openStream(context.getBroker(), url);
             } catch (final PermissionDeniedException e) {
                 throw new XPathException(this, e.getMessage());
             }
-
-            final URL url = new URL(uri);
-            final InputStreamReader isr = new InputStreamReader(UrlConnections.openStream(url, Timeouts.from(context.getBroker().getConfiguration())), UTF_8);
+            final InputStreamReader isr = new InputStreamReader(is, UTF_8);
             final InputSource src = new InputSource(isr);
 
             xr = parserPool.borrowXMLReader();

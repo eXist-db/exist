@@ -39,7 +39,6 @@ import org.apache.logging.log4j.Logger;
 import org.exist.security.ExternalAccess;
 import org.exist.security.PermissionDeniedException;
 import org.exist.source.UrlConnections;
-import org.exist.source.UrlConnections.Timeouts;
 import org.exist.storage.serializers.EXistOutputKeys;
 import org.exist.util.FileUtils;
 import org.exist.util.MimeTable;
@@ -313,7 +312,7 @@ public class XMLDBStore extends XMLDBAbstractCollectionManipulator {
             Path temp = null;
             try {
                 temp = temporaryFileManager.getTemporaryFile();
-                try (final InputStream is = UrlConnections.openStream(uri.toURL(), Timeouts.from(context.getBroker().getConfiguration()))) {
+                try (final InputStream is = UrlConnections.openStream(context.getBroker(), uri.toURL())) {
                     Files.copy(is, temp, StandardCopyOption.REPLACE_EXISTING);
                     resourceId = loadFromFile(collection, temp, docName, mimeType);
                 } finally {
@@ -324,6 +323,9 @@ public class XMLDBStore extends XMLDBAbstractCollectionManipulator {
             } catch (final MalformedURLException | IllegalArgumentException e) {
                 // IllegalArgumentException: the URI is not absolute
                 throw new XPathException(this, "Malformed URL: " + uri.toString(), e);
+
+            } catch (final PermissionDeniedException e) {
+                throw new XPathException(this, e.getMessage());
 
             } catch (final IOException e) {
                 throw new XPathException(this, "IOException while reading from URL: " + uri.toString(), e);

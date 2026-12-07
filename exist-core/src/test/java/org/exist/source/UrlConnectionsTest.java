@@ -47,7 +47,7 @@ public class UrlConnectionsTest {
 
     @Test
     void openAppliesTimeouts() throws Exception {
-        final URLConnection connection = UrlConnections.open(
+        final URLConnection connection = UrlConnections.openTrusted(
                 URI.create(silentServer.url("/x")).toURL(), new UrlConnections.Timeouts(1234, 567));
         assertEquals(1234, connection.getConnectTimeout());
         assertEquals(567, connection.getReadTimeout());
@@ -56,7 +56,7 @@ public class UrlConnectionsTest {
     @Test
     void openStreamFromSilentHostTimesOut() {
         assertThrows(SocketTimeoutException.class, () -> {
-            try (final InputStream is = UrlConnections.openStream(
+            try (final InputStream is = UrlConnections.openStreamTrusted(
                     URI.create(silentServer.url("/x")).toURL(), new UrlConnections.Timeouts(1000, 300))) {
                 is.read();
             }

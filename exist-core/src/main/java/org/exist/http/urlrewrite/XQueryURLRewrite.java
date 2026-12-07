@@ -949,7 +949,7 @@ public class XQueryURLRewrite extends HttpServlet {
             }
         } else {
             try {
-                sourceInfo = new SourceInfo(SourceFactory.getSource(broker, moduleLoadPath, query, true), moduleLoadPath);
+                sourceInfo = new SourceInfo(SourceFactory.getTrustedSource(broker, moduleLoadPath, query, true), moduleLoadPath);
             } catch (final IOException e) {
                 throw new ServletException("IO error while reading XQuery source: " + query);
             } catch (final PermissionDeniedException e) {

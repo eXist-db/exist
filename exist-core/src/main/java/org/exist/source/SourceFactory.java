@@ -36,6 +36,7 @@ import org.exist.EXistException;
 import org.exist.dom.persistent.BinaryDocument;
 import org.exist.dom.persistent.DocumentImpl;
 import org.exist.dom.persistent.LockedDocument;
+import org.exist.security.ExternalAccess;
 import org.exist.security.PermissionDeniedException;
 import org.exist.storage.BrokerPool;
 import org.exist.storage.DBBroker;
@@ -60,10 +61,48 @@ public class SourceFactory {
     private final static Logger LOG = LogManager.getLogger(SourceFactory.class);
 
     /**
-     * Create a {@link Source} object for the given resource URL.
+     * Create a {@link Source} object for the given resource URL, on behalf of the current user of
+     * the broker.
      *
      * As a special case, if the URL starts with "resource:", the resource
      * will be read from the current context class loader.
+     *
+     * A location outside the database is only resolved for a user who may access it, see
+     * {@link ExternalAccess}: the file system for members of the dba group, a remote URL as
+     * {@code url-access} in conf.xml says. This is the method to call for a location which a user
+     * supplied, directly or through a query, a stylesheet or a document. For any other user
+     * <ul>
+     *     <li>a {@code file:} location and a URL are refused with a {@link PermissionDeniedException},
+     *     before anything is opened;</li>
+     *     <li>a location without a scheme is looked up in the database only and never on the file
+     *     system, so that the answer does not tell whether a file exists.</li>
+     * </ul>
+     * Code which loads what an administrator configured, or the files of the web application
+     * itself, calls {@link #getTrustedSource(DBBroker, String, String, boolean)} instead.
+     *
+     * @param broker the eXist-db DBBroker
+     * @param contextPath the context path of the resource.
+     * @param location the location of the resource (relative to the {@code contextPath}).
+     * @param checkXQEncoding where we need to check the encoding of the XQuery.
+     *
+     * @return The Source of the resource, or null if the resource cannot be found.
+     *
+     * @throws PermissionDeniedException if the calling user does not have permission to access
+     *     the resource, in the database or outside of it.
+     * @throws IOException if a general I/O error occurs whilst accessing the resource.
+     */
+    public static @Nullable Source getSource(final DBBroker broker, @Nullable final String contextPath, final String location, final boolean checkXQEncoding) throws IOException, PermissionDeniedException {
+        return getSource(broker, contextPath, location, checkXQEncoding, false, false);
+    }
+
+    /**
+     * Create a {@link Source} object for a location which is NOT under the control of the user on
+     * whose behalf the code runs: a location an administrator configured (a trigger, a scheduled
+     * job, the URL rewriting), or a file of the web application itself.
+     *
+     * Unlike {@link #getSource(DBBroker, String, String, boolean)} this reads the file system and
+     * remote URLs whoever the current user is. Never pass it a location which a user can choose.
+     * Permissions of resources in the database apply as usual.
      *
      * @param broker the eXist-db DBBroker
      * @param contextPath the context path of the resource.
@@ -76,8 +115,8 @@ public class SourceFactory {
      *     but the calling user does not have permission to access it.
      * @throws IOException if a general I/O error occurs whilst accessing the resource.
      */
-    public static @Nullable Source getSource(final DBBroker broker, @Nullable final String contextPath, final String location, final boolean checkXQEncoding) throws IOException, PermissionDeniedException {
-        return getSource(broker, contextPath, location, checkXQEncoding, false);
+    public static @Nullable Source getTrustedSource(final DBBroker broker, @Nullable final String contextPath, final String location, final boolean checkXQEncoding) throws IOException, PermissionDeniedException {
+        return getSource(broker, contextPath, location, checkXQEncoding, false, true);
     }
 
     /**
@@ -88,6 +127,10 @@ public class SourceFactory {
      * of {@link org.exist.security.Permission#READ}, so that a caller which may run a stored query but
      * not read it gets its source — the database reads it on their behalf, as a kernel reads a
      * {@code --x} binary. Resources outside the database are unaffected.
+     *
+     * This is a trusted lookup, as {@link #getTrustedSource(DBBroker, String, String, boolean)} is:
+     * it is for the servlets, which map a request to a query of the web application. Never pass it
+     * a location which a user can choose.
      *
      * The caller must derive the error disclosure level from the returned source before it compiles,
      * see {@link org.exist.xquery.ErrorDisclosure#of(Source, org.exist.security.Subject)}.
@@ -104,11 +147,14 @@ public class SourceFactory {
      * @throws IOException if a general I/O error occurs whilst accessing the resource.
      */
     public static @Nullable Source getSourceForExecution(final DBBroker broker, @Nullable final String contextPath, final String location, final boolean checkXQEncoding) throws IOException, PermissionDeniedException {
-        return getSource(broker, contextPath, location, checkXQEncoding, true);
+        return getSource(broker, contextPath, location, checkXQEncoding, true, true);
     }
 
-    private static @Nullable Source getSource(final DBBroker broker, @Nullable final String contextPath, final String location, final boolean checkXQEncoding, final boolean forExecution) throws IOException, PermissionDeniedException {
+    private static @Nullable Source getSource(final DBBroker broker, @Nullable final String contextPath, final String location, final boolean checkXQEncoding, final boolean forExecution, final boolean trusted) throws IOException, PermissionDeniedException {
         Source source = null;
+
+        // may what is on the file system be looked at? If not, it is not even tested for existence
+        final boolean fileSystem = trusted || mayReadFileSystem(broker);
 
         /* resource: */
         if (location.startsWith(ClassLoaderSource.PROTOCOL)
@@ -144,8 +190,8 @@ public class SourceFactory {
 
         /* /db */
         if (source == null
-                && ((location.startsWith("/db") && !Files.exists(Path.of(firstPathSegment(location))))
-                || (contextPath != null && contextPath.startsWith("/db") && !Files.exists(Path.of(firstPathSegment(contextPath)))))) {
+                && ((location.startsWith("/db") && !(fileSystem && Files.exists(Path.of(firstPathSegment(location)))))
+                || (contextPath != null && contextPath.startsWith("/db") && !(fileSystem && Files.exists(Path.of(firstPathSegment(contextPath))))))) {
             final XmldbURI pathUri;
             if (contextPath == null || ".".equals(contextPath)) {
                 pathUri = XmldbURI.create(location);
@@ -159,7 +205,16 @@ public class SourceFactory {
         if (source == null
                 && (location.startsWith("file:/")
                 || !location.contains(":/"))) {
-            source = getSource_fromFile(contextPath, location, checkXQEncoding);
+            if (fileSystem) {
+                source = getSource_fromFile(contextPath, location, checkXQEncoding);
+            } else if (location.startsWith("file:/")) {
+                // asked for by name: refused, whether the file exists or not
+                checkExternal(broker, location);
+            } else if (LOG.isDebugEnabled()) {
+                // without a scheme: a resource of the database, which was not found there
+                LOG.debug("Not looking for '{}' on the file system for user '{}'", location,
+                        broker == null ? "unknown" : broker.getCurrentSubject().getName());
+            }
         }
 
         /* final attempt - any other URL */
@@ -171,6 +226,10 @@ public class SourceFactory {
                 ) {
             try {
                 final URL url = new URL(location);
+                if (!trusted) {
+                    // before anything connects; a URL may also name a file (FILE:/, jar:file:)
+                    checkExternal(broker, location);
+                }
                 source = urlSource(broker, url);
             } catch (final MalformedURLException e) {
                 if (LOG.isDebugEnabled()) {
@@ -182,6 +241,18 @@ public class SourceFactory {
         }
 
         return source;
+    }
+
+    private static boolean mayReadFileSystem(@Nullable final DBBroker broker) {
+        return broker != null && ExternalAccess.isAllowed(broker.getCurrentSubject(), ExternalAccess.UrlAccess.DEFAULT,
+                ExternalAccess.Location.FILE_SYSTEM, ExternalAccess.Mode.READ);
+    }
+
+    private static void checkExternal(@Nullable final DBBroker broker, final String location) throws PermissionDeniedException {
+        if (broker == null) {
+            throw new PermissionDeniedException("No user on whose behalf a resource outside the database could be read");
+        }
+        ExternalAccess.check(broker, location, ExternalAccess.Mode.READ);
     }
 
     private static URLSource urlSource(@Nullable final DBBroker broker, final URL url) {
