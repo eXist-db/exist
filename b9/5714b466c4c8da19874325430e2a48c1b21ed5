@@ -1,0 +1,34 @@
+extensions/indexes/range/src/main/java/org/exist/indexing/range/IndexedKey.java
+  s_451aad26aa0a37::t_03dec904e86417 28,31,37,45,51,144-219
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexWorker.java
+  s_451aad26aa0a37::t_dc2cc844fb166d 146-148,152,158,595-597,601-603,620-623,626-630,633-635,640-672
+  s_e291c5a1704927::t_bbb67275049551 172
+extensions/indexes/range/src/test/java/org/exist/indexing/range/IndexedKeyTest.java
+  s_451aad26aa0a37::t_1f1294e600f90a 1-103
+extensions/indexes/range/src/test/java/org/exist/indexing/range/RangeKeyQueryCharacterizationTest.java
+  s_451aad26aa0a37::t_ef8f92760b3a16 24,142-143,197-201
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b95714b466c4c8da19874325430e2a48c1b21ed5",
+  "prompts": {},
+  "sessions": {
+    "s_451aad26aa0a37": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8c7220da-83b5-4e5b-abbb-2a18d7e693d9",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_e291c5a1704927": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5859a35c-13ef-4612-8412-72db76b0df89",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}

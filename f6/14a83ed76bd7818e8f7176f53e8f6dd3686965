@@ -1,0 +1,19 @@
+exist-core/src/test/java/org/exist/xquery/IndexKeyTypingTest.java
+  s_e291c5a1704927::t_efe1e3ad440a59 26-29,31-35,43-46,49-104,107-108,111-112,115-118
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f614a83ed76bd7818e8f7176f53e8f6dd3686965",
+  "prompts": {},
+  "sessions": {
+    "s_e291c5a1704927": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5859a35c-13ef-4612-8412-72db76b0df89",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
