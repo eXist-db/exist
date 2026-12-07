@@ -1,0 +1,48 @@
+extensions/indexes/range/src/test/xquery/unoptimized-known-failures.lst
+  s_1f331c880903fa::t_e02ebf9ffc7b80 76-79
+  s_1f331c880903fa::t_6025757bfb2847 71-75
+  s_3ff2745be7c95b::t_2c3ee20d987f3d 80-84
+exist-core/src/main/java/org/exist/xquery/value/FunctionReference.java
+  s_1f331c880903fa::t_670a88bf975652 145-150
+exist-core/src/main/java/org/exist/xquery/WhereToFilter.java
+  s_1f331c880903fa::t_5b611bf3395bda 1-288
+exist-core/src/main/java/org/exist/xquery/XQueryContext.java
+  s_1f331c880903fa::t_9495ad88e9c3ad 1956-1965
+exist-core/src/main/java/org/exist/xquery/ForExpr.java
+  s_1f331c880903fa::t_174d3556570fe5 83-87
+exist-core/src/main/java/org/exist/xquery/BindingExpression.java
+  s_1f331c880903fa::t_09e6ec8e2a2bce 27,64-68
+exist-core/src/main/java/org/exist/xquery/WhereFilterRewriter.java
+  s_1f331c880903fa::t_8deb49f1fe7e10 1-25,29-36,38-49,69
+exist-core/src/main/java/org/exist/xquery/WhereClause.java
+  s_1f331c880903fa::t_b0156d7bcc2e6f 197
+extensions/indexes/range/src/test/xquery/range/where-filter.xqm
+  s_1f331c880903fa::t_9c60e9cb07f0a3 1-30,34-37,38-75,76,82-83,89-90,96-97,103-104,110-112,118-175,183,187,195,199,203,208,212,217,233,240,244,248,252
+  s_1f331c880903fa::t_17182c74e0333d 176-177,184-186,188-189,196-198,200-202,204-207,209-211,213-216,218-219,234,241-243,245-247,249-251
+extensions/indexes/range/src/test/xquery/range/quantified-filter.xqm
+  s_3ff2745be7c95b::t_2906d8d37f17c6 1-30,34-37,38-74,75,81-82,88-89,95-96,102-104,110-193,203-212
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "92cf250ccef1d3a08a0d63ad3d3b5d3a509be787",
+  "prompts": {},
+  "sessions": {
+    "s_1f331c880903fa": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "13be2ca6-6005-4f13-bdc2-c0444d9df3ea",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_3ff2745be7c95b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fc692cae-4a67-4711-8ecf-a81fab2915f5",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
