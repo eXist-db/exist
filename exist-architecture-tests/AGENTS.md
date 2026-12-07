@@ -32,3 +32,15 @@ mvn test -pl exist-architecture-tests -am -Dtest=ArchitectureTest -Dsurefire.fai
   (off in `archunit.properties`, so a missing store fails instead of silently recording everything).
 
 Review a store diff like code: every added line is a violation someone accepted.
+
+## Pending tests
+
+`PendingTestsTest` reads the XQuery test files, not classes: a `%test:pending` reason names an issue (`#123` or its URL);
+a difference that is meant to stay gets an issue that says so. Older marks without one are recorded in
+`src/test/resources/pending-without-reason.txt`, which only shrinks. Giving a test a reason, or removing its mark, means
+deleting its line. The license header of that file stays; refreezing keeps it.
+
+```bash
+mvn test -pl exist-architecture-tests -am -Dtest=PendingTestsTest -Dsurefire.failIfNoSpecifiedTests=false \
+  -Dpending.refreeze=true -Ddependency-check.skip=true -Ddocker=false
+```

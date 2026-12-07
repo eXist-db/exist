@@ -1,0 +1,41 @@
+====
+    eXist-db Open Source Native XML Database
+    Copyright (C) 2001 The eXist-db Authors
+
+    info@exist-db.org
+    http://www.exist-db.org
+
+    This library is free software; you can redistribute it and/or
+    modify it under the terms of the GNU Lesser General Public
+    License as published by the Free Software Foundation; either
+    version 2.1 of the License, or (at your option) any later version.
+
+    This library is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+    Lesser General Public License for more details.
+
+    You should have received a copy of the GNU Lesser General Public
+    License along with this library; if not, write to the Free Software
+    Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
+====
+
+exist-core/src/test/xquery/arrays/arrays.xql arr:json-doc-http
+exist-core/src/test/xquery/node-tests.xqm nt:test-document-node-with-document-element-invalid-1
+exist-core/src/test/xquery/node-tests.xqm nt:test-document-node-with-document-element-invalid-2
+exist-core/src/test/xquery/numbers/format-numbers.xql fd:invalid-picture
+exist-core/src/test/xquery/unparsed-text.xql upt:non-existent-redirect
+exist-core/src/test/xquery/unparsed-text.xql upt:unparsed-text-available-non-existent-redirect
+exist-core/src/test/xquery/unparsed-text.xql upt:unparsed-text-from-file-dba
+exist-core/src/test/xquery/unparsed-text.xql upt:unparsed-text-lines-from-file-dba
+exist-core/src/test/xquery/xquery3/json-to-xml.xql jsonxml:json-to-xml-3
+extensions/exquery/restxq/src/test/xquery/restxq/arrays.xq arr:restxq-serialize
+extensions/indexes/lucene/src/test/xquery/lucene/ft-field-types.xqm ftft:nonbinary-datetime-field-cast
+extensions/indexes/lucene/src/test/xquery/lucene/ft-field-types.xqm ftft:time-without-timezone-normalized-to-utc
+extensions/indexes/lucene/src/test/xquery/lucene/ft-query-forms.xqm qrys:index-keys-by-qname-attr-type
+extensions/indexes/lucene/src/test/xquery/lucene/vector-embed.xqm ve:vector-embed-batch-returns-array-of-arrays
+extensions/indexes/lucene/src/test/xquery/lucene/vector-embed.xqm ve:vector-embed-returns-array
+extensions/indexes/lucene/src/test/xquery/lucene/vector-search.xqm vs:embedding-local-indexed-and-queried
+extensions/indexes/lucene/src/test/xquery/lucene/vector-search.xqm vs:inline-elements-vector-no-element-name-pollution
+extensions/indexes/lucene/src/test/xquery/lucene/vector-search.xqm vs:inline-elements-vector-no-expression
+extensions/modules/file/src/test/xquery/modules/file/syncmod.xqm syncmod:exclude-changed-files
