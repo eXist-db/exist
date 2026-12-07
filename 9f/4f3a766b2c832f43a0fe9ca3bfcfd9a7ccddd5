@@ -1,0 +1,81 @@
+exist-core/src/main/java/org/exist/xquery/GeneralComparison.java
+  s_e291c5a1704927::t_f73dc3b4f5051f 54,164,254-258,264-315,343-344,607,868-869,1379-1404
+exist-core/src/main/java/org/exist/xquery/IndexKeyTyping.java
+  s_e291c5a1704927::t_6ac27fb81bf41c 1-178
+exist-core/src/main/java/org/exist/xquery/ValueComparison.java
+  s_e291c5a1704927::t_c888b1f7863704 74-83,140-149
+exist-core/src/test/java/org/exist/xmldb/CollectionConfigurationTest.java
+  s_e291c5a1704927::t_bb8afac1a302cc 34,1042-1052,1071,1076
+exist-core/src/test/java/org/exist/xquery/IndexKeyTypingTest.java
+  s_e291c5a1704927::t_43c74030a8587a 1-120
+exist-core/src/test/java/org/exist/xquery/ValueIndexTest.java
+  s_e291c5a1704927::t_7898f4d46bc27b 46-47,138,147,154,406-418
+exist-core/src/test/xquery/dates/dates.xml
+  s_e291c5a1704927::t_36a1247e3e9c0e 67,72,77,82,87,92,97,102,107,112,117-138,141-145
+exist-core/src/test/xquery/general-comparison-in-memory.xqm
+  s_e291c5a1704927::t_f654c5f94ccbaa 1-68
+exist-core/src/test/xquery/indexing/range.xml
+  s_e291c5a1704927::t_51a84b9307a3a8 106-107
+extensions/indexes/range/src/main/java/org/exist/indexing/range/IndexedKey.java
+  s_e291c5a1704927::t_35e176259feb1d 1-366
+extensions/indexes/range/src/main/java/org/exist/indexing/range/NumericKey.java
+  s_e291c5a1704927::t_30d83489aa89ef 1-238
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexConfig.java
+  s_e291c5a1704927::t_91c5a557f98489 29,172-199
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexWorker.java
+  s_e291c5a1704927::t_890166e0e161ca 50,74,106-107,110,142-185,187,195-197,200-277,279,595-597,601-603,609-617,620-623,626-630,633-635,640-672,892-907
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/Lookup.java
+  s_e291c5a1704927::t_b870f9722c7f21 530-531,579-609
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/OptimizeFieldPragma.java
+  s_e291c5a1704927::t_c4aa14bb504a06 305-308,318-341
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/RangeQueryRewriter.java
+  s_e291c5a1704927::t_25fe180f1adf0b 216-230
+extensions/indexes/range/src/test/java/org/exist/indexing/range/IndexedKeyTest.java
+  s_e291c5a1704927::t_a8319f380d062e 1-103
+extensions/indexes/range/src/test/java/org/exist/indexing/range/NumericKeyTest.java
+  s_e291c5a1704927::t_6b423c72e8f391 1-52
+extensions/indexes/range/src/test/java/org/exist/indexing/range/RangeKeyQueryCharacterizationTest.java
+  s_e291c5a1704927::t_4f0f4236f9cbf2 1-235
+extensions/indexes/range/src/test/java/org/exist/indexing/range/conversion/FloatTestConverter.java
+  s_e291c5a1704927::t_089d9052babbfc 1-36
+extensions/indexes/range/src/test/java/org/exist/indexing/range/conversion/LowerCaseTestConverter.java
+  s_e291c5a1704927::t_8c209467f32084 1-39
+extensions/indexes/range/src/test/java/org/exist/indexing/range/conversion/NullForBlankTestConverter.java
+  s_e291c5a1704927::t_e9193bbcb14f3f 1-37
+extensions/indexes/range/src/test/resources/org/exist/indexing/range/key-queries.golden
+  s_e291c5a1704927::t_25cbcd3692cc14 1-340
+extensions/indexes/range/src/test/resources/org/exist/indexing/range/many-key-queries.golden
+  s_e291c5a1704927::t_6ac8a236e0a396 1-300
+extensions/indexes/range/src/test/xquery/range-reference/reference-matches.xqm
+  s_e291c5a1704927::t_9e38c480a105a3 31-34,68-78,95,99-105,161-224
+extensions/indexes/range/src/test/xquery/range/comparison-typing.xqm
+  s_e291c5a1704927::t_15437a1f9b7c41 1-429
+extensions/indexes/range/src/test/xquery/range/many-keys.xqm
+  s_e291c5a1704927::t_bf277e041274e8 1-316
+extensions/indexes/range/src/test/xquery/range/not-equal.xqm
+  s_e291c5a1704927::t_ab414329314cfd 1-120
+extensions/indexes/range/src/test/xquery/range/rhs-path.xqm
+  s_e291c5a1704927::t_665fce030fd0f0 1-164
+extensions/indexes/range/src/test/xquery/range/types.xql
+  s_e291c5a1704927::t_eb81f173a2e71e 173-181,216-224,386,389-390,392
+extensions/indexes/range/src/test/xquery/range/wildcard-keys.xqm
+  s_e291c5a1704927::t_705e831bf8d2e5 1-116
+extensions/indexes/range/src/test/xquery/unoptimized-known-failures.lst
+  s_e291c5a1704927::t_4d4ac38bdbf921 10-31,110-113,160-167
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9f4f3a766b2c832f43a0fe9ca3bfcfd9a7ccddd5",
+  "prompts": {},
+  "sessions": {
+    "s_e291c5a1704927": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5859a35c-13ef-4612-8412-72db76b0df89",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
