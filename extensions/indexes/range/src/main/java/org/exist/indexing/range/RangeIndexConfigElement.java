@@ -86,9 +86,7 @@ public class RangeIndexConfigElement {
         String typeStr = node.getAttribute(TYPE_ATTR);
         if (!typeStr.isEmpty()) {
             try {
-                final int declared = Type.getType(typeStr);
-                this.domain = KeyDomain.of(declared);
-                this.type = domain.keyType(declared);
+                this.type = Type.getType(typeStr);
             } catch (XPathException e) {
                 throw new DatabaseConfigurationException("Invalid type declared for range index on " + match + ": " + typeStr);
             }
@@ -126,6 +124,9 @@ public class RangeIndexConfigElement {
                 RangeIndex.LOG.warn("Failed to initialize custom-type: {}", custom, e);
             }
         }
+        // after the converter, which the type of the keys depends on
+        domain = KeyDomain.of(type);
+        type = domain.keyType(type, typeConverter != null);
     }
 
     private void parseChildren(final Node root) throws DatabaseConfigurationException {

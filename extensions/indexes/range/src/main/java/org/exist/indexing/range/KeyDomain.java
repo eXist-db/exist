@@ -93,13 +93,20 @@ enum KeyDomain {
 
     /**
      * The type that a key is cast to before the index is asked, and that decides which comparisons the index answers.
-     * A value or a key outside a derived type compares as it does without an index, so a derived type gives its base
-     * type, and xs:float gives xs:double.
+     * A value or a key outside a derived type compares as it does without an index, so every numeric type gives
+     * xs:double and a type derived from xs:string gives xs:string.
+     *
+     * <p>A converter is given the text of a key, which a double writes in its own way (1000000 as 1.0E6), so with a
+     * converter a numeric key keeps the type of the configuration: xs:integer for the types derived from it.</p>
      *
      * @param declared the type of the configuration
+     * @param converted whether the configuration has a converter
      * @return the type of the keys
      */
-    int keyType(final int declared) {
+    int keyType(final int declared, final boolean converted) {
+        if (!converted && (this == INTEGER || this == NUMBER)) {
+            return Type.DOUBLE;
+        }
         if (this == INTEGER) {
             return Type.INTEGER;
         }

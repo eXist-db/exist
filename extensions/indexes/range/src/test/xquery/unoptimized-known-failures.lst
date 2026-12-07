@@ -60,6 +60,8 @@ typed-values.xqm: byte-range-uses-the-index
 typed-values.xqm: datetime-field-uses-the-index
 typed-values.xqm: datetime-range-uses-the-index
 typed-values.xqm: decimal-field-uses-the-index
+typed-values.xqm: decimal-key-on-an-integer-field-uses-the-index
+typed-values.xqm: decimal-key-on-an-integer-range-uses-the-index
 typed-values.xqm: decimal-range-uses-the-index
 typed-values.xqm: double-field-uses-the-index
 typed-values.xqm: double-range-uses-the-index

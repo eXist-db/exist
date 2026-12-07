@@ -719,6 +719,52 @@ function tyv:lists-keys-of-a-field-without-a-maximum() {
     range:index-keys-for-field("tyvfbyte", function($k, $n) { $k }, ())
 };
 
+(: range functions, which cast their key to the type of the index :)
+
+declare
+    %test:assertEquals("3")
+function tyv:explicit-equal-keeps-the-fraction-of-the-key() {
+    string-join(collection("/db/tyv-range")//tyve[range:eq(tyvlong, 5.5)]/@tyvid, " ")
+};
+
+declare
+    %test:assertEquals("4 6")
+function tyv:explicit-above-keeps-the-fraction-of-the-key() {
+    string-join(collection("/db/tyv-range")//tyve[range:gt(tyvlong, 5.5)]/@tyvid, " ")
+};
+
+declare
+    %test:assertEquals("3")
+function tyv:explicit-field-equal-keeps-the-fraction-of-the-key() {
+    string-join(collection("/db/tyv-field")//tyve[range:field-eq("tyvflong", 5.5)]/@tyvid, " ")
+};
+
+declare
+    %test:assertEquals("1")
+function tyv:explicit-equal-takes-infinity-on-a-decimal-index() {
+    string-join(collection("/db/tyv-range")//tyve[range:eq(tyvdecimal, xs:double('INF'))]/@tyvid, " ")
+};
+
+declare
+    %test:assertEquals("1 2")
+function tyv:explicit-equal-casts-a-string-key() {
+    string-join(collection("/db/tyv-range")//tyve[range:eq(tyvlong, "5")]/@tyvid, " ")
+};
+
+declare
+    %test:stats
+    %test:assertXPath("exists($result//stats:index[@type eq 'new-range'][@optimization-level eq 'OPTIMIZED'])")
+function tyv:decimal-key-on-an-integer-range-uses-the-index() {
+    count(collection("/db/tyv-range")//tyve[tyvlong = 5.5])
+};
+
+declare
+    %test:stats
+    %test:assertXPath("exists($result//stats:index[@type eq 'new-range'][@optimization-level eq 'OPTIMIZED'])")
+function tyv:decimal-key-on-an-integer-field-uses-the-index() {
+    count(collection("/db/tyv-field")//tyve[tyvlong = 5.5])
+};
+
 (: the index answered :)
 
 declare
