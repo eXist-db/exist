@@ -46,7 +46,8 @@ public class ComplexRangeIndexConfigElement extends RangeIndexConfigElement {
 
     private static final Logger LOG = LogManager.getLogger(ComplexRangeIndexConfigElement.class);
 
-    private Map<String, RangeIndexConfigField> fields = new HashMap<>();
+    // in the order of the configuration, which decides between fields that match the same node
+    private Map<String, RangeIndexConfigField> fields = new LinkedHashMap<>();
 
 
     protected ArrayList<RangeIndexConfigCondition> conditions = new ArrayList<>();
@@ -129,12 +130,21 @@ public class ComplexRangeIndexConfigElement extends RangeIndexConfigElement {
         return null;
     }
 
-    public RangeIndexConfigField getField(NodePath parentPath, NodePath path) {
-        for (RangeIndexConfigField field: fields.values()) {
-            if (field.match(parentPath, path))
-                return field;
-        }
-        return null;
+    /**
+     * @param path a path
+     * @return the fields that match the path, in the order of the configuration
+     */
+    public List<RangeIndexConfigField> getFields(final NodePath path) {
+        return fields.values().stream().filter(field -> field.match(path)).toList();
+    }
+
+    /**
+     * @param parentPath the path of the node that the configuration indexes
+     * @param path the path of a node at or below it
+     * @return the fields that index the node, in the order of the configuration
+     */
+    public List<RangeIndexConfigField> getFields(final NodePath parentPath, final NodePath path) {
+        return fields.values().stream().filter(field -> field.match(parentPath, path)).toList();
     }
 
     @Override

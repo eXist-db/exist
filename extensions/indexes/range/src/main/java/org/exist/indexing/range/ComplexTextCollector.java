@@ -33,8 +33,8 @@ public class ComplexTextCollector implements TextCollector {
     private NodePath parentPath;
     private ComplexRangeIndexConfigElement config;
     private List<Field> fields = new LinkedList<>();
-    private RangeIndexConfigField currentField = null;
-    private int currentFieldPathLength = -1;
+    // several fields may match one element, or elements inside one another
+    private final List<Open> open = new ArrayList<>();
     private int length = 0;
 
     public ComplexTextCollector(ComplexRangeIndexConfigElement configuration, NodePath parentPath) {
@@ -44,35 +44,24 @@ public class ComplexTextCollector implements TextCollector {
 
     @Override
     public void startElement(QName qname, NodePath path) {
-        RangeIndexConfigField fieldConf = config.getField(parentPath, path);
-        if (fieldConf != null) {
-            currentField = fieldConf;
-            currentFieldPathLength = path.length();
-            Field field = new Field(currentField.getName(), false, fieldConf.whitespaceTreatment(), fieldConf.isCaseSensitive());
+        for (final RangeIndexConfigField fieldConf : config.getFields(parentPath, path)) {
+            final Field field = new Field(fieldConf.getName(), false, fieldConf.whitespaceTreatment(), fieldConf.isCaseSensitive());
             fields.add(field);
+            open.add(new Open(fieldConf, field, path.length()));
         }
-
     }
 
     @Override
     public void endElement(QName qname, NodePath path) {
-        /* Only clear currentField when closing the element that owns the field,
-           not when closing a nested child. currentField.match(path) is true for any
-           descendant (field path has includeDescendants), so it wrongly cleared
-           after </x/> and skipped text like " ghi " in <def> abc <x>def</x> ghi </def>.
-           Use path length at startElement (document path) not config path length.
-           See GitHub #1353. */
-        if (currentField != null && path.length() == currentFieldPathLength) {
-            currentField = null;
-            currentFieldPathLength = -1;
-        }
+        /* A field ends with its own element, not with an element inside it, which its path also matches
+           (GitHub #1353): compare the depth in the document. */
+        open.removeIf(field -> field.depth() == path.length());
     }
 
     @Override
     public void attribute(AttrImpl attribute, NodePath path) {
-        RangeIndexConfigField fieldConf = config.getField(parentPath, path);
-        if (fieldConf != null) {
-            Field field = new Field(fieldConf.getName(), true, fieldConf.whitespaceTreatment(), fieldConf.isCaseSensitive());
+        for (final RangeIndexConfigField fieldConf : config.getFields(parentPath, path)) {
+            final Field field = new Field(fieldConf.getName(), true, fieldConf.whitespaceTreatment(), fieldConf.isCaseSensitive());
             field.append(attribute.getValue());
             fields.addFirst(field);
         }
@@ -80,10 +69,9 @@ public class ComplexTextCollector implements TextCollector {
 
     @Override
     public void characters(AbstractCharacterData text, NodePath path) {
-        if (currentField != null) {
-            Field field = fields.getLast();
-            if (!field.isAttribute() && (currentField.includeNested() || currentField.match(path))) {
-                field.append(text.getXMLString());
+        for (final Open field : open) {
+            if (field.config().includeNested() || field.config().match(path)) {
+                field.field().append(text.getXMLString());
                 length += text.getXMLString().length();
             }
         }
@@ -105,5 +93,9 @@ public class ComplexTextCollector implements TextCollector {
 
     public ComplexRangeIndexConfigElement getConfig() {
         return config;
+    }
+
+    /** A field whose element has started and not ended, and the depth of that element. */
+    private record Open(RangeIndexConfigField config, Field field, int depth) {
     }
 }

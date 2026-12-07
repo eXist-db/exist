@@ -87,4 +87,4 @@ typed-values.xqm: unsignedint-range-uses-the-index
 # (permanent, #7172: the index never stored that text, so it cannot raise the error when the query runs)
 typed-values.xqm: field-case-insensitive-boolean-does-not-read-upper-case
 typed-values.xqm: range-case-insensitive-boolean-does-not-read-upper-case
-
+field-overlap.xqm: a-lone-case-insensitive-field-answers-as-configured
