@@ -1,0 +1,27 @@
+extensions/indexes/range/src/main/java/org/exist/indexing/range/NumericKey.java
+  s_e291c5a1704927::t_166963955b89e6 25,30,74-93
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexWorker.java
+  s_e291c5a1704927::t_8b6a73fbfb1d97 176
+extensions/indexes/range/src/test/java/org/exist/indexing/range/conversion/FloatTestConverter.java
+  s_e291c5a1704927::t_591f252c4d59f8 1-36
+extensions/indexes/range/src/test/xquery/range/comparison-typing.xqm
+  s_e291c5a1704927::t_166b7da8bad0af 93-96,109-110,328-350
+extensions/indexes/range/src/test/xquery/unoptimized-known-failures.lst
+  s_e291c5a1704927::t_59acbdb8404b62 10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "09970a748a7d184790831b6ce50206e7385a8243",
+  "prompts": {},
+  "sessions": {
+    "s_e291c5a1704927": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5859a35c-13ef-4612-8412-72db76b0df89",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
