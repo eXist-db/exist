@@ -1,0 +1,23 @@
+extensions/indexes/range/src/main/java/org/exist/indexing/range/NumericKey.java
+  s_e291c5a1704927::t_3bc5d1e93620ce 25,31,72-92
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexWorker.java
+  s_e291c5a1704927::t_56ba9a557e82ec 181
+extensions/indexes/range/src/test/java/org/exist/indexing/range/NumericKeyTest.java
+  s_e291c5a1704927::t_75c38be89611ed 1-49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1156fa22160f39b2a4fea413c6c93600ceb13f0f",
+  "prompts": {},
+  "sessions": {
+    "s_e291c5a1704927": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5859a35c-13ef-4612-8412-72db76b0df89",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
