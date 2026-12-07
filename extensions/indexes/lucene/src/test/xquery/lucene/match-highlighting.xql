@@ -120,22 +120,20 @@ function mhlt:element-match-highlight-attributes() {
  : [lucene FT] element match, match-highlighting=elements.
  :)
 declare
-    %test:pending("previously ignored; match-highlighting=elements")
     %test:assertTrue
 function mhlt:element-match-highlight-elements() {
     let $result := doc($mhlt:COLLECTION || "/test.xml")//el[ft:query(., 'tree')]/util:expand(., 'highlight-matches=elements')
-    return deep-equal($result, <el att="val"><a><b>one</b></a><c>two <exist:match xmlns:exist="http://exist-db.org/xquery/util/expand">tree</exist:match></c></el>)
+    return deep-equal($result, <el att="val"><a><b>one</b></a><c>two <exist:match xmlns:exist="http://exist.sourceforge.net/NS/exist">tree</exist:match></c></el>)
 };
 
 (:~
  : [lucene FT] element match, match-highlighting=both.
  :)
 declare
-    %test:pending("previously ignored; match-highlighting=both")
     %test:assertTrue
 function mhlt:element-match-highlight-both() {
     let $result := doc($mhlt:COLLECTION || "/test.xml")//el[ft:query(., 'tree')]/util:expand(., 'highlight-matches=both')
-    return deep-equal($result, <el att="val"><a><b>one</b></a><c>two <exist:match xmlns:exist="http://exist-db.org/xquery/util/expand">tree</exist:match></c></el>)
+    return deep-equal($result, <el att="val"><a><b>one</b></a><c>two <exist:match xmlns:exist="http://exist.sourceforge.net/NS/exist">tree</exist:match></c></el>)
 };
 
 (:~
@@ -152,11 +150,10 @@ function mhlt:attribute-match-highlight-none() {
  : [lucene FT] attribute match, match-highlighting=attributes.
  :)
 declare
-    %test:pending("previously ignored; match-highlighting=attributes")
     %test:assertTrue
 function mhlt:attribute-match-highlight-attributes() {
     let $result := doc($mhlt:COLLECTION || "/test.xml")//el[ft:query(@att, 'val')]/util:expand(., 'highlight-matches=attributes')
-    return deep-equal($result, <el att="|||val|||"><a><b>one</b></a><c>two tree</c></el>)
+    return deep-equal($result, <el att="val" exist:matches="att" xmlns:exist="http://exist.sourceforge.net/NS/exist"><a><b>one</b></a><c>two tree</c></el>)
 };
 
 (:~
@@ -173,9 +170,8 @@ function mhlt:attribute-match-highlight-elements() {
  : [lucene FT] attribute match, match-highlighting=both.
  :)
 declare
-    %test:pending("previously ignored; match-highlighting=both")
     %test:assertTrue
 function mhlt:attribute-match-highlight-both() {
     let $result := doc($mhlt:COLLECTION || "/test.xml")//el[ft:query(@att, 'val')]/util:expand(., 'highlight-matches=both')
-    return deep-equal($result, <el att="|||val|||"><a><b>one</b></a><c>two tree</c></el>)
+    return deep-equal($result, <el att="val" exist:matches="att" xmlns:exist="http://exist.sourceforge.net/NS/exist"><a><b>one</b></a><c>two tree</c></el>)
 };

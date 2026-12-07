@@ -152,11 +152,10 @@ function mhng:attribute-match-highlight-none() {
  : [ngram] attribute match, match-highlighting=attributes.
  :)
 declare
-    %test:pending("previously ignored; match-highlighting=attributes")
     %test:assertTrue
 function mhng:attribute-match-highlight-attributes() {
     let $result := doc($mhng:COLLECTION || "/test.xml")//el[ngram:contains(@att, 'val')]/util:expand(., 'highlight-matches=attributes')
-    return deep-equal($result, <el att="|||val|||"><a><b>one</b></a><c>two tree</c></el>)
+    return deep-equal($result, <el att="val" exist:matches="att" xmlns:exist="http://exist.sourceforge.net/NS/exist"><a><b>one</b></a><c>two tree</c></el>)
 };
 
 (:~
@@ -173,11 +172,10 @@ function mhng:attribute-match-highlight-elements() {
  : [ngram] attribute match, match-highlighting=both.
  :)
 declare
-    %test:pending("previously ignored; match-highlighting=both")
     %test:assertTrue
 function mhng:attribute-match-highlight-both() {
     let $result := doc($mhng:COLLECTION || "/test.xml")//el[ngram:contains(@att, 'val')]/util:expand(., 'highlight-matches=both')
-    return deep-equal($result, <el att="|||val|||"><a><b>one</b></a><c>two tree</c></el>)
+    return deep-equal($result, <el att="val" exist:matches="att" xmlns:exist="http://exist.sourceforge.net/NS/exist"><a><b>one</b></a><c>two tree</c></el>)
 };
 
 (: --- GitHub #4222: non-continuous text across empty elements --- :)

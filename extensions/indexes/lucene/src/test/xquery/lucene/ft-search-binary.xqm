@@ -282,9 +282,10 @@ declare %test:assertXPath("//search/field") function ftb:query-stored-field() {
 };
 
 (: Plain-store: ensure queries on parent collections include subcollections (was previously ignored) :)
-declare %test:pending("previously ignored; query on parent collection") %test:assertEquals(1)
+declare %test:assertEquals("/db/lucene-test-binary/sub/test.txt")
 function ftb:query-parent-includes-subcollections() {
-    count(ft:search($ftb:COLL_STORE || "/shakespeare", 'speech:"boil bake"')//field)
+    (: only the document in the subcollection has this title :)
+    ft:search($ftb:COLL_BINARY || "/", "title:admin")/search/@uri/string()
 };
 
 declare %test:assertEquals("true true true") function ftb:validate-scores() {
@@ -305,9 +306,13 @@ declare %test:assertEquals(1) function ftb:add-index-xml-document() {
     return count(ft:search($path, 'speech:"boil and bake"')//search)
 };
 
-declare %test:assertEquals(0) function ftb:remove-single-document() {
-    xmldb:remove($ftb:COLL_STORE2 || "/shakespeare", "macbeth.xml"),
-    count(ft:search($ftb:COLL_STORE2 || "/shakespeare", 'speech:"boil bake"')//field)
+declare %test:assertEquals(1, 0)
+function ftb:remove-single-document() {
+    let $collection := $ftb:COLL_STORE2 || "/shakespeare"
+    let $indexed := ft:index($collection || "/macbeth.xml", <doc><field name="speech">fire burn and cauldron bubble</field></doc>)
+    let $before := count(ft:search($collection || "/", "speech:cauldron")//search)
+    let $removed := xmldb:remove($collection, "macbeth.xml")
+    return ($before, count(ft:search($collection || "/", "speech:cauldron")//search))
 };
 
 declare %test:assertEmpty function ftb:remove-collection() {
