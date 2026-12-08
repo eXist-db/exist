@@ -5,7 +5,7 @@ We strongly suggest that you join the [eXist-db Slack Workspace](https://exist-d
 We follow a "Hub and Spoke" like development model; therefore you should fork our eXist-db repository, work on branches within your own fork, and then send pull requests for your branches to our GitHub repository.
 
 ## Branch Naming
-eXist-db uses a [GitFlow](http://nvie.com/git-model)-like branching model for development.
+eXist-db develops each major version line on its own branch. Changes reach these branches through pull requests.
 
 The names of each branch should reflect their purpose, the following branches may be of interest:
 * `develop` - the main line of development for the next version of eXist-db.
@@ -164,75 +164,20 @@ Lets say that you have a fork of eXist-db's GitHub repo, and you have been worki
 
 Note that it is worth syncing your branches that you are working on relatively frequently to prevent any large rebases which could lead to resolving many conflicting changes where your branch has diverged over a long period of time.
 
-## Tools
-Some developers may find that GitFlow tools can help them follow the above branching model. One such tool which may help is the [AVH Edition of GitFlow tools](https://github.com/petervanderdoes/gitflow).
+## From Fork to Pull Request
+Plain Git is all you need:
 
-If you're not familiar with GitFlow, check out some of the good tutorials linked in ["Getting Started"](https://github.com/petervanderdoes/gitflow#getting-started) of the GitFlow AVH Edition page. There's also a very good [git-flow cheatsheet](http://danielkummer.github.io/git-flow-cheatsheet/).
+1.  Fork the repository on GitHub and `git clone` your fork.
+2.  Add the eXist-db repository as a remote, once: `git remote add upstream https://github.com/eXist-db/exist.git`
+3.  Start your branch from the current development branch, named as described in [Branch Naming](#branch-naming):
 
-If you wish to contribute, the general approach using GitFlow AVH Edition is:
+    ```bash
+    git fetch upstream
+    git switch -c feature/my-feature --no-track upstream/develop
+    ```
 
--   Fork the repo on GitHub
--   `git clone` your fork
--   Make sure you've [GitFlow AVH Edition](https://github.com/petervanderdoes/gitflow) installed
--   Run `git flow init` on the cloned repo using [these settings](#our-git-flow-init-settings).
--   Use Git Flow to *start* a hotfix or feature i.e. `git flow feature start my-feature`.
--   Do your stuff! :-)
--   Commit to your repo. We like small, atomic commits that don't mix concerns.
--   **Do NOT** finish the `hotfix` or `feature` with GitFlow.
--   Make sure your branch is based on the latest eXist develop branch before making a pull request. This will ensure that we can easily merge in your changes. See [Syncing a Fork](#syncing-a-fork).
--   Push your hotfix or feature branch to your GitHub using GitFlow: `git flow feature publish my-feature`.
--   Send us a pull request on GitHub from your branch to our develop branch.
--   Once the pull request is merged you can delete your branch, you need not finish or merge it, you will however want to sync your develop branch to bring back your changes. See [Syncing a Fork](#syncing-a-fork).
-
-### Our `git-flow init` settings
-When we started working with the eXist repo we needed to configure it for GitFlow:
-
-```bash
-$ git flow init
-
-Which branch should be used for bringing forth production releases?
-   - master
-Branch name for production releases: [master]
-Branch name for "next release" development: [develop]
-
-How to name your supporting branch prefixes?
-Feature branches? [feature/]
-Release branches? [release/]
-Hotfix branches? [hotfix/]
-Support branches? [support/]
-Version tag prefix? [] eXist-
-Hooks and filters directory? [.git/hooks]
-```
-
-A new `develop` branch is created, and checked out.
-
-Verify it like this:
-
-```bash
-$ git status
-# On branch develop
-```
-
-As we have already started with GitFlow, when you run `git flow init`, you'll get slightly different prompts--but the same answers apply!
-
-You **must** use the following settings:
-
-```bash
-$ git flow init
-
-Which branch should be used for bringing forth production releases?
-   - develop
-Branch name for production releases: [] master
-
-Which branch should be used for integration of the "next release"?
-   - develop
-Branch name for "next release" development: [develop]
-
-How to name your supporting branch prefixes?
-Feature branches? [feature/]
-Release branches? [release/]
-Hotfix branches? [hotfix/]
-Support branches? [support/]
-Version tag prefix? [] eXist-
-Hooks and filters directory? [.git/hooks]
-```
+4.  Commit your work. We like small, atomic commits that don't mix concerns, see [Commit Messages](#commit-messages).
+5.  Before you open the pull request, make sure your branch is based on the latest `develop`, see [Syncing a Fork](#syncing-a-fork).
+6.  Push the branch to your fork: `git push -u origin feature/my-feature`
+7.  Open a pull request on GitHub from your branch against our `develop` branch.
+8.  Once the pull request is merged, delete your branch and sync your `develop` branch.
