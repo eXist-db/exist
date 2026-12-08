@@ -206,7 +206,7 @@ public class XQueryTrigger extends SAXTrigger implements DocumentTrigger, Collec
 		//try and get the XQuery from a URL
 		if (urlQuery != null) {
 			try {
-				querySource = SourceFactory.getSource(broker, null, urlQuery, false);
+				querySource = SourceFactory.getTrustedSource(broker, null, urlQuery, false);
 			} catch (final Exception e) {
 				LOG.error(e);
 			}

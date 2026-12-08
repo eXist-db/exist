@@ -2648,6 +2648,8 @@ public class XQueryContext implements BinaryValueManager, Context {
             final Source moduleSource;
             try {
                 //TODO: use URIs to ensure proper resolution of relative locations
+                // on behalf of the user who runs the query, also when the importing module is itself a
+                // file on the server: a module outside the database is imported for a dba only
                 moduleSource = SourceFactory.getSource(getBroker(), moduleLoadPath, location, true);
                 if (moduleSource == null) {
                     throw moduleLoadException("Source for module '" + namespaceURI + "' not found module location hint URI '" + location + "'.", location);

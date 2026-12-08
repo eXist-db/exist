@@ -341,7 +341,7 @@ public class XQueryServlet extends AbstractExistHttpServlet {
             
         } else if (urlAttrib != null) {
             try(final DBBroker broker = getPool().get(Optional.ofNullable(user))) {
-                source = SourceFactory.getSource(broker, moduleLoadPath, urlAttrib.toString(), true);
+                source = SourceFactory.getTrustedSource(broker, moduleLoadPath, urlAttrib.toString(), true);
                 if (source == null) {
                     final String msg = "Could not read source: context=" + moduleLoadPath + ", location=" + urlAttrib.toString();
                     getLog().error(msg);

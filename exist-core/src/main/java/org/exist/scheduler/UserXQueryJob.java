@@ -150,7 +150,7 @@ public class UserXQueryJob extends UserJob {
 
         try (final DBBroker broker = pool.get(Optional.of(user))) {
             if(xqueryResource.indexOf(':') > 0) {
-                final Source source = SourceFactory.getSource(broker, "", xqueryResource, true);
+                final Source source = SourceFactory.getTrustedSource(broker, "", xqueryResource, true);
                 if(source != null) {
                     executeXQuery(pool,  broker, source, params);
                     return;
