@@ -746,13 +746,17 @@
 
             <features>
 
-                <!-- NOTE: the following feature flags should likely be set in production to ensure a secure environment -->
-
                 <!--
+                    These feature flags keep the parser from reading files of the
+                    server or fetching URLs for external entities of a document,
+                    for whoever stores or parses it (fn:parse-xml, util:parse,
+                    REST, XML-RPC, WebDAV). Remove them only if every user who may
+                    store or parse a document may also read the file system and
+                    the network of the server.
+                -->
                 <feature name="http://xml.org/sax/features/external-general-entities" value="false"/>
                 <feature name="http://xml.org/sax/features/external-parameter-entities" value="false"/>
                 <feature name="http://javax.xml.XMLConstants/feature/secure-processing" value="true"/>
-                -->
 
             </features>
 
