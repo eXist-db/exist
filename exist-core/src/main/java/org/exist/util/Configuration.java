@@ -31,6 +31,7 @@ import org.exist.repo.Deployment;
 
 import org.exist.resolver.ResolverFactory;
 import org.exist.start.Main;
+import org.exist.security.ExternalAccess;
 import org.exist.storage.lock.LockManager;
 import org.exist.storage.lock.LockTable;
 import org.exist.util.io.ContentFilePool;
@@ -398,6 +399,11 @@ public class Configuration implements ErrorHandler
         final String raiseErrorOnFailedRetrieval = getConfigAttributeValue( xquery, XQueryContext.XQUERY_RAISE_ERROR_ON_FAILED_RETRIEVAL_ATTRIBUTE );
         config.put( XQueryContext.PROPERTY_XQUERY_RAISE_ERROR_ON_FAILED_RETRIEVAL, Configuration.parseBoolean( raiseErrorOnFailedRetrieval, XQueryContext.XQUERY_RAISE_ERROR_ON_FAILED_RETRIEVAL_DEFAULT ) );
         LOG.debug(XQueryContext.PROPERTY_XQUERY_RAISE_ERROR_ON_FAILED_RETRIEVAL + ": {}", config.get(XQueryContext.PROPERTY_XQUERY_RAISE_ERROR_ON_FAILED_RETRIEVAL));
+
+        final String urlAccessValue = getConfigAttributeValue( xquery, ExternalAccess.URL_ACCESS_ATTRIBUTE );
+        final ExternalAccess.UrlAccess urlAccess = urlAccessValue == null || urlAccessValue.isEmpty() ? null : ExternalAccess.UrlAccess.parse( urlAccessValue );
+        config.put( ExternalAccess.PROPERTY_URL_ACCESS, urlAccess != null ? urlAccess : ExternalAccess.UrlAccess.DEFAULT );
+        LOG.debug(ExternalAccess.PROPERTY_URL_ACCESS + ": {}", config.get(ExternalAccess.PROPERTY_URL_ACCESS));
 
         final String trace = getConfigAttributeValue( xquery, PerformanceStats.CONFIG_ATTR_TRACE );
         config.put( PerformanceStats.CONFIG_PROPERTY_TRACE, trace );

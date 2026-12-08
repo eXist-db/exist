@@ -390,6 +390,26 @@
                                 </xs:restriction>
                             </xs:simpleType>
                         </xs:attribute>
+                        <xs:attribute name="url-access" default="dba">
+                            <xs:annotation>
+                                <xs:documentation>
+                                    Who may let the server fetch a remote URL (e.g. http, https), for example
+                                    as a stylesheet, a document or a text.
+                                    "dba" — only members of the dba group.
+                                    "authenticated" — any user who is logged in, not guest.
+                                    "all" — everybody, including guest.
+                                    The file system of the server is for members of the dba group only,
+                                    whatever this is set to.
+                                </xs:documentation>
+                            </xs:annotation>
+                            <xs:simpleType>
+                                <xs:restriction base="xs:string">
+                                    <xs:enumeration value="dba"/>
+                                    <xs:enumeration value="authenticated"/>
+                                    <xs:enumeration value="all"/>
+                                </xs:restriction>
+                            </xs:simpleType>
+                        </xs:attribute>
                     </xs:complexType>
                 </xs:element>
                 <xs:element name="xupdate">

@@ -927,12 +927,21 @@
                 Set to "no" if a call to doc(), xmldb:document(), collection() or 
                 xmldb:xcollection() should return an empty sequence when an 
                 XML resource can not be retrieved. 
+            - url-access
+                Who may let the server fetch a remote URL (e.g. http, https),
+                for example as a stylesheet, a document or a text.
+                "dba" (default): only members of the dba group.
+                "authenticated": any user who is logged in, not guest.
+                "all": everybody, including guest.
+                The file system of the server is for members of the dba group
+                only, whatever this is set to.
     -->
     <!-- TODO: add attribute 'enabled="yes/no"' -->
     <xquery enable-java-binding="no" disable-deprecated-functions="no" 
             enable-query-rewriting="yes" backwardCompatible="no" 
             enforce-index-use="always"
-            raise-error-on-failed-retrieval="no">
+            raise-error-on-failed-retrieval="no"
+            url-access="dba">
         
         <builtin-modules>
 
