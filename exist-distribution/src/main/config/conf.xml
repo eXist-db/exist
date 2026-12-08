@@ -947,6 +947,10 @@
                 "all": everybody, including guest.
                 The file system of the server is for members of the dba group
                 only, whatever this is set to.
+                The HTTP client module (http:send-request) follows this
+                setting for requests which only retrieve (GET, HEAD, OPTIONS).
+                Requests which send data (POST, PUT, DELETE, ...) are for
+                members of the dba group only, whatever this is set to.
             - submission
                 Who may submit an XQuery and have it executed: the text of a
                 query which comes with a request to the REST server, to the

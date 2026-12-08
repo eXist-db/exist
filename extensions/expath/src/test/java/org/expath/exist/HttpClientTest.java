@@ -37,6 +37,7 @@ import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.URLConnection;
+import java.util.Optional;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
@@ -69,7 +70,8 @@ public class HttpClientTest {
     private Sequence executeQuery(final String query) throws EXistException, PermissionDeniedException, XPathException {
         final BrokerPool brokerPool = existEmbeddedServer.getBrokerPool();
         final XQuery xquery = brokerPool.getXQueryService();
-        try (final DBBroker broker = brokerPool.getBroker()) {
+        // a request to a remote URL is for a dba, unless url-access in conf.xml allows more
+        try (final DBBroker broker = brokerPool.get(Optional.of(brokerPool.getSecurityManager().getSystemSubject()))) {
             return xquery.execute(broker, query, null);
         }
     }
