@@ -33,11 +33,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * Tests for // (descendant-or-self) with non-LocationStep expressions.
  *
- * The XPath abbreviation // expands to /descendant-or-self::node()/. When
- * the right-hand side is a LocationStep, the tree walker can merge the axis.
- * When it is a non-LocationStep expression (parenthesized expression, variable
- * reference, filtered expression), we must insert an explicit
- * descendant-or-self::node() step instead.
+ * The XPath abbreviation // expands to /descendant-or-self::node()/. The tree
+ * walker can merge that axis into simple location steps and some filtered child
+ * steps. For parenthesized attribute expressions it must preserve the inner
+ * attribute axis by inserting an explicit descendant-or-self::node() step.
  */
 public class DescendantOrSelfWithNonLocationStepTest {
 
@@ -100,5 +99,38 @@ public class DescendantOrSelfWithNonLocationStepTest {
                   </far-north>
                 return count($doc//(north | near-south)/preceding-sibling::comment())""");
         assertEquals("3", result.getResource(0).getContent().toString());
+    }
+
+    @Test
+    void parenthesizedAttributePredicateAfterDescendantStep() throws XMLDBException {
+        final ResourceSet result = execute(
+                """
+                let $d := document {
+                  <r><a n="a1"><b n="1"/><b n="2"/><c><b n="3"/><a n="a2"/></c></a></r>
+                }
+                return count($d//a//(@n)[. = "3"])""");
+        assertEquals("1", result.getResource(0).getContent().toString());
+    }
+
+    @Test
+    void absoluteParenthesizedAttributeStep() throws XMLDBException {
+        final ResourceSet result = execute(
+                """
+                let $d := document {
+                  <r><a n="a1"><b n="1"/><b n="2"/><c><b n="3"/><a n="a2"/></c></a></r>
+                }
+                return count($d/r ! (//(@n)))""");
+        assertEquals("5", result.getResource(0).getContent().toString());
+    }
+
+    @Test
+    void absoluteParenthesizedAttributePredicate() throws XMLDBException {
+        final ResourceSet result = execute(
+                """
+                let $d := document {
+                  <r><a n="a1"><b n="1"/><b n="2"/><c><b n="3"/><a n="a2"/></c></a></r>
+                }
+                return count($d/r ! (//(@n)[. = "3"]))""");
+        assertEquals("1", result.getResource(0).getContent().toString());
     }
 }

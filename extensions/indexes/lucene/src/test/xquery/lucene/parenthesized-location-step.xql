@@ -164,7 +164,6 @@ function plst:element-parenthesized-preceding-self() {
  : [attribute] parenthesized final location step, non-parenthesized preceding step.
  :)
 declare
-    %test:pending("previously ignored; parenthesized attribute context")
     %test:assertTrue
 function plst:attribute-parenthesized-preceding-non-paren() {
     let $result := for $a in collection($plst:COLLECTION)//level1//(@att1)[ft:query(., 'test')] return <result>{ $a }</result>
@@ -175,7 +174,6 @@ function plst:attribute-parenthesized-preceding-non-paren() {
  : [attribute] parenthesized final location step, no preceding step.
  :)
 declare
-    %test:pending("previously ignored; parenthesized attribute context")
     %test:assertTrue
 function plst:attribute-parenthesized-no-preceding() {
     let $result := for $a in collection($plst:COLLECTION)//(@att1)[ft:query(., 'test')] return <result>{ $a }</result>
@@ -186,7 +184,6 @@ function plst:attribute-parenthesized-no-preceding() {
  : [attribute] parenthesized final location step, parenthesized preceding step.
  :)
 declare
-    %test:pending("previously ignored; parenthesized attribute context")
     %test:assertTrue
 function plst:attribute-parenthesized-preceding-paren() {
     let $result := for $a in collection($plst:COLLECTION)//(level1)//(@att1)[ft:query(., 'test')] return <result>{ $a }</result>
@@ -197,7 +194,6 @@ function plst:attribute-parenthesized-preceding-paren() {
  : [attribute] parenthesized final location step, non-parenthesized preceding step with self selector.
  :)
 declare
-    %test:pending("previously ignored; parenthesized attribute context")
     %test:assertTrue
 function plst:attribute-parenthesized-preceding-self() {
     let $result := for $a in collection($plst:COLLECTION)//level1//.//(@att1)[ft:query(., 'test')] return <result>{ $a }</result>

@@ -2592,8 +2592,20 @@ throws PermissionDeniedException, EXistException, XPathException
                         s.setAxis(Constants.DESCENDANT_SELF_AXIS);
                         s.setAbbreviated(true);
                     }
-                } else
+                } else if (step instanceof VariableReference) {
                     step.setPrimaryAxis(Constants.DESCENDANT_SELF_AXIS);
+                    step = new SimpleStep(context, Constants.DESCENDANT_SELF_AXIS, step);
+                    path.replaceLastExpression(step);
+                } else if (step instanceof FilteredExpression && step.getPrimaryAxis() != Constants.ATTRIBUTE_AXIS) {
+                    step.setPrimaryAxis(Constants.DESCENDANT_SELF_AXIS);
+                    ((FilteredExpression) step).setAbbreviated(true);
+                } else {
+                    // Keep inner axes of parenthesized expressions intact. Merging the
+                    // descendant-or-self axis into the primary axis can overwrite attribute::.
+                    LocationStep descStep = new LocationStep(context, Constants.DESCENDANT_SELF_AXIS, new TypeTest(Type.NODE));
+                    path.replaceLastExpression(descStep);
+                    path.add(step);
+                }
             }
         )?
     )
@@ -3233,7 +3245,7 @@ throws PermissionDeniedException, EXistException, XPathException
                     rightStep.setPrimaryAxis(Constants.DESCENDANT_SELF_AXIS);
                     rightStep = new SimpleStep(context, Constants.DESCENDANT_SELF_AXIS, rightStep);
                     path.replaceLastExpression(rightStep);
-                } else if (rightStep instanceof FilteredExpression) {
+                } else if (rightStep instanceof FilteredExpression && rightStep.getPrimaryAxis() != Constants.ATTRIBUTE_AXIS) {
                     rightStep.setPrimaryAxis(Constants.DESCENDANT_SELF_AXIS);
                     ((FilteredExpression)rightStep).setAbbreviated(true);
                 } else {
