@@ -102,8 +102,7 @@ public class EXistServlet extends AbstractExistHttpServlet {
         final org.exist.util.Configuration configuration = getPool().getConfiguration();
         final FeatureEnabled xquerySubmission = submission(config, "xquery-submission", Submission.xquery(configuration));
         final FeatureEnabled xupdateSubmission = submission(config, "xupdate-submission", Submission.xupdate(configuration));
-        // as before the parameter unless configured otherwise: a web.xml from before it does not have it
-        final FeatureEnabled xslSubmission = parseFeatureEnabled(config, "xsl-submission", FeatureEnabled.TRUE);
+        final FeatureEnabled xslSubmission = submission(config, "xsl-submission", Submission.xsl(configuration));
 
         // Instantiate REST Server
         srvREST = new RESTServer(getPool(), getFormEncoding(), getContainerEncoding(), useDynamicContentType.equalsIgnoreCase("yes")
@@ -115,22 +114,6 @@ public class EXistServlet extends AbstractExistHttpServlet {
 
     private static FeatureEnabled submission(final ServletConfig config, final String paramName, final Submission database) {
         return FeatureEnabled.of(database.restrictedBy(Submission.parse(config.getInitParameter(paramName))));
-    }
-
-    private FeatureEnabled parseFeatureEnabled(final ServletConfig config, final String paramName, final FeatureEnabled defaultValue) {
-        final String paramValue = config.getInitParameter(paramName);
-        if (paramValue != null) {
-            switch (paramValue) {
-                case "disabled":
-                    return FeatureEnabled.FALSE;
-                case "enabled":
-                    return FeatureEnabled.TRUE;
-                case "authenticated":
-                    return FeatureEnabled.AUTHENTICATED_USERS_ONLY;
-            }
-        }
-
-        return defaultValue;
     }
 
     @Override

@@ -1608,7 +1608,7 @@ public class RpcConnection implements RpcAPI {
     }
 
     protected String printAll(final DBBroker broker, final Sequence resultSet, int howmany,
-                              int start, final Map<String, Object> properties, final long queryTime) throws EXistException, SAXException, XPathException, IOException {
+                              int start, final Map<String, Object> properties, final long queryTime) throws EXistException, PermissionDeniedException, SAXException, XPathException, IOException {
         if (resultSet.isEmpty()) {
             final StringBuilder buf = new StringBuilder();
             final String opt = (String) properties.get(OutputKeys.OMIT_XML_DECLARATION);
@@ -3073,7 +3073,18 @@ public class RpcConnection implements RpcAPI {
         });
     }
 
-    private Properties toProperties(final Map<String, Object> parameters) {
+    /**
+     * The serialization parameters which came with a request.
+     *
+     * @throws PermissionDeniedException if they have the server run a stylesheet, the one they name
+     *     or the one the document names itself, and the user may not ask for that
+     */
+    private Properties toProperties(final Map<String, Object> parameters) throws PermissionDeniedException {
+        final Object stylesheet = parameters.get(EXistOutputKeys.STYLESHEET);
+        if ((stylesheet != null && !stylesheet.toString().isEmpty())
+                || "yes".equalsIgnoreCase(String.valueOf(parameters.get(EXistOutputKeys.PROCESS_XSL_PI)))) {
+            factory.getXslSubmission().check(user, "a stylesheet");
+        }
         final Properties properties = new Properties();
         properties.putAll(parameters);
         return properties;

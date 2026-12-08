@@ -31,17 +31,20 @@ import javax.annotation.Nullable;
 /**
  * Who may submit code to the database and have it executed: the text of an XQuery or of an
  * XUpdate which comes with a request, as opposed to a query which is stored in the database,
- * whose permissions decide who may execute it.
+ * whose permissions decide who may execute it; and who may name, with a request for a
+ * document, a stylesheet which the server then runs to transform it.
  *
- * Configured once for the database, with the {@code submission} attribute of {@code <xquery>}
- * and of {@code <xupdate>} in conf.xml, so that every interface which accepts code answers the
- * same: the REST server, the XML-RPC API, and an application which evaluates what it is sent.
- * Such an application asks {@link #xquery(Configuration)} or {@link #xupdate(Configuration)},
- * then {@link #isAllowed(Subject)} or {@link #check(Subject, String)}.
+ * Configured once for the database, with the {@code submission} attribute of {@code <xquery>},
+ * of {@code <xupdate>} and of {@code <transformer>} in conf.xml, so that every interface which
+ * accepts code answers the same: the REST server, the XML-RPC API, and an application which
+ * evaluates what it is sent. Such an application asks {@link #xquery(Configuration)},
+ * {@link #xupdate(Configuration)} or {@link #xsl(Configuration)}, then
+ * {@link #isAllowed(Subject)} or {@link #check(Subject, String)}.
  *
  * The REST and the XML-RPC servlet can be restricted further with their
- * {@code xquery-submission} and {@code xupdate-submission} parameters in web.xml, see
- * {@link #restrictedBy(Submission)}. A servlet never allows more than the database.
+ * {@code xquery-submission}, {@code xupdate-submission} and {@code xsl-submission} parameters
+ * in web.xml, see {@link #restrictedBy(Submission)}. A servlet never allows more than the
+ * database.
  */
 public enum Submission {
     /** Nobody may. */
@@ -64,6 +67,7 @@ public enum Submission {
     public static final String SUBMISSION_ATTRIBUTE = "submission";
     public static final String PROPERTY_XQUERY_SUBMISSION = "xquery.submission";
     public static final String PROPERTY_XUPDATE_SUBMISSION = "xupdate.submission";
+    public static final String PROPERTY_XSL_SUBMISSION = "transformer.submission";
 
     private final String configValue;
 
@@ -114,6 +118,17 @@ public enum Submission {
      */
     public static Submission xupdate(@Nullable final Configuration config) {
         return from(config, PROPERTY_XUPDATE_SUBMISSION);
+    }
+
+    /**
+     * Who may name a stylesheet with a request and have the server run it.
+     *
+     * @param config the database configuration, or null for the default
+     *
+     * @return the configured setting
+     */
+    public static Submission xsl(@Nullable final Configuration config) {
+        return from(config, PROPERTY_XSL_SUBMISSION);
     }
 
     private static Submission from(@Nullable final Configuration config, final String property) {

@@ -583,6 +583,8 @@ public class Configuration implements ErrorHandler
 
     private void configureTransformer( Element transformer )
     {
+        configureSubmission( transformer, Submission.PROPERTY_XSL_SUBMISSION );
+
         final String className = getConfigAttributeValue( transformer, TransformerFactoryAllocator.TRANSFORMER_CLASS_ATTRIBUTE );
 
         if( className != null ) {

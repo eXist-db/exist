@@ -100,6 +100,7 @@ public class SubmissionTest {
     public void asBeforeWithoutConfiguration() {
         assertThat(Submission.xquery(null)).isEqualTo(Submission.ENABLED);
         assertThat(Submission.xupdate(null)).isEqualTo(Submission.ENABLED);
+        assertThat(Submission.xsl(null)).isEqualTo(Submission.ENABLED);
     }
 
     @Test
@@ -139,6 +140,10 @@ public class SubmissionTest {
      * The conf.xml of the tests, with every submission attribute replaced.
      */
     private Configuration configuration(final String xquery, final String xupdate) throws Exception {
+        return configuration(xquery, xupdate, "");
+    }
+
+    private Configuration configuration(final String xquery, final String xupdate, final String transformer) throws Exception {
         final Path existHomeDir = temporaryFolder.getRoot().toPath();
         final ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (InputStream in = SubmissionTest.class.getResourceAsStream("/conf.xml")) {
@@ -152,7 +157,9 @@ public class SubmissionTest {
         final String conf = canonical
                 .replaceAll("\\ssubmission=\"[^\"]*\"", "")
                 .replaceFirst("<xquery ", "<xquery " + xquery + " ")
-                .replaceFirst("<xupdate ", "<xupdate " + xupdate + " ");
+                .replaceFirst("<xupdate ", "<xupdate " + xupdate + " ")
+                // the element itself, not the example in the comment before it
+                .replaceFirst("(?m)^(\\s{1,4})<transformer ", "$1<transformer " + transformer + " ");
         final Path file = existHomeDir.resolve("test-conf.xml");
         Files.write(file, conf.getBytes(StandardCharsets.UTF_8));
         return new Configuration(file.toString(), Optional.of(existHomeDir));
@@ -164,6 +171,7 @@ public class SubmissionTest {
 
         assertThat(Submission.xquery(configuration)).isEqualTo(Submission.ENABLED);
         assertThat(Submission.xupdate(configuration)).isEqualTo(Submission.ENABLED);
+        assertThat(Submission.xsl(configuration)).isEqualTo(Submission.ENABLED);
     }
 
     @Test
@@ -172,6 +180,15 @@ public class SubmissionTest {
 
         assertThat(Submission.xquery(configuration)).isEqualTo(Submission.AUTHENTICATED);
         assertThat(Submission.xupdate(configuration)).isEqualTo(Submission.DISABLED);
+        assertThat(Submission.xsl(configuration)).isEqualTo(Submission.ENABLED);
+    }
+
+    @Test
+    public void stylesheetConfiguredOnItsOwn() throws Exception {
+        final Configuration configuration = configuration("", "", "submission=\"authenticated\"");
+
+        assertThat(Submission.xsl(configuration)).isEqualTo(Submission.AUTHENTICATED);
+        assertThat(Submission.xquery(configuration)).isEqualTo(Submission.ENABLED);
     }
 
     @Test

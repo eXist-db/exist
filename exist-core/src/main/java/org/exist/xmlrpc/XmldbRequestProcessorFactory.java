@@ -61,6 +61,7 @@ public class XmldbRequestProcessorFactory implements RequestProcessorFactoryFact
     private final boolean useDefaultUser;
     private final Submission xquerySubmission;
     private final Submission xupdateSubmission;
+    private final Submission xslSubmission;
     private final BrokerPool brokerPool;
     private final ContentFilePool contentFilePool;
     protected final QueryResultCache resultSets = new QueryResultCache();
@@ -83,7 +84,7 @@ public class XmldbRequestProcessorFactory implements RequestProcessorFactoryFact
      * @throws EXistException if the database is not available
      */
     public XmldbRequestProcessorFactory(final String databaseId, final boolean useDefaultUser) throws EXistException {
-        this(databaseId, useDefaultUser, null, null);
+        this(databaseId, useDefaultUser, null, null, null);
     }
 
     /**
@@ -96,6 +97,20 @@ public class XmldbRequestProcessorFactory implements RequestProcessorFactoryFact
      */
     public XmldbRequestProcessorFactory(final String databaseId, final boolean useDefaultUser, @Nullable final Submission xquerySubmission,
             @Nullable final Submission xupdateSubmission) throws EXistException {
+        this(databaseId, useDefaultUser, xquerySubmission, xupdateSubmission, null);
+    }
+
+    /**
+     * @param databaseId id of the database registered against the BrokerPool
+     * @param useDefaultUser whether a request without credentials is served as guest
+     * @param xquerySubmission who may submit an XQuery, or null for what is configured for the database
+     * @param xupdateSubmission who may submit an XUpdate, or null for what is configured for the database
+     * @param xslSubmission who may name a stylesheet with a request, or null for what is configured for the database
+     *
+     * @throws EXistException if the database is not available
+     */
+    public XmldbRequestProcessorFactory(final String databaseId, final boolean useDefaultUser, @Nullable final Submission xquerySubmission,
+            @Nullable final Submission xupdateSubmission, @Nullable final Submission xslSubmission) throws EXistException {
         this.useDefaultUser = useDefaultUser;
         if (databaseId != null && !databaseId.isEmpty()) {
             this.databaseId = databaseId;
@@ -104,6 +119,7 @@ public class XmldbRequestProcessorFactory implements RequestProcessorFactoryFact
         // a setting of the servlet can only restrict what is configured for the database
         this.xquerySubmission = Submission.xquery(brokerPool.getConfiguration()).restrictedBy(xquerySubmission);
         this.xupdateSubmission = Submission.xupdate(brokerPool.getConfiguration()).restrictedBy(xupdateSubmission);
+        this.xslSubmission = Submission.xsl(brokerPool.getConfiguration()).restrictedBy(xslSubmission);
         this.contentFilePool = new ContentFilePool(TemporaryFileManager.getInstance(), brokerPool.getId(),  brokerPool.getConfiguration());
         this.restoreExecutorService = new AtomicLazyVal<>(() -> Executors.newCachedThreadPool(new NamedThreadFactory(brokerPool, "rpc-db-restore")));
     }
@@ -120,6 +136,13 @@ public class XmldbRequestProcessorFactory implements RequestProcessorFactoryFact
      */
     Submission getXUpdateSubmission() {
         return xupdateSubmission;
+    }
+
+    /**
+     * @return who may name a stylesheet with a request and have the server run it
+     */
+    Submission getXslSubmission() {
+        return xslSubmission;
     }
 
     @Override

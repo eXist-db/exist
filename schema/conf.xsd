@@ -326,6 +326,29 @@
                         <xs:attribute name="class" type="xs:string"
                             default="org.apache.xalan.processor.TransformerFactoryImpl"/>
                         <xs:attribute name="caching" type="xs:string"/>
+                        <xs:attribute name="submission" default="enabled">
+                            <xs:annotation>
+                                <xs:documentation>
+                                    Who may name a stylesheet with a request for a document and have the
+                                    server run it: the _xsl parameter of the REST server, also when it asks
+                                    for the stylesheet which the document names itself, and the stylesheet
+                                    and process-xsl-pi parameters of the XML-RPC API. A transformation which
+                                    a query starts is not affected.
+                                    "disabled", "enabled" or "authenticated", as for the submission
+                                    attribute of xquery.
+                                    The REST and the XML-RPC servlet can be restricted further with their
+                                    xsl-submission parameter in web.xml; a servlet never allows more than
+                                    what is set here.
+                                </xs:documentation>
+                            </xs:annotation>
+                            <xs:simpleType>
+                                <xs:restriction base="xs:string">
+                                    <xs:enumeration value="disabled"/>
+                                    <xs:enumeration value="enabled"/>
+                                    <xs:enumeration value="authenticated"/>
+                                </xs:restriction>
+                            </xs:simpleType>
+                        </xs:attribute>
                     </xs:complexType>
                 </xs:element>
                 <xs:element name="validation">
