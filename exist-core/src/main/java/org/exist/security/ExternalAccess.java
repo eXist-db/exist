@@ -301,6 +301,20 @@ public final class ExternalAccess {
     }
 
     /**
+     * Check that a user may access the location.
+     *
+     * @param subject the user
+     * @param urlAccess who may let the database read a remote URL
+     * @param location the absolute URI that is about to be read or written
+     * @param mode what is about to be done with it
+     *
+     * @throws PermissionDeniedException if the user may not access the location
+     */
+    public static void check(final Subject subject, final UrlAccess urlAccess, final String location, final Mode mode) throws PermissionDeniedException {
+        check(subject, urlAccess, classify(location), location, mode);
+    }
+
+    /**
      * Check that the current user of the broker may access the file.
      *
      * @param broker the broker

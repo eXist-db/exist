@@ -193,12 +193,18 @@ public class Jaxv extends BasicFunction  {
             }
             
             
+            // The factory and the validator always get a resolver: without one they fetch
+            // whatever a grammar or the document points to, for anyone.
+            final CheckedResolver resolver = new CheckedResolver(context.getBroker(), null, false);
+            factory.setResourceResolver(resolver);
+
             // Create grammar
             final Schema schema = factory.newSchema(grammars);
 
             // Setup validator
             final Validator validator = schema.newValidator();
             validator.setErrorHandler(report);
+            validator.setResourceResolver(resolver);
 
             // Perform validation
             validator.validate(instance);

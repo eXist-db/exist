@@ -178,6 +178,8 @@ public class GrammarTooling extends BasicFunction  {
             // Setup for XML schema support only
             final XMLGrammarPreparser parser = new XMLGrammarPreparser();
             parser.registerPreparser(TYPE_XSD , null);
+            // what a grammar imports or includes is fetched on behalf of the calling user
+            parser.setEntityResolver(new CheckedResolver(context.getBroker(), null, false));
             
            
             final List<Grammar> allGrammars = new ArrayList<>();
