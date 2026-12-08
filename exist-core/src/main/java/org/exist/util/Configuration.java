@@ -32,6 +32,7 @@ import org.exist.repo.Deployment;
 import org.exist.resolver.ResolverFactory;
 import org.exist.start.Main;
 import org.exist.security.ExternalAccess;
+import org.exist.security.Submission;
 import org.exist.storage.lock.LockManager;
 import org.exist.storage.lock.LockTable;
 import org.exist.util.io.ContentFilePool;
@@ -403,6 +404,8 @@ public class Configuration implements ErrorHandler
         final String urlAccessValue = getConfigAttributeValue( xquery, ExternalAccess.URL_ACCESS_ATTRIBUTE );
         final ExternalAccess.UrlAccess urlAccess = urlAccessValue == null || urlAccessValue.isEmpty() ? null : ExternalAccess.UrlAccess.parse( urlAccessValue );
         config.put( ExternalAccess.PROPERTY_URL_ACCESS, urlAccess != null ? urlAccess : ExternalAccess.UrlAccess.DEFAULT );
+
+        configureSubmission( xquery, Submission.PROPERTY_XQUERY_SUBMISSION );
         LOG.debug(ExternalAccess.PROPERTY_URL_ACCESS + ": {}", config.get(ExternalAccess.PROPERTY_URL_ACCESS));
 
         final String trace = getConfigAttributeValue( xquery, PerformanceStats.CONFIG_ATTR_TRACE );
@@ -537,8 +540,31 @@ public class Configuration implements ErrorHandler
      *
      * @throws  NumberFormatException
      */
+    /**
+     * Who may submit code: the submission attribute of {@code <xquery>} or {@code <xupdate>}.
+     */
+    private void configureSubmission( final Element element, final String property )
+    {
+        final String value = getConfigAttributeValue( element, Submission.SUBMISSION_ATTRIBUTE );
+        final Submission submission;
+        if ( value == null || value.isEmpty() ) {
+            submission = Submission.DEFAULT;
+        } else {
+            final Submission parsed = Submission.parse( value );
+            if ( parsed != null ) {
+                submission = parsed;
+            } else {
+                submission = Submission.UNKNOWN;
+                LOG.warn( "Using {}=\"{}\" for <{}>", Submission.SUBMISSION_ATTRIBUTE, submission.configValue(), element.getLocalName() );
+            }
+        }
+        config.put( property, submission );
+    }
+
     private void configureXUpdate( Element xupdate ) throws NumberFormatException
     {
+        configureSubmission( xupdate, Submission.PROPERTY_XUPDATE_SUBMISSION );
+
         final String fragmentation = getConfigAttributeValue( xupdate, DBBroker.XUPDATE_FRAGMENTATION_FACTOR_ATTRIBUTE );
 
         if( fragmentation != null ) {

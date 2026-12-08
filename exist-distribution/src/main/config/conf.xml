@@ -935,13 +935,25 @@
                 "all": everybody, including guest.
                 The file system of the server is for members of the dba group
                 only, whatever this is set to.
+            - submission
+                Who may submit an XQuery and have it executed: the text of a
+                query which comes with a request to the REST server, to the
+                XML-RPC API, or to an application which evaluates what it is
+                sent. Executing a query which is stored in the database is
+                not affected, the permissions of the query decide about that.
+                "disabled": nobody.
+                "enabled" (default): everybody, including guest.
+                "authenticated": any user who is logged in, not guest.
+                The REST and the XML-RPC servlet can be restricted further
+                with their xquery-submission parameter in web.xml; a servlet
+                never allows more than what is set here.
     -->
     <!-- TODO: add attribute 'enabled="yes/no"' -->
     <xquery enable-java-binding="no" disable-deprecated-functions="no" 
             enable-query-rewriting="yes" backwardCompatible="no" 
             enforce-index-use="always"
             raise-error-on-failed-retrieval="no"
-            url-access="dba">
+            url-access="dba" submission="enabled">
         
         <builtin-modules>
 
@@ -1105,9 +1117,14 @@
             request. It checks if the persistent DOM is complete and all 
             pointers in the structural index point to valid storage addresses 
             containing valid nodes.
+
+        - submission:
+            who may submit an XUpdate and have it executed: "disabled",
+            "enabled" (default) or "authenticated", as for the submission
+            attribute of <xquery>.
         
     -->
-    <xupdate allowed-fragmentation="50000" enable-consistency-checks="no"/>
+    <xupdate allowed-fragmentation="50000" enable-consistency-checks="no" submission="enabled"/>
 
     <!--
     Defines the RPC server backend specific options used to process the requests.

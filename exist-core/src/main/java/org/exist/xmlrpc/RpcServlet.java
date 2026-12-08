@@ -21,6 +21,7 @@
  */
 package org.exist.xmlrpc;
 
+import javax.annotation.Nullable;
 import com.evolvedbinary.j8fu.lazy.AtomicLazyValE;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -34,6 +35,7 @@ import org.apache.xmlrpc.webserver.XmlRpcServletServer;
 import org.exist.EXistException;
 import org.exist.http.Descriptor;
 import org.exist.http.servlets.HttpServletRequestWrapper;
+import org.exist.security.Submission;
 import org.exist.storage.BrokerPool;
 import org.exist.util.Configuration;
 
@@ -60,6 +62,8 @@ public class RpcServlet extends XmlRpcServlet {
     private static final boolean DEFAULT_USE_DEFAULT_USER = true;
 
     private boolean useDefaultUser = DEFAULT_USE_DEFAULT_USER;
+    private @Nullable Submission xquerySubmission = null;
+    private @Nullable Submission xupdateSubmission = null;
     private Charset charset = null;
 
     @Override
@@ -71,12 +75,17 @@ public class RpcServlet extends XmlRpcServlet {
             this.useDefaultUser = DEFAULT_USE_DEFAULT_USER;
         }
 
+        // what is configured for the database applies; a parameter in web.xml can only restrict this servlet further
+        this.xquerySubmission = Submission.parse(pConfig.getInitParameter("xquery-submission"));
+        this.xupdateSubmission = Submission.parse(pConfig.getInitParameter("xupdate-submission"));
+
         final String charset = pConfig.getInitParameter("charset");
         if (charset != null) {
             this.charset = Charset.forName(charset);
         }
 
-        super.init(new FilteredServletConfig(pConfig, paramName -> (!"useDefaultUser".equals(paramName)) && (!"charset".equals(paramName))));
+        super.init(new FilteredServletConfig(pConfig, paramName -> (!"useDefaultUser".equals(paramName)) && (!"charset".equals(paramName))
+                && (!"xquery-submission".equals(paramName)) && (!"xupdate-submission".equals(paramName))));
     }
 
     @Override
@@ -131,7 +140,7 @@ public class RpcServlet extends XmlRpcServlet {
     protected XmlRpcHandlerMapping newXmlRpcHandlerMapping() throws XmlRpcException {
         final DefaultHandlerMapping mapping = new DefaultHandlerMapping();
         mapping.setVoidMethodEnabled(true);
-        mapping.setRequestProcessorFactoryFactory(new XmldbRequestProcessorFactoryFactory(useDefaultUser));
+        mapping.setRequestProcessorFactoryFactory(new XmldbRequestProcessorFactoryFactory(useDefaultUser, xquerySubmission, xupdateSubmission));
         mapping.loadDefault(RpcConnection.class);
         return mapping;
     }
@@ -139,10 +148,11 @@ public class RpcServlet extends XmlRpcServlet {
     private static class XmldbRequestProcessorFactoryFactory extends RequestProcessorFactoryFactory.RequestSpecificProcessorFactoryFactory {
         private final AtomicLazyValE<RequestProcessorFactory, XmlRpcException> instance;
 
-        public XmldbRequestProcessorFactoryFactory(final boolean useDefaultUser) {
+        public XmldbRequestProcessorFactoryFactory(final boolean useDefaultUser, @Nullable final Submission xquerySubmission,
+                @Nullable final Submission xupdateSubmission) {
             instance = new AtomicLazyValE<>(() -> {
                 try {
-                    return Right(new XmldbRequestProcessorFactory("exist", useDefaultUser));
+                    return Right(new XmldbRequestProcessorFactory("exist", useDefaultUser, xquerySubmission, xupdateSubmission));
                 } catch (final EXistException e) {
                     return Left(new XmlRpcException("Failed to initialize XMLRPC interface: " + e.getMessage(), e));
                 }

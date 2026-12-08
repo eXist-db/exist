@@ -24,6 +24,7 @@ package org.exist.http.servlets;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.exist.EXistException;
+import org.exist.security.Submission;
 import org.exist.collections.Collection;
 import org.exist.http.Descriptor;
 import org.exist.http.RESTServer;
@@ -63,7 +64,24 @@ public class EXistServlet extends AbstractExistHttpServlet {
     public enum FeatureEnabled {
         FALSE,
         TRUE,
-        AUTHENTICATED_USERS_ONLY
+        AUTHENTICATED_USERS_ONLY;
+
+        /**
+         * @param submission who may submit code, as configured for the database
+         *
+         * @return the same for a servlet
+         */
+        public static FeatureEnabled of(final Submission submission) {
+            switch (submission) {
+                case DISABLED:
+                    return FALSE;
+                case AUTHENTICATED:
+                    return AUTHENTICATED_USERS_ONLY;
+                case ENABLED:
+                default:
+                    return TRUE;
+            }
+        }
     }
 
     @Override
@@ -80,8 +98,10 @@ public class EXistServlet extends AbstractExistHttpServlet {
             useDynamicContentType = "no";
         }
 
-        final FeatureEnabled xquerySubmission = parseFeatureEnabled(config, "xquery-submission", FeatureEnabled.TRUE);
-        final FeatureEnabled xupdateSubmission = parseFeatureEnabled(config, "xupdate-submission", FeatureEnabled.TRUE);
+        // what is configured for the database applies; a parameter in web.xml can only restrict this servlet further
+        final org.exist.util.Configuration configuration = getPool().getConfiguration();
+        final FeatureEnabled xquerySubmission = submission(config, "xquery-submission", Submission.xquery(configuration));
+        final FeatureEnabled xupdateSubmission = submission(config, "xupdate-submission", Submission.xupdate(configuration));
         // as before the parameter unless configured otherwise: a web.xml from before it does not have it
         final FeatureEnabled xslSubmission = parseFeatureEnabled(config, "xsl-submission", FeatureEnabled.TRUE);
 
@@ -91,6 +111,10 @@ public class EXistServlet extends AbstractExistHttpServlet {
 
         // XML lib checks....
         XmlLibraryChecker.check();
+    }
+
+    private static FeatureEnabled submission(final ServletConfig config, final String paramName, final Submission database) {
+        return FeatureEnabled.of(database.restrictedBy(Submission.parse(config.getInitParameter(paramName))));
     }
 
     private FeatureEnabled parseFeatureEnabled(final ServletConfig config, final String paramName, final FeatureEnabled defaultValue) {

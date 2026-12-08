@@ -410,6 +410,29 @@
                                 </xs:restriction>
                             </xs:simpleType>
                         </xs:attribute>
+                        <xs:attribute name="submission" default="enabled">
+                            <xs:annotation>
+                                <xs:documentation>
+                                    Who may submit an XQuery and have it executed: the text of a query which
+                                    comes with a request to the REST server, to the XML-RPC API, or to an
+                                    application which evaluates what it is sent. Executing a query which is
+                                    stored in the database is not affected.
+                                    "disabled" — nobody.
+                                    "enabled" — everybody, including guest.
+                                    "authenticated" — any user who is logged in, not guest.
+                                    The REST and the XML-RPC servlet can be restricted further with their
+                                    xquery-submission parameter in web.xml; a servlet never allows more than
+                                    what is set here.
+                                </xs:documentation>
+                            </xs:annotation>
+                            <xs:simpleType>
+                                <xs:restriction base="xs:string">
+                                    <xs:enumeration value="disabled"/>
+                                    <xs:enumeration value="enabled"/>
+                                    <xs:enumeration value="authenticated"/>
+                                </xs:restriction>
+                            </xs:simpleType>
+                        </xs:attribute>
                     </xs:complexType>
                 </xs:element>
                 <xs:element name="xupdate">
@@ -417,6 +440,21 @@
                         <xs:attribute name="allowed-fragmentation" type="xs:integer" default="5"/>
                         <xs:attribute name="enable-consistency-checks" type="yes_no" default="no"/>
                         <xs:attribute name="growth-factor" type="xs:integer" default="20"/>
+                        <xs:attribute name="submission" default="enabled">
+                            <xs:annotation>
+                                <xs:documentation>
+                                    Who may submit an XUpdate and have it executed: "disabled", "enabled" or
+                                    "authenticated", as for the submission attribute of xquery.
+                                </xs:documentation>
+                            </xs:annotation>
+                            <xs:simpleType>
+                                <xs:restriction base="xs:string">
+                                    <xs:enumeration value="disabled"/>
+                                    <xs:enumeration value="enabled"/>
+                                    <xs:enumeration value="authenticated"/>
+                                </xs:restriction>
+                            </xs:simpleType>
+                        </xs:attribute>
                     </xs:complexType>
                 </xs:element>
                 <xs:element name="rpc-server">
