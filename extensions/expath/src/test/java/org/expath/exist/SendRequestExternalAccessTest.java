@@ -23,9 +23,11 @@ package org.expath.exist;
 
 import com.sun.net.httpserver.HttpServer;
 import org.exist.EXistException;
+import org.exist.security.AuthenticationException;
 import org.exist.security.ExternalAccess;
 import org.exist.security.PermissionDeniedException;
 import org.exist.security.Subject;
+import org.exist.security.internal.aider.UserAider;
 import org.exist.storage.BrokerPool;
 import org.exist.storage.DBBroker;
 import org.exist.test.ExistEmbeddedServer;
@@ -70,6 +72,7 @@ public class SendRequestExternalAccessTest {
     @ClassRule
     public static final TemporaryFolder TEMPORARY_FOLDER = new TemporaryFolder();
 
+    private static final String USER = "netuser";
     private static final String SECRET = "secret on the file system";
     private static final String HTTP_NS = "declare namespace http = 'http://expath.org/ns/http-client'; ";
 
@@ -145,6 +148,19 @@ public class SendRequestExternalAccessTest {
         return existEmbeddedServer.getBrokerPool().getSecurityManager().getSystemSubject();
     }
 
+    /** a user who is logged in, not a dba */
+    private static Subject user() throws EXistException, PermissionDeniedException, AuthenticationException {
+        final BrokerPool pool = existEmbeddedServer.getBrokerPool();
+        if (!pool.getSecurityManager().hasAccount(USER)) {
+            try (final DBBroker broker = pool.get(Optional.of(dba()))) {
+                final UserAider aider = new UserAider(USER);
+                aider.setPassword(USER);
+                pool.getSecurityManager().addAccount(broker, aider);
+            }
+        }
+        return pool.getSecurityManager().authenticate(USER, USER);
+    }
+
     private static Subject guest() {
         return existEmbeddedServer.getBrokerPool().getSecurityManager().getGuestSubject();
     }
@@ -190,9 +206,31 @@ public class SendRequestExternalAccessTest {
     }
 
     @Test
-    public void guestStillDoesNotSendDataWhenUrlAccessIsOpen() throws Exception {
+    public void guestSendsDataWhenUrlAccessIsOpen() throws Exception {
         setUrlAccess(ExternalAccess.UrlAccess.ALL);
-        assertDenied(guest(), post("<http:body media-type='text/plain'>hello</http:body>"), "not allowed to write to a remote URL");
+        assertEquals("ok", query(guest(), post("<http:body media-type='text/plain'>hello</http:body>")));
+        assertEquals(Arrays.asList("POST hello"), received);
+    }
+
+    @Test
+    public void userSendsRequestsByDefault() throws Exception {
+        assertEquals("ok", query(user(), get()));
+        assertEquals("ok", query(user(), post("<http:body media-type='text/plain'>hello</http:body>")));
+        assertEquals(Arrays.asList("GET ", "POST hello"), received);
+    }
+
+    @Test
+    public void userSendsNothingWhenUrlAccessIsDba() throws Exception {
+        setUrlAccess(ExternalAccess.UrlAccess.DBA);
+        assertDenied(user(), get(), "not allowed to read from a remote URL");
+        assertDenied(user(), post("<http:body media-type='text/plain'>hello</http:body>"), "not allowed to write to a remote URL");
+        assertTrue(received.isEmpty());
+    }
+
+    @Test
+    public void userDoesNotSendFile() throws Exception {
+        // the request itself is allowed by default: only the file is refused
+        assertDenied(user(), post(bodyFrom(secretFile.toUri().toString())), "not allowed to read from the file system");
         assertTrue(received.isEmpty());
     }
 

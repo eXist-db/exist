@@ -68,7 +68,7 @@ class ConfigurationTest {
             }
             canonical = new String(out.toByteArray(), StandardCharsets.UTF_8);
         }
-        final String withUrlAccess = canonical.replace("url-access=\"dba\"", urlAccess);
+        final String withUrlAccess = canonical.replace("url-access=\"authenticated\"", urlAccess);
         assertThat(withUrlAccess).isNotEqualTo(canonical);
 
         final Path conf = existHomeDir.resolve("test-conf.xml");
@@ -77,17 +77,17 @@ class ConfigurationTest {
     }
 
     @Test
-    void urlAccessIsDbaOnlyByDefault(@TempDir final Path existHomeDir) throws Exception {
-        assertThat(ExternalAccess.UrlAccess.from(withUrlAccess(existHomeDir, ""))).isEqualTo(ExternalAccess.UrlAccess.DBA);
+    void urlAccessIsAuthenticatedByDefault(@TempDir final Path existHomeDir) throws Exception {
+        assertThat(ExternalAccess.UrlAccess.from(withUrlAccess(existHomeDir, ""))).isEqualTo(ExternalAccess.UrlAccess.AUTHENTICATED);
     }
 
     @Test
     void urlAccessIsConfigurable(@TempDir final Path existHomeDir) throws Exception {
-        assertThat(ExternalAccess.UrlAccess.from(withUrlAccess(existHomeDir, "url-access=\"authenticated\""))).isEqualTo(ExternalAccess.UrlAccess.AUTHENTICATED);
+        assertThat(ExternalAccess.UrlAccess.from(withUrlAccess(existHomeDir, "url-access=\"dba\""))).isEqualTo(ExternalAccess.UrlAccess.DBA);
     }
 
     @Test
     void unknownUrlAccessUsesDefault(@TempDir final Path existHomeDir) throws Exception {
-        assertThat(ExternalAccess.UrlAccess.from(withUrlAccess(existHomeDir, "url-access=\"everyone\""))).isEqualTo(ExternalAccess.UrlAccess.DBA);
+        assertThat(ExternalAccess.UrlAccess.from(withUrlAccess(existHomeDir, "url-access=\"everyone\""))).isEqualTo(ExternalAccess.UrlAccess.AUTHENTICATED);
     }
 }

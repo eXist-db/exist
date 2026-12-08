@@ -175,24 +175,21 @@ class ExternalAccessTest {
             "AUTHENTICATED, true, true,  false",
             "ALL,           true, true,  true"
     })
-    void remoteReadFollowsUrlAccess(final UrlAccess urlAccess, final boolean dba, final boolean user, final boolean guest) {
-        assertThat(ExternalAccess.isAllowed(dba(), urlAccess, Location.REMOTE, Mode.READ)).isEqualTo(dba);
-        assertThat(ExternalAccess.isAllowed(user(), urlAccess, Location.REMOTE, Mode.READ)).isEqualTo(user);
-        assertThat(ExternalAccess.isAllowed(guest(), urlAccess, Location.REMOTE, Mode.READ)).isEqualTo(guest);
+    void remoteAccessFollowsUrlAccess(final UrlAccess urlAccess, final boolean dba, final boolean user, final boolean guest) {
+        // reading from and sending to a remote URL are decided alike
+        for (final Mode mode : Mode.values()) {
+            assertThat(ExternalAccess.isAllowed(dba(), urlAccess, Location.REMOTE, mode)).isEqualTo(dba);
+            assertThat(ExternalAccess.isAllowed(user(), urlAccess, Location.REMOTE, mode)).isEqualTo(user);
+            assertThat(ExternalAccess.isAllowed(guest(), urlAccess, Location.REMOTE, mode)).isEqualTo(guest);
+        }
     }
 
     @Test
     void unauthenticatedUserIsNotAuthenticated() {
         final Subject unauthenticated = subject("user", SOME_USER_ID, false, false);
-        assertThat(ExternalAccess.isAllowed(unauthenticated, UrlAccess.AUTHENTICATED, Location.REMOTE, Mode.READ)).isFalse();
-    }
-
-    @ParameterizedTest
-    @EnumSource(UrlAccess.class)
-    void remoteWriteIsDbaOnlyWhateverUrlAccessIs(final UrlAccess urlAccess) {
-        assertThat(ExternalAccess.isAllowed(dba(), urlAccess, Location.REMOTE, Mode.WRITE)).isTrue();
-        assertThat(ExternalAccess.isAllowed(user(), urlAccess, Location.REMOTE, Mode.WRITE)).isFalse();
-        assertThat(ExternalAccess.isAllowed(guest(), urlAccess, Location.REMOTE, Mode.WRITE)).isFalse();
+        for (final Mode mode : Mode.values()) {
+            assertThat(ExternalAccess.isAllowed(unauthenticated, UrlAccess.AUTHENTICATED, Location.REMOTE, mode)).isFalse();
+        }
     }
 
     @Test
@@ -225,6 +222,6 @@ class ExternalAccessTest {
         assertThat(UrlAccess.parse(" ALL ")).isEqualTo(UrlAccess.ALL);
         assertThat(UrlAccess.parse("everyone")).isNull();
         assertThat(UrlAccess.parse(null)).isNull();
-        assertThat(UrlAccess.from(null)).isEqualTo(UrlAccess.DBA);
+        assertThat(UrlAccess.from(null)).isEqualTo(UrlAccess.AUTHENTICATED);
     }
 }

@@ -70,8 +70,8 @@ public class SendRequestFunction extends BasicFunction {
     private final static FunctionReturnSequenceType RETURN_TYPE = new FunctionReturnSequenceType(Type.ITEM, Cardinality.ONE_OR_MORE, "A sequence representing the response from the server. This sequence has an http:response element as first item, which is followed by an additional item for each body or body part in the response. Further detail can be found here - http://www.expath.org/spec/http-client#d2e483");
     
     private static final String DESCRIPTION = "Sends a HTTP request to a server and returns the response. "
-            + "Sending a request requires the dba role, unless url-access in conf.xml allows the user to "
-            + "retrieve remote URLs (GET, HEAD and OPTIONS only). An http:body/@src is read from the file "
+            + "Who may send a request, whatever the method, is set by url-access in conf.xml: by default "
+            + "any user who is logged in, not guest. An http:body/@src is read from the file "
             + "system of the server, which is for a dba only.";
 
     public final static FunctionSignature signatures[] = {

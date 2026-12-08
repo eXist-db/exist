@@ -413,13 +413,14 @@
                                 </xs:restriction>
                             </xs:simpleType>
                         </xs:attribute>
-                        <xs:attribute name="url-access" default="dba">
+                        <xs:attribute name="url-access" default="authenticated">
                             <xs:annotation>
                                 <xs:documentation>
-                                    Who may let the server fetch a remote URL (e.g. http, https), for example
-                                    as a stylesheet, a document or a text.
+                                    Who may let the server connect to a remote URL (e.g. http, https): fetch a
+                                    stylesheet, a document or a text from it, or send a request to it with the
+                                    HTTP client module, whatever the method.
                                     "dba" — only members of the dba group.
-                                    "authenticated" — any user who is logged in, not guest.
+                                    "authenticated" (default) — any user who is logged in, not guest.
                                     "all" — everybody, including guest.
                                     The file system of the server is for members of the dba group only,
                                     whatever this is set to.

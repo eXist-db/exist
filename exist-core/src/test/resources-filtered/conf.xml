@@ -886,7 +886,7 @@
             enable-query-rewriting="yes" backwardCompatible="no" 
             enforce-index-use="always"
             raise-error-on-failed-retrieval="no"
-            url-access="dba">
+            url-access="authenticated">
         
         <builtin-modules>
 
