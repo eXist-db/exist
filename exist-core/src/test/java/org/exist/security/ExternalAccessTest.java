@@ -27,17 +27,22 @@ import org.exist.security.ExternalAccess.UrlAccess;
 import org.exist.security.internal.RealmImpl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.net.URI;
 import java.nio.file.Paths;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.easymock.EasyMock.anyString;
 import static org.easymock.EasyMock.expect;
+import static org.easymock.EasyMock.getCurrentArgument;
 import static org.easymock.EasyMock.mock;
 import static org.easymock.EasyMock.replay;
 
@@ -45,27 +50,42 @@ class ExternalAccessTest {
 
     private static final int SOME_USER_ID = RealmImpl.GUEST_ACCOUNT_ID + 100;
 
-    private static Subject subject(final String name, final int id, final boolean dba, final boolean authenticated) {
+    private static final String NETWORK = UrlAccess.DEFAULT_GROUP;
+
+    private static Subject subject(final String name, final int id, final boolean dba, final String... groups) {
+        final Set<String> memberOf = new HashSet<>(Arrays.asList(groups));
         final Subject subject = mock(Subject.class);
         expect(subject.getName()).andReturn(name).anyTimes();
         expect(subject.getId()).andReturn(id).anyTimes();
         expect(subject.hasDbaRole()).andReturn(dba).anyTimes();
-        expect(subject.isAuthenticated()).andReturn(authenticated).anyTimes();
+        expect(subject.isAuthenticated()).andReturn(true).anyTimes();
+        expect(subject.hasGroup(anyString())).andAnswer(() -> memberOf.contains((String) getCurrentArgument(0))).anyTimes();
         replay(subject);
         return subject;
     }
 
     private static Subject dba() {
-        return subject("admin", RealmImpl.ADMIN_ACCOUNT_ID, true, true);
+        return subject("admin", RealmImpl.ADMIN_ACCOUNT_ID, true, SecurityManager.DBA_GROUP);
     }
 
+    /** A user who is a member of the group the distribution's conf.xml names. */
+    private static Subject member() {
+        return subject("member", SOME_USER_ID + 1, false, "users", NETWORK);
+    }
+
+    /** A user who is logged in, not a member of that group. */
     private static Subject user() {
-        return subject("user", SOME_USER_ID, false, true);
+        return subject("user", SOME_USER_ID, false, "users");
     }
 
     private static Subject guest() {
         // the REST server and XML-RPC log guest in, so guest counts as authenticated to Subject
-        return subject("guest", RealmImpl.GUEST_ACCOUNT_ID, false, true);
+        return subject("guest", RealmImpl.GUEST_ACCOUNT_ID, false, SecurityManager.GUEST_GROUP);
+    }
+
+    static Stream<UrlAccess> settings() {
+        return Stream.of(UrlAccess.DBA_ONLY, UrlAccess.parse(NETWORK), UrlAccess.parse("guest"), UrlAccess.parse(""),
+                UrlAccess.parse("no-such-group"));
     }
 
     @ParameterizedTest
@@ -144,7 +164,7 @@ class ExternalAccessTest {
     }
 
     @ParameterizedTest
-    @EnumSource(UrlAccess.class)
+    @MethodSource("settings")
     void databaseIsLeftToResourcePermissions(final UrlAccess urlAccess) {
         for (final Mode mode : Mode.values()) {
             assertThat(ExternalAccess.isAllowed(guest(), urlAccess, Location.DATABASE, mode)).isTrue();
@@ -152,7 +172,7 @@ class ExternalAccessTest {
     }
 
     @ParameterizedTest
-    @EnumSource(UrlAccess.class)
+    @MethodSource("settings")
     void classpathIsReadOnly(final UrlAccess urlAccess) {
         assertThat(ExternalAccess.isAllowed(guest(), urlAccess, Location.CLASSPATH, Mode.READ)).isTrue();
         assertThat(ExternalAccess.isAllowed(guest(), urlAccess, Location.CLASSPATH, Mode.WRITE)).isFalse();
@@ -160,68 +180,90 @@ class ExternalAccessTest {
     }
 
     @ParameterizedTest
-    @EnumSource(UrlAccess.class)
+    @MethodSource("settings")
     void fileSystemIsDbaOnlyWhateverUrlAccessIs(final UrlAccess urlAccess) {
         for (final Mode mode : Mode.values()) {
             assertThat(ExternalAccess.isAllowed(dba(), urlAccess, Location.FILE_SYSTEM, mode)).isTrue();
+            assertThat(ExternalAccess.isAllowed(member(), urlAccess, Location.FILE_SYSTEM, mode)).isFalse();
             assertThat(ExternalAccess.isAllowed(user(), urlAccess, Location.FILE_SYSTEM, mode)).isFalse();
             assertThat(ExternalAccess.isAllowed(guest(), urlAccess, Location.FILE_SYSTEM, mode)).isFalse();
         }
     }
 
     @ParameterizedTest
-    @CsvSource({
-            "DBA,           true, false, false",
-            "AUTHENTICATED, true, true,  false",
-            "ALL,           true, true,  true"
-    })
-    void remoteAccessFollowsUrlAccess(final UrlAccess urlAccess, final boolean dba, final boolean user, final boolean guest) {
-        // reading from and sending to a remote URL are decided alike
+    @MethodSource("settings")
+    void dbaAlwaysReachesTheNetwork(final UrlAccess urlAccess) {
         for (final Mode mode : Mode.values()) {
-            assertThat(ExternalAccess.isAllowed(dba(), urlAccess, Location.REMOTE, mode)).isEqualTo(dba);
-            assertThat(ExternalAccess.isAllowed(user(), urlAccess, Location.REMOTE, mode)).isEqualTo(user);
-            assertThat(ExternalAccess.isAllowed(guest(), urlAccess, Location.REMOTE, mode)).isEqualTo(guest);
+            assertThat(ExternalAccess.isAllowed(dba(), urlAccess, Location.REMOTE, mode)).isTrue();
         }
     }
 
     @Test
-    void unauthenticatedUserIsNotAuthenticated() {
-        final Subject unauthenticated = subject("user", SOME_USER_ID, false, false);
+    void membersOfTheNamedGroupReachTheNetwork() {
+        // reading from and sending to a remote URL are decided alike
+        final UrlAccess network = UrlAccess.parse(NETWORK);
         for (final Mode mode : Mode.values()) {
-            assertThat(ExternalAccess.isAllowed(unauthenticated, UrlAccess.AUTHENTICATED, Location.REMOTE, mode)).isFalse();
+            assertThat(ExternalAccess.isAllowed(member(), network, Location.REMOTE, mode)).isTrue();
+            assertThat(ExternalAccess.isAllowed(user(), network, Location.REMOTE, mode)).isFalse();
+            assertThat(ExternalAccess.isAllowed(guest(), network, Location.REMOTE, mode)).isFalse();
         }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"dba", "DBA", "guest", "Guest", "", "   ", "no-such-group"})
+    void withoutAUsableGroupOnlyDbaReachesTheNetwork(final String value) {
+        final UrlAccess urlAccess = UrlAccess.parse(value);
+        for (final Mode mode : Mode.values()) {
+            assertThat(ExternalAccess.isAllowed(member(), urlAccess, Location.REMOTE, mode)).isFalse();
+            assertThat(ExternalAccess.isAllowed(user(), urlAccess, Location.REMOTE, mode)).isFalse();
+            assertThat(ExternalAccess.isAllowed(guest(), urlAccess, Location.REMOTE, mode)).isFalse();
+        }
+    }
+
+    @Test
+    void guestAddedToTheNamedGroupReachesTheNetwork() {
+        // naming the guest group is refused; making guest a member of the named group is a deliberate choice
+        final Subject guestInPublic = subject("guest", RealmImpl.GUEST_ACCOUNT_ID, false, SecurityManager.GUEST_GROUP, "public");
+        assertThat(ExternalAccess.isAllowed(guestInPublic, UrlAccess.parse("public"), Location.REMOTE, Mode.READ)).isTrue();
+        assertThat(ExternalAccess.isAllowed(guestInPublic, UrlAccess.parse(NETWORK), Location.REMOTE, Mode.READ)).isFalse();
     }
 
     @Test
     void checkDeniesWithoutEchoingTheTarget() {
-        assertThatThrownBy(() -> ExternalAccess.check(guest(), UrlAccess.ALL, URI.create("FILE:///etc/passwd"), Mode.READ))
+        assertThatThrownBy(() -> ExternalAccess.check(guest(), UrlAccess.parse(NETWORK), URI.create("FILE:///etc/passwd"), Mode.READ))
                 .isInstanceOf(PermissionDeniedException.class)
                 .hasMessage("User 'guest' is not allowed to read from the file system");
-        assertThatThrownBy(() -> ExternalAccess.check(user(), UrlAccess.ALL, URI.create("file:///opt/exist/lib/evil.jar"), Mode.WRITE))
+        assertThatThrownBy(() -> ExternalAccess.check(member(), UrlAccess.parse(NETWORK), URI.create("file:///opt/exist/lib/evil.jar"), Mode.WRITE))
                 .isInstanceOf(PermissionDeniedException.class)
-                .hasMessage("User 'user' is not allowed to write to the file system");
-        assertThatThrownBy(() -> ExternalAccess.check(guest(), UrlAccess.DBA, URI.create("http://example.com/sheet.xsl"), Mode.READ))
+                .hasMessage("User 'member' is not allowed to write to the file system");
+        assertThatThrownBy(() -> ExternalAccess.check(user(), UrlAccess.parse(NETWORK), URI.create("http://example.com/sheet.xsl"), Mode.READ))
                 .isInstanceOf(PermissionDeniedException.class)
-                .hasMessage("User 'guest' is not allowed to read from a remote URL");
-        assertThatThrownBy(() -> ExternalAccess.check(dba(), UrlAccess.ALL, URI.create("resource:org/exist/x.xq"), Mode.WRITE))
+                .hasMessage("User 'user' is not allowed to read from a remote URL");
+        assertThatThrownBy(() -> ExternalAccess.check(dba(), UrlAccess.parse(NETWORK), URI.create("resource:org/exist/x.xq"), Mode.WRITE))
                 .isInstanceOf(PermissionDeniedException.class)
                 .hasMessage("User 'admin' is not allowed to write to the class path");
     }
 
     @Test
     void checkAllows() {
-        assertThatCode(() -> ExternalAccess.check(dba(), UrlAccess.DBA, Paths.get("/etc/passwd").toUri(), Mode.READ)).doesNotThrowAnyException();
-        assertThatCode(() -> ExternalAccess.check(guest(), UrlAccess.DBA, URI.create("xmldb:exist:///db/x.xml"), Mode.WRITE)).doesNotThrowAnyException();
-        assertThatCode(() -> ExternalAccess.check(guest(), UrlAccess.ALL, URI.create("http://example.com/x.xml"), Mode.READ)).doesNotThrowAnyException();
+        assertThatCode(() -> ExternalAccess.check(dba(), UrlAccess.DBA_ONLY, Paths.get("/etc/passwd").toUri(), Mode.READ)).doesNotThrowAnyException();
+        assertThatCode(() -> ExternalAccess.check(guest(), UrlAccess.DBA_ONLY, URI.create("xmldb:exist:///db/x.xml"), Mode.WRITE)).doesNotThrowAnyException();
+        assertThatCode(() -> ExternalAccess.check(member(), UrlAccess.parse(NETWORK), URI.create("http://example.com/x.xml"), Mode.READ)).doesNotThrowAnyException();
     }
 
     @Test
     void parseUrlAccess() {
-        assertThat(UrlAccess.parse("dba")).isEqualTo(UrlAccess.DBA);
-        assertThat(UrlAccess.parse("authenticated")).isEqualTo(UrlAccess.AUTHENTICATED);
-        assertThat(UrlAccess.parse(" ALL ")).isEqualTo(UrlAccess.ALL);
-        assertThat(UrlAccess.parse("everyone")).isNull();
-        assertThat(UrlAccess.parse(null)).isNull();
-        assertThat(UrlAccess.from(null)).isEqualTo(UrlAccess.AUTHENTICATED);
+        assertThat(UrlAccess.parse("system-network")).isEqualTo(new UrlAccess("system-network"));
+        assertThat(UrlAccess.parse(" system-network ")).isEqualTo(new UrlAccess("system-network"));
+        assertThat(UrlAccess.parse("Network")).isEqualTo(new UrlAccess("Network"));
+        assertThat(UrlAccess.parse("dba")).isEqualTo(UrlAccess.DBA_ONLY);
+        assertThat(UrlAccess.parse("DBA")).isEqualTo(UrlAccess.DBA_ONLY);
+        assertThat(UrlAccess.parse("guest")).isEqualTo(UrlAccess.DBA_ONLY);
+        assertThat(UrlAccess.parse("GUEST")).isEqualTo(UrlAccess.DBA_ONLY);
+        assertThat(UrlAccess.parse("")).isEqualTo(UrlAccess.DBA_ONLY);
+        assertThat(UrlAccess.parse(null)).isEqualTo(UrlAccess.DBA_ONLY);
+        assertThat(UrlAccess.from(null)).isEqualTo(UrlAccess.DBA_ONLY);
+        assertThat(UrlAccess.DBA_ONLY.configValue()).isEqualTo("dba");
+        assertThat(UrlAccess.parse("system-network").configValue()).isEqualTo("system-network");
     }
 }

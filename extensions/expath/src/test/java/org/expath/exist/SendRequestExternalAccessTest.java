@@ -73,6 +73,7 @@ public class SendRequestExternalAccessTest {
     public static final TemporaryFolder TEMPORARY_FOLDER = new TemporaryFolder();
 
     private static final String USER = "netuser";
+    private static final String MEMBER = "netmember";
     private static final String SECRET = "secret on the file system";
     private static final String HTTP_NS = "declare namespace http = 'http://expath.org/ns/http-client'; ";
 
@@ -120,7 +121,8 @@ public class SendRequestExternalAccessTest {
     @After
     public void reset() {
         received.clear();
-        setUrlAccess(ExternalAccess.UrlAccess.DEFAULT);
+        // as the test conf.xml says
+        setUrlAccess(new ExternalAccess.UrlAccess(ExternalAccess.UrlAccess.DEFAULT_GROUP));
     }
 
     private static void setUrlAccess(final ExternalAccess.UrlAccess urlAccess) {
@@ -148,17 +150,29 @@ public class SendRequestExternalAccessTest {
         return existEmbeddedServer.getBrokerPool().getSecurityManager().getSystemSubject();
     }
 
-    /** a user who is logged in, not a dba */
+    /** a user who is logged in, not a dba, not a member of the system-network group */
     private static Subject user() throws EXistException, PermissionDeniedException, AuthenticationException {
+        return account(USER);
+    }
+
+    /** a user who is logged in, not a dba, a member of the system-network group */
+    private static Subject member() throws EXistException, PermissionDeniedException, AuthenticationException {
+        return account(MEMBER, ExternalAccess.UrlAccess.DEFAULT_GROUP);
+    }
+
+    private static Subject account(final String name, final String... groups) throws EXistException, PermissionDeniedException, AuthenticationException {
         final BrokerPool pool = existEmbeddedServer.getBrokerPool();
-        if (!pool.getSecurityManager().hasAccount(USER)) {
+        if (!pool.getSecurityManager().hasAccount(name)) {
             try (final DBBroker broker = pool.get(Optional.of(dba()))) {
-                final UserAider aider = new UserAider(USER);
-                aider.setPassword(USER);
+                final UserAider aider = new UserAider(name);
+                aider.setPassword(name);
+                for (final String group : groups) {
+                    aider.addGroup(group);
+                }
                 pool.getSecurityManager().addAccount(broker, aider);
             }
         }
-        return pool.getSecurityManager().authenticate(USER, USER);
+        return pool.getSecurityManager().authenticate(name, name);
     }
 
     private static Subject guest() {
@@ -199,59 +213,55 @@ public class SendRequestExternalAccessTest {
     }
 
     @Test
-    public void guestRetrievesWhenUrlAccessIsOpen() throws Exception {
-        setUrlAccess(ExternalAccess.UrlAccess.ALL);
-        assertEquals("ok", query(guest(), get()));
-        assertEquals(Arrays.asList("GET "), received);
+    public void networkGroupIsCreatedAtStartup() {
+        assertTrue(existEmbeddedServer.getBrokerPool().getSecurityManager().hasGroup(ExternalAccess.UrlAccess.DEFAULT_GROUP));
     }
 
     @Test
-    public void guestSendsDataWhenUrlAccessIsOpen() throws Exception {
-        setUrlAccess(ExternalAccess.UrlAccess.ALL);
-        assertEquals("ok", query(guest(), post("<http:body media-type='text/plain'>hello</http:body>")));
-        assertEquals(Arrays.asList("POST hello"), received);
-    }
-
-    @Test
-    public void userSendsRequestsByDefault() throws Exception {
-        assertEquals("ok", query(user(), get()));
-        assertEquals("ok", query(user(), post("<http:body media-type='text/plain'>hello</http:body>")));
+    public void memberSendsRequests() throws Exception {
+        assertEquals("ok", query(member(), get()));
+        assertEquals("ok", query(member(), post("<http:body media-type='text/plain'>hello</http:body>")));
         assertEquals(Arrays.asList("GET ", "POST hello"), received);
     }
 
     @Test
-    public void userSendsNothingWhenUrlAccessIsDba() throws Exception {
-        setUrlAccess(ExternalAccess.UrlAccess.DBA);
+    public void userWhoIsNoMemberSendsNothing() throws Exception {
         assertDenied(user(), get(), "not allowed to read from a remote URL");
         assertDenied(user(), post("<http:body media-type='text/plain'>hello</http:body>"), "not allowed to write to a remote URL");
         assertTrue(received.isEmpty());
     }
 
     @Test
-    public void userDoesNotSendFile() throws Exception {
-        // the request itself is allowed by default: only the file is refused
-        assertDenied(user(), post(bodyFrom(secretFile.toUri().toString())), "not allowed to read from the file system");
+    public void memberSendsNothingWhenUrlAccessIsDba() throws Exception {
+        setUrlAccess(ExternalAccess.UrlAccess.parse("dba"));
+        assertDenied(member(), get(), "not allowed to read from a remote URL");
+        assertDenied(member(), post("<http:body media-type='text/plain'>hello</http:body>"), "not allowed to write to a remote URL");
         assertTrue(received.isEmpty());
     }
 
     @Test
-    public void guestDoesNotReadFile() throws Exception {
+    public void memberDoesNotSendFile() throws Exception {
+        // the request itself is allowed for a member: only the file is refused
+        assertDenied(member(), post(bodyFrom(secretFile.toUri().toString())), "not allowed to read from the file system");
+        assertTrue(received.isEmpty());
+    }
+
+    @Test
+    public void memberDoesNotReadFile() throws Exception {
         // GET, so that only the body source can be what is refused
-        setUrlAccess(ExternalAccess.UrlAccess.ALL);
         final String fileUri = secretFile.toUri().toString();
         final String path = secretFile.toUri().getRawPath();
         // the EXPath library reads the path of the URI from the file system, whatever the scheme
         for (final String src : Arrays.asList(fileUri, "FILE" + fileUri.substring("file".length()), path, "http://example.org" + path)) {
-            assertDenied(guest(), "http:send-request(<http:request method='GET' href='" + url + "'>" + bodyFrom(src) + "</http:request>)[2]",
+            assertDenied(member(), "http:send-request(<http:request method='GET' href='" + url + "'>" + bodyFrom(src) + "</http:request>)[2]",
                     "not allowed to read from the file system");
         }
         assertTrue(received.isEmpty());
     }
 
     @Test
-    public void guestDoesNotReadFileInMultipart() throws Exception {
-        setUrlAccess(ExternalAccess.UrlAccess.ALL);
-        assertDenied(guest(), "http:send-request(<http:request method='GET' href='" + url + "'>"
+    public void memberDoesNotReadFileInMultipart() throws Exception {
+        assertDenied(member(), "http:send-request(<http:request method='GET' href='" + url + "'>"
                 + "<http:multipart media-type='multipart/mixed' boundary='xyz'>"
                 + "<http:header name='Content-ID' value='a'/>" + bodyFrom(secretFile.toUri().toString())
                 + "</http:multipart></http:request>)[2]", "not allowed to read from the file system");

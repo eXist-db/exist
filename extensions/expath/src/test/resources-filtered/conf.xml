@@ -739,7 +739,8 @@
     <xquery enable-java-binding="no" disable-deprecated-functions="no" 
             enable-query-rewriting="yes" backwardCompatible="no" 
             enforce-index-use="always"
-            raise-error-on-failed-retrieval="no">
+            raise-error-on-failed-retrieval="no"
+            url-access="system-network">
 
         <builtin-modules>
 

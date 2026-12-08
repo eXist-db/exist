@@ -402,8 +402,8 @@ public class Configuration implements ErrorHandler
         LOG.debug(XQueryContext.PROPERTY_XQUERY_RAISE_ERROR_ON_FAILED_RETRIEVAL + ": {}", config.get(XQueryContext.PROPERTY_XQUERY_RAISE_ERROR_ON_FAILED_RETRIEVAL));
 
         final String urlAccessValue = getConfigAttributeValue( xquery, ExternalAccess.URL_ACCESS_ATTRIBUTE );
-        final ExternalAccess.UrlAccess urlAccess = urlAccessValue == null || urlAccessValue.isEmpty() ? null : ExternalAccess.UrlAccess.parse( urlAccessValue );
-        config.put( ExternalAccess.PROPERTY_URL_ACCESS, urlAccess != null ? urlAccess : ExternalAccess.UrlAccess.DEFAULT );
+        final ExternalAccess.UrlAccess urlAccess = urlAccessValue == null || urlAccessValue.isEmpty() ? ExternalAccess.UrlAccess.DEFAULT : ExternalAccess.UrlAccess.parse( urlAccessValue );
+        config.put( ExternalAccess.PROPERTY_URL_ACCESS, urlAccess );
 
         configureSubmission( xquery, Submission.PROPERTY_XQUERY_SUBMISSION );
         LOG.debug(ExternalAccess.PROPERTY_URL_ACCESS + ": {}", config.get(ExternalAccess.PROPERTY_URL_ACCESS));
