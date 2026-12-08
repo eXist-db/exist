@@ -92,8 +92,9 @@ public final class ExternalAccess {
     }
 
     /**
-     * Who may let the server fetch a remote URL, the {@code url-access} attribute of {@code <xquery>}
-     * in conf.xml.
+     * Who may let the server connect to a remote URL, to read from it or to send data to it: the
+     * {@code url-access} attribute of {@code <xquery>} in conf.xml. Members of the dba group always
+     * may. The file system of the server is not covered: it is for members of the dba group only.
      */
     public enum UrlAccess {
         /** Only members of the dba group. */
@@ -103,7 +104,7 @@ public final class ExternalAccess {
         /** Everybody, including guest. */
         ALL("all");
 
-        public static final UrlAccess DEFAULT = DBA;
+        public static final UrlAccess DEFAULT = AUTHENTICATED;
 
         private final String configValue;
 
@@ -245,7 +246,8 @@ public final class ExternalAccess {
             case DATABASE -> true;
             case CLASSPATH -> mode == Mode.READ;
             case FILE_SYSTEM -> subject.hasDbaRole();
-            case REMOTE -> subject.hasDbaRole() || (mode == Mode.READ && switch (urlAccess) {
+            // reading from and sending to a remote URL are decided alike: both make the server connect
+            case REMOTE -> subject.hasDbaRole() || (switch (urlAccess) {
                 case DBA -> false;
                 case AUTHENTICATED -> subject.isAuthenticated() && subject.getId() != RealmImpl.GUEST_ACCOUNT_ID;
                 case ALL -> true;

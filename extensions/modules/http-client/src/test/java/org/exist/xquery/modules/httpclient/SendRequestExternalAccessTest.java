@@ -23,6 +23,7 @@ package org.exist.xquery.modules.httpclient;
 
 import com.sun.net.httpserver.HttpServer;
 import org.exist.EXistException;
+import org.exist.security.AuthenticationException;
 import org.exist.security.ExternalAccess;
 import org.exist.security.PermissionDeniedException;
 import org.exist.security.Subject;
@@ -61,6 +62,7 @@ class SendRequestExternalAccessTest {
     @RegisterExtension
     static final ExistEmbeddedServer existEmbeddedServer = new ExistEmbeddedServer(true, true);
 
+    private static final String USER = "netuser";
     private static final String SECRET = "secret on the file system";
     private static final String HTTP_NS = "declare namespace http = 'http://expath.org/ns/http-client'; ";
 
@@ -119,6 +121,15 @@ class SendRequestExternalAccessTest {
         return existEmbeddedServer.getBrokerPool().getSecurityManager().getSystemSubject();
     }
 
+    /** a user who is logged in, not a dba */
+    private static Subject user() throws EXistException, PermissionDeniedException, XPathException, AuthenticationException {
+        final BrokerPool pool = existEmbeddedServer.getBrokerPool();
+        if (!pool.getSecurityManager().hasAccount(USER)) {
+            query(dba(), "sm:create-account('" + USER + "', '" + USER + "', ())");
+        }
+        return pool.getSecurityManager().authenticate(USER, USER);
+    }
+
     private static Subject guest() {
         return existEmbeddedServer.getBrokerPool().getSecurityManager().getGuestSubject();
     }
@@ -170,11 +181,38 @@ class SendRequestExternalAccessTest {
     }
 
     @Test
-    void guestStillDoesNotSendDataWhenUrlAccessIsOpen() {
+    void guestSendsDataWhenUrlAccessIsOpen() throws Exception {
         setUrlAccess(ExternalAccess.UrlAccess.ALL);
-        assertThatThrownBy(() -> query(guest(), post("<http:body media-type='text/plain'>hello</http:body>")))
+        assertThat(query(guest(), post("<http:body media-type='text/plain'>hello</http:body>"))).isEqualTo("ok");
+        assertThat(received).containsExactly("POST hello");
+    }
+
+    @Test
+    void userSendsRequestsByDefault() throws Exception {
+        assertThat(query(user(), get())).isEqualTo("ok");
+        assertThat(query(user(), post("<http:body media-type='text/plain'>hello</http:body>"))).isEqualTo("ok");
+        assertThat(received).containsExactly("GET ", "POST hello");
+    }
+
+    @Test
+    void userSendsNothingWhenUrlAccessIsDba() {
+        setUrlAccess(ExternalAccess.UrlAccess.DBA);
+        assertThatThrownBy(() -> query(user(), get()))
+                .isInstanceOf(XPathException.class)
+                .hasMessageContaining("not allowed to read from a remote URL");
+        assertThatThrownBy(() -> query(user(), post("<http:body media-type='text/plain'>hello</http:body>")))
                 .isInstanceOf(XPathException.class)
                 .hasMessageContaining("not allowed to write to a remote URL");
+        assertThat(received).isEmpty();
+    }
+
+    @Test
+    void userDoesNotSendFile() {
+        // the request itself is allowed by default: only the file is refused
+        assertThatThrownBy(() -> query(user(), post(bodyFrom(secretFile.toUri().toString()))))
+                .isInstanceOf(XPathException.class)
+                .hasMessageContaining("not allowed to read from the file system")
+                .hasMessageNotContaining(SECRET);
         assertThat(received).isEmpty();
     }
 
