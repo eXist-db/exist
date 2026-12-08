@@ -26,6 +26,7 @@ import org.exist.storage.DBBroker;
 import org.exist.xquery.functions.array.ArrayConstructor;
 import org.exist.xquery.pragmas.Optimize;
 import org.exist.xquery.value.Sequence;
+import org.exist.xquery.value.Type;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.exist.xquery.util.ExpressionDumper;
@@ -703,9 +704,7 @@ public class Optimizer extends DefaultExpressionVisitor {
                 return;
             }
 
-            // [a and b] is [a][b] only if neither operand asks for the position or the size of the context:
-            // the second predicate would count the nodes the first one kept, not those of the step
-            if (Dependency.dependsOn(and, Dependency.CONTEXT_POSITION)) {
+            if (splittingChangesTheAnswer(and)) {
                 return;
             }
 
@@ -722,6 +721,26 @@ public class Optimizer extends DefaultExpressionVisitor {
         	and.getLeft().accept(this);
 			and.getRight().accept(this);
         }
+    }
+
+    /**
+     * [a and b] is [a][b] only if neither operand asks for the position or the size of the context, as the second
+     * predicate would count the nodes the first one kept, and neither can be a number, which alone in a predicate
+     * selects by position while in "and" it is true or false.
+     */
+    private boolean splittingChangesTheAnswer(final OpAnd and) {
+        return Dependency.dependsOn(and, Dependency.CONTEXT_POSITION)
+                || canBeNumber(and.getLeft()) || canBeNumber(and.getRight());
+    }
+
+    private boolean canBeNumber(final Expression operand) {
+        final Expression expression = simplifyPath(operand);
+        // a comparison may report the type of its left operand, but never selects by position
+        if (expression instanceof GeneralComparison) {
+            return false;
+        }
+        final int type = expression.returnsType();
+        return type != Type.BOOLEAN && !Type.subTypeOf(type, Type.NODE);
     }
 
     @Override

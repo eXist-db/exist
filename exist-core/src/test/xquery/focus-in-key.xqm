@@ -166,6 +166,48 @@ function fk:and-split-direct-position() {
     fk:all("ROOT/wrap/item[@a = 'miss' and position() = 2]")
 };
 
+(: an operand that is a number is true or false, not a position :)
+declare
+    %test:assertEquals("11 12 13 14 15 16 17 18 19 20|11 12 13 14 15 16 17 18 19 20|11 12 13 14 15 16 17 18 19 20|11 12 13 14 15 16 17 18 19 20")
+function fk:and-split-number() {
+    fk:all("ROOT/wrap/item[@a = 'miss' and 2]")
+};
+
+(: the number first :)
+declare
+    %test:assertEquals("1 10 2 3 4 5 6 7 8 9|1 10 2 3 4 5 6 7 8 9|1 10 2 3 4 5 6 7 8 9|1 10 2 3 4 5 6 7 8 9")
+function fk:and-split-number-first() {
+    fk:all("ROOT/wrap/item[2 and @a = 'hit']")
+};
+
+(: a number computed from the node :)
+declare
+    %test:assertEquals("11 12 13 14 15 16 17 18 19 20|11 12 13 14 15 16 17 18 19 20|11 12 13 14 15 16 17 18 19 20|11 12 13 14 15 16 17 18 19 20")
+function fk:and-split-count() {
+    fk:all("ROOT/wrap/item[@a = 'miss' and count(@*)]")
+};
+
+(: a number from a variable :)
+declare
+    %test:assertEquals("11 12 13 14 15 16 17 18 19 20|11 12 13 14 15 16 17 18 19 20|11 12 13 14 15 16 17 18 19 20|11 12 13 14 15 16 17 18 19 20")
+function fk:and-split-variable() {
+    fk:all("(let $k := 2 return ROOT/wrap/item[@a = 'miss' and $k])")
+};
+
+(: an operand whose type is only known when it runs :)
+declare
+    %test:assertEquals("11 12 13 14 15 16 17 18 19 20|11 12 13 14 15 16 17 18 19 20|11 12 13 14 15 16 17 18 19 20|11 12 13 14 15 16 17 18 19 20")
+function fk:and-split-conditional() {
+    fk:all("ROOT/wrap/item[@a = 'miss' and (if (@a) then 2 else true())]")
+};
+
+(: a cast :)
+declare
+    %test:assertEquals("1 10 2 3 4 5 6 7 8 9|1 10 2 3 4 5 6 7 8 9|1 10 2 3 4 5 6 7 8 9|1 10 2 3 4 5 6 7 8 9")
+function fk:and-split-cast() {
+    fk:all("ROOT/wrap/item[@a = 'hit' and xs:integer(@n)]")
+};
+
 (: control: a literal key :)
 declare
     %test:assertEquals("1 10 2 3 4 5 6 7 8 9|1 10 2 3 4 5 6 7 8 9|1 10 2 3 4 5 6 7 8 9|1 10 2 3 4 5 6 7 8 9")
