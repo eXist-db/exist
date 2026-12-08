@@ -49,9 +49,9 @@ import java.util.Locale;
  *     <li>{@link Location#DATABASE}: allowed here; the permissions of the resource decide.</li>
  *     <li>{@link Location#CLASSPATH}: may be read, never written.</li>
  *     <li>{@link Location#FILE_SYSTEM}: DBA only, for reading and for writing.</li>
- *     <li>{@link Location#REMOTE}: DBA only by default; reading can be opened up with the
- *     {@code url-access} attribute of {@code <xquery>} in conf.xml, see {@link UrlAccess}.
- *     Writing stays DBA only.</li>
+ *     <li>{@link Location#REMOTE}: members of the dba group, and members of the group named by
+ *     the {@code url-access} attribute of {@code <xquery>} in conf.xml, see {@link UrlAccess}.
+ *     Reading from and sending to a remote URL are decided alike.</li>
  * </ul>
  */
 public final class ExternalAccess {
@@ -93,27 +93,51 @@ public final class ExternalAccess {
 
     /**
      * Who may let the server connect to a remote URL, to read from it or to send data to it: the
-     * {@code url-access} attribute of {@code <xquery>} in conf.xml. Members of the dba group always
-     * may. The file system of the server is not covered: it is for members of the dba group only.
+     * members of the group named by the {@code url-access} attribute of {@code <xquery>} in
+     * conf.xml. Members of the dba group always may. The file system of the server is not covered:
+     * it is for members of the dba group only.
+     *
+     * Without a usable group name nobody but the members of the dba group may: when the attribute
+     * is missing or empty, when it names {@code dba}, and when it names {@code guest}, which would
+     * open the network to every anonymous caller. A group that does not exist has no members, so
+     * it also leaves the network to the dba group; the internal realm creates the configured group
+     * at startup, see {@link RealmImpl}.
+     *
+     * The decision is about who asks, not where to: a member may let the server connect to any
+     * address, also to one on the server itself or on its local network.
+     *
+     * @param group the name of the group whose members may, or null for members of the dba group only
      */
-    public enum UrlAccess {
+    public record UrlAccess(@Nullable String group) {
+
+        /** The group the distribution's conf.xml names. */
+        public static final String DEFAULT_GROUP = "system-network";
+
         /** Only members of the dba group. */
-        DBA("dba"),
-        /** Any user who is logged in; not guest. */
-        AUTHENTICATED("authenticated"),
-        /** Everybody, including guest. */
-        ALL("all");
+        public static final UrlAccess DBA_ONLY = new UrlAccess(null);
 
-        public static final UrlAccess DEFAULT = AUTHENTICATED;
+        /** What applies when conf.xml does not say. */
+        public static final UrlAccess DEFAULT = DBA_ONLY;
 
-        private final String configValue;
-
-        UrlAccess(final String configValue) {
-            this.configValue = configValue;
+        /**
+         * Whether the user is a member of the configured group. Membership of the dba group is
+         * checked by the caller.
+         *
+         * @param subject the user, with the effective user and group of a setuid or setgid query
+         *
+         * @return true if a group is configured and the user is a member of it
+         */
+        public boolean allows(final Subject subject) {
+            return group != null && subject.hasGroup(group);
         }
 
+        /**
+         * The value as written in conf.xml.
+         *
+         * @return the group name, {@code dba} for members of the dba group only
+         */
         public String configValue() {
-            return configValue;
+            return group != null ? group : SecurityManager.DBA_GROUP;
         }
 
         /**
@@ -121,18 +145,23 @@ public final class ExternalAccess {
          *
          * @param value the attribute value
          *
-         * @return the setting, or null if the value is missing or not a known setting
+         * @return the setting; {@link #DBA_ONLY} for an empty value, {@code dba} and {@code guest}
          */
-        public static @Nullable UrlAccess parse(@Nullable final String value) {
-            if (value != null) {
-                for (final UrlAccess urlAccess : values()) {
-                    if (urlAccess.configValue.equalsIgnoreCase(value.trim())) {
-                        return urlAccess;
-                    }
-                }
-                LOG.warn("Unknown {} value '{}', using the default '{}'", URL_ACCESS_ATTRIBUTE, value, DEFAULT.configValue);
+        public static UrlAccess parse(@Nullable final String value) {
+            final String name = value == null ? "" : value.trim();
+            if (name.isEmpty()) {
+                LOG.warn("Empty {} in conf.xml: only members of the dba group may connect to remote URLs", URL_ACCESS_ATTRIBUTE);
+                return DBA_ONLY;
             }
-            return null;
+            if (name.equalsIgnoreCase(SecurityManager.GUEST_GROUP)) {
+                LOG.warn("{}=\"{}\" in conf.xml would let anonymous callers connect to remote URLs: only members of the dba group may",
+                        URL_ACCESS_ATTRIBUTE, name);
+                return DBA_ONLY;
+            }
+            if (name.equalsIgnoreCase(SecurityManager.DBA_GROUP)) {
+                return DBA_ONLY;
+            }
+            return new UrlAccess(name);
         }
 
         /**
@@ -247,11 +276,7 @@ public final class ExternalAccess {
             case CLASSPATH -> mode == Mode.READ;
             case FILE_SYSTEM -> subject.hasDbaRole();
             // reading from and sending to a remote URL are decided alike: both make the server connect
-            case REMOTE -> subject.hasDbaRole() || (switch (urlAccess) {
-                case DBA -> false;
-                case AUTHENTICATED -> subject.isAuthenticated() && subject.getId() != RealmImpl.GUEST_ACCOUNT_ID;
-                case ALL -> true;
-            });
+            case REMOTE -> subject.hasDbaRole() || urlAccess.allows(subject);
         };
     }
 

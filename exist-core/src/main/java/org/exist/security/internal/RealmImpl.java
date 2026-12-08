@@ -45,10 +45,12 @@ import org.exist.security.AbstractRealm;
 import org.exist.security.Account;
 import org.exist.security.AuthenticationException;
 import org.exist.security.EXistSchemaType;
+import org.exist.security.ExternalAccess;
 import org.exist.security.Group;
 import org.exist.security.PermissionDeniedException;
 import org.exist.security.Subject;
 import org.exist.util.UUIDGenerator;
+import org.exist.security.internal.aider.GroupAider;
 import org.exist.security.internal.aider.UserAider;
 import org.exist.storage.BrokerPool;
 import org.exist.storage.DBBroker;
@@ -135,12 +137,40 @@ public class RealmImpl extends AbstractRealm {
         super.start(broker, transaction);
         try {
             createAdminAndGuestIfNotExist(broker);
+            createUrlAccessGroupIfNotExist(broker);
             warnIfAdminPasswordIsEmpty();
         } catch(final PermissionDeniedException pde) {
             final boolean exportOnly = broker.getConfiguration().getProperty(BrokerPool.PROPERTY_EXPORT_ONLY, false);
             if(!exportOnly) {
             	throw new EXistException(pde.getMessage(), pde);
             }
+        }
+    }
+
+    /**
+     * Create the group named by {@code url-access} in conf.xml, without members, if it does not
+     * exist yet. Its members may let the server connect to remote URLs; see
+     * {@link ExternalAccess.UrlAccess}. Nothing is created when only the dba group may.
+     *
+     * If the group cannot be created, the database starts all the same: a group that does not
+     * exist has no members, so only the dba group may connect to remote URLs.
+     *
+     * @param broker the broker of the system subject
+     */
+    private void createUrlAccessGroupIfNotExist(final DBBroker broker) {
+        final String name = ExternalAccess.UrlAccess.from(broker.getConfiguration()).group();
+        if (name == null || getSecurityManager().hasGroup(name)) {
+            return;
+        }
+        final GroupAider group = new GroupAider(getId(), name);
+        group.setMetadataValue(EXistSchemaType.DESCRIPTION,
+                "Members may let the server connect to remote URLs (url-access in conf.xml)");
+        try {
+            getSecurityManager().addGroup(broker, group);
+            LOG.info("Created group '{}' named by url-access in conf.xml; its members may let the server connect to remote URLs", name);
+        } catch (final PermissionDeniedException | EXistException e) {
+            LOG.error("Could not create group '{}' named by url-access in conf.xml; only members of the dba group may connect to remote URLs: {}",
+                    name, e.getMessage(), e);
         }
     }
 

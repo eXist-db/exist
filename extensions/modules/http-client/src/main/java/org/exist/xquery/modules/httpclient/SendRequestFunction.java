@@ -53,8 +53,8 @@ public class SendRequestFunction extends BasicFunction {
             "Sends an HTTP request to a server and returns the response. " +
             "The response is a sequence where the first item is an http:response element " +
             "with status, message, and header information, followed by the response body content. " +
-            "Who may send a request, whatever the method, is set by url-access in conf.xml: by default " +
-            "any user who is logged in, not guest. An http:body/@src outside the database " +
+            "Whatever the method, only members of the dba group and of the group named by url-access " +
+            "in conf.xml (\"system-network\" in the distribution) may send a request. An http:body/@src outside the database " +
             "is read with the same rights as fn:doc: the file system is for a dba only.";
 
     /** The function signature for http:send-request. */

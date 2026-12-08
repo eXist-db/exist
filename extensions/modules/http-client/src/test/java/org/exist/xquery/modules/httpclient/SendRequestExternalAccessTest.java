@@ -63,6 +63,7 @@ class SendRequestExternalAccessTest {
     static final ExistEmbeddedServer existEmbeddedServer = new ExistEmbeddedServer(true, true);
 
     private static final String USER = "netuser";
+    private static final String MEMBER = "netmember";
     private static final String SECRET = "secret on the file system";
     private static final String HTTP_NS = "declare namespace http = 'http://expath.org/ns/http-client'; ";
 
@@ -103,7 +104,8 @@ class SendRequestExternalAccessTest {
     @AfterEach
     void reset() {
         received.clear();
-        setUrlAccess(ExternalAccess.UrlAccess.DEFAULT);
+        // as the test conf.xml, generated from the distribution's, says
+        setUrlAccess(new ExternalAccess.UrlAccess(ExternalAccess.UrlAccess.DEFAULT_GROUP));
     }
 
     private static void setUrlAccess(final ExternalAccess.UrlAccess urlAccess) {
@@ -121,13 +123,23 @@ class SendRequestExternalAccessTest {
         return existEmbeddedServer.getBrokerPool().getSecurityManager().getSystemSubject();
     }
 
-    /** a user who is logged in, not a dba */
+    /** a user who is logged in, not a dba, not a member of the system-network group */
     private static Subject user() throws EXistException, PermissionDeniedException, XPathException, AuthenticationException {
         final BrokerPool pool = existEmbeddedServer.getBrokerPool();
         if (!pool.getSecurityManager().hasAccount(USER)) {
             query(dba(), "sm:create-account('" + USER + "', '" + USER + "', ())");
         }
         return pool.getSecurityManager().authenticate(USER, USER);
+    }
+
+    /** a user who is logged in, not a dba, a member of the system-network group */
+    private static Subject member() throws EXistException, PermissionDeniedException, XPathException, AuthenticationException {
+        final BrokerPool pool = existEmbeddedServer.getBrokerPool();
+        if (!pool.getSecurityManager().hasAccount(MEMBER)) {
+            query(dba(), "sm:create-account('" + MEMBER + "', '" + MEMBER + "', ()), sm:add-group-member('"
+                    + ExternalAccess.UrlAccess.DEFAULT_GROUP + "', '" + MEMBER + "')");
+        }
+        return pool.getSecurityManager().authenticate(MEMBER, MEMBER);
     }
 
     private static Subject guest() {
@@ -174,29 +186,19 @@ class SendRequestExternalAccessTest {
     }
 
     @Test
-    void guestRetrievesWhenUrlAccessIsOpen() throws Exception {
-        setUrlAccess(ExternalAccess.UrlAccess.ALL);
-        assertThat(query(guest(), get())).isEqualTo("ok");
-        assertThat(received).containsExactly("GET ");
+    void networkGroupIsCreatedAtStartup() {
+        assertThat(existEmbeddedServer.getBrokerPool().getSecurityManager().hasGroup(ExternalAccess.UrlAccess.DEFAULT_GROUP)).isTrue();
     }
 
     @Test
-    void guestSendsDataWhenUrlAccessIsOpen() throws Exception {
-        setUrlAccess(ExternalAccess.UrlAccess.ALL);
-        assertThat(query(guest(), post("<http:body media-type='text/plain'>hello</http:body>"))).isEqualTo("ok");
-        assertThat(received).containsExactly("POST hello");
-    }
-
-    @Test
-    void userSendsRequestsByDefault() throws Exception {
-        assertThat(query(user(), get())).isEqualTo("ok");
-        assertThat(query(user(), post("<http:body media-type='text/plain'>hello</http:body>"))).isEqualTo("ok");
+    void memberSendsRequests() throws Exception {
+        assertThat(query(member(), get())).isEqualTo("ok");
+        assertThat(query(member(), post("<http:body media-type='text/plain'>hello</http:body>"))).isEqualTo("ok");
         assertThat(received).containsExactly("GET ", "POST hello");
     }
 
     @Test
-    void userSendsNothingWhenUrlAccessIsDba() {
-        setUrlAccess(ExternalAccess.UrlAccess.DBA);
+    void userWhoIsNoMemberSendsNothing() {
         assertThatThrownBy(() -> query(user(), get()))
                 .isInstanceOf(XPathException.class)
                 .hasMessageContaining("not allowed to read from a remote URL");
@@ -207,9 +209,21 @@ class SendRequestExternalAccessTest {
     }
 
     @Test
-    void userDoesNotSendFile() {
-        // the request itself is allowed by default: only the file is refused
-        assertThatThrownBy(() -> query(user(), post(bodyFrom(secretFile.toUri().toString()))))
+    void memberSendsNothingWhenUrlAccessIsDba() {
+        setUrlAccess(ExternalAccess.UrlAccess.parse("dba"));
+        assertThatThrownBy(() -> query(member(), get()))
+                .isInstanceOf(XPathException.class)
+                .hasMessageContaining("not allowed to read from a remote URL");
+        assertThatThrownBy(() -> query(member(), post("<http:body media-type='text/plain'>hello</http:body>")))
+                .isInstanceOf(XPathException.class)
+                .hasMessageContaining("not allowed to write to a remote URL");
+        assertThat(received).isEmpty();
+    }
+
+    @Test
+    void memberDoesNotSendFile() {
+        // the request itself is allowed for a member: only the file is refused
+        assertThatThrownBy(() -> query(member(), post(bodyFrom(secretFile.toUri().toString()))))
                 .isInstanceOf(XPathException.class)
                 .hasMessageContaining("not allowed to read from the file system")
                 .hasMessageNotContaining(SECRET);
@@ -217,12 +231,11 @@ class SendRequestExternalAccessTest {
     }
 
     @Test
-    void guestDoesNotReadFile() {
+    void memberDoesNotReadFile() {
         // GET, so that only the body source can be what is refused
-        setUrlAccess(ExternalAccess.UrlAccess.ALL);
         final String fileUri = secretFile.toUri().toString();
         for (final String src : List.of(fileUri, "FILE" + fileUri.substring("file".length()))) {
-            assertThatThrownBy(() -> query(guest(), "http:send-request(<http:request method='GET' href='" + url + "'>" + bodyFrom(src) + "</http:request>)[2]"))
+            assertThatThrownBy(() -> query(member(), "http:send-request(<http:request method='GET' href='" + url + "'>" + bodyFrom(src) + "</http:request>)[2]"))
                     .isInstanceOf(XPathException.class)
                     .hasMessageContaining("not allowed to read from the file system")
                     .hasMessageNotContaining(SECRET);

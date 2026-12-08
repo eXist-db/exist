@@ -190,8 +190,8 @@ class ConfigurationTest {
         try (InputStream in = ConfigurationTest.class.getResourceAsStream("/conf.xml")) {
             canonical = new String(in.readAllBytes(), StandardCharsets.UTF_8);
         }
-        final String withUrlAccess = canonical.replace("url-access=\"authenticated\"", urlAccess);
-        assertThat(withUrlAccess).isNotEqualTo(canonical);
+        assertThat(canonical).contains("url-access=\"system-network\"");
+        final String withUrlAccess = canonical.replace("url-access=\"system-network\"", urlAccess);
 
         final Path conf = existHomeDir.resolve("test-conf.xml");
         Files.writeString(conf, withUrlAccess, StandardCharsets.UTF_8);
@@ -199,18 +199,35 @@ class ConfigurationTest {
     }
 
     @Test
-    void urlAccessIsAuthenticatedByDefault(@TempDir final Path existHomeDir) throws Exception {
-        assertThat(ExternalAccess.UrlAccess.from(withUrlAccess(existHomeDir, ""))).isEqualTo(ExternalAccess.UrlAccess.AUTHENTICATED);
+    void distributionNamesTheNetworkGroup(@TempDir final Path existHomeDir) throws Exception {
+        assertThat(ExternalAccess.UrlAccess.from(withUrlAccess(existHomeDir, "url-access=\"system-network\"")))
+                .isEqualTo(new ExternalAccess.UrlAccess(ExternalAccess.UrlAccess.DEFAULT_GROUP));
     }
 
     @Test
-    void urlAccessIsConfigurable(@TempDir final Path existHomeDir) throws Exception {
-        assertThat(ExternalAccess.UrlAccess.from(withUrlAccess(existHomeDir, "url-access=\"dba\""))).isEqualTo(ExternalAccess.UrlAccess.DBA);
+    void missingUrlAccessIsDbaOnly(@TempDir final Path existHomeDir) throws Exception {
+        assertThat(ExternalAccess.UrlAccess.from(withUrlAccess(existHomeDir, ""))).isEqualTo(ExternalAccess.UrlAccess.DBA_ONLY);
     }
 
     @Test
-    void unknownUrlAccessUsesDefault(@TempDir final Path existHomeDir) throws Exception {
-        assertThat(ExternalAccess.UrlAccess.from(withUrlAccess(existHomeDir, "url-access=\"everyone\""))).isEqualTo(ExternalAccess.UrlAccess.AUTHENTICATED);
+    void urlAccessNamesAGroup(@TempDir final Path existHomeDir) throws Exception {
+        assertThat(ExternalAccess.UrlAccess.from(withUrlAccess(existHomeDir, "url-access=\"feeds\"")))
+                .isEqualTo(new ExternalAccess.UrlAccess("feeds"));
+    }
+
+    @Test
+    void urlAccessDbaIsDbaOnly(@TempDir final Path existHomeDir) throws Exception {
+        assertThat(ExternalAccess.UrlAccess.from(withUrlAccess(existHomeDir, "url-access=\"dba\""))).isEqualTo(ExternalAccess.UrlAccess.DBA_ONLY);
+    }
+
+    @Test
+    void urlAccessGuestIsDbaOnly(@TempDir final Path existHomeDir) throws Exception {
+        assertThat(ExternalAccess.UrlAccess.from(withUrlAccess(existHomeDir, "url-access=\"guest\""))).isEqualTo(ExternalAccess.UrlAccess.DBA_ONLY);
+    }
+
+    @Test
+    void emptyUrlAccessIsDbaOnly(@TempDir final Path existHomeDir) throws Exception {
+        assertThat(ExternalAccess.UrlAccess.from(withUrlAccess(existHomeDir, "url-access=\"\""))).isEqualTo(ExternalAccess.UrlAccess.DBA_ONLY);
     }
 
     // #6563: enabled="no"-suppressed built-in modules/indexes are retained (not discarded) in a

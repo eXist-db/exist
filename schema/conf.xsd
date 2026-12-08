@@ -1481,26 +1481,19 @@
                                 </xs:restriction>
                             </xs:simpleType>
                         </xs:attribute>
-                        <xs:attribute name="url-access" default="authenticated">
+                        <xs:attribute name="url-access" type="xs:string">
                             <xs:annotation>
                                 <xs:documentation>
-                                    Who may let the server connect to a remote URL (e.g. http, https): fetch a
-                                    stylesheet, a document or a text from it, or send a request to it with the
-                                    HTTP client module, whatever the method.
-                                    "dba" — only members of the dba group.
-                                    "authenticated" (default) — any user who is logged in, not guest.
-                                    "all" — everybody, including guest.
+                                    The name of the group whose members may let the server connect to a remote
+                                    URL (e.g. http, https): fetch a stylesheet, a document or a text from it, or
+                                    send a request to it with the HTTP client module, whatever the method.
+                                    Members of the dba group always may. The group is created at startup,
+                                    without members, if it does not exist; the distribution names "system-network".
+                                    Missing, empty, "dba" or "guest" — only members of the dba group may.
                                     The file system of the server is for members of the dba group only,
                                     whatever this is set to.
                                 </xs:documentation>
                             </xs:annotation>
-                            <xs:simpleType>
-                                <xs:restriction base="xs:string">
-                                    <xs:enumeration value="dba"/>
-                                    <xs:enumeration value="authenticated"/>
-                                    <xs:enumeration value="all"/>
-                                </xs:restriction>
-                            </xs:simpleType>
                         </xs:attribute>
                     </xs:complexType>
                 </xs:element>

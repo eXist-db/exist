@@ -68,8 +68,8 @@ public class SourceFactory {
      * will be read from the current context class loader.
      *
      * A location outside the database is only resolved for a user who may access it, see
-     * {@link ExternalAccess}: the file system for members of the dba group, a remote URL as
-     * {@code url-access} in conf.xml says. This is the method to call for a location which a user
+     * {@link ExternalAccess}: the file system for members of the dba group, a remote URL for them and
+     * for the members of the group named by {@code url-access} in conf.xml. This is the method to call for a location which a user
      * supplied, directly or through a query, a stylesheet or a document. For any other user
      * <ul>
      *     <li>a {@code file:} location and a URL are refused with a {@link PermissionDeniedException},

@@ -565,7 +565,7 @@ public class XmlRpcTest {
         final XmlRpcClient xmlrpc = getClient();
 
         assertThat((Object[]) xmlrpc.execute("getGroups", Collections.emptyList()))
-                .containsExactlyInAnyOrder("dba", "guest", "nogroup")
+                .containsExactlyInAnyOrder("dba", "guest", "system-network", "nogroup")
                 .allSatisfy(groupName -> {
                     assertThat((Map<String, Object>) xmlrpc.execute("getGroup", List.of(groupName)))
                             .hasSize(5).containsEntry("name", groupName);
@@ -573,7 +573,7 @@ public class XmlRpcTest {
 
         assertThat(xmlrpc.execute("addGroup", List.of("testGroup", Map.of()))).isEqualTo(TRUE);
         assertThat((Object[]) xmlrpc.execute("getGroups", Collections.emptyList()))
-                .containsExactlyInAnyOrder("dba", "guest", "nogroup", "testGroup");
+                .containsExactlyInAnyOrder("dba", "guest", "system-network", "nogroup", "testGroup");
 
         assertThat(xmlrpc.execute("updateGroup", List.of("testGroup", List.of("admin"), Map.of()))).isEqualTo(TRUE);
 

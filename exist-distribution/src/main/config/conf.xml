@@ -1022,14 +1022,19 @@
                 with their xquery-submission parameter in web.xml; a servlet
                 never allows more than what is set here.
             - url-access
-                Who may let the server connect to a remote URL (e.g. http,
-                https): fetch a stylesheet, a document or a text from it, or
-                send a request to it with the HTTP client module
-                (http:send-request), whatever the method.
-                "dba": only members of the dba group.
-                "authenticated" (default): any user who is logged in, not
-                guest.
-                "all": everybody, including guest.
+                The name of the group whose members may let the server connect
+                to a remote URL (e.g. http, https): fetch a stylesheet, a
+                document or a text from it, or send a request to it with the
+                HTTP client module (http:send-request), whatever the method.
+                Members of the dba group always may.
+                The group is created at startup, without members, if it does
+                not exist. Add the users who need the network to it, or the
+                owner of an application which runs with setuid.
+                Missing, empty, "dba" or "guest": only members of the dba
+                group may. "guest" is refused because it would let every
+                anonymous caller reach the network.
+                Members may let the server connect to any address, including
+                the server itself and its local network.
                 The file system of the server is for members of the dba group
                 only, whatever this is set to.
     -->
@@ -1039,7 +1044,7 @@
             raise-error-on-failed-retrieval="yes"
             resolve-namespace-as-url="no"
             url-connect-timeout="10000" url-read-timeout="30000"
-            url-access="authenticated" submission="authenticated">
+            url-access="system-network" submission="authenticated">
         
         <builtin-modules>
 

@@ -117,8 +117,8 @@ public final class UrlConnections {
      * configured timeouts applied.
      *
      * The URL is only opened for a user who may access it, see {@link ExternalAccess}: a URL which
-     * names a file for members of the dba group, a remote URL as {@code url-access} in conf.xml
-     * says. This is the method to call for a URL which a user supplied, directly or through a
+     * names a file for members of the dba group, a remote URL for them and for the members of
+     * the group named by {@code url-access} in conf.xml. This is the method to call for a URL which a user supplied, directly or through a
      * query, a stylesheet or a document.
      *
      * @param broker the broker, whose current subject is the user
