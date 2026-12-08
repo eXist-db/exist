@@ -60,6 +60,11 @@ public class GroupByClause extends AbstractFLWORClause {
         private boolean initialized = false;
 
         /**
+         * Set when postEval starts to return the groups, after which no tuple may be added to this frame.
+         */
+        private boolean grouped = false;
+
+        /**
          * The focus of the FLWOR expression, which the grouping keys and the return clause share, as a group by
          * clause doesn't change it.
          */
@@ -86,9 +91,21 @@ public class GroupByClause extends AbstractFLWORClause {
         return super.preEval(seq);
     }
 
+    /**
+     * The frame that collects the tuples of this evaluation of the FLWOR expression. A FLWOR expression that starts
+     * with a let clause calls postEval but not preEval, so its frame is pushed here: when there is none, or when the
+     * frame on top is returning its groups and this is a recursive call.
+     */
+    private GroupByData currentFrame() {
+        if (stack.isEmpty() || stack.peek().grouped) {
+            stack.push(new GroupByData(new DeepEqualKeysHashStrategy(groupSpecs)));
+        }
+        return stack.peek();
+    }
+
     @Override
     public Sequence eval(final Sequence contextSequence, final Item contextItem) throws XPathException {
-        final GroupByData data = stack.peek();
+        final GroupByData data = currentFrame();
         data.contextSequence = contextSequence;
         data.contextItem = contextItem;
 
@@ -141,13 +158,15 @@ public class GroupByClause extends AbstractFLWORClause {
         }
 
         data.initialized = true;
-        return contextSequence;
+        // postEval returns the groups; the tuples evaluated here give no result of their own
+        return Sequence.EMPTY_SEQUENCE;
     }
 
     @Override
     public Sequence postEval(final Sequence seq) throws XPathException {
         if (!stack.isEmpty()) {
             final GroupByData data = stack.peek();
+            data.grouped = true;
             Sequence result = new ValueSequence();
             final LocalVariable mark = context.markLocalVariables(false);
             try {

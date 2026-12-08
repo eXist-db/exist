@@ -175,3 +175,68 @@ declare
 function pf:window-return-clause-sees-candidate() {
     (1, 2, 3)[for tumbling window $w in (1) start when true() return . = 2]
 };
+
+(: A group by clause checks its keys before anything else, also when the FLWOR expression starts with let :)
+
+declare
+    %test:assertEquals("More than a grouping item.")
+function pf:group-by-key-with-two-items-is-caught() {
+    try { let $x := (1, 2)[position() < 3] group by $x return $x }
+    catch err:XPTY0004 { "More than a grouping item." }
+};
+
+declare
+    %test:assertError("XPTY0004")
+function pf:group-by-key-with-two-items() {
+    let $x := (1, 2) group by $x return $x
+};
+
+(: https://github.com/eXist-db/exist/issues/5236 :)
+declare
+    %test:assertEquals(10, 20, 30)
+function pf:let-then-group-by() {
+    let $x := (10, 20, 30)
+    group by $y := $x < 30
+    return $x
+};
+
+declare
+    %test:assertEquals(1)
+function pf:let-then-group-by-on-the-let-variable() {
+    let $x := 1 group by $x return $x
+};
+
+declare
+    %test:assertEquals(3, 2, 1, 0)
+function pf:let-then-group-by-in-a-recursive-function() {
+    pf:group-down(3)
+};
+
+declare %private function pf:group-down($n as xs:integer) {
+    let $x := $n
+    group by $x
+    return ($x, if ($x > 0) then pf:group-down($x - 1) else ())
+};
+
+(: An order by clause evaluates its keys with the focus of the FLWOR expression, not with the bound item :)
+declare
+    %test:assertError("XPDY0002")
+function pf:order-by-key-does-not-use-the-bound-item() {
+    for $a in <r><a><t>b</t></a><a><t>a</t></a></r>/a
+    order by t
+    return $a/t/string()
+};
+
+(: https://github.com/eXist-db/exist/issues/4652 :)
+declare
+    %test:assertEmpty
+function pf:cast-position-past-the-end() {
+    "hello"[xs:integer("2")]
+};
+
+declare
+    %test:assertEquals("1")
+function pf:cast-of-an-attribute-past-the-end() {
+    let $d := document { <books><book n="1"><author/></book><book n="2"/><book n="3"><author/></book></books> }
+    return $d//book[author][xs:integer(@n)]/@n/string()
+};
