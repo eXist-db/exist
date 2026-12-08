@@ -247,6 +247,8 @@ public class Jaxp extends BasicFunction {
 
                     final List<Tuple2<String, Optional<InputSource>>> catalogs = new ArrayList<>();
                     for (String catalogUrl : catalogUrls) {
+                        // a catalog outside the database is fetched on behalf of the calling user
+                        Shared.checkRead(context, args[2].itemAt(0), catalogUrl);
 
                         /* NOTE(AR): Catalog URL if stored in database must start with
                            URI Scheme xmldb:// so that the XML Resolver can use

@@ -192,6 +192,8 @@ public class GrammarTooling extends BasicFunction  {
                 }
 
                 LOG.debug("Parsing {}", url);
+
+                Shared.checkRead(context, args[0].itemAt(0), url);
                 
                 // parse XSD grammar
                 try {
