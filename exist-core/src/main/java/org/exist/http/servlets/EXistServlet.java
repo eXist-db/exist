@@ -82,10 +82,12 @@ public class EXistServlet extends AbstractExistHttpServlet {
 
         final FeatureEnabled xquerySubmission = parseFeatureEnabled(config, "xquery-submission", FeatureEnabled.TRUE);
         final FeatureEnabled xupdateSubmission = parseFeatureEnabled(config, "xupdate-submission", FeatureEnabled.TRUE);
+        // as before the parameter unless configured otherwise: a web.xml from before it does not have it
+        final FeatureEnabled xslSubmission = parseFeatureEnabled(config, "xsl-submission", FeatureEnabled.TRUE);
 
         // Instantiate REST Server
         srvREST = new RESTServer(getPool(), getFormEncoding(), getContainerEncoding(), useDynamicContentType.equalsIgnoreCase("yes")
-                || useDynamicContentType.equalsIgnoreCase("true"), isInternalOnly(), xquerySubmission, xupdateSubmission);
+                || useDynamicContentType.equalsIgnoreCase("true"), isInternalOnly(), xquerySubmission, xupdateSubmission, xslSubmission);
 
         // XML lib checks....
         XmlLibraryChecker.check();

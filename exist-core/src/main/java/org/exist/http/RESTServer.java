@@ -153,14 +153,23 @@ public class RESTServer {
     private final SessionManager sessionManager;
     private final EXistServlet.FeatureEnabled xquerySubmission;
     private final EXistServlet.FeatureEnabled xupdateSubmission;
+    private final EXistServlet.FeatureEnabled xslSubmission;
 
     //EXQuery Request Module details
     private String xqueryContextExqueryRequestAttribute = null;
     private BiFunction<HttpServletRequest, FilterInputStreamCacheConfiguration, HttpRequest> cstrHttpServletRequestAdapter = null;
 
-    // Constructor
+    /**
+     * A REST server which lets anyone name a stylesheet in a request, as before xsl-submission.
+     */
     public RESTServer(final BrokerPool pool, final String formEncoding,
                       final String containerEncoding, final boolean useDynamicContentType, final boolean safeMode, final EXistServlet.FeatureEnabled xquerySubmission, final EXistServlet.FeatureEnabled xupdateSubmission) {
+        this(pool, formEncoding, containerEncoding, useDynamicContentType, safeMode, xquerySubmission, xupdateSubmission, EXistServlet.FeatureEnabled.TRUE);
+    }
+
+    public RESTServer(final BrokerPool pool, final String formEncoding,
+                      final String containerEncoding, final boolean useDynamicContentType, final boolean safeMode, final EXistServlet.FeatureEnabled xquerySubmission, final EXistServlet.FeatureEnabled xupdateSubmission,
+                      final EXistServlet.FeatureEnabled xslSubmission) {
         this.formEncoding = formEncoding;
         this.containerEncoding = containerEncoding;
         this.useDynamicContentType = useDynamicContentType;
@@ -168,6 +177,7 @@ public class RESTServer {
         this.sessionManager = new SessionManager();
         this.xquerySubmission = xquerySubmission;
         this.xupdateSubmission = xupdateSubmission;
+        this.xslSubmission = xslSubmission;
 
         //get (optiona) EXQuery Request Module details
         try {
@@ -288,6 +298,9 @@ public class RESTServer {
         }
 
         // Process special parameters
+        if (rejectForbiddenStylesheet(broker, request, response)) {
+            return;
+        }
 
         int howmany = 10;
         int start = 1;
@@ -2245,4 +2258,36 @@ public class RESTServer {
             )
         );
     }
+
+    /**
+     * Rejects the request with a 403 Forbidden status if it names a stylesheet
+     * with the {@code _xsl} parameter, or asks with {@code _xsl=yes} for the
+     * stylesheet a document names itself to be applied, and the current subject
+     * is not permitted to have the server run a stylesheet.
+     *
+     * @param broker the database broker
+     * @param request the request
+     * @param response the response
+     *
+     * @return true if the request was rejected, false otherwise
+     */
+    private boolean rejectForbiddenStylesheet(final DBBroker broker, final HttpServletRequest request, final HttpServletResponse response) {
+        final String stylesheet = getParameter(request, XSL);
+        if (stylesheet == null || "no".equals(stylesheet)) {
+            // nothing is asked to be transformed
+            return false;
+        }
+        if (xslSubmission == EXistServlet.FeatureEnabled.FALSE) {
+            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            return true;
+        } else if (xslSubmission == EXistServlet.FeatureEnabled.AUTHENTICATED_USERS_ONLY) {
+            final Subject currentSubject = broker.getCurrentSubject();
+            if (!currentSubject.isAuthenticated() || currentSubject.getId() == RealmImpl.GUEST_ACCOUNT_ID) {
+                response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                return true;
+            }
+        }
+        return false;
+    }
+
 }

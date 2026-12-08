@@ -165,6 +165,34 @@
             <param-value>enabled</param-value>
         </init-param>
 
+        <!--
+            Determines who is allowed to have the servlet transform a
+            document with a stylesheet.
+
+            The RESTServer applies the stylesheet named by the
+            GET query parameter _xsl, and with _xsl=yes the
+            stylesheet which the document names itself in an
+            xml-stylesheet processing instruction.
+
+            - disabled
+                Does not allow anyone to have a stylesheet applied
+
+            - enabled
+                Allows anyone to have a stylesheet applied
+
+            - authenticated
+                Allows any authenticated (non-guest) user to have
+                a stylesheet applied.
+
+            When the parameter is not set, anyone may, as before it
+            existed. Whoever applies a stylesheet, what it reads or
+            writes outside the database is checked for that user.
+        -->
+        <init-param>
+            <param-name>xsl-submission</param-name>
+            <param-value>enabled</param-value>
+        </init-param>
+
 
         <load-on-startup>2</load-on-startup>
     </servlet>
