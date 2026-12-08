@@ -63,6 +63,7 @@ import java.io.InputStream;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.SecureRandom;
 import java.util.*;
 import java.util.jar.JarEntry;
 import java.util.jar.JarInputStream;
@@ -77,6 +78,8 @@ public class Deployment {
     public final static String PROPERTY_APP_ROOT = "repo.root-collection";
     public final static String PROCESSOR_NAME = "http://exist-db.org";
     private final static Logger LOG = LogManager.getLogger(Deployment.class);
+
+    private final static SecureRandom SECURE_RANDOM = new SecureRandom();
     private final static String REPO_NAMESPACE = "http://exist-db.org/xquery/repo";
     private final static String PKG_NAMESPACE = "http://expath.org/ns/pkg";
 
@@ -437,7 +440,7 @@ public class Deployment {
             // create the user specified in the permissions element if needed; assign it to the specified group
             // TODO: if the user already exists, check and ensure the user is assigned to the specified group
             if (requestedPerms.isPresent()) {
-                checkUserSettings(broker, requestedPerms.get());
+                checkUserSettings(broker, pkgName, requestedPerms.get());
             }
 
             final InMemoryNodeSet resources = findElements(repoXML, RESOURCES_ELEMENT);
@@ -758,7 +761,7 @@ public class Deployment {
         }
     }
 
-    private void checkUserSettings(final DBBroker broker, final RequestedPerms requestedPerms) throws PackageException {
+    private void checkUserSettings(final DBBroker broker, final String pkgName, final RequestedPerms requestedPerms) throws PackageException {
         final org.exist.security.SecurityManager secman = broker.getBrokerPool().getSecurityManager();
         try {
             if (requestedPerms.group.filter(g -> !secman.hasGroup(g)).isPresent()) {
@@ -767,13 +770,47 @@ public class Deployment {
 
             if (!secman.hasAccount(requestedPerms.user)) {
                 final UserAider aider = new UserAider(requestedPerms.user);
-                aider.setPassword(requestedPerms.password);
+                final String requestedPassword = requestedPerms.password;
+                if (requestedPassword != null && !requestedPassword.isEmpty()) {
+                    // The package shipped a password: it asks for an account someone can log in to.
+                    // Honour it, but make the choice visible - an account that only owns the package's
+                    // resources should not be able to log in, and most packages want the latter.
+                    aider.setPassword(requestedPassword);
+                    LOG.warn("Package '{}' creates a login-capable account '{}' from a password in its " +
+                            "repo.xml. If the account only owns the application's resources, omit the " +
+                            "password attribute so a non-login account is created instead.",
+                            pkgName, requestedPerms.user);
+                } else {
+                    // No password requested: create an account that owns the package's resources but
+                    // cannot be logged in to. It is disabled for authentication and given a random
+                    // password that is never recorded. Resource ownership, group membership, setuid
+                    // execution and scheduled jobs do not use the password and keep working; only
+                    // password (and any other) authentication is refused.
+                    aider.setPassword(generateUnusablePassword());
+                    aider.setEnabled(false);
+                    LOG.info("Created non-login application account '{}' for package '{}' " +
+                            "(disabled for authentication).", requestedPerms.user, pkgName);
+                }
                 requestedPerms.group.ifPresent(aider::addGroup);
                 secman.addAccount(broker, aider);
             }
         } catch (final PermissionDeniedException | EXistException e) {
             throw new PackageException("Failed to create user: " + requestedPerms.user, e);
         }
+    }
+
+    /**
+     * Produce a password that nobody holds, for an account that is not meant to be logged in to.
+     * The value is drawn from a cryptographically strong source and never recorded anywhere, so it
+     * cannot be guessed offline even if the stored digest were to leak; the account is also disabled
+     * for authentication, which is what actually refuses a login.
+     *
+     * @return a fresh, high-entropy password
+     */
+    private static String generateUnusablePassword() {
+        final byte[] bytes = new byte[32];
+        SECURE_RANDOM.nextBytes(bytes);
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
     private Sequence runQuery(final DBBroker broker, final XmldbURI targetCollection, final Path tempDir,
