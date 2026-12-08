@@ -149,6 +149,9 @@ public class Transform {
                 // Runtime URI resolution (e.g. fn:document) should also be able to resolve against the database
                 // https://github.com/eXist-db/exist/issues/5052
                 xslt30Transformer.getUnderlyingController().setURIResolver(newFnTransformURIResolver(options));
+                // what the stylesheet reads or writes outside the database is checked for the calling user;
+                // the Saxon configuration of fn:transform is shared, so the checks go on the transformation
+                org.exist.xslt.SaxonExternalAccess.install(xslt30Transformer.getUnderlyingController(), context.getBroker().getBrokerPool());
 
                 options.initialMode.ifPresent(qNameValue -> xslt30Transformer.setInitialMode(Convert.ToSaxon.of(qNameValue.getQName())));
                 xslt30Transformer.setInitialTemplateParameters(options.templateParams, false);
