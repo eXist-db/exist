@@ -206,6 +206,32 @@ public class JmxOperationAccessTest extends AbstractHttpTest {
     }
 
     @Test
+    void otherOperationOnAnAllowedMBeanIsRefused() throws IOException {
+        assertEquals(HttpURLConnection.HTTP_FORBIDDEN, get(param("operation", "killQuery"), param("mbean", MEMORY),
+                param("args", "1"), param("token", token)));
+        assertEquals(HttpURLConnection.HTTP_FORBIDDEN, get(param("operation", "gc"), param("operation", "killQuery"),
+                param("mbean", MEMORY), param("token", token)));
+    }
+
+    @Test
+    void reportWithoutTokenHasOnlyWhatMonitoringNeeds() throws IOException {
+        final String withoutToken = getWithBody().body();
+        assertTrue(withoutToken.contains("SanityReport"), withoutToken);
+        assertTrue(withoutToken.contains("ProcessReport"), withoutToken);
+        assertFalse(withoutToken.contains("SystemProperties"), withoutToken);
+        assertFalse(withoutToken.contains("InputArguments"), withoutToken);
+
+        for (final String category : new String[]{"all", "runtime", "system", "operatingsystem", "disk"}) {
+            assertEquals(HttpURLConnection.HTTP_FORBIDDEN, get(param("c", category)), category);
+            assertEquals(HttpURLConnection.HTTP_FORBIDDEN, get(param("c", "memory"), param("c", category)), category);
+        }
+
+        final String withToken = getWithBody(param("token", token)).body();
+        assertTrue(withToken.contains("SystemProperties"), "all with the token");
+        assertEquals(HttpURLConnection.HTTP_OK, get(param("c", "runtime"), param("token", token)));
+    }
+
+    @Test
     void reportsAndPingFromLocalhostNeedNoToken() throws IOException {
         assertEquals(HttpURLConnection.HTTP_OK, get(param("c", "instances")));
         assertEquals(HttpURLConnection.HTTP_OK, get(param("c", "processes"), param("c", "memory")));

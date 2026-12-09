@@ -25,6 +25,9 @@ import com.evolvedbinary.j8fu.tuple.Tuple2;
 import org.apache.commons.lang3.SystemUtils;
 import org.exist.http.AbstractHttpTest;
 import org.exist.test.ExistWebServer;
+import org.exist.management.client.JMXTokenProvider;
+import org.exist.management.client.JMXtoXML;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -49,14 +52,30 @@ public class JmxRemoteTest extends AbstractHttpTest {
     @RegisterExtension
     public static final ExistWebServer existWebServer = new ExistWebServer(true, false, true, true, false);
 
+    private static String token;
+
+    @BeforeAll
+    static void readToken() {
+        final JMXtoXML client = new JMXtoXML();
+        client.connect();
+        token = new JMXTokenProvider(client, null).getToken().orElseThrow();
+    }
+
     private static String getServerUri() {
         return "http://localhost:" + existWebServer.getPort() + "/exist/status";
+    }
+
+    /**
+     * @return the URI of the full report, which needs the token
+     */
+    private static String getServerUriWithToken(final String query) {
+        return getServerUri() + "?" + (query.isEmpty() ? "" : query + "&") + "token=" + token;
     }
 
     @Test
     void checkContent() throws IOException {
         // Get content
-        final HttpRequest request = HttpRequest.newBuilder(URI.create(getServerUri())).GET().build();
+        final HttpRequest request = HttpRequest.newBuilder(URI.create(getServerUriWithToken(""))).GET().build();
         final String jmxXml = withHttpClient(client ->
                 AbstractHttpTest.executeForStatusAndBody(client, request).body());
 
@@ -121,7 +140,7 @@ public class JmxRemoteTest extends AbstractHttpTest {
 
     @Test
     void vectorCategoryIncludesVectorStore() throws IOException {
-        final HttpRequest request = HttpRequest.newBuilder(URI.create(getServerUri() + "?c=vector")).GET().build();
+        final HttpRequest request = HttpRequest.newBuilder(URI.create(getServerUriWithToken("c=vector"))).GET().build();
         final String jmxXml = withHttpClient(client ->
                 AbstractHttpTest.executeForStatusAndBody(client, request).body());
 
@@ -140,7 +159,7 @@ public class JmxRemoteTest extends AbstractHttpTest {
     void vectorCategoryIncludesVectorEmbeddingWhenExtensionPresent() throws IOException {
         assumeTrue(isVectorExtensionPresent(), "Vector extension not on classpath");
 
-        final HttpRequest request = HttpRequest.newBuilder(URI.create(getServerUri() + "?c=vector")).GET().build();
+        final HttpRequest request = HttpRequest.newBuilder(URI.create(getServerUriWithToken("c=vector"))).GET().build();
         final String jmxXml = withHttpClient(client ->
                 AbstractHttpTest.executeForStatusAndBody(client, request).body());
 

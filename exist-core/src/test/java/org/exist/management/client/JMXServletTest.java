@@ -23,6 +23,9 @@ package org.exist.management.client;
 
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.EmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -31,13 +34,48 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class JMXServletTest {
 
     @ParameterizedTest
-    @ValueSource(strings = {
-            "java.lang:type=Memory",
-            "org.exist.management.exist:type=ProcessReport",
-            "org.exist.management.other:type=ProcessReport"
+    @CsvSource({
+            "java.lang:type=Memory, gc",
+            "org.exist.management.exist:type=ProcessReport, killQuery",
+            "org.exist.management.exist:type=ProcessReport, configure",
+            "org.exist.management.other:type=ProcessReport, killQuery"
     })
-    void invocable(final String mbean) {
-        assertTrue(JMXServlet.isInvocable(mbean), mbean);
+    void invocable(final String mbean, final String operation) {
+        assertTrue(JMXServlet.isInvocable(mbean, operation), mbean + " " + operation);
+    }
+
+    @ParameterizedTest
+    @CsvSource(nullValues = "NULL", value = {
+            // an allowed MBean does not allow everything on it
+            "java.lang:type=Memory, killQuery",
+            "java.lang:type=Memory, setVerbose",
+            "java.lang:type=Memory, GC",
+            "java.lang:type=Memory, NULL",
+            "java.lang:type=Memory, ''",
+            "org.exist.management.exist:type=ProcessReport, gc",
+            "org.exist.management.exist:type=ProcessReport, ping",
+            "org.exist.management.exist:type=ProcessReport, setTrackRequestURI",
+            "org.exist.management.exist:type=ProcessReport, killquery",
+            "org.exist.management.exist:type=ProcessReport, NULL"
+    })
+    void operationNotInvocable(final String mbean, final String operation) {
+        assertFalse(JMXServlet.isInvocable(mbean, operation), mbean + " " + operation);
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"sanity", "processes", "locking", "memory", "instances", "caches"})
+    void openWithoutToken(final String category) {
+        assertTrue(JMXServlet.isOpen(category == null ? null : new String[]{category}), String.valueOf(category));
+    }
+
+    @ParameterizedTest
+    @EmptySource
+    @ValueSource(strings = {"all", "runtime", "system", "operatingsystem", "disk", "thread", "classloading",
+            "vector", "jetty.threads", "no-such-category", "ALL", "Memory"})
+    void notOpenWithoutToken(final String category) {
+        assertFalse(JMXServlet.isOpen(new String[]{category}), category);
+        assertFalse(JMXServlet.isOpen(new String[]{"memory", category}), "memory and " + category);
     }
 
     @ParameterizedTest
@@ -75,6 +113,8 @@ class JMXServletTest {
             "not an object name"
     })
     void notInvocable(final String mbean) {
-        assertFalse(JMXServlet.isInvocable(mbean), String.valueOf(mbean));
+        for (final String operation : new String[]{"gc", "killQuery", "configure"}) {
+            assertFalse(JMXServlet.isInvocable(mbean, operation), mbean + " " + operation);
+        }
     }
 }
