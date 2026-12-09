@@ -105,6 +105,29 @@ public class AppAccountDeploymentTest {
     }
 
     @Test
+    public void installRetiresAnEmptyPassword() throws Exception {
+        // what earlier versions created for a package without a password
+        query("sm:create-account('app-f', '', ())");
+        assertThat(securityManager().authenticate("app-f", "").getName()).isEqualTo("app-f");
+
+        deploy("app-f", "1.0.0", null);
+
+        assertThat(securityManager().getAccount("app-f").isEnabled()).isFalse();
+        assertCannotLogIn("app-f", "");
+    }
+
+    @Test
+    public void installRetiresTheAccountNameAsPasswordWhoeverSetIt() throws Exception {
+        // an account made by hand: it gets the package's resources, so a guessable password must not stay
+        query("sm:create-account('app-g', 'app-g', ())");
+
+        deploy("app-g", "1.0.0", null);
+
+        assertThat(securityManager().getAccount("app-g").isEnabled()).isFalse();
+        assertCannotLogIn("app-g", "app-g");
+    }
+
+    @Test
     public void dbaAccountIsNeverTouched() throws Exception {
         query("sm:create-account('app-e', 'app-e', 'dba', ())");
 

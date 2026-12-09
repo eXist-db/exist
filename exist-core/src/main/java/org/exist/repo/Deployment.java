@@ -683,9 +683,12 @@ public class Deployment {
      * left alone.
      *
      * Only an account of this database's own realm is looked at, and never a dba, admin or guest. The
-     * passwords tried are the account's name, which every package bundled with eXist-db used, and the
-     * password in the repo.xml of any other installed version of the package; they are compared with
-     * the stored credential, not by logging in.
+     * passwords tried are the empty one, which earlier versions of eXist-db gave the account of a
+     * package without a password, the account's name, which every package bundled with eXist-db used,
+     * and the password in the repo.xml of any other installed version of the package; they are
+     * compared with the stored credential, not by logging in. An account with one of them is
+     * disabled whoever set it: it owns the package's resources, which other code trusts, so a
+     * password anybody can guess must not open it.
      */
     private void retireShippedPassword(final DBBroker broker, final org.exist.security.SecurityManager secman,
             final String pkgName, final String user) throws PermissionDeniedException, EXistException {
@@ -698,6 +701,7 @@ public class Deployment {
         final AccountImpl accountImpl = (AccountImpl) account;
 
         final Set<String> shipped = new LinkedHashSet<>();
+        shipped.add("");
         shipped.add(user);
         shipped.addAll(passwordsOfInstalledVersions(broker, pkgName));
 
@@ -711,9 +715,10 @@ public class Deployment {
         account.setPassword(generateUnusablePassword());
         account.setEnabled(false);
         secman.updateAccount(account);
-        LOG.warn("Account '{}' of package '{}' still had the password the package used to ship, which anybody " +
-                "can look up. It has been given a random password and disabled for login; the package does " +
-                "not need to log in to it. To log in as '{}', set a new password and enable the account.",
+        LOG.warn("Account '{}' of package '{}' had an empty password, its own name as password, or the password " +
+                "the package used to ship, which anybody can guess or look up. It has been given a random password " +
+                "and disabled for login; the package does not need to log in to it. To log in as '{}', set a new " +
+                "password and enable the account.",
                 user, pkgName, user);
     }
 
