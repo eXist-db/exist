@@ -52,7 +52,9 @@ import java.util.function.Supplier;
  * A document is supplied by the caller, so what it points to is fetched on behalf of the caller:
  * {@link ExternalAccess} is asked before anything outside the database is read. What the system
  * catalog maps is served without asking, as an administrator configured it. What a catalog of the
- * caller maps is served if the caller may read where it maps to.
+ * caller maps is served if the caller may read where it maps to. A system id that no catalog maps is
+ * checked in either case, even if the catalog maps the same resource under another key, such as its
+ * namespace: the parser may still fetch the system id.
  *
  * Set on every parser and schema processor of the validation functions, with or without a catalog:
  * without a resolver the parser fetches whatever it is pointed to.
@@ -134,18 +136,22 @@ final class CheckedResolver implements XMLEntityResolver, LSResourceResolver {
     }
 
     /**
+     * Checks where the catalog maps to, unless it is the system catalog, and the system id itself unless the
+     * catalog maps it: a mapping under another key, such as the namespace, does not stop the system id from
+     * being fetched.
+     *
      * @throws XNIException if the user may not read what is about to be fetched: it ends the validation
      */
     private void authorize(@Nullable final String name, @Nullable final String publicId, @Nullable final String systemId,
             @Nullable final String namespace) throws XNIException {
         try {
-            final List<URI> mapped = lookup(name, publicId, systemId, namespace);
-            if (mapped.isEmpty()) {
-                check(systemId);
-            } else if (!trusted) {
-                for (final URI target : mapped) {
+            if (!trusted) {
+                for (final URI target : lookup(name, publicId, systemId, namespace)) {
                     check(target.toString());
                 }
+            }
+            if (!replacesSystemId(publicId, systemId)) {
+                check(systemId);
             }
         } catch (final PermissionDeniedException e) {
             throw new XNIException(e.getMessage(), e);
@@ -156,6 +162,24 @@ final class CheckedResolver implements XMLEntityResolver, LSResourceResolver {
         if (location != null) {
             ExternalAccess.check(subject, urlAccess, location, ExternalAccess.Mode.READ);
         }
+    }
+
+    /**
+     * @return true if the catalog maps the system id, or the public id that goes with it, so the system id
+     *     itself is not fetched
+     */
+    private boolean replacesSystemId(@Nullable final String publicId, @Nullable final String systemId) {
+        if (catalog == null || systemId == null) {
+            return false;
+        }
+        final CatalogManager manager = catalog;
+        final List<URI> mapped = new ArrayList<>();
+        add(mapped, () -> manager.lookupSystem(systemId));
+        add(mapped, () -> manager.lookupURI(systemId));
+        if (publicId != null) {
+            add(mapped, () -> manager.lookupPublic(systemId, publicId));
+        }
+        return !mapped.isEmpty();
     }
 
     /**

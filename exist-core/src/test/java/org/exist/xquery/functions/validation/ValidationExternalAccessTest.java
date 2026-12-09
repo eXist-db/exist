@@ -254,6 +254,50 @@ public class ValidationExternalAccessTest {
                 .contains(SECRET);
     }
 
+    /**
+     * Store a catalog and what it maps to, readable by the guest, and return the catalog's URI as an XQuery expression.
+     */
+    private static String storeCatalog(final String collection, final String catalogEntries) throws Exception {
+        final String catalog = "<catalog xmlns=\"urn:oasis:names:tc:entity:xmlns:xml:catalog\">" + catalogEntries + "</catalog>";
+        query(dba(), "let $c := xmldb:create-collection('/db', '" + collection + "') return ("
+                + "sm:chmod(xs:anyURI($c), 'rwxr-xr-x'), "
+                + "sm:chmod(xs:anyURI(xmldb:store($c, 'catalog.xml', '" + catalog + "')), 'rw-r--r--'), "
+                + "sm:chmod(xs:anyURI(xmldb:store($c, 'm.xsd', <xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema' targetNamespace='urn:probe:ns'><xs:element name='r'/></xs:schema>)), 'rw-r--r--'), "
+                + "sm:chmod(xs:anyURI(xmldb:store($c, 'plain.xsd', <xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema'><xs:element name='r'/></xs:schema>)), 'rw-r--r--'), "
+                + "sm:chmod(xs:anyURI(xmldb:store($c, 'm.dtd', '<!ELEMENT r EMPTY>', 'application/xml-dtd')), 'rw-r--r--'))");
+        return "xs:anyURI('/db/" + collection + "/catalog.xml')";
+    }
+
+    @Test
+    public void guestDoesNotConnectThroughSystemIdBesideAnotherMapping() throws Exception {
+        // the catalog maps the namespace, not the schema location: the location is fetched as it is
+        final String catalogUri = storeCatalog("test-validation-ns", "<uri name=\"urn:probe:ns\" uri=\"/db/test-validation-ns/m.xsd\"/>");
+        final String instance = "<r xmlns=\"urn:probe:ns\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\""
+                + " xsi:schemaLocation=\"urn:probe:ns " + remote + "/r.xsd\"/>";
+        final String report = query(guest(), "validation:jaxp-report(" + binary(instance) + ", false(), " + catalogUri + ")");
+        assertThat(connections).as("schema location beside a namespace mapping").hasValue(0);
+        assertThat(report).contains("not allowed to read from a remote URL");
+
+        final String fileInstance = "<r xmlns=\"urn:probe:ns\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\""
+                + " xsi:schemaLocation=\"urn:probe:ns " + secretText + "\"/>";
+        assertThat(query(guest(), "validation:jaxp-report(" + binary(fileInstance) + ", false(), " + catalogUri + ")"))
+                .contains("not allowed to read from the file system");
+    }
+
+    @Test
+    public void guestUsesWhatTheCatalogMapsTheSystemIdTo() throws Exception {
+        final String catalogUri = storeCatalog("test-validation-sys",
+                "<system systemId=\"http://example.com/r.xsd\" uri=\"/db/test-validation-sys/plain.xsd\"/>"
+                + "<public publicId=\"-//probe//DTD r//EN\" uri=\"/db/test-validation-sys/m.dtd\"/>");
+        final String mappedSystem = "<r xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"http://example.com/r.xsd\"/>";
+        assertThat(query(guest(), "validation:jaxp(" + binary(mappedSystem) + ", false(), " + catalogUri + ")")).isEqualTo("true()");
+
+        // mapped by its public id: the catalog's copy is used, the system id is not fetched
+        final String mappedPublic = "<!DOCTYPE r PUBLIC \"-//probe//DTD r//EN\" \"" + remote + "/r.dtd\"><r/>";
+        assertThat(query(guest(), "validation:jaxp(" + binary(mappedPublic) + ", false(), " + catalogUri + ")")).isEqualTo("true()");
+        assertThat(connections).as("system id of a DTD mapped by its public id").hasValue(0);
+    }
+
     @Test
     public void guestDoesNotReachOutsideWithJaxv() throws Exception {
         final String schema = "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\">"
