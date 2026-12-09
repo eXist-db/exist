@@ -32,6 +32,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.security.MessageDigest;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Map;
@@ -46,7 +48,6 @@ import javax.servlet.http.HttpServletResponse;
 import javax.xml.transform.OutputKeys;
 import javax.xml.transform.TransformerException;
 
-import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -79,8 +80,9 @@ import org.w3c.dom.Element;
  * operation ({@code operation} other than {@code ping}, or any request naming an {@code mbean}) always needs the
  * token, also from localhost: a reverse proxy on the same host, or the database itself fetching a URL, would
  * otherwise make every request local. Even with the token, operations can only be called on the MBeans that
- * {@link #isInvocable(String)} allows. The HTTP request URIs that request URI tracking records, with their query
- * strings, are only part of a report for a request with the token.
+ * {@link #isInvocable(String, String)} allows. The HTTP request URIs that request URI tracking records, with their
+ * query strings, and the system properties, arguments and paths of the JVM ({@link #TOKEN_ONLY_FIELDS}) are only part
+ * of a report for a request with the token.
  *
  * @author wolf
  */
@@ -94,6 +96,14 @@ public class JMXServlet extends HttpServlet {
     private static final String PING = "ping";
     private static final String EXIST_DOMAIN_PREFIX = "org.exist.management.";
     private static final String TOKEN_FILE = "jmxservlet.token";
+
+    /**
+     * Fields of a report that only a request with the token gets: the request URIs that request URI tracking records,
+     * with their query strings, and what the JVM was started with, where passwords given as -D options end up.
+     */
+    static final Set<String> TOKEN_ONLY_FIELDS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
+            JMXtoXML.REQUEST_URI_FIELD, "SystemProperties", "InputArguments", "ClassPath", "LibraryPath",
+            "BootClassPath")));
     private static final String WEBINF_DATA_DIR = "WEB-INF/data";
 
     private final static Properties defaultProperties = new Properties();
@@ -112,22 +122,28 @@ public class JMXServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        // read once, so that all decisions for this request are taken with the same token
+        final boolean withToken = hasSecretToken(request, getToken());
 
         if (callsOperation(request)) {
             // An operation changes the database or the JVM: being local is not enough
-            if (!hasSecretToken(request, getToken())) {
+            if (!withToken) {
                 LOG.warn("Refused to call an operation without the token, requested by {}", request.getRemoteAddr());
                 response.sendError(HttpServletResponse.SC_FORBIDDEN, "Calling an operation requires the token.");
                 return;
             }
             final String[] mbeans = request.getParameterValues(MBEAN_KEY);
+            final String[] operations = request.getParameterValues(OPERATION_KEY);
             if (mbeans != null) {
                 for (final String mbean : mbeans) {
-                    if (!isInvocable(mbean)) {
-                        LOG.warn("Refused to call an operation on {}, requested by {}", mbean, request.getRemoteAddr());
-                        response.sendError(HttpServletResponse.SC_FORBIDDEN,
-                                "Operations can only be called on the ProcessReport and the java.lang Memory MBean.");
-                        return;
+                    for (final String operation : operations != null ? operations : new String[]{null}) {
+                        if (!isInvocable(mbean, operation)) {
+                            LOG.warn("Refused to call operation {} on {}, requested by {}", operation, mbean,
+                                    request.getRemoteAddr());
+                            response.sendError(HttpServletResponse.SC_FORBIDDEN,
+                                    "Only killQuery and configure on the ProcessReport MBean, and gc on the java.lang Memory MBean, can be called.");
+                            return;
+                        }
                     }
                 }
             }
@@ -137,7 +153,7 @@ public class JMXServlet extends HttpServlet {
             // Localhost is always authorized to access
             LOG.debug("Local access granted");
 
-        } else if (hasSecretToken(request, getToken())) {
+        } else if (withToken) {
             // Correct token is provided
             LOG.debug("Correct token provided by {}", request.getRemoteHost());
 
@@ -147,10 +163,8 @@ public class JMXServlet extends HttpServlet {
             return;
         }
 
-        // Perform actual writing of data; tracked request URIs may carry secrets in their query strings
-        final Set<String> omit = hasSecretToken(request, getToken())
-                ? Collections.<String>emptySet()
-                : Collections.singleton(JMXtoXML.REQUEST_URI_FIELD);
+        // Perform actual writing of data; some fields may carry secrets
+        final Set<String> omit = withToken ? Collections.<String>emptySet() : TOKEN_ONLY_FIELDS;
         writeXmlData(request, response, omit);
     }
 
@@ -244,7 +258,8 @@ public class JMXServlet extends HttpServlet {
         // Setup token and tokenfile
         obtainTokenFileReference();
 
-        LOG.info("JMXservlet token: {}", getToken());
+        // creates the token if there is none; the token is the only gate for operations: never log its value
+        getToken();
 
     }
 
@@ -305,15 +320,21 @@ public class JMXServlet extends HttpServlet {
     }
 
     /**
-     * Determine if operations may be called on an MBean. Only two are allowed, those the monitoring application
-     * monex uses: the ProcessReport of an eXist-db instance ({@code org.exist.management.<instance>:type=ProcessReport},
-     * to kill a query and to configure the query history) and the memory of the JVM ({@code java.lang:type=Memory},
-     * to run the garbage collector). Anything else, such as shutting the database down or dumping the heap, is refused.
+     * Determine if an operation may be called on an MBean. Only three are allowed, those the monitoring application
+     * monex uses: {@code killQuery} and {@code configure} on the ProcessReport of an eXist-db instance
+     * ({@code org.exist.management.<instance>:type=ProcessReport}), to kill a query and to configure the query
+     * history, and {@code gc} on the memory of the JVM ({@code java.lang:type=Memory}). Anything else is refused,
+     * also an operation added to one of these MBeans later.
      *
      * @param mbean the name of the MBean as given in the request
-     * @return TRUE if it names one of the two exactly, without a pattern and without further keys, otherwise FALSE
+     * @param operation the name of the operation as given in the request
+     * @return TRUE if the MBean is named exactly, without a pattern and without further keys, and the operation is
+     *     one allowed on it, otherwise FALSE
      */
-    static boolean isInvocable(final String mbean) {
+    static boolean isInvocable(final String mbean, final String operation) {
+        if (operation == null) {
+            return false;
+        }
         final ObjectName name;
         try {
             name = new ObjectName(mbean);
@@ -330,11 +351,12 @@ public class JMXServlet extends HttpServlet {
         final String type = keys.get("type");
         final String domain = name.getDomain();
         if ("java.lang".equals(domain)) {
-            return "Memory".equals(type);
+            return "Memory".equals(type) && "gc".equals(operation);
         }
         if (domain.startsWith(EXIST_DOMAIN_PREFIX)) {
             final String instance = domain.substring(EXIST_DOMAIN_PREFIX.length());
-            return !instance.isEmpty() && instance.indexOf('.') < 0 && "ProcessReport".equals(type);
+            return !instance.isEmpty() && instance.indexOf('.') < 0 && "ProcessReport".equals(type)
+                    && ("killQuery".equals(operation) || "configure".equals(operation));
         }
         return false;
     }
@@ -351,8 +373,17 @@ public class JMXServlet extends HttpServlet {
             // even if the request supplied a matching empty value.
             return false;
         }
-        String[] tokenValue = request.getParameterValues(TOKEN_KEY);
-        return ArrayUtils.contains(tokenValue, token);
+        final String[] tokenValues = request.getParameterValues(TOKEN_KEY);
+        if (tokenValues == null) {
+            return false;
+        }
+        final byte[] expected = token.getBytes(StandardCharsets.UTF_8);
+        boolean found = false;
+        for (final String tokenValue : tokenValues) {
+            // in constant time, so the time taken tells nothing about the token
+            found |= tokenValue != null && MessageDigest.isEqual(expected, tokenValue.getBytes(StandardCharsets.UTF_8));
+        }
+        return found;
     }
 
     /**

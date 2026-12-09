@@ -23,6 +23,7 @@ package org.exist.management.client;
 
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -37,7 +38,34 @@ class JMXServletTest {
             "org.exist.management.other:type=ProcessReport"
     })
     void invocable(final String mbean) {
-        assertTrue(JMXServlet.isInvocable(mbean), mbean);
+        final String operation = mbean.startsWith("java.lang") ? "gc" : "killQuery";
+        assertTrue(JMXServlet.isInvocable(mbean, operation), mbean + " " + operation);
+    }
+
+    @ParameterizedTest
+    @CsvSource(nullValues = "NULL", value = {
+            "org.exist.management.exist:type=ProcessReport, configure"
+    })
+    void configureIsInvocable(final String mbean, final String operation) {
+        assertTrue(JMXServlet.isInvocable(mbean, operation), mbean + " " + operation);
+    }
+
+    @ParameterizedTest
+    @CsvSource(nullValues = "NULL", value = {
+            // an allowed MBean does not allow everything on it
+            "java.lang:type=Memory, killQuery",
+            "java.lang:type=Memory, setVerbose",
+            "java.lang:type=Memory, GC",
+            "java.lang:type=Memory, NULL",
+            "java.lang:type=Memory, ''",
+            "org.exist.management.exist:type=ProcessReport, gc",
+            "org.exist.management.exist:type=ProcessReport, ping",
+            "org.exist.management.exist:type=ProcessReport, setTrackRequestURI",
+            "org.exist.management.exist:type=ProcessReport, killquery",
+            "org.exist.management.exist:type=ProcessReport, NULL"
+    })
+    void operationNotInvocable(final String mbean, final String operation) {
+        assertFalse(JMXServlet.isInvocable(mbean, operation), mbean + " " + operation);
     }
 
     @ParameterizedTest
@@ -75,6 +103,8 @@ class JMXServletTest {
             "not an object name"
     })
     void notInvocable(final String mbean) {
-        assertFalse(JMXServlet.isInvocable(mbean), String.valueOf(mbean));
+        for (final String operation : new String[]{"gc", "killQuery", "configure"}) {
+            assertFalse(JMXServlet.isInvocable(mbean, operation), mbean + " " + operation);
+        }
     }
 }

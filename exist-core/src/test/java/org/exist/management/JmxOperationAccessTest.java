@@ -253,6 +253,30 @@ public class JmxOperationAccessTest {
     }
 
     @Test
+    public void otherOperationOnAnAllowedMBeanIsRefused() throws IOException {
+        assertEquals(HttpStatus.SC_FORBIDDEN, get(param("operation", "killQuery"), param("mbean", MEMORY),
+                param("args", "1"), param("token", token)));
+        assertEquals(HttpStatus.SC_FORBIDDEN, get(param("operation", "gc"), param("operation", "killQuery"),
+                param("mbean", MEMORY), param("token", token)));
+    }
+
+    @Test
+    public void reportWithoutTokenLeavesOutWhatTheJvmWasStartedWith() throws IOException {
+        for (final String category : new String[]{"all", "runtime"}) {
+            final String withoutToken = body(param("c", category));
+            assertTrue(withoutToken, withoutToken.contains("RuntimeImpl"));
+            assertFalse(withoutToken, withoutToken.contains("<jmx:SystemProperties>"));
+            assertFalse(withoutToken, withoutToken.contains("<jmx:InputArguments>"));
+            assertFalse(withoutToken, withoutToken.contains("<jmx:ClassPath>"));
+            assertFalse(withoutToken, withoutToken.contains("<jmx:LibraryPath>"));
+
+            final String withToken = body(param("c", category), param("token", token));
+            assertTrue(category + " with the token", withToken.contains("<jmx:SystemProperties>"));
+            assertTrue(category + " with the token", withToken.contains("<jmx:ClassPath>"));
+        }
+    }
+
+    @Test
     public void reportsAndPingFromLocalhostNeedNoToken() throws IOException {
         assertEquals(HttpStatus.SC_OK, get(param("c", "instances")));
         assertEquals(HttpStatus.SC_OK, get(param("c", "processes"), param("c", "memory")));
