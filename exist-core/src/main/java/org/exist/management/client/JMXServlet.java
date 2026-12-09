@@ -49,6 +49,7 @@ import java.net.NetworkInterface;
 import java.net.SocketException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Properties;
@@ -79,7 +80,8 @@ import java.util.function.Predicate;
  * operation ({@code operation} other than {@code ping}, or any request naming an {@code mbean}) always needs the
  * token, also from localhost: a reverse proxy on the same host, or the database itself fetching a URL, would
  * otherwise make every request local. Even with the token, operations can only be called on the MBeans that
- * {@link #isInvocable(String)} allows.
+ * {@link #isInvocable(String)} allows. The HTTP request URIs that request URI tracking records, with their query
+ * strings, are only part of a report for a request with the token.
  * <p>
  *
  * @author wolf
@@ -143,11 +145,14 @@ public class JMXServlet extends HttpServlet {
             return;
         }
 
-        // Perform actual writing of data
-        writeXmlData(request, response);
+        // Perform actual writing of data; tracked request URIs may carry secrets in their query strings
+        final Set<String> omit = hasSecretToken(request, tokenProvider.getToken().orElse(null))
+                ? Collections.emptySet()
+                : Set.of(JMXtoXML.REQUEST_URI_FIELD);
+        writeXmlData(request, response, omit);
     }
 
-    private void writeXmlData(final HttpServletRequest request, final HttpServletResponse response) throws ServletException, IOException {
+    private void writeXmlData(final HttpServletRequest request, final HttpServletResponse response, final Set<String> omit) throws ServletException, IOException {
         final Element root;
 
         final String operation = request.getParameter(OPERATION_KEY);
@@ -165,9 +170,9 @@ public class JMXServlet extends HttpServlet {
             final long responseTime = client.ping(BrokerPool.DEFAULT_INSTANCE_NAME, timeout);
             if (responseTime == JMXtoXML.PING_TIMEOUT) {
                 root = client.generateXMLReport("no response on ping after %sms".formatted(timeout),
-                        new String[]{"sanity", "locking", "processes", "instances", "memory"});
+                        new String[]{"sanity", "locking", "processes", "instances", "memory"}, omit);
             } else {
-                root = client.generateXMLReport(null, new String[]{"sanity"});
+                root = client.generateXMLReport(null, new String[]{"sanity"}, omit);
             }
         } else if (operation != null && !operation.isEmpty()) {
             final String mbean = request.getParameter(MBEAN_KEY);
@@ -191,7 +196,7 @@ public class JMXServlet extends HttpServlet {
             if (categories == null) {
                 categories = new String[]{"all"};
             }
-            root = client.generateXMLReport(null, categories);
+            root = client.generateXMLReport(null, categories, omit);
         }
 
         response.setContentType("application/xml");

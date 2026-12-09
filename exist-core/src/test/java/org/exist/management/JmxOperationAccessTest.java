@@ -159,6 +159,52 @@ public class JmxOperationAccessTest extends AbstractHttpTest {
                 param("args", "-1"), param("token", token)));
     }
 
+    private static void configure(final long minTime, final long historyTimespan, final boolean trackURI) throws IOException {
+        assertEquals(HttpURLConnection.HTTP_OK, get(param("operation", "configure"), param("mbean", PROCESS_REPORT),
+                param("args", Long.toString(minTime)), param("args", Long.toString(historyTimespan)),
+                param("args", Boolean.toString(trackURI)), param("token", token)));
+    }
+
+    private static void restoreDefaults() throws IOException {
+        configure(100, 2 * 60 * 1000, false);
+    }
+
+    @Test
+    void configureKeepsTheHistoryWithinBounds() throws IOException {
+        try {
+            configure(-5, 2 * 60 * 60 * 1000, false);
+            final String report = getWithBody(param("c", "processes"), param("token", token)).body();
+            assertTrue(report.contains("<jmx:HistoryTimespan>3600000</jmx:HistoryTimespan>"), report);
+            assertTrue(report.contains("<jmx:MinTime>0</jmx:MinTime>"), report);
+        } finally {
+            restoreDefaults();
+        }
+    }
+
+    @Test
+    void trackedRequestURIsAreShownOnlyWithTheToken() throws IOException {
+        final String marker = "secret-in-the-query-string";
+        try {
+            configure(0, 2 * 60 * 1000, true);
+
+            final URI rest = URI.create(getRestUri(existWebServer) + "/db?"
+                    + param("_query", "(util:wait(50), 'done')") + "&" + param("apikey", marker));
+            final HttpRequest query = authenticatedRequest(rest, "admin", "").GET().build();
+            final int status = withHttpClient(client -> executeForStatus(client, query));
+            assertEquals(HttpURLConnection.HTTP_OK, status);
+
+            final String withToken = getWithBody(param("c", "processes"), param("token", token)).body();
+            assertTrue(withToken.contains(marker), withToken);
+
+            final String withoutToken = getWithBody(param("c", "processes")).body();
+            assertTrue(withoutToken.contains("RecentQueryHistory"), withoutToken);
+            assertFalse(withoutToken.contains(marker), withoutToken);
+            assertFalse(withoutToken.contains("requestURI"), withoutToken);
+        } finally {
+            restoreDefaults();
+        }
+    }
+
     @Test
     void reportsAndPingFromLocalhostNeedNoToken() throws IOException {
         assertEquals(HttpURLConnection.HTTP_OK, get(param("c", "instances")));

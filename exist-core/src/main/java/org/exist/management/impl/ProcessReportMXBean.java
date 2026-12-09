@@ -37,11 +37,12 @@ ProcessReportMXBean extends PerInstanceMBean {
     void killQuery(int id);
 
     /**
-     * Configures the recent query history.
+     * Configures the recent query history. It holds at most 1000 queries.
      *
-     * @param minTimeRecorded minimum execution time of queries recorded in the recent query history
+     * @param minTimeRecorded minimum execution time of queries recorded in the recent query history; a negative
+     *                        value is taken as 0
      * @param historyTimespan time span (in milliseconds) for which the stats for an executed query should
-     *                        be kept in the recent query history
+     *                        be kept in the recent query history; at most one hour, a negative value is taken as 0
      * @param trackURI        Enable request tracking: for every executed query, try to figure out which HTTP
      *                        URL triggered it (if applicable)
      */
@@ -71,8 +72,9 @@ ProcessReportMXBean extends PerInstanceMBean {
 
     /**
      * Enable request tracking: for every executed query, try to figure out which HTTP
-     * URL triggered it (if applicable). For performance reasons this is disabled by default,
-     * though the overhead should be small.
+     * URL triggered it (if applicable), including its query string. For performance reasons this is disabled by
+     * default, though the overhead should be small. The status servlet shows the URLs only to a request with
+     * its token.
      *
      * @param track should URLs be tracked?
      */

@@ -75,6 +75,7 @@ import java.io.IOException;
 import java.io.StringWriter;
 import java.lang.management.ManagementFactory;
 import java.net.MalformedURLException;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -108,6 +109,12 @@ public class JMXtoXML {
     public static final long PING_TIMEOUT = -99;
     public static final int VERSION = 1;
     private final static Logger LOG = LogManager.getLogger(JMXtoXML.class);
+    /**
+     * The field of a running query and of the query history that holds the HTTP request URI, with its query string,
+     * when request URI tracking is enabled.
+     */
+    public static final String REQUEST_URI_FIELD = "requestURI";
+
     private final static Map<String, ObjectName[]> CATEGORIES = new TreeMap<>();
     private static final Properties defaultProperties = new Properties();
     private static final QName ROW_ELEMENT = new QName("row", JMX_NAMESPACE, JMX_PREFIX);
@@ -292,6 +299,19 @@ public class JMXtoXML {
      * @return xml report
      */
     public Element generateXMLReport(final String errcode, final String[] categories) {
+        return generateXMLReport(errcode, categories, Collections.emptySet());
+    }
+
+    /**
+     * Retrieve a report, leaving out some fields of the MBeans' data.
+     *
+     * @param errcode    an optional error description
+     * @param categories the categories to generate the report for
+     * @param omit       the names of fields to leave out wherever they occur in the data of an MBean,
+     *                   for example {@link #REQUEST_URI_FIELD}
+     * @return xml report
+     */
+    public Element generateXMLReport(final String errcode, final String[] categories, final Set<String> omit) {
         final MemTreeBuilder builder = new MemTreeBuilder((Expression) null);
 
         try {
@@ -315,7 +335,7 @@ public class JMXtoXML {
                     continue;
                 }
                 for (final ObjectName name : names) {
-                    queryMBeans(builder, name);
+                    queryMBeans(builder, name, omit);
                 }
             }
 
@@ -376,7 +396,7 @@ public class JMXtoXML {
 
                     builder.startElement(JMX_RESULT, null);
                     builder.addAttribute(JMX_RESULT_TYPE_ATTR, op.getReturnType());
-                    serializeObject(builder, result);
+                    serializeObject(builder, result, Collections.emptySet());
                     builder.endElement();
 
                     builder.endElement();
@@ -393,7 +413,7 @@ public class JMXtoXML {
         return null;
     }
 
-    private void queryMBeans(final MemTreeBuilder builder, final ObjectName query)
+    private void queryMBeans(final MemTreeBuilder builder, final ObjectName query, final Set<String> omit)
             throws IOException, InstanceNotFoundException, IntrospectionException, ReflectionException, NullPointerException {
 
         MBeanServerConnection conn = connection;
@@ -419,13 +439,13 @@ public class JMXtoXML {
 
             final MBeanAttributeInfo[] beanAttribs = info.getAttributes();
             for (final MBeanAttributeInfo beanAttrib : beanAttribs) {
-                if (beanAttrib.isReadable()) {
+                if (beanAttrib.isReadable() && !omit.contains(beanAttrib.getName())) {
                     try {
                         final QName attrQName = new QName(beanAttrib.getName(), JMX_NAMESPACE, JMX_PREFIX);
                         final Object attrib = conn.getAttribute(name, beanAttrib.getName());
 
                         builder.startElement(attrQName, null);
-                        serializeObject(builder, attrib);
+                        serializeObject(builder, attrib, omit);
                         builder.endElement();
                     } catch (final Exception e) {
                         LOG.debug("exception caught: {}", e.getMessage(), e);
@@ -436,40 +456,41 @@ public class JMXtoXML {
         }
     }
 
-    private void serializeObject(final MemTreeBuilder builder, final Object object) throws SAXException {
+    private void serializeObject(final MemTreeBuilder builder, final Object object, final Set<String> omit) throws SAXException {
         switch (object) {
             case null -> {
             }
-            case final List<?> list -> serializeList(builder, list);
-            case final TabularData tabularData -> serialize(builder, tabularData);
-            case final CompositeData[] compositeData -> serialize(builder, compositeData);
-            case final CompositeData compositeData -> serialize(builder, compositeData);
-            case final Object[] objects -> serialize(builder, objects);
+            case final List<?> list -> serializeList(builder, list, omit);
+            case final TabularData tabularData -> serialize(builder, tabularData, omit);
+            case final CompositeData[] compositeData -> serialize(builder, compositeData, omit);
+            case final CompositeData compositeData -> serialize(builder, compositeData, omit);
+            case final Object[] objects -> serialize(builder, objects, omit);
             default -> builder.characters(object.toString());
         }
 
     }
 
-    private void serializeList(final MemTreeBuilder builder, final List<?> data) throws SAXException {
+    private void serializeList(final MemTreeBuilder builder, final List<?> data, final Set<String> omit) throws SAXException {
         for (final Object item : data) {
             builder.startElement(MODEL_ROW_ELEMENT, null);
-            serializeJavaBean(builder, item);
+            serializeJavaBean(builder, item, omit);
             builder.endElement();
         }
     }
 
-    private void serializeJavaBean(final MemTreeBuilder builder, final Object bean) throws SAXException {
+    private void serializeJavaBean(final MemTreeBuilder builder, final Object bean, final Set<String> omit) throws SAXException {
         if (bean == null) {
             return;
         }
         if (bean instanceof CompositeData compositeData) {
-            serialize(builder, compositeData);
+            serialize(builder, compositeData, omit);
             return;
         }
         try {
             final BeanInfo info = Introspector.getBeanInfo(bean.getClass(), Object.class);
             for (final PropertyDescriptor property : info.getPropertyDescriptors()) {
-                if (property.getReadMethod() == null || "class".equals(property.getName())) {
+                if (property.getReadMethod() == null || "class".equals(property.getName())
+                        || omit.contains(property.getName())) {
                     continue;
                 }
                 final Object value = property.getReadMethod().invoke(bean);
@@ -477,7 +498,7 @@ public class JMXtoXML {
                 final String xmlName = propertyName.substring(0, 1).toUpperCase() + propertyName.substring(1);
                 final QName qname = new QName(xmlName, JMX_NAMESPACE, JMX_PREFIX);
                 builder.startElement(qname, null);
-                serializeObject(builder, value);
+                serializeObject(builder, value, omit);
                 builder.endElement();
             }
         } catch (ReflectiveOperationException | java.beans.IntrospectionException e) {
@@ -485,42 +506,48 @@ public class JMXtoXML {
         }
     }
 
-    private void serialize(final MemTreeBuilder builder, final Object[] data) throws SAXException {
+    private void serialize(final MemTreeBuilder builder, final Object[] data, final Set<String> omit) throws SAXException {
         for (final Object o : data) {
-            serializeObject(builder, o);
+            serializeObject(builder, o, omit);
         }
     }
 
-    private void serialize(final MemTreeBuilder builder, final CompositeData data) throws SAXException {
+    private void serialize(final MemTreeBuilder builder, final CompositeData data, final Set<String> omit) throws SAXException {
         final CompositeType type = data.getCompositeType();
         for (final String key : type.keySet()) {
+            if (omit.contains(key)) {
+                continue;
+            }
             final QName qname = new QName(key, JMX_NAMESPACE, JMX_PREFIX);
             builder.startElement(qname, null);
-            serializeObject(builder, data.get(key));
+            serializeObject(builder, data.get(key), omit);
             builder.endElement();
         }
     }
 
-    private void serialize(final MemTreeBuilder builder, final TabularData data) throws SAXException {
+    private void serialize(final MemTreeBuilder builder, final TabularData data, final Set<String> omit) throws SAXException {
         final CompositeType rowType = data.getTabularType().getRowType();
         for (final Object rowObj : data.values()) {
             final CompositeData row = (CompositeData) rowObj;
             builder.startElement(ROW_ELEMENT, null);
             for (final String key : rowType.keySet()) {
+                if (omit.contains(key)) {
+                    continue;
+                }
                 final Object columnData = row.get(key);
                 final QName columnQName = new QName(key, JMX_NAMESPACE, JMX_PREFIX);
                 builder.startElement(columnQName, null);
-                serializeObject(builder, columnData);
+                serializeObject(builder, columnData, omit);
                 builder.endElement();
             }
             builder.endElement();
         }
     }
 
-    private void serialize(final MemTreeBuilder builder, final CompositeData[] array) throws SAXException {
+    private void serialize(final MemTreeBuilder builder, final CompositeData[] array, final Set<String> omit) throws SAXException {
         for (final CompositeData data : array) {
             builder.startElement(ROW_ELEMENT, null);
-            serialize(builder, data);
+            serialize(builder, data, omit);
             builder.endElement();
         }
     }
