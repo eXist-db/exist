@@ -69,6 +69,12 @@ public class ProcessMonitor implements BrokerPoolService {
     private static final long QUERY_HISTORY_TIMEOUT = 2 * 60 * 1000; // 2 minutes
     private static final long MIN_TIME = 100;
 
+    /** The longest time span for which a query is kept in the query history: one hour. */
+    public static final long MAX_HISTORY_TIMESPAN = 60 * 60 * 1000;
+
+    /** The most queries the query history holds; beyond this, the one that would expire next is dropped. */
+    public static final int MAX_HISTORY_ENTRIES = 1000;
+
     private final Set<XQueryWatchDog> runningQueries = new HashSet<>();
     private final DelayQueue<QueryHistory> history = new DelayQueue<>();
     private final Map<Thread, JobInfo> processes = new HashMap<>();
@@ -166,8 +172,23 @@ public class ProcessMonitor implements BrokerPoolService {
                 if (trackRequests) {
                     qh.setRequestURI(getRequestURI(watchdog));
                 }
-                history.add(qh);
-                cleanHistory();
+                addToHistory(qh);
+            }
+        }
+    }
+
+    /**
+     * Add a query to the history, remove what has expired, and keep at most {@link #MAX_HISTORY_ENTRIES}.
+     *
+     * @param qh the query to add
+     */
+    void addToHistory(final QueryHistory qh) {
+        synchronized (history) {
+            history.add(qh);
+            cleanHistory();
+            while (history.size() > MAX_HISTORY_ENTRIES) {
+                // the head of a DelayQueue is the entry that expires next, even if it has not expired yet
+                history.remove(history.peek());
             }
         }
     }
@@ -179,12 +200,22 @@ public class ProcessMonitor implements BrokerPoolService {
 
     /**
      * The max duration (in milliseconds) for which queries are tracked in the query history. Older queries
-     * will be removed (default is {@link #QUERY_HISTORY_TIMEOUT}).
+     * will be removed (default is {@link #QUERY_HISTORY_TIMEOUT}). A value above {@link #MAX_HISTORY_TIMESPAN}
+     * is reduced to it, a negative value is taken as 0, which keeps no history. The time span applies to queries
+     * recorded from now on; what is already recorded keeps the time span it was recorded with.
      *
      * @param time max duration in ms
      */
     public void setHistoryTimespan(final long time) {
-        historyTimespan = time;
+        if (time > MAX_HISTORY_TIMESPAN) {
+            LOG.warn("Query history time span of {} ms reduced to the maximum of {} ms", time, MAX_HISTORY_TIMESPAN);
+            historyTimespan = MAX_HISTORY_TIMESPAN;
+        } else if (time < 0) {
+            LOG.warn("Negative query history time span of {} ms taken as 0", time);
+            historyTimespan = 0;
+        } else {
+            historyTimespan = time;
+        }
     }
 
     public long getHistoryTimespan() {
@@ -193,12 +224,17 @@ public class ProcessMonitor implements BrokerPoolService {
 
     /**
      * The minimum duration of a query (in milliseconds) to be added to the query history. Use this to filter out
-     * very short-running queries (default is {@link #MIN_TIME}).
+     * very short-running queries (default is {@link #MIN_TIME}). A negative value is taken as 0.
      *
      * @param time min duration in ms
      */
     public void setMinTime(final long time) {
-        this.minTime = time;
+        if (time < 0) {
+            LOG.warn("Negative minimum query time of {} ms taken as 0", time);
+            this.minTime = 0;
+        } else {
+            this.minTime = time;
+        }
     }
 
     public long getMinTime() {

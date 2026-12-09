@@ -45,6 +45,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Base64;
 import java.util.Properties;
 
 import static org.junit.Assert.assertEquals;
@@ -192,6 +193,63 @@ public class JmxOperationAccessTest {
         // no query has this id, so nothing is killed
         assertEquals(HttpStatus.SC_OK, get(param("operation", "killQuery"), param("mbean", PROCESS_REPORT),
                 param("args", "-1"), param("token", token)));
+    }
+
+    private static String body(final String... params) throws IOException {
+        try (final CloseableHttpClient client = HttpClientBuilder.create().disableAutomaticRetries().build()) {
+            final HttpResponse response = execute(client, params);
+            assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
+            return EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8);
+        }
+    }
+
+    private static void configure(final long minTime, final long historyTimespan, final boolean trackURI) throws IOException {
+        assertEquals(HttpStatus.SC_OK, get(param("operation", "configure"), param("mbean", PROCESS_REPORT),
+                param("args", Long.toString(minTime)), param("args", Long.toString(historyTimespan)),
+                param("args", Boolean.toString(trackURI)), param("token", token)));
+    }
+
+    private static void restoreDefaults() throws IOException {
+        configure(100, 2 * 60 * 1000, false);
+    }
+
+    @Test
+    public void configureKeepsTheHistoryWithinBounds() throws IOException {
+        try {
+            configure(-5, 2 * 60 * 60 * 1000, false);
+            final String report = body(param("c", "processes"), param("token", token));
+            assertTrue(report, report.contains("<jmx:HistoryTimespan>3600000</jmx:HistoryTimespan>"));
+            assertTrue(report, report.contains("<jmx:MinTime>0</jmx:MinTime>"));
+        } finally {
+            restoreDefaults();
+        }
+    }
+
+    @Test
+    public void trackedRequestURIsAreShownOnlyWithTheToken() throws IOException {
+        final String marker = "secret-in-the-query-string";
+        try {
+            configure(0, 2 * 60 * 1000, true);
+
+            final String rest = "http://localhost:" + existWebServer.getPort() + "/exist/rest/db?"
+                    + param("_query", "(util:wait(50), 'done')") + "&" + param("apikey", marker);
+            final String auth = "Basic " + Base64.getEncoder().encodeToString("admin:".getBytes(StandardCharsets.UTF_8));
+            try (final CloseableHttpClient client = HttpClientBuilder.create().disableAutomaticRetries().build()) {
+                final HttpResponse response = Executor.newInstance(client)
+                        .execute(Request.Get(rest).addHeader("Authorization", auth)).returnResponse();
+                assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
+            }
+
+            final String withToken = body(param("c", "processes"), param("token", token));
+            assertTrue(withToken, withToken.contains(marker));
+
+            final String withoutToken = body(param("c", "processes"));
+            assertTrue(withoutToken, withoutToken.contains("RecentQueryHistory"));
+            assertFalse(withoutToken, withoutToken.contains(marker));
+            assertFalse(withoutToken, withoutToken.contains("requestURI"));
+        } finally {
+            restoreDefaults();
+        }
     }
 
     @Test
