@@ -133,4 +133,43 @@ public class DescendantOrSelfWithNonLocationStepTest {
                 return count($d/r ! (//(@n)[. = "3"]))""");
         assertEquals("1", result.getResource(0).getContent().toString());
     }
+
+    @Test
+    void absoluteParenthesizedUnionFollowedByPath() throws XMLDBException {
+        final ResourceSet result = execute(
+                """
+                let $d := document {
+                  <r><chapter><title>XML</title></chapter><section><title>XML and semantics</title></section></r>
+                }
+                return count($d/r ! (//(chapter | section)/title))""");
+        assertEquals("2", result.getResource(0).getContent().toString());
+    }
+
+    @Test
+    void absoluteParenthesizedUnionWithNestedDescendantPath() throws XMLDBException {
+        final ResourceSet result = execute(
+                """
+                let $d := document {
+                  <r><employee><location>Denver</location></employee>
+                    <employee><location>Denver</location></employee>
+                    <employee><location>Denver</location></employee>
+                    <employee><location>Boston</location></employee></r>
+                }
+                return count($d/r ! (//(employee[location = "Denver"] union //employee[last()])/./location))""");
+        assertEquals("4", result.getResource(0).getContent().toString());
+    }
+
+    @Test
+    void absoluteParenthesizedExceptWithNestedDescendantPath() throws XMLDBException {
+        final ResourceSet result = execute(
+                """
+                let $d := document {
+                  <r><employee><location>Denver</location></employee>
+                    <employee><location>Denver</location></employee>
+                    <employee><location>Denver</location></employee>
+                    <employee><location>Boston</location></employee></r>
+                }
+                return count($d/r ! (//(employee[location = "Denver"] except //employee[last()])/./location))""");
+        assertEquals("3", result.getResource(0).getContent().toString());
+    }
 }

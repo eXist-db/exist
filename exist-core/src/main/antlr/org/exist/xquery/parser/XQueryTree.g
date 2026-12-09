@@ -2596,15 +2596,13 @@ throws PermissionDeniedException, EXistException, XPathException
                     step.setPrimaryAxis(Constants.DESCENDANT_SELF_AXIS);
                     step = new SimpleStep(context, Constants.DESCENDANT_SELF_AXIS, step);
                     path.replaceLastExpression(step);
-                } else if (step instanceof FilteredExpression && step.getPrimaryAxis() != Constants.ATTRIBUTE_AXIS) {
-                    step.setPrimaryAxis(Constants.DESCENDANT_SELF_AXIS);
-                    ((FilteredExpression) step).setAbbreviated(true);
-                } else {
-                    // Keep inner axes of parenthesized expressions intact. Merging the
-                    // descendant-or-self axis into the primary axis can overwrite attribute::.
+                } else if (step.getPrimaryAxis() == Constants.ATTRIBUTE_AXIS) {
+                    // Keep inner attribute axes intact when the abbreviated // axis is applied.
                     LocationStep descStep = new LocationStep(context, Constants.DESCENDANT_SELF_AXIS, new TypeTest(Type.NODE));
                     path.replaceLastExpression(descStep);
                     path.add(step);
+                } else {
+                    step.setPrimaryAxis(Constants.DESCENDANT_SELF_AXIS);
                 }
             }
         )?
