@@ -37,6 +37,7 @@ import javax.management.InstanceNotFoundException;
 import javax.management.IntrospectionException;
 import javax.management.MBeanException;
 import javax.management.MalformedObjectNameException;
+import javax.management.ObjectName;
 import javax.management.ReflectionException;
 import javax.xml.transform.OutputKeys;
 import javax.xml.transform.TransformerException;
@@ -49,6 +50,7 @@ import java.net.SocketException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -73,6 +75,12 @@ import java.util.function.Predicate;
  * If the ping takes longer than the timeout, you'll instead find an element &lt;jmx:error&gt; in the returned XML. In
  * this case, additional information on running queries, memory consumption and database locks will be provided.
  * <p>
+ * Reports and the ping are answered for a request from localhost, or for any request with the token. Calling an
+ * operation ({@code operation} other than {@code ping}, or any request naming an {@code mbean}) always needs the
+ * token, also from localhost: a reverse proxy on the same host, or the database itself fetching a URL, would
+ * otherwise make every request local. Even with the token, operations can only be called on the MBeans that
+ * {@link #isInvocable(String)} allows.
+ * <p>
  *
  * @author wolf
  */
@@ -81,6 +89,10 @@ public class JMXServlet extends HttpServlet {
     protected final static Logger LOG = LogManager.getLogger(JMXServlet.class);
 
     private static final String TOKEN_KEY = "token";
+    private static final String OPERATION_KEY = "operation";
+    private static final String MBEAN_KEY = "mbean";
+    private static final String PING = "ping";
+    private static final String EXIST_DOMAIN_PREFIX = "org.exist.management.";
     private static final String WEBINF_DATA_DIR = "WEB-INF/data";
 
     private final static Properties defaultProperties = new Properties();
@@ -97,8 +109,27 @@ public class JMXServlet extends HttpServlet {
     @Override
     protected void doGet(final HttpServletRequest request, final HttpServletResponse response) throws ServletException, IOException {
 
-        // Verify if request is from localhost or if user has specific servlet/container managed role.
-        if (isFromLocalHost(request)) {
+        if (callsOperation(request)) {
+            // An operation changes the database or the JVM: being local is not enough
+            if (!hasSecretToken(request, tokenProvider.getToken().orElse(null))) {
+                LOG.warn("Refused to call an operation without the token, requested by {}", request.getRemoteAddr());
+                response.sendError(HttpServletResponse.SC_FORBIDDEN, "Calling an operation requires the token.");
+                return;
+            }
+            final String[] mbeans = request.getParameterValues(MBEAN_KEY);
+            if (mbeans != null) {
+                for (final String mbean : mbeans) {
+                    if (!isInvocable(mbean)) {
+                        LOG.warn("Refused to call an operation on {}, requested by {}", mbean, request.getRemoteAddr());
+                        response.sendError(HttpServletResponse.SC_FORBIDDEN,
+                                "Operations can only be called on the ProcessReport and the java.lang Memory MBean.");
+                        return;
+                    }
+                }
+            }
+            LOG.debug("Operation with correct token requested by {}", request.getRemoteHost());
+
+        } else if (isFromLocalHost(request)) {
             // Localhost is always authorized to access
             LOG.debug("Local access granted");
 
@@ -119,8 +150,8 @@ public class JMXServlet extends HttpServlet {
     private void writeXmlData(final HttpServletRequest request, final HttpServletResponse response) throws ServletException, IOException {
         final Element root;
 
-        final String operation = request.getParameter("operation");
-        if ("ping".equals(operation)) {
+        final String operation = request.getParameter(OPERATION_KEY);
+        if (PING.equals(operation)) {
             long timeout = 5000;
             final String timeoutParam = request.getParameter("t");
             if (timeoutParam != null && !timeoutParam.isBlank()) {
@@ -139,7 +170,7 @@ public class JMXServlet extends HttpServlet {
                 root = client.generateXMLReport(null, new String[]{"sanity"});
             }
         } else if (operation != null && !operation.isEmpty()) {
-            final String mbean = request.getParameter("mbean");
+            final String mbean = request.getParameter(MBEAN_KEY);
             if (mbean == null) {
                 throw new ServletException("to call an operation, you also need to specify parameter 'mbean'");
             }
@@ -247,6 +278,62 @@ public class JMXServlet extends HttpServlet {
         String remoteAddr = request.getRemoteAddr();
         remoteAddr = remoteAddr.startsWith("[") ? remoteAddr.substring(1, remoteAddr.length() - 1) : remoteAddr;
         return localhostAddresses.contains(remoteAddr);
+    }
+
+    /**
+     * Determine if the request calls an operation, which needs the token whatever the address it comes from.
+     *
+     * @param request The HTTP request
+     * @return TRUE if it names an MBean, or an operation other than ping, otherwise FALSE
+     */
+    static boolean callsOperation(final HttpServletRequest request) {
+        if (request.getParameterValues(MBEAN_KEY) != null) {
+            return true;
+        }
+        final String[] operations = request.getParameterValues(OPERATION_KEY);
+        if (operations != null) {
+            for (final String operation : operations) {
+                if (operation != null && !operation.isEmpty() && !PING.equals(operation)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Determine if operations may be called on an MBean. Only two are allowed, those the monitoring application
+     * monex uses: the ProcessReport of an eXist-db instance ({@code org.exist.management.<instance>:type=ProcessReport},
+     * to kill a query and to configure the query history) and the memory of the JVM ({@code java.lang:type=Memory},
+     * to run the garbage collector). Anything else, such as shutting the database down or dumping the heap, is refused.
+     *
+     * @param mbean the name of the MBean as given in the request
+     * @return TRUE if it names one of the two exactly, without a pattern and without further keys, otherwise FALSE
+     */
+    static boolean isInvocable(final String mbean) {
+        final ObjectName name;
+        try {
+            name = new ObjectName(mbean);
+        } catch (final MalformedObjectNameException | NullPointerException e) {
+            return false;
+        }
+        if (name.isPattern()) {
+            return false;
+        }
+        final Map<String, String> keys = name.getKeyPropertyList();
+        if (keys.size() != 1) {
+            return false;
+        }
+        final String type = keys.get("type");
+        final String domain = name.getDomain();
+        if ("java.lang".equals(domain)) {
+            return "Memory".equals(type);
+        }
+        if (domain.startsWith(EXIST_DOMAIN_PREFIX)) {
+            final String instance = domain.substring(EXIST_DOMAIN_PREFIX.length());
+            return !instance.isEmpty() && instance.indexOf('.') < 0 && "ProcessReport".equals(type);
+        }
+        return false;
     }
 
     /**
