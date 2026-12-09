@@ -850,6 +850,16 @@ public class XQueryContext implements BinaryValueManager, Context {
         this.httpContext = from.httpContext;
     }
 
+    /**
+     * Replaces the global variables of this context with those of another context. Used when a compiled query is
+     * reused, so that it sees the variables its new caller bound and not those of an earlier call.
+     *
+     * @param from the context whose global variables this context takes over
+     */
+    public void replaceGlobalVariables(final XQueryContext from) {
+        this.globalVariables = new Object2ObjectRBTreeMap<>(from.globalVariables);
+    }
+
     protected void copyFields(final XQueryContext ctx) {
         ctx.calendar = this.calendar;
         ctx.implicitTimeZone = this.implicitTimeZone;

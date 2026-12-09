@@ -498,6 +498,8 @@ public class Eval extends BasicFunction {
                 compiled = xqueryService.compile(innerContext, querySource);
             } else {
                 compiled.getContext().updateContext(innerContext);
+                // the variables bound by this call, not those of the call that compiled the code
+                compiled.getContext().replaceGlobalVariables(innerContext);
                 compiled.getContext().prepareForReuse();
             }
 
