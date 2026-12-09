@@ -169,6 +169,28 @@ public class EvalTest {
         assertEquals("3", r);
     }
 
+    /**
+     * A cached compiled query must not keep the variable bindings of an earlier call (#6679).
+     */
+    @Test
+    void evalWithContextCachedQuerySeesItsOwnBinding() throws XMLDBException {
+        final String query = """
+                declare function local:lookup($x as xs:string) as xs:string {
+                    let $query := 'declare variable $x as xs:string external; $x'
+                    let $ctx := <static-context><variable name="x">{ $x }</variable></static-context>
+                    return util:eval-with-context($query, $ctx, true())
+                };
+                let $warm := local:lookup("first")
+                return (local:lookup("second"), local:lookup("third"))""";
+        // run twice: the second run reuses the query compiled and cached by the first
+        for (int i = 0; i < 2; i++) {
+            final ResourceSet result = existEmbeddedServer.executeQuery(query);
+            assertEquals(2, result.getSize());
+            assertEquals("second", (String) result.getResource(0).getContent());
+            assertEquals("third", (String) result.getResource(1).getContent());
+        }
+    }
+
     @Test
     void testEvalSupplyingContextItem() throws XPathException, XMLDBException {
         final String query = """
