@@ -191,6 +191,27 @@ public class EvalTest {
         }
     }
 
+    /**
+     * A cached compiled query of {@code util:eval} with external variables must not keep the variable bindings of
+     * an earlier call either (#6679). The wrapper's parameter is not named like the eval'd external variable:
+     * otherwise the eval'd {@code $x} would find the wrapper's local {@code $x} and the test would pass without the fix.
+     */
+    @Test
+    void evalExternalVarsCachedQuerySeesItsOwnBinding() throws XMLDBException {
+        final String query = """
+                declare function local:lookup($v as xs:string) as xs:string {
+                    util:eval('declare variable $x as xs:string external; $x', true(), (xs:QName('x'), $v))
+                };
+                let $warm := local:lookup("first")
+                return (local:lookup("second"), local:lookup("third"))""";
+        for (int i = 0; i < 2; i++) {
+            final ResourceSet result = existEmbeddedServer.executeQuery(query);
+            assertEquals(2, result.getSize());
+            assertEquals("second", (String) result.getResource(0).getContent());
+            assertEquals("third", (String) result.getResource(1).getContent());
+        }
+    }
+
     @Test
     void testEvalSupplyingContextItem() throws XPathException, XMLDBException {
         final String query = """
