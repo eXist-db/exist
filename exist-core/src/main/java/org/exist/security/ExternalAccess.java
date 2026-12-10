@@ -31,7 +31,10 @@ import org.exist.xmldb.XmldbURI;
 import javax.annotation.Nullable;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.net.URL;
 import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -48,7 +51,8 @@ import java.util.Objects;
  * The rules are:
  * <ul>
  *     <li>{@link Location#DATABASE}: allowed here; the permissions of the resource decide.</li>
- *     <li>{@link Location#CLASSPATH}: may be read, never written.</li>
+ *     <li>{@link Location#CLASSPATH_MODULE}: may be read, never written.</li>
+ *     <li>{@link Location#CLASSPATH}: DBA only, for reading; never written.</li>
  *     <li>{@link Location#FILE_SYSTEM}: DBA only, for reading and for writing.</li>
  *     <li>{@link Location#REMOTE}: members of the dba group, and members of the group named by
  *     the {@code network-access-group} attribute of {@code <xquery>} in conf.xml, see {@link NetworkAccessGroup}.
@@ -65,6 +69,7 @@ public final class ExternalAccess {
     private static final String SCHEME_FILE = "file";
     private static final String SCHEME_JAR = "jar";
     private static final String SCHEME_RESOURCE = "resource";
+    private static final List<String> XQUERY_MODULE_EXTENSIONS = Arrays.asList(".xq", ".xql", ".xqm", ".xquery");
     private static final String JAR_ENTRY_SEPARATOR = "!/";
 
     private ExternalAccess() {
@@ -84,7 +89,17 @@ public final class ExternalAccess {
     public enum Location {
         /** A resource or collection of this database instance. */
         DATABASE,
-        /** A resource on the class path of the server. */
+        /**
+         * An XQuery module inside a jar on the class path of the server, such as the XQSuite library: code
+         * which ships with eXist-db or an extension, and which anybody may import.
+         */
+        CLASSPATH_MODULE,
+        /**
+         * Anything else on the class path of the server. The class path includes {@code $EXIST_HOME/etc},
+         * which holds the configuration of the installation ({@code conf.xml}, the backup settings, the
+         * Jetty and keystore settings, the controller of the web application), and the jars an
+         * administrator added, which may hold settings of their own.
+         */
         CLASSPATH,
         /** The file system of the server. */
         FILE_SYSTEM,
@@ -239,7 +254,7 @@ public final class ExternalAccess {
             case SCHEME_FILE:
                 return Location.FILE_SYSTEM;
             case SCHEME_RESOURCE:
-                return Location.CLASSPATH;
+                return classifyClassPath(uri);
             case XmldbURI.XMLDB_SCHEME:
                 return classifyXmldb(uri);
             case SCHEME_JAR:
@@ -282,6 +297,42 @@ public final class ExternalAccess {
         return Location.REMOTE;
     }
 
+    /**
+     * {@code resource:org/exist/xquery/lib/xqsuite/xqsuite.xql} is a module anybody may import: its name is
+     * that of an XQuery module and the class loader finds it inside a jar. Anything else on the class path
+     * is {@link Location#CLASSPATH}: a configuration file in {@code $EXIST_HOME/etc}, a module in a
+     * directory on the class path, or any other file in a jar.
+     *
+     * The name is resolved as {@link org.exist.source.ClassLoaderSource} resolves it, so the decision is
+     * made on what would be opened. A module name which the class loader does not find is left to
+     * fail as not found.
+     */
+    private static Location classifyClassPath(final URI uri) {
+        String name = uri.getRawSchemeSpecificPart();
+        while (name.startsWith("/")) {
+            name = name.substring(1);
+        }
+        if (!isXQueryModuleName(name)) {
+            return Location.CLASSPATH;
+        }
+        final ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
+        final URL url = classLoader == null ? null : classLoader.getResource(name);
+        if (url == null || SCHEME_JAR.equalsIgnoreCase(url.getProtocol())) {
+            return Location.CLASSPATH_MODULE;
+        }
+        return Location.CLASSPATH;
+    }
+
+    private static boolean isXQueryModuleName(final String name) {
+        final String lowerCase = name.toLowerCase(Locale.ROOT);
+        for (final String extension : XQUERY_MODULE_EXTENSIONS) {
+            if (lowerCase.endsWith(extension)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static Location classifyJar(final URI uri) {
         final String archive = uri.getRawSchemeSpecificPart();
         final int separator = archive.indexOf(JAR_ENTRY_SEPARATOR);
@@ -310,8 +361,10 @@ public final class ExternalAccess {
         switch (location) {
             case DATABASE:
                 return true;
-            case CLASSPATH:
+            case CLASSPATH_MODULE:
                 return mode == Mode.READ;
+            case CLASSPATH:
+                return mode == Mode.READ && subject.hasDbaRole();
             case FILE_SYSTEM:
                 return subject.hasDbaRole();
             case REMOTE:
@@ -404,6 +457,7 @@ public final class ExternalAccess {
                 where = "the file system";
                 break;
             case CLASSPATH:
+            case CLASSPATH_MODULE:
                 where = "the class path";
                 break;
             default:

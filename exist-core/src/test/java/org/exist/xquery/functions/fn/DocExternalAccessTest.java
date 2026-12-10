@@ -122,6 +122,18 @@ public class DocExternalAccessTest {
     }
 
     @Test
+    public void guestDoesNotReadTheConfigurationOnTheClassPath() throws Exception {
+        // the test conf.xml is in a directory on the class path, as $EXIST_HOME/etc is on a server's
+        for (final String query : new String[] {"doc('resource:conf.xml')/*/name()", "string-length(unparsed-text('resource:conf.xml'))"}) {
+            assertThatThrownBy(() -> query(guest(), query))
+                    .as(query)
+                    .isInstanceOf(XPathException.class)
+                    .hasMessageContaining("not allowed to read from the class path");
+        }
+        assertThat(query(dba(), "doc('resource:conf.xml')/*/name()")).isEqualTo("exist");
+    }
+
+    @Test
     public void guestIsDeniedRemoteUrlBeforeAnythingConnects() {
         // nothing listens on that port: a refused connection would say so, not "not allowed"
         assertThatThrownBy(() -> query(guest(), "doc('http://127.0.0.1:1/x.xml')"))

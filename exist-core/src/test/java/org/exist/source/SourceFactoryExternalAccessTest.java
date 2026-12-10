@@ -36,10 +36,14 @@ import org.junit.rules.TemporaryFolder;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URL;
+import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
+import java.util.jar.JarEntry;
+import java.util.jar.JarOutputStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -166,14 +170,67 @@ public class SourceFactoryExternalAccessTest {
     }
 
     @Test
+    public void withoutBrokerTheClassPathIsReadToCompileOffline() throws Exception {
+        // the XQSuite runner compiles a test module without a broker to find its tests
+        assertThat(SourceFactory.getSource(null, null, MODULE_IN_A_DIRECTORY, false)).isNotNull();
+    }
+
+    @Test
     public void trustedSourceIsReadForGuest() throws Exception {
         assertThat(SourceFactoryExternalAccessTest.<String>as(guest(), broker -> read(SourceFactory.getTrustedSource(broker, null, file.toUri().toString(), false)))).contains(SECRET);
         assertThat(SourceFactoryExternalAccessTest.<String>as(guest(), broker -> read(SourceFactory.getTrustedSource(broker, directory.toString(), "secret.xq", false)))).contains(SECRET);
         assertThat(SourceFactoryExternalAccessTest.<Source>as(guest(), broker -> SourceFactory.getTrustedSource(broker, null, URL, false))).isInstanceOf(URLSource.class);
     }
 
+    /** a directory on the test class path, as {@code $EXIST_HOME/etc} is on the server's */
+    private static final String MODULE_IN_A_DIRECTORY = "resource:org/exist/xquery/external-classpath-library-module.xqm";
+    /** the test conf.xml, also in a directory on the test class path */
+    private static final String CONFIGURATION = "resource:conf.xml";
+
     @Test
-    public void classPathIsReadForGuest() throws Exception {
-        assertThat(SourceFactoryExternalAccessTest.<Source>as(guest(), broker -> SourceFactory.getSource(broker, null, "resource:org/exist/xquery/external-classpath-library-module.xqm", false))).isNotNull();
+    public void guestIsRefusedTheClassPathOutsideJarModules() {
+        for (final String location : new String[] {MODULE_IN_A_DIRECTORY, CONFIGURATION, "resource:/conf.xml"}) {
+            assertThatThrownBy(() -> SourceFactoryExternalAccessTest.<Source>as(guest(), broker -> SourceFactory.getSource(broker, null, location, false)))
+                    .as(location)
+                    .isInstanceOf(PermissionDeniedException.class)
+                    .hasMessageContaining("not allowed to read from the class path");
+        }
+    }
+
+    @Test
+    public void guestIsRefusedAClassPathNameResolvedAgainstAModule() {
+        // a module on the class path names another resource relative to itself
+        assertThatThrownBy(() -> SourceFactoryExternalAccessTest.<Source>as(guest(), broker -> SourceFactory.getSource(broker, MODULE_IN_A_DIRECTORY, "../../../conf.xml", false)))
+                .isInstanceOf(PermissionDeniedException.class)
+                .hasMessageContaining("not allowed to read from the class path");
+    }
+
+    @Test
+    public void dbaReadsTheClassPath() throws Exception {
+        assertThat(SourceFactoryExternalAccessTest.<String>as(dba(), broker -> read(SourceFactory.getSource(broker, null, MODULE_IN_A_DIRECTORY, false)))).contains("ext1");
+        assertThat(SourceFactoryExternalAccessTest.<String>as(dba(), broker -> read(SourceFactory.getSource(broker, null, CONFIGURATION, false)))).contains("<exist");
+    }
+
+    @Test
+    public void trustedClassPathIsReadForGuest() throws Exception {
+        assertThat(SourceFactoryExternalAccessTest.<String>as(guest(), broker -> read(SourceFactory.getTrustedSource(broker, null, CONFIGURATION, false)))).contains("<exist");
+    }
+
+    @Test
+    public void guestReadsAModuleInAJar() throws Exception {
+        final Path jar = TEMPORARY_FOLDER.newFolder().toPath().resolve("lib.jar");
+        try (final JarOutputStream out = new JarOutputStream(Files.newOutputStream(jar))) {
+            out.putNextEntry(new JarEntry("org/example/lib.xqm"));
+            out.write("module namespace lib = 'http://example.org/lib';".getBytes(StandardCharsets.UTF_8));
+            out.closeEntry();
+        }
+        final Thread thread = Thread.currentThread();
+        final ClassLoader previous = thread.getContextClassLoader();
+        try (final URLClassLoader classLoader = new URLClassLoader(new URL[] {jar.toUri().toURL()}, previous)) {
+            thread.setContextClassLoader(classLoader);
+            assertThat(SourceFactoryExternalAccessTest.<String>as(guest(), broker -> read(SourceFactory.getSource(broker, null, "resource:org/example/lib.xqm", false)))).contains("http://example.org/lib");
+        } finally {
+            thread.setContextClassLoader(previous);
+        }
     }
 }

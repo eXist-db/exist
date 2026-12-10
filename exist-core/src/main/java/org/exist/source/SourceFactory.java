@@ -127,7 +127,7 @@ public class SourceFactory {
         /* resource: */
         if (location.startsWith(ClassLoaderSource.PROTOCOL)
                 || (contextPath != null && contextPath.startsWith(ClassLoaderSource.PROTOCOL))) {
-            source = getSource_fromClasspath(contextPath, location);
+            source = getSource_fromClasspath(broker, trusted, contextPath, location);
         }
 
         /* xmldb */
@@ -222,9 +222,10 @@ public class SourceFactory {
                 .getRawCollectionPath();
     }
 
-    private static Source getSource_fromClasspath(final String contextPath, final String location) throws IOException {
+    private static Source getSource_fromClasspath(@Nullable final DBBroker broker, final boolean trusted,
+            @Nullable final String contextPath, final String location) throws IOException, PermissionDeniedException {
         if (location.startsWith(ClassLoaderSource.PROTOCOL)) {
-            return new ClassLoaderSource(location);
+            return classLoaderSource(broker, trusted, location);
         }
 
         final Path rootPath = Paths.get(contextPath.substring(ClassLoaderSource.PROTOCOL.length()));
@@ -232,14 +233,32 @@ public class SourceFactory {
         // 1) try resolving location as child
         final Path childLocation = rootPath.resolve(location);
         try {
-            return new ClassLoaderSource(ClassLoaderSource.PROTOCOL + childLocation.toString().replace('\\', '/'));
+            return classLoaderSource(broker, trusted, ClassLoaderSource.PROTOCOL + childLocation.toString().replace('\\', '/'));
         } catch (final IOException e) {
             // no-op, we will try again below
         }
 
         // 2) try resolving location as sibling
         final Path siblingLocation = rootPath.resolveSibling(location);
-        return new ClassLoaderSource(ClassLoaderSource.PROTOCOL + siblingLocation.toString().replace('\\', '/'));
+        return classLoaderSource(broker, trusted, ClassLoaderSource.PROTOCOL + siblingLocation.toString().replace('\\', '/'));
+    }
+
+    /**
+     * Only an XQuery module inside a jar is on the class path for everybody; the rest of it, which includes
+     * the configuration in {@code $EXIST_HOME/etc}, is for members of the dba group, see
+     * {@link ExternalAccess.Location#CLASSPATH}. The name is checked as it will be looked up, after it was
+     * resolved against the context path.
+     *
+     * Without a broker there is no user on whose behalf the class path is read: only a query compiled
+     * offline, such as by the XQSuite runner to find the tests of a module, imports from the class path
+     * that way, and nothing of it is run or returned. That stays as it was.
+     */
+    private static Source classLoaderSource(@Nullable final DBBroker broker, final boolean trusted, final String location)
+            throws IOException, PermissionDeniedException {
+        if (!trusted && broker != null) {
+            checkExternal(broker, location);
+        }
+        return new ClassLoaderSource(location);
     }
 
     /**
