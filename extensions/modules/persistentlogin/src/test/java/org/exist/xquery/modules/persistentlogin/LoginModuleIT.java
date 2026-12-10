@@ -49,7 +49,7 @@ import java.io.IOException;
 import static org.apache.http.HttpStatus.SC_OK;
 import static org.junit.Assert.assertEquals;
 
-public class LoginModuleTest {
+public class LoginModuleIT {
 
     private static String XQUERY = "import module namespace login=\"http://exist-db.org/xquery/login\" " +
             "at \"resource:org/exist/xquery/modules/persistentlogin/login.xql\";" +
