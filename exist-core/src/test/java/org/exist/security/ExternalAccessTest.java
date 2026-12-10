@@ -26,13 +26,21 @@ import org.exist.security.ExternalAccess.Mode;
 import org.exist.security.ExternalAccess.NetworkAccessGroup;
 import org.exist.security.internal.RealmImpl;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.io.IOException;
 import java.net.URI;
+import java.net.URL;
+import java.net.URLClassLoader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Set;
+import java.util.jar.JarEntry;
+import java.util.jar.JarOutputStream;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -133,13 +141,58 @@ class ExternalAccessTest {
         assertThat(ExternalAccess.classify(location)).isEqualTo(Location.DATABASE);
     }
 
+    /**
+     * A class loader as the server's: a directory, as {@code $EXIST_HOME/etc}, and a jar, as those in
+     * {@code lib}. Each holds a module and a configuration file.
+     */
+    private static ClassLoader classPath(final Path directory) throws IOException {
+        final Path etc = Files.createDirectories(directory.resolve("etc"));
+        Files.writeString(etc.resolve("conf.xml"), "<exist/>", StandardCharsets.UTF_8);
+        Files.createDirectories(etc.resolve("webapp"));
+        Files.writeString(etc.resolve("webapp/controller.xql"), "()", StandardCharsets.UTF_8);
+        final Path jar = directory.resolve("lib.jar");
+        try (final JarOutputStream out = new JarOutputStream(Files.newOutputStream(jar))) {
+            for (final String entry : new String[] {"org/example/lib.xqm", "org/example/settings.properties"}) {
+                out.putNextEntry(new JarEntry(entry));
+                out.write("()".getBytes(StandardCharsets.UTF_8));
+                out.closeEntry();
+            }
+        }
+        return new URLClassLoader(new URL[] {etc.toUri().toURL(), jar.toUri().toURL()}, null);
+    }
+
+    private static Location classifyWith(final ClassLoader classLoader, final String location) {
+        final Thread thread = Thread.currentThread();
+        final ClassLoader previous = thread.getContextClassLoader();
+        thread.setContextClassLoader(classLoader);
+        try {
+            return ExternalAccess.classify(location);
+        } finally {
+            thread.setContextClassLoader(previous);
+        }
+    }
+
+    @Test
+    void xqueryModuleInAJarIsAModuleForEverybody(@TempDir final Path directory) throws IOException {
+        final ClassLoader classLoader = classPath(directory);
+        assertThat(classifyWith(classLoader, "resource:org/example/lib.xqm")).isEqualTo(Location.CLASSPATH_MODULE);
+        assertThat(classifyWith(classLoader, "resource:/org/example/lib.xqm")).isEqualTo(Location.CLASSPATH_MODULE);
+        assertThat(classifyWith(classLoader, "RESOURCE:org/example/lib.xqm")).isEqualTo(Location.CLASSPATH_MODULE);
+        // not found: left to fail as not found, and nothing is told about the configuration
+        assertThat(classifyWith(classLoader, "resource:org/example/missing.xql")).isEqualTo(Location.CLASSPATH_MODULE);
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {
-            "resource:org/exist/xquery/lib/test.xq",
-            "RESOURCE:org/exist/xquery/lib/test.xq"
+            "resource:conf.xml",
+            "resource:/conf.xml",
+            "resource:webapp/controller.xql",
+            "resource:org/example/settings.properties",
+            "resource:org/example/../../conf.xml",
+            "resource:missing.xml"
     })
-    void classpath(final String location) {
-        assertThat(ExternalAccess.classify(location)).isEqualTo(Location.CLASSPATH);
+    void restOfTheClassPathIsNotForEverybody(final String location, @TempDir final Path directory) throws IOException {
+        assertThat(classifyWith(classPath(directory), location)).isEqualTo(Location.CLASSPATH);
     }
 
     @ParameterizedTest
@@ -172,7 +225,12 @@ class ExternalAccessTest {
     @ParameterizedTest
     @MethodSource("settings")
     void classpathIsReadOnly(final NetworkAccessGroup networkAccessGroup) {
-        assertThat(ExternalAccess.isAllowed(guest(), networkAccessGroup, Location.CLASSPATH, Mode.READ)).isTrue();
+        assertThat(ExternalAccess.isAllowed(guest(), networkAccessGroup, Location.CLASSPATH_MODULE, Mode.READ)).isTrue();
+        assertThat(ExternalAccess.isAllowed(guest(), networkAccessGroup, Location.CLASSPATH_MODULE, Mode.WRITE)).isFalse();
+        assertThat(ExternalAccess.isAllowed(dba(), networkAccessGroup, Location.CLASSPATH_MODULE, Mode.WRITE)).isFalse();
+        assertThat(ExternalAccess.isAllowed(guest(), networkAccessGroup, Location.CLASSPATH, Mode.READ)).isFalse();
+        assertThat(ExternalAccess.isAllowed(member(), networkAccessGroup, Location.CLASSPATH, Mode.READ)).isFalse();
+        assertThat(ExternalAccess.isAllowed(dba(), networkAccessGroup, Location.CLASSPATH, Mode.READ)).isTrue();
         assertThat(ExternalAccess.isAllowed(guest(), networkAccessGroup, Location.CLASSPATH, Mode.WRITE)).isFalse();
         assertThat(ExternalAccess.isAllowed(dba(), networkAccessGroup, Location.CLASSPATH, Mode.WRITE)).isFalse();
     }

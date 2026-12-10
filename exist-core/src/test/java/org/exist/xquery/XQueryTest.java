@@ -62,6 +62,7 @@ import java.net.URI;
 import java.net.URL;
 import java.net.URLConnection;
 import java.util.Arrays;
+import java.util.Optional;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.api.Test;
 
@@ -1300,7 +1301,8 @@ public class XQueryTest {
     void importExternalClasspathMainModule() throws EXistException, IOException, PermissionDeniedException, XPathException, QName.IllegalQNameException {
         final long timestamp = System.currentTimeMillis();
         final BrokerPool brokerPool = BrokerPool.getInstance();
-        try (final DBBroker broker = brokerPool.getBroker()) {
+        // the module is in a directory on the test class path, which only a dba may read; on a server it is in a jar
+        try (final DBBroker broker = brokerPool.get(Optional.of(brokerPool.getSecurityManager().getSystemSubject()))) {
             final org.exist.source.Source source = SourceFactory.getSource(broker, "/", "resource:org/exist/xquery/external-classpath-main-module.xq", false);
 
             final XQuery xquery = brokerPool.getXQueryService();
