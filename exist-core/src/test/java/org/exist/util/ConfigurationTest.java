@@ -57,7 +57,7 @@ class ConfigurationTest {
         assertThatNoException().isThrownBy(() -> new Configuration(conf.toString(), Optional.of(existHomeDir)));
     }
 
-    private static Configuration withUrlAccess(final Path existHomeDir, final String urlAccess) throws Exception {
+    private static Configuration withNetworkAccessGroup(final Path existHomeDir, final String networkAccessGroup) throws Exception {
         final String canonical;
         try (InputStream in = ConfigurationTest.class.getResourceAsStream("/conf.xml");
              ByteArrayOutputStream out = new ByteArrayOutputStream()) {
@@ -68,43 +68,43 @@ class ConfigurationTest {
             }
             canonical = new String(out.toByteArray(), StandardCharsets.UTF_8);
         }
-        assertThat(canonical).contains("url-access=\"system-network\"");
-        final String withUrlAccess = canonical.replace("url-access=\"system-network\"", urlAccess);
+        assertThat(canonical).contains("network-access-group=\"system-network\"");
+        final String withNetworkAccessGroup = canonical.replace("network-access-group=\"system-network\"", networkAccessGroup);
 
         final Path conf = existHomeDir.resolve("test-conf.xml");
-        Files.write(conf, withUrlAccess.getBytes(StandardCharsets.UTF_8));
+        Files.write(conf, withNetworkAccessGroup.getBytes(StandardCharsets.UTF_8));
         return new Configuration(conf.toString(), Optional.of(existHomeDir));
     }
 
     @Test
     void testConfigurationNamesTheNetworkGroup(@TempDir final Path existHomeDir) throws Exception {
-        assertThat(ExternalAccess.UrlAccess.from(withUrlAccess(existHomeDir, "url-access=\"system-network\"")))
-                .isEqualTo(new ExternalAccess.UrlAccess(ExternalAccess.UrlAccess.DEFAULT_GROUP));
+        assertThat(ExternalAccess.NetworkAccessGroup.from(withNetworkAccessGroup(existHomeDir, "network-access-group=\"system-network\"")))
+                .isEqualTo(new ExternalAccess.NetworkAccessGroup(ExternalAccess.NetworkAccessGroup.DEFAULT_GROUP));
     }
 
     @Test
-    void missingUrlAccessIsDbaOnly(@TempDir final Path existHomeDir) throws Exception {
-        assertThat(ExternalAccess.UrlAccess.from(withUrlAccess(existHomeDir, ""))).isEqualTo(ExternalAccess.UrlAccess.DBA_ONLY);
+    void missingNetworkAccessGroupIsDbaOnly(@TempDir final Path existHomeDir) throws Exception {
+        assertThat(ExternalAccess.NetworkAccessGroup.from(withNetworkAccessGroup(existHomeDir, ""))).isEqualTo(ExternalAccess.NetworkAccessGroup.DBA_ONLY);
     }
 
     @Test
-    void urlAccessNamesAGroup(@TempDir final Path existHomeDir) throws Exception {
-        assertThat(ExternalAccess.UrlAccess.from(withUrlAccess(existHomeDir, "url-access=\"feeds\"")))
-                .isEqualTo(new ExternalAccess.UrlAccess("feeds"));
+    void networkAccessGroupNamesAGroup(@TempDir final Path existHomeDir) throws Exception {
+        assertThat(ExternalAccess.NetworkAccessGroup.from(withNetworkAccessGroup(existHomeDir, "network-access-group=\"feeds\"")))
+                .isEqualTo(new ExternalAccess.NetworkAccessGroup("feeds"));
     }
 
     @Test
-    void urlAccessDbaIsDbaOnly(@TempDir final Path existHomeDir) throws Exception {
-        assertThat(ExternalAccess.UrlAccess.from(withUrlAccess(existHomeDir, "url-access=\"dba\""))).isEqualTo(ExternalAccess.UrlAccess.DBA_ONLY);
+    void networkAccessGroupDbaIsDbaOnly(@TempDir final Path existHomeDir) throws Exception {
+        assertThat(ExternalAccess.NetworkAccessGroup.from(withNetworkAccessGroup(existHomeDir, "network-access-group=\"dba\""))).isEqualTo(ExternalAccess.NetworkAccessGroup.DBA_ONLY);
     }
 
     @Test
-    void urlAccessGuestIsDbaOnly(@TempDir final Path existHomeDir) throws Exception {
-        assertThat(ExternalAccess.UrlAccess.from(withUrlAccess(existHomeDir, "url-access=\"guest\""))).isEqualTo(ExternalAccess.UrlAccess.DBA_ONLY);
+    void networkAccessGroupGuestIsDbaOnly(@TempDir final Path existHomeDir) throws Exception {
+        assertThat(ExternalAccess.NetworkAccessGroup.from(withNetworkAccessGroup(existHomeDir, "network-access-group=\"guest\""))).isEqualTo(ExternalAccess.NetworkAccessGroup.DBA_ONLY);
     }
 
     @Test
-    void emptyUrlAccessIsDbaOnly(@TempDir final Path existHomeDir) throws Exception {
-        assertThat(ExternalAccess.UrlAccess.from(withUrlAccess(existHomeDir, "url-access=\"\""))).isEqualTo(ExternalAccess.UrlAccess.DBA_ONLY);
+    void emptyNetworkAccessGroupIsDbaOnly(@TempDir final Path existHomeDir) throws Exception {
+        assertThat(ExternalAccess.NetworkAccessGroup.from(withNetworkAccessGroup(existHomeDir, "network-access-group=\"\""))).isEqualTo(ExternalAccess.NetworkAccessGroup.DBA_ONLY);
     }
 }

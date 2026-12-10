@@ -93,7 +93,7 @@ public abstract class AbstractJournalTest<T> {
 
     /**
      * The first document id after those of the documents a new database stores at startup,
-     * among them the group named by url-access in the test conf.xml.
+     * among them the group named by network-access-group in the test conf.xml.
      */
     protected static final int FIRST_USABLE_DOC_ID = 7;
     protected static final int FIRST_USABLE_PAGE = 7; // after the pages of the documents a new database stores at startup

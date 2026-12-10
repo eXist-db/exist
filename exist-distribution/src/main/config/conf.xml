@@ -943,7 +943,7 @@
                 Set to "no" if a call to doc(), xmldb:document(), collection() or 
                 xmldb:xcollection() should return an empty sequence when an 
                 XML resource can not be retrieved. 
-            - url-access
+            - network-access-group
                 The name of the group whose members may let the server connect
                 to a remote URL (e.g. http, https): fetch a stylesheet, a
                 document or a text from it, or send a request to it with the
@@ -977,7 +977,7 @@
             enable-query-rewriting="yes" backwardCompatible="no" 
             enforce-index-use="always"
             raise-error-on-failed-retrieval="no"
-            url-access="system-network" submission="enabled">
+            network-access-group="system-network" submission="enabled">
         
         <builtin-modules>
 

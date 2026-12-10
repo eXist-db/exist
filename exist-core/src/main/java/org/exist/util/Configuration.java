@@ -401,12 +401,12 @@ public class Configuration implements ErrorHandler
         config.put( XQueryContext.PROPERTY_XQUERY_RAISE_ERROR_ON_FAILED_RETRIEVAL, Configuration.parseBoolean( raiseErrorOnFailedRetrieval, XQueryContext.XQUERY_RAISE_ERROR_ON_FAILED_RETRIEVAL_DEFAULT ) );
         LOG.debug(XQueryContext.PROPERTY_XQUERY_RAISE_ERROR_ON_FAILED_RETRIEVAL + ": {}", config.get(XQueryContext.PROPERTY_XQUERY_RAISE_ERROR_ON_FAILED_RETRIEVAL));
 
-        final String urlAccessValue = getConfigAttributeValue( xquery, ExternalAccess.URL_ACCESS_ATTRIBUTE );
-        final ExternalAccess.UrlAccess urlAccess = urlAccessValue == null || urlAccessValue.isEmpty() ? ExternalAccess.UrlAccess.DEFAULT : ExternalAccess.UrlAccess.parse( urlAccessValue );
-        config.put( ExternalAccess.PROPERTY_URL_ACCESS, urlAccess );
+        final String networkAccessGroupValue = getConfigAttributeValue( xquery, ExternalAccess.NETWORK_ACCESS_GROUP_ATTRIBUTE );
+        final ExternalAccess.NetworkAccessGroup networkAccessGroup = networkAccessGroupValue == null || networkAccessGroupValue.isEmpty() ? ExternalAccess.NetworkAccessGroup.DEFAULT : ExternalAccess.NetworkAccessGroup.parse( networkAccessGroupValue );
+        config.put( ExternalAccess.PROPERTY_NETWORK_ACCESS_GROUP, networkAccessGroup );
 
         configureSubmission( xquery, Submission.PROPERTY_XQUERY_SUBMISSION );
-        LOG.debug(ExternalAccess.PROPERTY_URL_ACCESS + ": {}", config.get(ExternalAccess.PROPERTY_URL_ACCESS));
+        LOG.debug(ExternalAccess.PROPERTY_NETWORK_ACCESS_GROUP + ": {}", config.get(ExternalAccess.PROPERTY_NETWORK_ACCESS_GROUP));
 
         final String trace = getConfigAttributeValue( xquery, PerformanceStats.CONFIG_ATTR_TRACE );
         config.put( PerformanceStats.CONFIG_PROPERTY_TRACE, trace );

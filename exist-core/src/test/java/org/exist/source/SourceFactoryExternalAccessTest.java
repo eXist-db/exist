@@ -73,10 +73,10 @@ public class SourceFactoryExternalAccessTest {
     }
 
     @After
-    public void resetUrlAccess() {
+    public void resetNetworkAccessGroup() {
         // as the test conf.xml says
-        existEmbeddedServer.getBrokerPool().getConfiguration().setProperty(ExternalAccess.PROPERTY_URL_ACCESS,
-                new ExternalAccess.UrlAccess(ExternalAccess.UrlAccess.DEFAULT_GROUP));
+        existEmbeddedServer.getBrokerPool().getConfiguration().setProperty(ExternalAccess.PROPERTY_NETWORK_ACCESS_GROUP,
+                new ExternalAccess.NetworkAccessGroup(ExternalAccess.NetworkAccessGroup.DEFAULT_GROUP));
     }
 
     @FunctionalInterface
@@ -151,8 +151,8 @@ public class SourceFactoryExternalAccessTest {
     @Test
     public void memberOfTheNamedGroupGetsRemoteUrl() throws Exception {
         // conf.xml cannot name the guest group (parse refuses it); constructed here to have a group the guest subject is in
-        existEmbeddedServer.getBrokerPool().getConfiguration().setProperty(ExternalAccess.PROPERTY_URL_ACCESS,
-                new ExternalAccess.UrlAccess(org.exist.security.SecurityManager.GUEST_GROUP));
+        existEmbeddedServer.getBrokerPool().getConfiguration().setProperty(ExternalAccess.PROPERTY_NETWORK_ACCESS_GROUP,
+                new ExternalAccess.NetworkAccessGroup(org.exist.security.SecurityManager.GUEST_GROUP));
         assertThat(SourceFactoryExternalAccessTest.<Source>as(guest(), broker -> SourceFactory.getSource(broker, null, URL, false))).isInstanceOf(URLSource.class);
     }
 

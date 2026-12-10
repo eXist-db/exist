@@ -70,7 +70,7 @@ public class HttpClientTest {
     private Sequence executeQuery(final String query) throws EXistException, PermissionDeniedException, XPathException {
         final BrokerPool brokerPool = existEmbeddedServer.getBrokerPool();
         final XQuery xquery = brokerPool.getXQueryService();
-        // a request to a remote URL is for a dba, unless url-access in conf.xml allows more
+        // a request to a remote URL is for a dba, unless network-access-group in conf.xml allows more
         try (final DBBroker broker = brokerPool.get(Optional.of(brokerPool.getSecurityManager().getSystemSubject()))) {
             return xquery.execute(broker, query, null);
         }
