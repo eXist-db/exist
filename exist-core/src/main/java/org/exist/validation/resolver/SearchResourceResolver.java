@@ -166,7 +166,7 @@ public class SearchResourceResolver implements XMLEntityResolver, LSResourceReso
 
         try {
             // a catalog in the database may map to a location outside of it
-            ExternalAccess.check(subject, ExternalAccess.UrlAccess.from(brokerPool.getConfiguration()), resourcePath, ExternalAccess.Mode.READ);
+            ExternalAccess.check(subject, ExternalAccess.NetworkAccessGroup.from(brokerPool.getConfiguration()), resourcePath, ExternalAccess.Mode.READ);
         } catch (final PermissionDeniedException e) {
             throw new XNIException(e.getMessage(), e);
         }

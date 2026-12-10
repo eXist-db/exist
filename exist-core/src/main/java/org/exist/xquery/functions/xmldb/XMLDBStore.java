@@ -104,7 +104,7 @@ public class XMLDBStore extends XMLDBAbstractCollectionManipulator {
                     + "A node will be serialized to SAX. It becomes the root node of the new "
                     + "document. If $contents is of type xs:anyURI, the resource is loaded "
                     + "from that URI. Loading from the server's file system requires the DBA role, "
-                    + "loading from a remote URL requires it or membership of the group named by url-access in conf.xml. "
+                    + "loading from a remote URL requires it or membership of the group named by network-access-group in conf.xml. "
                     + "Returns the path to the new document if successfully stored, "
                     + "otherwise an XPathException is thrown.",
             FS_RETURN_PATH,
@@ -124,7 +124,7 @@ public class XMLDBStore extends XMLDBAbstractCollectionManipulator {
                     + "A node will be serialized to SAX. It becomes the root node of the new "
                     + "document. If $contents is of type xs:anyURI, the resource is loaded "
                     + "from that URI. Loading from the server's file system requires the DBA role, "
-                    + "loading from a remote URL requires it or membership of the group named by url-access in conf.xml. "
+                    + "loading from a remote URL requires it or membership of the group named by network-access-group in conf.xml. "
                     + "Returns the path to the new document if successfully stored, "
                     + "otherwise an XPathException is thrown.",
             FS_RETURN_PATH,

@@ -69,7 +69,7 @@ public class SourceFactory {
      *
      * A location outside the database is only resolved for a user who may access it, see
      * {@link ExternalAccess}: the file system for members of the dba group, a remote URL for them and
-     * for the members of the group named by {@code url-access} in conf.xml. This is the method to call for a location which a user
+     * for the members of the group named by {@code network-access-group} in conf.xml. This is the method to call for a location which a user
      * supplied, directly or through a query, a stylesheet or a document. For any other user
      * <ul>
      *     <li>a {@code file:} location and a URL are refused with a {@link PermissionDeniedException},
@@ -244,7 +244,7 @@ public class SourceFactory {
     }
 
     private static boolean mayReadFileSystem(@Nullable final DBBroker broker) {
-        return broker != null && ExternalAccess.isAllowed(broker.getCurrentSubject(), ExternalAccess.UrlAccess.DEFAULT,
+        return broker != null && ExternalAccess.isAllowed(broker.getCurrentSubject(), ExternalAccess.NetworkAccessGroup.DEFAULT,
                 ExternalAccess.Location.FILE_SYSTEM, ExternalAccess.Mode.READ);
     }
 

@@ -1021,7 +1021,7 @@
                 The REST and the XML-RPC servlet can be restricted further
                 with their xquery-submission parameter in web.xml; a servlet
                 never allows more than what is set here.
-            - url-access
+            - network-access-group
                 The name of the group whose members may let the server connect
                 to a remote URL (e.g. http, https): fetch a stylesheet, a
                 document or a text from it, or send a request to it with the
@@ -1044,7 +1044,7 @@
             raise-error-on-failed-retrieval="yes"
             resolve-namespace-as-url="no"
             url-connect-timeout="10000" url-read-timeout="30000"
-            url-access="system-network" submission="authenticated">
+            network-access-group="system-network" submission="authenticated">
         
         <builtin-modules>
 

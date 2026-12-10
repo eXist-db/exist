@@ -62,7 +62,7 @@ import java.util.function.Supplier;
 final class CheckedResolver implements XMLEntityResolver, LSResourceResolver {
 
     private final Subject subject;
-    private final ExternalAccess.UrlAccess urlAccess;
+    private final ExternalAccess.NetworkAccessGroup networkAccessGroup;
     private final @Nullable XMLEntityResolver entityResolver;
     private final @Nullable LSResourceResolver resourceResolver;
     private final @Nullable CatalogManager catalog;
@@ -75,7 +75,7 @@ final class CheckedResolver implements XMLEntityResolver, LSResourceResolver {
      */
     CheckedResolver(final DBBroker broker, @Nullable final LSResourceResolver delegate, final boolean trusted) {
         this.subject = broker.getCurrentSubject();
-        this.urlAccess = ExternalAccess.UrlAccess.from(broker.getConfiguration());
+        this.networkAccessGroup = ExternalAccess.NetworkAccessGroup.from(broker.getConfiguration());
         this.trusted = trusted;
         this.resourceResolver = XercesXmlResolverAdapter.asLSResourceResolver(delegate);
         if (delegate instanceof Resolver resolver) {
@@ -166,7 +166,7 @@ final class CheckedResolver implements XMLEntityResolver, LSResourceResolver {
 
     private void check(@Nullable final String location) throws PermissionDeniedException {
         if (location != null) {
-            ExternalAccess.check(subject, urlAccess, location, ExternalAccess.Mode.READ);
+            ExternalAccess.check(subject, networkAccessGroup, location, ExternalAccess.Mode.READ);
         }
     }
 

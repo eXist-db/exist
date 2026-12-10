@@ -105,11 +105,11 @@ class SendRequestExternalAccessTest {
     void reset() {
         received.clear();
         // as the test conf.xml, generated from the distribution's, says
-        setUrlAccess(new ExternalAccess.UrlAccess(ExternalAccess.UrlAccess.DEFAULT_GROUP));
+        setNetworkAccessGroup(new ExternalAccess.NetworkAccessGroup(ExternalAccess.NetworkAccessGroup.DEFAULT_GROUP));
     }
 
-    private static void setUrlAccess(final ExternalAccess.UrlAccess urlAccess) {
-        existEmbeddedServer.getBrokerPool().getConfiguration().setProperty(ExternalAccess.PROPERTY_URL_ACCESS, urlAccess);
+    private static void setNetworkAccessGroup(final ExternalAccess.NetworkAccessGroup networkAccessGroup) {
+        existEmbeddedServer.getBrokerPool().getConfiguration().setProperty(ExternalAccess.PROPERTY_NETWORK_ACCESS_GROUP, networkAccessGroup);
     }
 
     private static String query(final Subject subject, final String query) throws EXistException, PermissionDeniedException, XPathException {
@@ -137,7 +137,7 @@ class SendRequestExternalAccessTest {
         final BrokerPool pool = existEmbeddedServer.getBrokerPool();
         if (!pool.getSecurityManager().hasAccount(MEMBER)) {
             query(dba(), "sm:create-account('" + MEMBER + "', '" + MEMBER + "', ()), sm:add-group-member('"
-                    + ExternalAccess.UrlAccess.DEFAULT_GROUP + "', '" + MEMBER + "')");
+                    + ExternalAccess.NetworkAccessGroup.DEFAULT_GROUP + "', '" + MEMBER + "')");
         }
         return pool.getSecurityManager().authenticate(MEMBER, MEMBER);
     }
@@ -187,7 +187,7 @@ class SendRequestExternalAccessTest {
 
     @Test
     void networkGroupIsCreatedAtStartup() {
-        assertThat(existEmbeddedServer.getBrokerPool().getSecurityManager().hasGroup(ExternalAccess.UrlAccess.DEFAULT_GROUP)).isTrue();
+        assertThat(existEmbeddedServer.getBrokerPool().getSecurityManager().hasGroup(ExternalAccess.NetworkAccessGroup.DEFAULT_GROUP)).isTrue();
     }
 
     @Test
@@ -209,8 +209,8 @@ class SendRequestExternalAccessTest {
     }
 
     @Test
-    void memberSendsNothingWhenUrlAccessIsDba() {
-        setUrlAccess(ExternalAccess.UrlAccess.parse("dba"));
+    void memberSendsNothingWhenNetworkAccessGroupIsDba() {
+        setNetworkAccessGroup(ExternalAccess.NetworkAccessGroup.parse("dba"));
         assertThatThrownBy(() -> query(member(), get()))
                 .isInstanceOf(XPathException.class)
                 .hasMessageContaining("not allowed to read from a remote URL");

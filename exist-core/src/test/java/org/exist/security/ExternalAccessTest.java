@@ -23,7 +23,7 @@ package org.exist.security;
 
 import org.exist.security.ExternalAccess.Location;
 import org.exist.security.ExternalAccess.Mode;
-import org.exist.security.ExternalAccess.UrlAccess;
+import org.exist.security.ExternalAccess.NetworkAccessGroup;
 import org.exist.security.internal.RealmImpl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -48,7 +48,7 @@ class ExternalAccessTest {
 
     private static final int SOME_USER_ID = RealmImpl.GUEST_ACCOUNT_ID + 100;
 
-    private static final String NETWORK = UrlAccess.DEFAULT_GROUP;
+    private static final String NETWORK = NetworkAccessGroup.DEFAULT_GROUP;
 
     private static Subject subject(final String name, final int id, final boolean dba, final String... groups) {
         final Set<String> memberOf = Set.of(groups);
@@ -81,9 +81,9 @@ class ExternalAccessTest {
         return subject("guest", RealmImpl.GUEST_ACCOUNT_ID, false, SecurityManager.GUEST_GROUP);
     }
 
-    static Stream<UrlAccess> settings() {
-        return Stream.of(UrlAccess.DBA_ONLY, UrlAccess.parse(NETWORK), UrlAccess.parse("guest"), UrlAccess.parse(""),
-                UrlAccess.parse("no-such-group"));
+    static Stream<NetworkAccessGroup> settings() {
+        return Stream.of(NetworkAccessGroup.DBA_ONLY, NetworkAccessGroup.parse(NETWORK), NetworkAccessGroup.parse("guest"), NetworkAccessGroup.parse(""),
+                NetworkAccessGroup.parse("no-such-group"));
     }
 
     @ParameterizedTest
@@ -163,43 +163,43 @@ class ExternalAccessTest {
 
     @ParameterizedTest
     @MethodSource("settings")
-    void databaseIsLeftToResourcePermissions(final UrlAccess urlAccess) {
+    void databaseIsLeftToResourcePermissions(final NetworkAccessGroup networkAccessGroup) {
         for (final Mode mode : Mode.values()) {
-            assertThat(ExternalAccess.isAllowed(guest(), urlAccess, Location.DATABASE, mode)).isTrue();
+            assertThat(ExternalAccess.isAllowed(guest(), networkAccessGroup, Location.DATABASE, mode)).isTrue();
         }
     }
 
     @ParameterizedTest
     @MethodSource("settings")
-    void classpathIsReadOnly(final UrlAccess urlAccess) {
-        assertThat(ExternalAccess.isAllowed(guest(), urlAccess, Location.CLASSPATH, Mode.READ)).isTrue();
-        assertThat(ExternalAccess.isAllowed(guest(), urlAccess, Location.CLASSPATH, Mode.WRITE)).isFalse();
-        assertThat(ExternalAccess.isAllowed(dba(), urlAccess, Location.CLASSPATH, Mode.WRITE)).isFalse();
+    void classpathIsReadOnly(final NetworkAccessGroup networkAccessGroup) {
+        assertThat(ExternalAccess.isAllowed(guest(), networkAccessGroup, Location.CLASSPATH, Mode.READ)).isTrue();
+        assertThat(ExternalAccess.isAllowed(guest(), networkAccessGroup, Location.CLASSPATH, Mode.WRITE)).isFalse();
+        assertThat(ExternalAccess.isAllowed(dba(), networkAccessGroup, Location.CLASSPATH, Mode.WRITE)).isFalse();
     }
 
     @ParameterizedTest
     @MethodSource("settings")
-    void fileSystemIsDbaOnlyWhateverUrlAccessIs(final UrlAccess urlAccess) {
+    void fileSystemIsDbaOnlyWhateverNetworkAccessGroupIs(final NetworkAccessGroup networkAccessGroup) {
         for (final Mode mode : Mode.values()) {
-            assertThat(ExternalAccess.isAllowed(dba(), urlAccess, Location.FILE_SYSTEM, mode)).isTrue();
-            assertThat(ExternalAccess.isAllowed(member(), urlAccess, Location.FILE_SYSTEM, mode)).isFalse();
-            assertThat(ExternalAccess.isAllowed(user(), urlAccess, Location.FILE_SYSTEM, mode)).isFalse();
-            assertThat(ExternalAccess.isAllowed(guest(), urlAccess, Location.FILE_SYSTEM, mode)).isFalse();
+            assertThat(ExternalAccess.isAllowed(dba(), networkAccessGroup, Location.FILE_SYSTEM, mode)).isTrue();
+            assertThat(ExternalAccess.isAllowed(member(), networkAccessGroup, Location.FILE_SYSTEM, mode)).isFalse();
+            assertThat(ExternalAccess.isAllowed(user(), networkAccessGroup, Location.FILE_SYSTEM, mode)).isFalse();
+            assertThat(ExternalAccess.isAllowed(guest(), networkAccessGroup, Location.FILE_SYSTEM, mode)).isFalse();
         }
     }
 
     @ParameterizedTest
     @MethodSource("settings")
-    void dbaAlwaysReachesTheNetwork(final UrlAccess urlAccess) {
+    void dbaAlwaysReachesTheNetwork(final NetworkAccessGroup networkAccessGroup) {
         for (final Mode mode : Mode.values()) {
-            assertThat(ExternalAccess.isAllowed(dba(), urlAccess, Location.REMOTE, mode)).isTrue();
+            assertThat(ExternalAccess.isAllowed(dba(), networkAccessGroup, Location.REMOTE, mode)).isTrue();
         }
     }
 
     @Test
     void membersOfTheNamedGroupReachTheNetwork() {
         // reading from and sending to a remote URL are decided alike
-        final UrlAccess network = UrlAccess.parse(NETWORK);
+        final NetworkAccessGroup network = NetworkAccessGroup.parse(NETWORK);
         for (final Mode mode : Mode.values()) {
             assertThat(ExternalAccess.isAllowed(member(), network, Location.REMOTE, mode)).isTrue();
             assertThat(ExternalAccess.isAllowed(user(), network, Location.REMOTE, mode)).isFalse();
@@ -210,11 +210,11 @@ class ExternalAccessTest {
     @ParameterizedTest
     @ValueSource(strings = {"dba", "DBA", "guest", "Guest", "", "   ", "no-such-group"})
     void withoutAUsableGroupOnlyDbaReachesTheNetwork(final String value) {
-        final UrlAccess urlAccess = UrlAccess.parse(value);
+        final NetworkAccessGroup networkAccessGroup = NetworkAccessGroup.parse(value);
         for (final Mode mode : Mode.values()) {
-            assertThat(ExternalAccess.isAllowed(member(), urlAccess, Location.REMOTE, mode)).isFalse();
-            assertThat(ExternalAccess.isAllowed(user(), urlAccess, Location.REMOTE, mode)).isFalse();
-            assertThat(ExternalAccess.isAllowed(guest(), urlAccess, Location.REMOTE, mode)).isFalse();
+            assertThat(ExternalAccess.isAllowed(member(), networkAccessGroup, Location.REMOTE, mode)).isFalse();
+            assertThat(ExternalAccess.isAllowed(user(), networkAccessGroup, Location.REMOTE, mode)).isFalse();
+            assertThat(ExternalAccess.isAllowed(guest(), networkAccessGroup, Location.REMOTE, mode)).isFalse();
         }
     }
 
@@ -222,46 +222,46 @@ class ExternalAccessTest {
     void guestAddedToTheNamedGroupReachesTheNetwork() {
         // naming the guest group is refused; making guest a member of the named group is a deliberate choice
         final Subject guestInPublic = subject("guest", RealmImpl.GUEST_ACCOUNT_ID, false, SecurityManager.GUEST_GROUP, "public");
-        assertThat(ExternalAccess.isAllowed(guestInPublic, UrlAccess.parse("public"), Location.REMOTE, Mode.READ)).isTrue();
-        assertThat(ExternalAccess.isAllowed(guestInPublic, UrlAccess.parse(NETWORK), Location.REMOTE, Mode.READ)).isFalse();
+        assertThat(ExternalAccess.isAllowed(guestInPublic, NetworkAccessGroup.parse("public"), Location.REMOTE, Mode.READ)).isTrue();
+        assertThat(ExternalAccess.isAllowed(guestInPublic, NetworkAccessGroup.parse(NETWORK), Location.REMOTE, Mode.READ)).isFalse();
     }
 
     @Test
     void checkDeniesWithoutEchoingTheTarget() {
-        assertThatThrownBy(() -> ExternalAccess.check(guest(), UrlAccess.parse(NETWORK), URI.create("FILE:///etc/passwd"), Mode.READ))
+        assertThatThrownBy(() -> ExternalAccess.check(guest(), NetworkAccessGroup.parse(NETWORK), URI.create("FILE:///etc/passwd"), Mode.READ))
                 .isInstanceOf(PermissionDeniedException.class)
                 .hasMessage("User 'guest' is not allowed to read from the file system");
-        assertThatThrownBy(() -> ExternalAccess.check(member(), UrlAccess.parse(NETWORK), URI.create("file:///opt/exist/lib/evil.jar"), Mode.WRITE))
+        assertThatThrownBy(() -> ExternalAccess.check(member(), NetworkAccessGroup.parse(NETWORK), URI.create("file:///opt/exist/lib/evil.jar"), Mode.WRITE))
                 .isInstanceOf(PermissionDeniedException.class)
                 .hasMessage("User 'member' is not allowed to write to the file system");
-        assertThatThrownBy(() -> ExternalAccess.check(user(), UrlAccess.parse(NETWORK), URI.create("http://example.com/sheet.xsl"), Mode.READ))
+        assertThatThrownBy(() -> ExternalAccess.check(user(), NetworkAccessGroup.parse(NETWORK), URI.create("http://example.com/sheet.xsl"), Mode.READ))
                 .isInstanceOf(PermissionDeniedException.class)
                 .hasMessage("User 'user' is not allowed to read from a remote URL");
-        assertThatThrownBy(() -> ExternalAccess.check(dba(), UrlAccess.parse(NETWORK), URI.create("resource:org/exist/x.xq"), Mode.WRITE))
+        assertThatThrownBy(() -> ExternalAccess.check(dba(), NetworkAccessGroup.parse(NETWORK), URI.create("resource:org/exist/x.xq"), Mode.WRITE))
                 .isInstanceOf(PermissionDeniedException.class)
                 .hasMessage("User 'admin' is not allowed to write to the class path");
     }
 
     @Test
     void checkAllows() {
-        assertThatCode(() -> ExternalAccess.check(dba(), UrlAccess.DBA_ONLY, Path.of("/etc/passwd").toUri(), Mode.READ)).doesNotThrowAnyException();
-        assertThatCode(() -> ExternalAccess.check(guest(), UrlAccess.DBA_ONLY, URI.create("xmldb:exist:///db/x.xml"), Mode.WRITE)).doesNotThrowAnyException();
-        assertThatCode(() -> ExternalAccess.check(member(), UrlAccess.parse(NETWORK), URI.create("http://example.com/x.xml"), Mode.READ)).doesNotThrowAnyException();
+        assertThatCode(() -> ExternalAccess.check(dba(), NetworkAccessGroup.DBA_ONLY, Path.of("/etc/passwd").toUri(), Mode.READ)).doesNotThrowAnyException();
+        assertThatCode(() -> ExternalAccess.check(guest(), NetworkAccessGroup.DBA_ONLY, URI.create("xmldb:exist:///db/x.xml"), Mode.WRITE)).doesNotThrowAnyException();
+        assertThatCode(() -> ExternalAccess.check(member(), NetworkAccessGroup.parse(NETWORK), URI.create("http://example.com/x.xml"), Mode.READ)).doesNotThrowAnyException();
     }
 
     @Test
-    void parseUrlAccess() {
-        assertThat(UrlAccess.parse("system-network")).isEqualTo(new UrlAccess("system-network"));
-        assertThat(UrlAccess.parse(" system-network ")).isEqualTo(new UrlAccess("system-network"));
-        assertThat(UrlAccess.parse("Network")).isEqualTo(new UrlAccess("Network"));
-        assertThat(UrlAccess.parse("dba")).isEqualTo(UrlAccess.DBA_ONLY);
-        assertThat(UrlAccess.parse("DBA")).isEqualTo(UrlAccess.DBA_ONLY);
-        assertThat(UrlAccess.parse("guest")).isEqualTo(UrlAccess.DBA_ONLY);
-        assertThat(UrlAccess.parse("GUEST")).isEqualTo(UrlAccess.DBA_ONLY);
-        assertThat(UrlAccess.parse("")).isEqualTo(UrlAccess.DBA_ONLY);
-        assertThat(UrlAccess.parse(null)).isEqualTo(UrlAccess.DBA_ONLY);
-        assertThat(UrlAccess.from(null)).isEqualTo(UrlAccess.DBA_ONLY);
-        assertThat(UrlAccess.DBA_ONLY.configValue()).isEqualTo("dba");
-        assertThat(UrlAccess.parse("system-network").configValue()).isEqualTo("system-network");
+    void parseNetworkAccessGroup() {
+        assertThat(NetworkAccessGroup.parse("system-network")).isEqualTo(new NetworkAccessGroup("system-network"));
+        assertThat(NetworkAccessGroup.parse(" system-network ")).isEqualTo(new NetworkAccessGroup("system-network"));
+        assertThat(NetworkAccessGroup.parse("Network")).isEqualTo(new NetworkAccessGroup("Network"));
+        assertThat(NetworkAccessGroup.parse("dba")).isEqualTo(NetworkAccessGroup.DBA_ONLY);
+        assertThat(NetworkAccessGroup.parse("DBA")).isEqualTo(NetworkAccessGroup.DBA_ONLY);
+        assertThat(NetworkAccessGroup.parse("guest")).isEqualTo(NetworkAccessGroup.DBA_ONLY);
+        assertThat(NetworkAccessGroup.parse("GUEST")).isEqualTo(NetworkAccessGroup.DBA_ONLY);
+        assertThat(NetworkAccessGroup.parse("")).isEqualTo(NetworkAccessGroup.DBA_ONLY);
+        assertThat(NetworkAccessGroup.parse(null)).isEqualTo(NetworkAccessGroup.DBA_ONLY);
+        assertThat(NetworkAccessGroup.from(null)).isEqualTo(NetworkAccessGroup.DBA_ONLY);
+        assertThat(NetworkAccessGroup.DBA_ONLY.configValue()).isEqualTo("dba");
+        assertThat(NetworkAccessGroup.parse("system-network").configValue()).isEqualTo("system-network");
     }
 }

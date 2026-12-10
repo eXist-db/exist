@@ -598,7 +598,7 @@ public class Configuration implements ErrorHandler {
         configureProperty(xquery, URL_CONNECT_TIMEOUT_ATTRIBUTE, PROPERTY_URL_CONNECT_TIMEOUT, Configuration::asNonNegativeInteger, UrlConnections.DEFAULT_CONNECT_TIMEOUT);
         configureProperty(xquery, URL_READ_TIMEOUT_ATTRIBUTE, PROPERTY_URL_READ_TIMEOUT, Configuration::asNonNegativeInteger, UrlConnections.DEFAULT_READ_TIMEOUT);
         configureProperty(xquery, Submission.SUBMISSION_ATTRIBUTE, Submission.PROPERTY_XQUERY_SUBMISSION, Submission::parse, Submission.DEFAULT);
-        configureProperty(xquery, ExternalAccess.URL_ACCESS_ATTRIBUTE, ExternalAccess.PROPERTY_URL_ACCESS, ExternalAccess.UrlAccess::parse, ExternalAccess.UrlAccess.DEFAULT);
+        configureProperty(xquery, ExternalAccess.NETWORK_ACCESS_GROUP_ATTRIBUTE, ExternalAccess.PROPERTY_NETWORK_ACCESS_GROUP, ExternalAccess.NetworkAccessGroup::parse, ExternalAccess.NetworkAccessGroup.DEFAULT);
 
         // built-in-modules
         final Map<String, Class<?>> classMap = new HashMap<>();

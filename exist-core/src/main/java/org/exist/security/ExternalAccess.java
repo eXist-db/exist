@@ -50,7 +50,7 @@ import java.util.Locale;
  *     <li>{@link Location#CLASSPATH}: may be read, never written.</li>
  *     <li>{@link Location#FILE_SYSTEM}: DBA only, for reading and for writing.</li>
  *     <li>{@link Location#REMOTE}: members of the dba group, and members of the group named by
- *     the {@code url-access} attribute of {@code <xquery>} in conf.xml, see {@link UrlAccess}.
+ *     the {@code network-access-group} attribute of {@code <xquery>} in conf.xml, see {@link NetworkAccessGroup}.
  *     Reading from and sending to a remote URL are decided alike.</li>
  * </ul>
  */
@@ -58,8 +58,8 @@ public final class ExternalAccess {
 
     private static final Logger LOG = LogManager.getLogger(ExternalAccess.class);
 
-    public static final String URL_ACCESS_ATTRIBUTE = "url-access";
-    public static final String PROPERTY_URL_ACCESS = "xquery.url-access";
+    public static final String NETWORK_ACCESS_GROUP_ATTRIBUTE = "network-access-group";
+    public static final String PROPERTY_NETWORK_ACCESS_GROUP = "xquery.network-access-group";
 
     private static final String SCHEME_FILE = "file";
     private static final String SCHEME_JAR = "jar";
@@ -93,7 +93,7 @@ public final class ExternalAccess {
 
     /**
      * Who may let the server connect to a remote URL, to read from it or to send data to it: the
-     * members of the group named by the {@code url-access} attribute of {@code <xquery>} in
+     * members of the group named by the {@code network-access-group} attribute of {@code <xquery>} in
      * conf.xml. Members of the dba group always may. The file system of the server is not covered:
      * it is for members of the dba group only.
      *
@@ -108,16 +108,16 @@ public final class ExternalAccess {
      *
      * @param group the name of the group whose members may, or null for members of the dba group only
      */
-    public record UrlAccess(@Nullable String group) {
+    public record NetworkAccessGroup(@Nullable String group) {
 
         /** The group the distribution's conf.xml names. */
         public static final String DEFAULT_GROUP = "system-network";
 
         /** Only members of the dba group. */
-        public static final UrlAccess DBA_ONLY = new UrlAccess(null);
+        public static final NetworkAccessGroup DBA_ONLY = new NetworkAccessGroup(null);
 
         /** What applies when conf.xml does not say. */
-        public static final UrlAccess DEFAULT = DBA_ONLY;
+        public static final NetworkAccessGroup DEFAULT = DBA_ONLY;
 
         /**
          * Whether the user is a member of the configured group. Membership of the dba group is
@@ -141,27 +141,27 @@ public final class ExternalAccess {
         }
 
         /**
-         * Parse the value of the {@code url-access} attribute.
+         * Parse the value of the {@code network-access-group} attribute.
          *
          * @param value the attribute value
          *
          * @return the setting; {@link #DBA_ONLY} for an empty value, {@code dba} and {@code guest}
          */
-        public static UrlAccess parse(@Nullable final String value) {
+        public static NetworkAccessGroup parse(@Nullable final String value) {
             final String name = value == null ? "" : value.trim();
             if (name.isEmpty()) {
-                LOG.warn("Empty {} in conf.xml: only members of the dba group may connect to remote URLs", URL_ACCESS_ATTRIBUTE);
+                LOG.warn("Empty {} in conf.xml: only members of the dba group may connect to remote URLs", NETWORK_ACCESS_GROUP_ATTRIBUTE);
                 return DBA_ONLY;
             }
             if (name.equalsIgnoreCase(SecurityManager.GUEST_GROUP)) {
                 LOG.warn("{}=\"{}\" in conf.xml would let anonymous callers connect to remote URLs: only members of the dba group may",
-                        URL_ACCESS_ATTRIBUTE, name);
+                        NETWORK_ACCESS_GROUP_ATTRIBUTE, name);
                 return DBA_ONLY;
             }
             if (name.equalsIgnoreCase(SecurityManager.DBA_GROUP)) {
                 return DBA_ONLY;
             }
-            return new UrlAccess(name);
+            return new NetworkAccessGroup(name);
         }
 
         /**
@@ -171,9 +171,9 @@ public final class ExternalAccess {
          *
          * @return the configured setting
          */
-        public static UrlAccess from(@Nullable final Configuration config) {
-            if (config != null && config.getProperty(PROPERTY_URL_ACCESS) instanceof UrlAccess urlAccess) {
-                return urlAccess;
+        public static NetworkAccessGroup from(@Nullable final Configuration config) {
+            if (config != null && config.getProperty(PROPERTY_NETWORK_ACCESS_GROUP) instanceof NetworkAccessGroup networkAccessGroup) {
+                return networkAccessGroup;
             }
             return DEFAULT;
         }
@@ -264,19 +264,19 @@ public final class ExternalAccess {
      * Decide whether a user may access a location.
      *
      * @param subject the user
-     * @param urlAccess who may let the server fetch a remote URL
+     * @param networkAccessGroup who may let the server fetch a remote URL
      * @param location where the resource is
      * @param mode what the user is about to do with it
      *
      * @return true if the access is allowed
      */
-    public static boolean isAllowed(final Subject subject, final UrlAccess urlAccess, final Location location, final Mode mode) {
+    public static boolean isAllowed(final Subject subject, final NetworkAccessGroup networkAccessGroup, final Location location, final Mode mode) {
         return switch (location) {
             case DATABASE -> true;
             case CLASSPATH -> mode == Mode.READ;
             case FILE_SYSTEM -> subject.hasDbaRole();
             // reading from and sending to a remote URL are decided alike: both make the server connect
-            case REMOTE -> subject.hasDbaRole() || urlAccess.allows(subject);
+            case REMOTE -> subject.hasDbaRole() || networkAccessGroup.allows(subject);
         };
     }
 
@@ -284,14 +284,14 @@ public final class ExternalAccess {
      * Check that the current user of the broker may access the URI.
      *
      * @param broker the broker, whose current subject is the user and whose configuration holds the
-     *     {@code url-access} setting
+     *     {@code network-access-group} setting
      * @param uri the absolute URI that is about to be read or written
      * @param mode what is about to be done with it
      *
      * @throws PermissionDeniedException if the user may not access the URI
      */
     public static void check(final DBBroker broker, final URI uri, final Mode mode) throws PermissionDeniedException {
-        check(broker.getCurrentSubject(), UrlAccess.from(broker.getConfiguration()), uri, mode);
+        check(broker.getCurrentSubject(), NetworkAccessGroup.from(broker.getConfiguration()), uri, mode);
     }
 
     /**
@@ -305,21 +305,21 @@ public final class ExternalAccess {
      * @throws PermissionDeniedException if the user may not access the location
      */
     public static void check(final DBBroker broker, final String location, final Mode mode) throws PermissionDeniedException {
-        check(broker.getCurrentSubject(), UrlAccess.from(broker.getConfiguration()), classify(location), location, mode);
+        check(broker.getCurrentSubject(), NetworkAccessGroup.from(broker.getConfiguration()), classify(location), location, mode);
     }
 
     /**
      * Check that a user may access the location.
      *
      * @param subject the user
-     * @param urlAccess who may let the database read a remote URL
+     * @param networkAccessGroup who may let the database read a remote URL
      * @param location the absolute URI that is about to be read or written
      * @param mode what is about to be done with it
      *
      * @throws PermissionDeniedException if the user may not access the location
      */
-    public static void check(final Subject subject, final UrlAccess urlAccess, final String location, final Mode mode) throws PermissionDeniedException {
-        check(subject, urlAccess, classify(location), location, mode);
+    public static void check(final Subject subject, final NetworkAccessGroup networkAccessGroup, final String location, final Mode mode) throws PermissionDeniedException {
+        check(subject, networkAccessGroup, classify(location), location, mode);
     }
 
     /**
@@ -332,25 +332,25 @@ public final class ExternalAccess {
      * @throws PermissionDeniedException if the user may not access the file system
      */
     public static void check(final DBBroker broker, final Path file, final Mode mode) throws PermissionDeniedException {
-        check(broker.getCurrentSubject(), UrlAccess.DEFAULT, Location.FILE_SYSTEM, file.toString(), mode);
+        check(broker.getCurrentSubject(), NetworkAccessGroup.DEFAULT, Location.FILE_SYSTEM, file.toString(), mode);
     }
 
     /**
      * Check that a user may access the URI.
      *
      * @param subject the user
-     * @param urlAccess who may let the server fetch a remote URL
+     * @param networkAccessGroup who may let the server fetch a remote URL
      * @param uri the absolute URI that is about to be read or written
      * @param mode what is about to be done with it
      *
      * @throws PermissionDeniedException if the user may not access the URI
      */
-    public static void check(final Subject subject, final UrlAccess urlAccess, final URI uri, final Mode mode) throws PermissionDeniedException {
-        check(subject, urlAccess, classify(uri), uri.toString(), mode);
+    public static void check(final Subject subject, final NetworkAccessGroup networkAccessGroup, final URI uri, final Mode mode) throws PermissionDeniedException {
+        check(subject, networkAccessGroup, classify(uri), uri.toString(), mode);
     }
 
-    private static void check(final Subject subject, final UrlAccess urlAccess, final Location location, final String target, final Mode mode) throws PermissionDeniedException {
-        if (isAllowed(subject, urlAccess, location, mode)) {
+    private static void check(final Subject subject, final NetworkAccessGroup networkAccessGroup, final Location location, final String target, final Mode mode) throws PermissionDeniedException {
+        if (isAllowed(subject, networkAccessGroup, location, mode)) {
             return;
         }
 
