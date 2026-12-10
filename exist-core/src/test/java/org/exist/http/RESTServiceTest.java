@@ -209,6 +209,20 @@ public class RESTServiceTest {
 
     private static final XmldbURI TEST_XSLT_DOC_WITH_XSLPI_URI = XmldbURI.create("test-with-xslpi.xslt");
 
+    private static final XmldbURI TEST_XSL_HTML_COLLECTION_URI = XmldbURI.ROOT_COLLECTION_URI.append("rest-test-xsl-html");
+    private static final XmldbURI TEST_XSL_HTML_DOC_URI = XmldbURI.create("script.xml");
+    private static final XmldbURI TEST_XSL_HTML_STYLESHEET_URI = XmldbURI.create("html-output.xsl");
+
+    private static final String XML_WITH_SCRIPT =
+            "<html xmlns=\"http://www.w3.org/1999/xhtml\"><body><script><![CDATA[if (a < b) f()]]></script></body></html>";
+
+    private static final String XSLT_OUTPUT_HTML =
+            """
+            <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+              <xsl:output method="html" html-version="5.0"/>
+              <xsl:template match="@*|node()"><xsl:copy><xsl:apply-templates select="@*|node()"/></xsl:copy></xsl:template>
+            </xsl:stylesheet>""";
+
     private static final String XML_WITH_XSLPI =
             "<?xml-stylesheet type=\"text/xsl\" href=\"" + TEST_XSLT_DOC_WITH_XSLPI_URI.lastSegmentString() + "\"?>\n" +
             "<bookmap id=\"bookmap-1\"/>";
@@ -358,6 +372,12 @@ public class RESTServiceTest {
             try (final Collection col = broker.getOrCreateCollection(transaction, TEST_XSLPI_COLLECTION_URI)) {
                 broker.storeDocument(transaction, TEST_XSLT_DOC_WITH_XSLPI_URI, new StringInputSource(XSLT_WITH_XSLPI), MimeType.XML_TYPE, col);
                 broker.storeDocument(transaction, TEST_XML_DOC_WITH_XSLPI_URI, new StringInputSource(XML_WITH_XSLPI), MimeType.XML_TYPE, col);
+                broker.saveCollection(transaction, col);
+            }
+
+            try (final Collection col = broker.getOrCreateCollection(transaction, TEST_XSL_HTML_COLLECTION_URI)) {
+                broker.storeDocument(transaction, TEST_XSL_HTML_STYLESHEET_URI, new StringInputSource(XSLT_OUTPUT_HTML), MimeType.XML_TYPE, col);
+                broker.storeDocument(transaction, TEST_XSL_HTML_DOC_URI, new StringInputSource(XML_WITH_SCRIPT), MimeType.XML_TYPE, col);
                 broker.saveCollection(transaction, col);
             }
 
@@ -1891,6 +1911,28 @@ try {
                 .build();
 
         assertFalse(diff.hasDifferences(), diff.toString());
+    }
+
+    @Test
+    void getDocWithXslParamHonoursXslOutputMethodHtml() throws IOException {
+        final String uri = getServerUri() + TEST_XSL_HTML_COLLECTION_URI.append(TEST_XSL_HTML_DOC_URI)
+                + "?" + RESTServerParameter.XSL.queryStringKey() + "="
+                + TEST_XSL_HTML_COLLECTION_URI.append(TEST_XSL_HTML_STYLESHEET_URI);
+        final HttpURLConnection connect = getConnection(uri);
+        try {
+            connect.setRequestMethod("GET");
+            connect.connect();
+
+            assertEquals(HttpStatus.OK_200, connect.getResponseCode());
+            final String response = readResponse(connect.getInputStream());
+
+            assertTrue(response.contains("if (a < b) f()"),
+                    "script text must not be escaped by the html output method, got: " + response);
+            assertFalse(response.contains("<?xml"),
+                    "the html output method writes no XML declaration, got: " + response);
+        } finally {
+            connect.disconnect();
+        }
     }
 
     @Test
