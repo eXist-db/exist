@@ -55,8 +55,8 @@ public class DescendantOrSelfWithNonLocationStepTest {
         final ResourceSet result = execute(
                 """
                 let $doc := <root x='1'><a x='2'><b x='3'/></a></root>
-                return count($doc//(@x))""");
-        assertEquals("3", result.getResource(0).getContent().toString());
+                return string-join($doc//(@x) ! string(), ",")""");
+        assertEquals("1,2,3", result.getResource(0).getContent().toString());
     }
 
     @Test
@@ -65,8 +65,8 @@ public class DescendantOrSelfWithNonLocationStepTest {
         final ResourceSet result = execute(
                 """
                 let $doc := <root x='1' y='a'><a x='2'><b y='b'/></a></root>
-                return count($doc//(@x | @y))""");
-        assertEquals("4", result.getResource(0).getContent().toString());
+                return string-join($doc//(@x | @y) ! string(), ",")""");
+        assertEquals("1,a,2,b", result.getResource(0).getContent().toString());
     }
 
     @Test
@@ -108,8 +108,8 @@ public class DescendantOrSelfWithNonLocationStepTest {
                 let $d := document {
                   <r><a n="a1"><b n="1"/><b n="2"/><c><b n="3"/><a n="a2"/></c></a></r>
                 }
-                return count($d//a//(@n)[. = "3"])""");
-        assertEquals("1", result.getResource(0).getContent().toString());
+                return string-join($d//a//(@n)[. = "3"] ! string(), ",")""");
+        assertEquals("3", result.getResource(0).getContent().toString());
     }
 
     @Test
@@ -119,8 +119,8 @@ public class DescendantOrSelfWithNonLocationStepTest {
                 let $d := document {
                   <r><a n="a1"><b n="1"/><b n="2"/><c><b n="3"/><a n="a2"/></c></a></r>
                 }
-                return count($d/r ! (//(@n)))""");
-        assertEquals("5", result.getResource(0).getContent().toString());
+                return string-join($d/r ! (//(@n)) ! string(), ",")""");
+        assertEquals("a1,1,2,3,a2", result.getResource(0).getContent().toString());
     }
 
     @Test
@@ -130,8 +130,8 @@ public class DescendantOrSelfWithNonLocationStepTest {
                 let $d := document {
                   <r><a n="a1"><b n="1"/><b n="2"/><c><b n="3"/><a n="a2"/></c></a></r>
                 }
-                return count($d/r ! (//(@n)[. = "3"]))""");
-        assertEquals("1", result.getResource(0).getContent().toString());
+                return string-join($d/r ! (//(@n)[. = "3"]) ! string(), ",")""");
+        assertEquals("3", result.getResource(0).getContent().toString());
     }
 
     @Test
@@ -171,5 +171,83 @@ public class DescendantOrSelfWithNonLocationStepTest {
                 }
                 return count($d/r ! (//(employee[location = "Denver"] except //employee[last()])/./location))""");
         assertEquals("3", result.getResource(0).getContent().toString());
+    }
+
+    @Test
+    void absoluteParenthesizedMixedUnionWithAttributeOnRight() throws XMLDBException {
+        final ResourceSet result = execute(
+                """
+                let $d := document {
+                  <r><a n="a1"><b n="1"/><b n="2"/><c><b n="3"/><a n="a2"/></c></a></r>
+                }
+                return string-join(sort($d/r ! (//(b | @n)) ! (name() || "=" || string())), ",")""");
+        assertEquals("b=,b=,b=,n=1,n=2,n=3,n=a1,n=a2", result.getResource(0).getContent().toString());
+    }
+
+    @Test
+    void absoluteParenthesizedMixedSequenceWithAttributeOnRight() throws XMLDBException {
+        final ResourceSet result = execute(
+                """
+                let $d := document {
+                  <r><a n="a1"><b n="1"/><b n="2"/><c><b n="3"/><a n="a2"/></c></a></r>
+                }
+                return string-join(sort($d/r ! (//(b, @n)) ! (name() || "=" || string())), ",")""");
+        assertEquals("b=,b=,b=,n=1,n=2,n=3,n=a1,n=a2", result.getResource(0).getContent().toString());
+    }
+
+    @Test
+    void absoluteParenthesizedElementUnionKeepsFollowingAttributePath() throws XMLDBException {
+        final ResourceSet result = execute(
+                """
+                let $d := document {
+                  <r><b n="1"/><c><b n="2"/><b n="3"/></c></r>
+                }
+                return string-join(sort($d/r ! (//(b | c)/@n) ! string()), ",")""");
+        assertEquals("1,2,3", result.getResource(0).getContent().toString());
+    }
+
+    @Test
+    void absoluteFilteredMixedUnionPreservesAttributeAxis() throws XMLDBException {
+        final ResourceSet result = execute(
+                """
+                let $d := document {
+                  <r><a n="a1"><b n="1"/><b n="2"/><c><b n="3"/><a n="a2"/></c></a></r>
+                }
+                return string-join(sort($d//(b | @n)[1] ! (name() || "=" || string())), ",")""");
+        assertEquals("b=,n=1,n=2,n=3,n=a1,n=a2", result.getResource(0).getContent().toString());
+    }
+
+    @Test
+    void absoluteFilteredMixedUnionInMapPreservesAttributeAxis() throws XMLDBException {
+        final ResourceSet result = execute(
+                """
+                let $d := document {
+                  <r><a n="a1"><b n="1"/><b n="2"/><c><b n="3"/><a n="a2"/></c></a></r>
+                }
+                return string-join(sort($d/r ! (//(b | @n)[1]) ! (name() || "=" || string())), ",")""");
+        assertEquals("b=,n=1,n=2,n=3,n=a1,n=a2", result.getResource(0).getContent().toString());
+    }
+
+    @Test
+    void storedDocumentParenthesizedAttributesPreserveValues() throws XMLDBException {
+        final ResourceSet result = execute(
+                """
+                let $uri := xmldb:store(
+                  "/db",
+                  "descendant-or-self-attributes.xml",
+                  <r><a n="a1"><b n="1"/><b n="2"/><c><b n="3"/><a n="a2"/></c></a></r>
+                )
+                return string-join(doc($uri)//(@n) ! string(), ",")""");
+        assertEquals("a1,1,2,3,a2", result.getResource(0).getContent().toString());
+    }
+
+    @Test
+    void absoluteDescendantPathForVariableReference() throws XMLDBException {
+        final ResourceSet result = execute(
+                """
+                let $d := document { <r><a/></r> }
+                let $v := $d/r
+                return $v ! (//$v) ! name()""");
+        assertEquals("r", result.getResource(0).getContent().toString());
     }
 }

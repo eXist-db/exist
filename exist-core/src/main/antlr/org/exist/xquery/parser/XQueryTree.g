@@ -117,6 +117,27 @@ options {
         return (Exception) exceptions.get(exceptions.size() - 1);
     }
 
+    private boolean containsAttributeAxis(Expression expression) {
+        if (expression.getPrimaryAxis() == Constants.ATTRIBUTE_AXIS) {
+            return true;
+        }
+        if (expression instanceof CombiningExpression combiningExpression) {
+            return containsAttributeAxis(combiningExpression.getLeft())
+                    || containsAttributeAxis(combiningExpression.getRight());
+        }
+        if (expression instanceof PathExpr pathExpr) {
+            for (int i = 0; i < pathExpr.getSubExpressionCount(); i++) {
+                if (containsAttributeAxis(pathExpr.getSubExpression(i))) {
+                    return true;
+                }
+            }
+        }
+        if (expression instanceof FilteredExpression filteredExpression) {
+            return containsAttributeAxis(filteredExpression.getExpression());
+        }
+        return false;
+    }
+
     protected void handleException(Exception e) {
         foundError= true;
         exceptions.add(e);
@@ -2596,7 +2617,7 @@ throws PermissionDeniedException, EXistException, XPathException
                     step.setPrimaryAxis(Constants.DESCENDANT_SELF_AXIS);
                     step = new SimpleStep(context, Constants.DESCENDANT_SELF_AXIS, step);
                     path.replaceLastExpression(step);
-                } else if (step.getPrimaryAxis() == Constants.ATTRIBUTE_AXIS) {
+                } else if (containsAttributeAxis(step)) {
                     // Keep inner attribute axes intact when the abbreviated // axis is applied.
                     LocationStep descStep = new LocationStep(context, Constants.DESCENDANT_SELF_AXIS, new TypeTest(Type.NODE));
                     path.replaceLastExpression(descStep);
@@ -3243,7 +3264,7 @@ throws PermissionDeniedException, EXistException, XPathException
                     rightStep.setPrimaryAxis(Constants.DESCENDANT_SELF_AXIS);
                     rightStep = new SimpleStep(context, Constants.DESCENDANT_SELF_AXIS, rightStep);
                     path.replaceLastExpression(rightStep);
-                } else if (rightStep instanceof FilteredExpression && rightStep.getPrimaryAxis() != Constants.ATTRIBUTE_AXIS) {
+                } else if (rightStep instanceof FilteredExpression && !containsAttributeAxis(rightStep)) {
                     rightStep.setPrimaryAxis(Constants.DESCENDANT_SELF_AXIS);
                     ((FilteredExpression)rightStep).setAbbreviated(true);
                 } else {
