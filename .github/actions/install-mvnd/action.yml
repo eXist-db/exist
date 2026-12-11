@@ -10,9 +10,9 @@ inputs:
     required: false
     default: ''
   install-path:
-    description: 'The folder in which Maven Daemon will be installed as a sub-folder'
-    required: true
-    default: '/tmp'
+    description: 'The folder in which Maven Daemon will be installed as a sub-folder. Defaults to runner.temp (required for Windows cache correctness).'
+    required: false
+    default: ''
   cache:
     description: 'Set to true to cache Maven Daemon artifacts per-platform-architecture'
     required: true
@@ -28,6 +28,26 @@ outputs:
 runs:
   using: "composite"
   steps:
+    - name: Resolve install path
+      id: resolve-path
+      shell: bash
+      run: |
+        # Prefer runner.temp over /tmp: on Windows, actions/cache (Node) and Git Bash
+        # resolve /tmp to different directories, so caches never save (Path Validation Error).
+        INSTALL_PATH="${{ inputs.install-path }}"
+        if [ -z "$INSTALL_PATH" ]; then
+          INSTALL_PATH="${RUNNER_TEMP}"
+        fi
+        # Cache action needs the native path; bash steps need a POSIX path on Windows.
+        INSTALL_PATH_NATIVE="$INSTALL_PATH"
+        INSTALL_PATH_BASH="$INSTALL_PATH"
+        if command -v cygpath >/dev/null 2>&1; then
+          INSTALL_PATH_BASH="$(cygpath -u "$INSTALL_PATH")"
+        fi
+        mkdir -p "$INSTALL_PATH_BASH"
+        echo "install-path-native=${INSTALL_PATH_NATIVE}" >> "$GITHUB_OUTPUT"
+        echo "install-path-bash=${INSTALL_PATH_BASH}" >> "$GITHUB_OUTPUT"
+        echo "INSTALL_PATH_BASH=${INSTALL_PATH_BASH}" >> "$GITHUB_ENV"
     - name: Determine mvnd platform and architecture
       shell: bash
       run: |
@@ -38,29 +58,30 @@ runs:
         elif [ "$RUNNER_OS" == "Windows" ]; then
           MVND_PLATFORM="windows"
         else
-          "echo Unknown platform: $RUNNER_OS"
+          echo "Unknown platform: $RUNNER_OS"
           exit 1
         fi
         MVND_ARCHITECTURE="amd64"
-        echo "MVND_PLATFORM=${MVND_PLATFORM}" >> $GITHUB_ENV
-        echo "MVND_ARCHITECTURE=${MVND_ARCHITECTURE}" >> $GITHUB_ENV
-        echo "MVND_NAME=maven-mvnd-${{ inputs.version }}${{ inputs.file-version-suffix }}-${MVND_PLATFORM}-${MVND_ARCHITECTURE}" >> $GITHUB_ENV
+        echo "MVND_PLATFORM=${MVND_PLATFORM}" >> "$GITHUB_ENV"
+        echo "MVND_ARCHITECTURE=${MVND_ARCHITECTURE}" >> "$GITHUB_ENV"
+        echo "MVND_NAME=maven-mvnd-${{ inputs.version }}${{ inputs.file-version-suffix }}-${MVND_PLATFORM}-${MVND_ARCHITECTURE}" >> "$GITHUB_ENV"
     - name: Cache mvnd
       if: inputs.cache == 'true'
       id: cache-mvnd
       uses: actions/cache@v5
       with:
         path: |
-          ${{ inputs.install-path }}/${{ env.MVND_NAME }}.zip
-          ${{ inputs.install-path }}/${{ env.MVND_NAME }}.zip.sha256
-          ${{ inputs.install-path }}/${{ env.MVND_NAME }}
-        key: setup-${{ env.MVND_NAME }}
+          ${{ steps.resolve-path.outputs.install-path-native }}/${{ env.MVND_NAME }}.zip
+          ${{ steps.resolve-path.outputs.install-path-native }}/${{ env.MVND_NAME }}.zip.sha256
+          ${{ steps.resolve-path.outputs.install-path-native }}/${{ env.MVND_NAME }}
+        # Bump key when install root moved off /tmp so old absolute-path archives are not reused.
+        key: setup-${{ env.MVND_NAME }}-runner-temp
     - name: Download mvnd
       if: steps.cache-mvnd.outputs.cache-hit != 'true'
       shell: bash
       run: |
-        curl -fsSL -o ${{ inputs.install-path }}/${{ env.MVND_NAME }}.zip https://archive.apache.org/dist/maven/mvnd/${{ inputs.version }}/${{ env.MVND_NAME }}.zip
-        curl -fsSL -o ${{ inputs.install-path }}/${{ env.MVND_NAME }}.zip.sha256 https://archive.apache.org/dist/maven/mvnd/${{ inputs.version }}/${{ env.MVND_NAME }}.zip.sha256
+        curl -fsSL -o "${INSTALL_PATH_BASH}/${MVND_NAME}.zip" "https://archive.apache.org/dist/maven/mvnd/${{ inputs.version }}/${MVND_NAME}.zip"
+        curl -fsSL -o "${INSTALL_PATH_BASH}/${MVND_NAME}.zip.sha256" "https://archive.apache.org/dist/maven/mvnd/${{ inputs.version }}/${MVND_NAME}.zip.sha256"
     # see #5842
     # brew install mvndaemon/homebrew-mvnd/mvnd@1
     # - name: Install coreutils (macOS)
@@ -70,23 +91,31 @@ runs:
     - name: Verify mvnd sha256 checksum
       if: ${{ runner.os != 'macOS' }}
       shell: bash
-      run: echo "$(cat ${{ inputs.install-path }}/${{ env.MVND_NAME }}.zip.sha256) ${{ inputs.install-path }}/${{ env.MVND_NAME }}.zip" | sha256sum --check
-    - name: Unzip mvnd
+      run: echo "$(cat "${INSTALL_PATH_BASH}/${MVND_NAME}.zip.sha256") ${INSTALL_PATH_BASH}/${MVND_NAME}.zip" | sha256sum --check
+    - name: Extract mvnd
       if: steps.cache-mvnd.outputs.cache-hit != 'true'
       shell: bash
-      run: unzip ${{ inputs.install-path }}/${{ env.MVND_NAME }}.zip -d ${{ inputs.install-path }}/
+      run: |
+        # windows-latest images (windows-2025) no longer always ship unzip in Git Bash.
+        # jar is available from setup-java and extracts the zip on every image.
+        # Keep unzip on Unix so execute bits on the mvnd script are preserved.
+        if [ "$RUNNER_OS" = "Windows" ]; then
+          (cd "${INSTALL_PATH_BASH}" && jar xf "${MVND_NAME}.zip")
+        else
+          unzip "${INSTALL_PATH_BASH}/${MVND_NAME}.zip" -d "${INSTALL_PATH_BASH}/"
+        fi
     - name: Show Maven Daemon version
       shell: bash
       run: |
-        ${{ inputs.install-path }}/${{ env.MVND_NAME }}/bin/mvnd -D'mvnd.connectTimeout=${{ inputs.mvnd-connect-timeout }}' --version
-        ${{ inputs.install-path }}/${{ env.MVND_NAME }}/bin/mvnd -D'mvnd.connectTimeout=${{ inputs.mvnd-connect-timeout }}' --status
+        "${INSTALL_PATH_BASH}/${MVND_NAME}/bin/mvnd" -D'mvnd.connectTimeout=${{ inputs.mvnd-connect-timeout }}' --version
+        "${INSTALL_PATH_BASH}/${MVND_NAME}/bin/mvnd" -D'mvnd.connectTimeout=${{ inputs.mvnd-connect-timeout }}' --status
     - name: Set mvnd-dir
       id: mvnd-location
       shell: bash
       run: |
-        MVND_BIN_DIR="${{ inputs.install-path }}/${{ env.MVND_NAME }}/bin"
+        MVND_BIN_DIR="${INSTALL_PATH_BASH}/${MVND_NAME}/bin"
         if [ "$RUNNER_OS" == "Windows" ]; then
-          MVND_BIN_DIR="$(cygpath --absolute --long-name --windows $MVND_BIN_DIR)"
+          MVND_BIN_DIR="$(cygpath --absolute --long-name --windows "$MVND_BIN_DIR")"
         fi
-        echo "MVND_BIN_DIR=${MVND_BIN_DIR}" >> $GITHUB_ENV
-        echo "mvnd-dir=${MVND_BIN_DIR}" >> $GITHUB_OUTPUT
+        echo "MVND_BIN_DIR=${MVND_BIN_DIR}" >> "$GITHUB_ENV"
+        echo "mvnd-dir=${MVND_BIN_DIR}" >> "$GITHUB_OUTPUT"
