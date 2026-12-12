@@ -140,6 +140,12 @@ public class FunctionReference extends AtomicValue implements AutoCloseable {
      * @throws XPathException in case of static error
      */
     public void analyze(AnalyzeContextInfo contextInfo) throws XPathException {
+        // Whether a call through this item is recursive depends on the call stack at this call
+        // only. The FunctionCall is shared by every item made from the same function reference, so
+        // a flag set by a nested call would otherwise stay set, and every later call (including
+        // calls from outside the function, and the next run of a pooled query) would return an
+        // unevaluated DeferredFunctionCall that nothing runs until its result is read.
+        functionCall.clearRecursive();
         functionCall.analyze(contextInfo);
         if (functionCall.getContext().optimizationsEnabled()) {
             final Optimizer optimizer = new Optimizer(functionCall.getContext());
