@@ -378,6 +378,7 @@ public class FunctionCall extends Function {
 
         private void setup() {
             this.functionDef = (UserDefinedFunction) call.functionDef.clone();
+            this.functionDef.keepArgumentsUnregistered();
             //this.mySignature = this.functionDef.getSignature();
             this.expression = this.functionDef;
             this.functionDef.setCaller(call);
@@ -449,6 +450,14 @@ public class FunctionCall extends Function {
     
     protected void setRecursive(boolean recursive) {
         this.recursive = recursive;
+    }
+
+    /**
+     * Clears the recursive mark, so that the next {@link #analyze(AnalyzeContextInfo)} decides it again
+     * from the call stack at that point.
+     */
+    public void clearRecursive() {
+        this.recursive = false;
     }
     
     public boolean isRecursive(){

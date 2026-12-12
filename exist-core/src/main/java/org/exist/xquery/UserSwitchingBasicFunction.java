@@ -32,13 +32,14 @@ import org.exist.security.Subject;
  *
  * @author <a href="mailto:adam.retter@googlemail.com">Adam Retter</a>
  */
-public abstract class UserSwitchingBasicFunction extends BasicFunction {
+public abstract class UserSwitchingBasicFunction extends BasicFunction implements CallScopedState {
 
     /**
      * Flag which indicates how many subjects we have pushed, and so we must later
      * pop the same number of subjects when the expression is reset, see {@link UserSwitchingBasicFunction#resetState(boolean)}
      */
     private int pushedSubjects = 0;
+    private boolean callStateRegistered = false;
 
     public UserSwitchingBasicFunction(final XQueryContext context, final FunctionSignature signature) {
         super(context, signature);
@@ -52,6 +53,7 @@ public abstract class UserSwitchingBasicFunction extends BasicFunction {
     protected void switchUser(final Subject user) {
         context.getBroker().pushSubject(user);
         pushedSubjects++;
+        registerCallState();
     }
 
     /**
@@ -60,12 +62,28 @@ public abstract class UserSwitchingBasicFunction extends BasicFunction {
      */
     @Override
     public void resetState(final boolean postOptimization) {
+        popSubjects();
+        super.resetState(postOptimization);
+    }
+
+    private void registerCallState() {
+        if (!callStateRegistered) {
+            callStateRegistered = true;
+            context.registerCallScopedState(this);
+        }
+    }
+
+    @Override
+    public void releaseCallState() {
+        callStateRegistered = false;
+        popSubjects();
+    }
+
+    private void popSubjects() {
         //if we pushed a subject, we must pop it
         while (pushedSubjects > 0) {
             context.getBroker().popSubject();
             pushedSubjects--;
         }
-
-        super.resetState(postOptimization);
     }
 }
