@@ -54,7 +54,7 @@ import java.util.Iterator;
  *
  * @author wolf
  */
-public class LocationStep extends Step {
+public class LocationStep extends Step implements CallScopedState {
 
     private static final int INDEX_SCAN_THRESHOLD = 10000;
 
@@ -79,6 +79,7 @@ public class LocationStep extends Step {
     //private int parentDeps = Dependency.UNKNOWN_DEPENDENCY;
     private boolean preloadedData = false;
     protected boolean optimized = false;
+    private boolean callStateRegistered = false;
 //    private boolean inUpdate = false;
     private boolean useDirectChildSelect = false;
     private boolean applyPredicate = true;
@@ -202,6 +203,10 @@ public class LocationStep extends Step {
         this.currentDocs = docs;
         this.currentSet = nodes;
         this.optimized = true;
+        if (!callStateRegistered) {
+            callStateRegistered = true;
+            context.registerCallScopedState(this);
+        }
     }
 
     /**
@@ -1462,6 +1467,15 @@ public class LocationStep extends Step {
             // clears it, when the query ends. Clearing it here registered a new one on every evaluation
             // after a reset, e.g. on each dynamic function call, and the context's list of them grew.
         }
+    }
+
+    @Override
+    public void releaseCallState() {
+        callStateRegistered = false;
+        currentSet = null;
+        currentDocs = null;
+        optimized = false;
+        // the listener stays registered with the context until the query ends, see resetState
     }
 
     private abstract class AbstractFilterBase implements StreamFilter {

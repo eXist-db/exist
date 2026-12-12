@@ -35,7 +35,7 @@ import java.util.Set;
 /**
  * @author wolf
  */
-public class UserDefinedFunction extends Function implements Cloneable {
+public class UserDefinedFunction extends Function implements Cloneable, CallScopedState {
 
     private final List<QName> parameters = new ArrayList<>(5);
     private final Set<QName> parameterNames = new HashSet<>();
@@ -47,6 +47,7 @@ public class UserDefinedFunction extends Function implements Cloneable {
     private FunctionCall call;
     private boolean hasBeenReset = false;
     private List<ClosureVariable> closureVariables = null;
+    private boolean callStateRegistered = false;
 
     // When true, propagate the caller's focus (context sequence + item) to the
     // body. Set by FunctionFactory.wrap so that named-function-reference and
@@ -92,6 +93,20 @@ public class UserDefinedFunction extends Function implements Cloneable {
     public void setArguments(Sequence[] args, DocumentSet[] contextDocs) throws XPathException {
         this.currentArguments = args;
         this.contextDocs = contextDocs;
+        if (!callStateRegistered) {
+            callStateRegistered = true;
+            context.registerCallScopedState(this);
+        }
+    }
+
+    /**
+     * Releases the arguments of the last call, without resetting the function body.
+     */
+    @Override
+    public void releaseCallState() {
+        callStateRegistered = false;
+        currentArguments = null;
+        contextDocs = null;
     }
 
     @Override
@@ -275,6 +290,7 @@ public class UserDefinedFunction extends Function implements Cloneable {
 
             clone.currentArguments = null;
             clone.contextDocs = null;
+            clone.callStateRegistered = false;
 
             clone.body = this.body; // so body will be analyzed and optimized for all calls of such functions in recursion.
 
