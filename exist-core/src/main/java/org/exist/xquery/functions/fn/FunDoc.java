@@ -168,9 +168,7 @@ public class FunDoc extends Function {
 
     public void resetState(boolean postOptimization) {
         super.resetState(postOptimization);
-        if (!postOptimization) {
-            listener = null;
-        }
+        // the listener stays registered with the context until the query ends, see LocationStep#resetState
         getArgument(0).resetState(postOptimization);
     }
 }

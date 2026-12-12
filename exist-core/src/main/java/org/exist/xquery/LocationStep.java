@@ -1458,7 +1458,9 @@ public class LocationStep extends Step {
             currentSet = null;
             currentDocs = null;
             optimized = false;
-            listener = null;
+            // the listener stays: it is still registered with the context, which unsubscribes it, and so
+            // clears it, when the query ends. Clearing it here registered a new one on every evaluation
+            // after a reset, e.g. on each dynamic function call, and the context's list of them grew.
         }
     }
 
