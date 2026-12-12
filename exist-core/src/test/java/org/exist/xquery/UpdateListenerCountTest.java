@@ -46,6 +46,7 @@ class UpdateListenerCountTest {
     static final ExistEmbeddedServer existEmbeddedServer = new ExistEmbeddedServer(true, true);
 
     private static final String DOC = "/db/update-listener-count.xml";
+    private static final String INDEXED_COLLECTION = "/db/update-listener-count-indexed";
 
     private static final String FUNCTIONS =
             "declare function local:steps($d) { "
@@ -60,7 +61,26 @@ class UpdateListenerCountTest {
             pool.getXQueryService().execute(broker,
                     "xmldb:store('/db', 'update-listener-count.xml', <data><a/><b n='1'/><a/><b n='2'/></data>)",
                     null);
+            pool.getXQueryService().execute(broker, """
+                    xmldb:store(xmldb:create-collection('/db/system/config/db', 'update-listener-count-indexed'),
+                        'collection.xconf',
+                        <collection xmlns="http://exist-db.org/collection-config/1.0">
+                            <index><create qname="@n" type="xs:string"/></index>
+                        </collection>),
+                    xmldb:store(xmldb:create-collection('/db', 'update-listener-count-indexed'), 'data.xml',
+                        <data><a n='2'/><b n='1'/><a n='1'/><b n='2'/></data>)""", null);
         }
+    }
+
+    /**
+     * A step whose nodes an index lookup preloads (here a range index on {@code @n}) holds state a function item
+     * call populates, which the call releases when it is finished; the release keeps the step's listener.
+     */
+    @Test
+    void indexedStepsInFunctionItemCallsDoNotAddListeners() throws Exception {
+        final String query = "let $f := function($d) { count($d//b[@n = '1']) + count($d//a[@n = '2']) } "
+                + "return sum(for $i in 1 to %d return $f(collection('" + INDEXED_COLLECTION + "')))";
+        assertListenersIndependentOfCalls(query);
     }
 
     @Test
