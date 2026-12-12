@@ -48,6 +48,10 @@ public class UserDefinedFunction extends Function implements Cloneable, CallScop
     private boolean hasBeenReset = false;
     private List<ClosureVariable> closureVariables = null;
     private boolean callStateRegistered = false;
+    // false for the copy a deferred call runs, whose arguments are dropped with the deferred call. Not
+    // redundant with callStateRegistered: clone() clears that flag, so without this every copy would
+    // register on its first setArguments, one entry per deferred run, kept until the context is reset
+    private boolean registersCallState = true;
 
     // When true, propagate the caller's focus (context sequence + item) to the
     // body. Set by FunctionFactory.wrap so that named-function-reference and
@@ -93,10 +97,19 @@ public class UserDefinedFunction extends Function implements Cloneable, CallScop
     public void setArguments(Sequence[] args, DocumentSet[] contextDocs) throws XPathException {
         this.currentArguments = args;
         this.contextDocs = contextDocs;
-        if (!callStateRegistered) {
+        if (registersCallState && !callStateRegistered) {
             callStateRegistered = true;
             context.registerCallScopedState(this);
         }
+    }
+
+    /**
+     * Makes {@link #setArguments(Sequence[], DocumentSet[])} keep the arguments without registering them for
+     * release. For the copy of the function a deferred call runs: nothing else refers to the copy, and the deferred
+     * call holds the same arguments, so they are dropped with it, as before.
+     */
+    void keepArgumentsUnregistered() {
+        this.registersCallState = false;
     }
 
     /**

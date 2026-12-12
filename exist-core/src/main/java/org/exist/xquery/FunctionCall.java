@@ -378,6 +378,7 @@ public class FunctionCall extends Function {
 
         private void setup() {
             this.functionDef = (UserDefinedFunction) call.functionDef.clone();
+            this.functionDef.keepArgumentsUnregistered();
             //this.mySignature = this.functionDef.getSignature();
             this.expression = this.functionDef;
             this.functionDef.setCaller(call);
