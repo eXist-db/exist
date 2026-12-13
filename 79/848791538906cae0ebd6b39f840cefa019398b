@@ -1,0 +1,23 @@
+exist-core/src/test/java/org/exist/storage/dom/AnchorsConcurrencyScenarios.java
+  s_8e301e53127fcd::t_8354d39fb7e710 186,218,222,262,266,304
+exist-core/src/test/java/org/exist/storage/dom/AnchorsConcurrencyStressTest.java
+  s_8e301e53127fcd::t_4aebae734ba1b1 31-33,63-65,70-72,77-79
+exist-core/src/test/java/org/exist/storage/dom/AnchorsConcurrencyTest.java
+  s_8e301e53127fcd::t_b0eef97a3241bf 31-33,72-74,79-81,86-88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "79848791538906cae0ebd6b39f840cefa019398b",
+  "prompts": {},
+  "sessions": {
+    "s_8e301e53127fcd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f75dbb69-42d0-4bb1-87f5-82c455cb06a5",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
