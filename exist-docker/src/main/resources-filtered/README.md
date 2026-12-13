@@ -254,26 +254,36 @@ bats exist-docker/src/test/bats/*.bats
 ```
 The tests use fixtures and are creating a modified image call `ex-mod`. By default they expect a name container `exist-ci` to be up and running. When running test locally you must ensure that no previous image `ex-mod` exists, and that `exist-ci` is running before starting the testsuite. 
 
-### Available Arguments and Defaults
-eXist-db's cache size and maximum brokers can be configured at build time using the following syntax.
-```bash
-mvn -DskipTests clean package docker:build --build-arg MAX_CACHE=312 MAX_BROKER=15 .
-```
-
-NOTE: Due to the fact that the final images does not provide a shell, setting ENV variables via docker does not work.
-```bash
-# !This has no effect!
-docker run -dit -p8080:8080 -e MAX_BROKER=10 ae4d6d653d30
-```
-
-If you wish to permanently adopt a customized cache or broker configuration, 
-you can either make a local copy of the `Dockerfile` and edit the default values there.
+### Cache Size and Brokers
+The image sets eXist-db's cache size (256 MB) and the maximum number of brokers (20) as Java system properties in `JAVA_TOOL_OPTIONS`.
+To change them, set the properties in `JDK_JAVA_OPTIONS`. The `java` launcher applies it after `JAVA_TOOL_OPTIONS`, so all other settings of the image stay in place.
 
 ```bash
-ARG MAX_BROKER=10
+docker run -dit -p 8080:8080 \
+  -e JDK_JAVA_OPTIONS="-Dorg.exist.db-connection.cacheSize=512M -Dorg.exist.db-connection.pool.max=15" \
+  existdb/existdb:latest
 ```
 
-Or modify eXist-db's configuration files via xslt scripts located at `exist-docker/src/main/xslt/`.
+Or in your own image:
+
+```docker
+FROM existdb/existdb:latest
+ENV JDK_JAVA_OPTIONS="-Dorg.exist.db-connection.cacheSize=512M"
+```
+
+### Build Arguments
+`CACHE_MEM`, `MAX_BROKER` and `JVM_MAX_RAM_PERCENTAGE` are build arguments of our `Dockerfile`. They only apply when you build the image from this repository:
+
+```bash
+mvn -DskipTests -Ddependency-check.skip=true -Ddocker=true -pl exist-docker -am clean package
+cp exist-docker/target/classes/Dockerfile exist-docker/target/exist-docker-*-docker-dir/
+docker build --build-arg CACHE_MEM=512 --build-arg MAX_BROKER=15 \
+  -t existdb/existdb:local exist-docker/target/exist-docker-*-docker-dir/
+```
+
+NOTE: `docker run -e CACHE_MEM=512`, or an `ARG CACHE_MEM` in a Dockerfile that starts `FROM` our image, has no effect.
+
+You can also modify eXist-db's configuration files via xslt scripts located at `exist-docker/src/main/xslt/`.
 For multi-stage builds e.g. [xmlstarlet](http://xmlstar.sourceforge.net) let's you modify the default config files from within the builder stage, 
 e.g.:
 ```docker

@@ -88,10 +88,9 @@ From the repo root:
 - **Single test class:** `mvn -Dtest=fully.qualified.TestClass test --projects exist-core --also-make`
 - **WebDAV round-trip tests:** `mvn test -pl extensions/webdav --also-make -Dtest=org.exist.webdav.WebDavRoundTripTest -Dsurefire.failIfNoSpecifiedTests=false` (requires `github-jackrabbit-webdav-jakarta` auth; litmus compliance runs in Docker CI)
 
-**NOTE:** 
-In the above example, we switched the current (checked-out) branch from `develop` to `master`. We use the [GitFlow for eXist-db](#contributing-to-exist) process:
-- `develop` is the current (and stable) work-in-progress (the next release)
+### Branches
+
+- `develop` is the work in progress for the next release
 - `master` is the latest release
-The choice of which to use is up to you.
 
-
+To contribute a change, see [CONTRIBUTING.md](CONTRIBUTING.md#from-fork-to-pull-request).
