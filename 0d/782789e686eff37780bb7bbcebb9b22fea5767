@@ -1,0 +1,23 @@
+extensions/indexes/range/src/test/java/xquery/range/PathShapesTest.java
+  s_a5ad794a38ba8e::t_f256362cbd8bdf 529-568
+extensions/indexes/range/src/test/xquery/range/path-shapes.xqm
+  s_a5ad794a38ba8e::t_59d25563d0384c 822-860
+extensions/indexes/range/src/test/xquery/unoptimized-known-failures.lst
+  s_a5ad794a38ba8e::t_f2feea07b149db 277-312
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0d782789e686eff37780bb7bbcebb9b22fea5767",
+  "prompts": {},
+  "sessions": {
+    "s_a5ad794a38ba8e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b28664a9-5c4d-4e7f-ad8f-0c40553b597c",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
