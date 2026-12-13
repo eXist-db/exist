@@ -1,0 +1,33 @@
+extensions/indexes/range/src/main/java/org/exist/indexing/range/NumericKey.java
+  s_8e301e53127fcd::t_825a0f8af9b082 25,30,68-102
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexConfig.java
+  s_8e301e53127fcd::t_982f0ffe690876 29,172-199
+extensions/indexes/range/src/test/java/org/exist/indexing/range/RangeKeyQueryCharacterizationTest.java
+  s_8e301e53127fcd::t_fbf290dc1d70cf 90-91,159-160
+extensions/indexes/range/src/test/java/org/exist/indexing/range/conversion/FloatTestConverter.java
+  s_8e301e53127fcd::t_84f19fd8ad1cad 1-36
+extensions/indexes/range/src/test/xquery/range/comparison-typing.xqm
+  s_8e301e53127fcd::t_5ba0fc483018d5 92-95,105-106,324-346,372-404
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexWorker.java
+  s_8e301e53127fcd::t_3145e9f6729f17 50,146-166,226,246-255,916-931
+extensions/indexes/range/src/test/resources/org/exist/indexing/range/key-queries.golden
+  s_8e301e53127fcd::t_cf4d85f9b4aa18 221-270
+extensions/indexes/range/src/test/xquery/unoptimized-known-failures.lst
+  s_8e301e53127fcd::t_f5132192761bc4 10,18-24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c90b24f2373b0b550154bdb8dd83547acfc6ab95",
+  "prompts": {},
+  "sessions": {
+    "s_8e301e53127fcd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f75dbb69-42d0-4bb1-87f5-82c455cb06a5",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
