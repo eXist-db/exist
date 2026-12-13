@@ -1,5 +1,6 @@
 extensions/indexes/range/src/test/xquery/range-reference/reference-matches.xqm
   s_8e301e53127fcd::t_c12dcf523f25ce 31-34,68-78,95,99-105,161-224
+  s_545f96ebe4ea56::t_46021ea043303d 31-34,68-78,95,99-105,161-224
 ---
 {
   "schema_version": "authorship/3.0.0",
@@ -7,6 +8,14 @@ extensions/indexes/range/src/test/xquery/range-reference/reference-matches.xqm
   "base_commit_sha": "89077bbab73663b448fa7f7c059f252e8410a14a",
   "prompts": {},
   "sessions": {
+    "s_545f96ebe4ea56": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "61fdbb27-391e-401a-9dd6-2f0e8ba78e02",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
     "s_8e301e53127fcd": {
       "agent_id": {
         "tool": "claude",
