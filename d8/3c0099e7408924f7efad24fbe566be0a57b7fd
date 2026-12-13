@@ -1,0 +1,19 @@
+exist-core/src/test/xquery/focus-in-key.xqm
+  s_e84902f729ea00::t_4365bc154eb4c4 169-210
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d83c0099e7408924f7efad24fbe566be0a57b7fd",
+  "prompts": {},
+  "sessions": {
+    "s_e84902f729ea00": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f0e4d37f-1d01-49a6-8c9d-a6b05a0cbb25",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
