@@ -1,7 +1,9 @@
 extensions/indexes/range/src/main/java/org/exist/indexing/range/NumericKey.java
   s_8e301e53127fcd::t_1d7229405bbb12 1-119
+  s_545f96ebe4ea56::t_55173fd59f5459 1-41,44,46-119
 extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexWorker.java
   s_8e301e53127fcd::t_aade3baf5cc62e 201-211,213,216,220-221,223-235
+  s_545f96ebe4ea56::t_d5cf27bd89bdbc 201-211,213,216,220-221,223-235
 ---
 {
   "schema_version": "authorship/3.0.0",
@@ -9,6 +11,14 @@ extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexWorker
   "base_commit_sha": "32f57c6672f3b57128aa281fe2e039c41ea87b35",
   "prompts": {},
   "sessions": {
+    "s_545f96ebe4ea56": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "61fdbb27-391e-401a-9dd6-2f0e8ba78e02",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
     "s_8e301e53127fcd": {
       "agent_id": {
         "tool": "claude",
