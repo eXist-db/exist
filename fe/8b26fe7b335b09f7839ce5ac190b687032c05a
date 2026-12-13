@@ -1,0 +1,14 @@
+extensions/indexes/range/src/main/java/org/exist/indexing/range/IndexedKey.java
+  h_ff0005bef58c9d 104-106,293-295
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fe8b26fe7b335b09f7839ce5ac190b687032c05a",
+  "prompts": {},
+  "humans": {
+    "h_ff0005bef58c9d": {
+      "author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
