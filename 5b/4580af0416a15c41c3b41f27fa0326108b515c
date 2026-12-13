@@ -1,0 +1,21 @@
+extensions/indexes/range/src/test/java/org/exist/indexing/range/RangeKeyQueryCharacterizationTest.java
+  s_8e301e53127fcd::t_2abc014d760f43 1-159
+extensions/indexes/range/src/test/resources/org/exist/indexing/range/key-queries.golden
+  s_8e301e53127fcd::t_538e7f3ad34f54 1-240
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5b4580af0416a15c41c3b41f27fa0326108b515c",
+  "prompts": {},
+  "sessions": {
+    "s_8e301e53127fcd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f75dbb69-42d0-4bb1-87f5-82c455cb06a5",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
