@@ -1,0 +1,19 @@
+exist-core/src/main/java/org/exist/xquery/QueryOutputProperties.java
+  s_e291c5a1704927::t_f2a2ca7f92f680 1-21,23,25-26,30,32,41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5daad6009ffbb559c00cda5d63ad90bc2c641ef1",
+  "prompts": {},
+  "sessions": {
+    "s_e291c5a1704927": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5859a35c-13ef-4612-8412-72db76b0df89",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
