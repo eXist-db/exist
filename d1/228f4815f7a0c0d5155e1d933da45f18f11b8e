@@ -1,0 +1,45 @@
+exist-core/src/test/java/org/exist/xquery/DependencyFocusTest.java
+  s_e5206c93453c00::t_72938cf2cae672 290
+  s_e5206c93453c00::t_e9f22c99020196 266
+exist-core/src/main/java/org/exist/xquery/functions/fn/FunId.java
+  s_08a35b20d866fa::t_89af2fb2735646 208-216,219
+exist-core/src/main/java/org/exist/xquery/functions/fn/FunElementWithId.java
+  s_08a35b20d866fa::t_e0e628f8dd4a0d 175-180,183
+  s_08a35b20d866fa::t_bbc02cb82d4955 46
+exist-core/src/test/xquery/id-in-predicate.xqm
+  s_08a35b20d866fa::t_c9c915d56d252c 1-122
+exist-core/src/test/xquery/focus-in-key.xqm
+  s_e84902f729ea00::t_4365bc154eb4c4 169-210
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d1228f4815f7a0c0d5155e1d933da45f18f11b8e",
+  "prompts": {},
+  "sessions": {
+    "s_08a35b20d866fa": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a4d43f9a-9b92-4ee3-9546-4ed212585945",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_e5206c93453c00": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "91285408-4d6c-4cd6-9ef8-568e634eef07",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_e84902f729ea00": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f0e4d37f-1d01-49a6-8c9d-a6b05a0cbb25",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
