@@ -1,0 +1,45 @@
+extensions/indexes/range/src/main/java/org/exist/indexing/range/IndexedKey.java
+  s_8e301e53127fcd::t_b5812ae9a249f9 1-99,103-182,185,187-210,214-288
+  s_451aad26aa0a37::t_22742c98a48b26 1-99,103-182,185,187-210,214-288
+extensions/indexes/range/src/main/java/org/exist/indexing/range/NumericKey.java
+  s_8e301e53127fcd::t_a0355aacc39b60 39,48,120-200
+  s_451aad26aa0a37::t_967195e0443bfe 120-182,185,187-188,194-200
+  s_451aad26aa0a37::t_2d3deba0e2f6bc 39
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexWorker.java
+  s_8e301e53127fcd::t_fd1c7a94821664 142-164,171,175,179,184,187-188,198-200,203,207,209,211,214-218,249,253-254,258,260-261,602,615-623,631
+  s_451aad26aa0a37::t_1de9b196f5ec70 142-164,171,175,179,184,187-188,198-200,203,207,209,211,214-218,249,253-254,258,260-261,602,615-623,631
+extensions/indexes/range/src/test/java/org/exist/indexing/range/NumericKeyTest.java
+  s_8e301e53127fcd::t_4ce97d606020f5 1-52
+extensions/indexes/range/src/test/java/org/exist/indexing/range/RangeKeyQueryCharacterizationTest.java
+  s_8e301e53127fcd::t_ebb34dde5fc6c5 74-75,140-201
+  s_451aad26aa0a37::t_33b546a217a1d7 140-193,196,198-201
+  s_451aad26aa0a37::t_03c0e9ce7d766f 74-75
+  s_451aad26aa0a37::t_f121a06b3afc5a 194-195,197
+extensions/indexes/range/src/test/resources/org/exist/indexing/range/many-key-queries.golden
+  s_8e301e53127fcd::t_9f82c9b7ad61db 1-300
+  s_451aad26aa0a37::t_64baaa26c51a2e 1-300
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "24be914a6326604a2488352e3324fe2704e21579",
+  "prompts": {},
+  "sessions": {
+    "s_451aad26aa0a37": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8c7220da-83b5-4e5b-abbb-2a18d7e693d9",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_8e301e53127fcd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f75dbb69-42d0-4bb1-87f5-82c455cb06a5",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
