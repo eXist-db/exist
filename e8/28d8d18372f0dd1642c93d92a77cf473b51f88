@@ -1,0 +1,25 @@
+extensions/indexes/range/src/test/xquery/range/not-equal.xqm
+  s_8e301e53127fcd::t_d14fe11fabdd42 1-120
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexWorker.java
+  s_8e301e53127fcd::t_ccb8c125a615dd 183,227,246,251-259,261,266-271
+extensions/indexes/range/src/test/resources/org/exist/indexing/range/key-queries.golden
+  s_8e301e53127fcd::t_6c7d5e742764a0 66,76,86,96,106,116,126,136,146,156,166,176,186,196,206,216,256,266,276,286
+extensions/indexes/range/src/test/xquery/unoptimized-known-failures.lst
+  s_8e301e53127fcd::t_8c52823b25a681 154
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e828d8d18372f0dd1642c93d92a77cf473b51f88",
+  "prompts": {},
+  "sessions": {
+    "s_8e301e53127fcd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f75dbb69-42d0-4bb1-87f5-82c455cb06a5",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
