@@ -22,8 +22,14 @@ extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/LuceneFieldNam
   s_ed1a0df9bb6790::t_c89ee69a45881c 238-247
 extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/OptimizeFieldPragma.java
   s_ed1a0df9bb6790::t_fbf9e40c228b35 28,211,224,299,302,338-340,347,353-378
+  s_3e60b7eab63d16::t_42e09fc3ae6461 329,334
+  s_3e60b7eab63d16::t_5be3fe47449872 310
+  s_3e60b7eab63d16::t_28ad53da8267a8 300
 exist-core/src/test/java/org/exist/xquery/IndexKeyTypingFromTextTest.java
   s_e291c5a1704927::t_f0722ae8dc6e95 1-71
+extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/LuceneIndex.java
+  s_3e60b7eab63d16::t_e8d89fd8873df5 90
+  s_3e60b7eab63d16::t_3e609883028ffc 87-89,92
 ---
 {
   "schema_version": "authorship/3.0.0",
@@ -31,6 +37,14 @@ exist-core/src/test/java/org/exist/xquery/IndexKeyTypingFromTextTest.java
   "base_commit_sha": "2731133df77432288873ca791085500f0f2fe763",
   "prompts": {},
   "sessions": {
+    "s_3e60b7eab63d16": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "45b15002-8643-422a-a196-bb4e5c603bd6",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
     "s_451aad26aa0a37": {
       "agent_id": {
         "tool": "claude",
