@@ -1,0 +1,27 @@
+exist-core/src/main/java/org/exist/management/impl/BinaryValues.java
+  s_18d0edf93c635f::t_48beed49aee0c4 96-98
+exist-core/src/main/java/org/exist/util/io/FilterInputStreamCacheMonitor.java
+  s_18d0edf93c635f::t_4d44f76ec97530 79-80
+exist-core/src/main/java/org/exist/util/io/MemoryMappedFileFilterInputStreamCache.java
+  s_18d0edf93c635f::t_5de2df290865a5 29-31,35,38-43,45,49-50,52-53,55-56,63-66
+exist-core/src/test/java/org/exist/util/io/MemoryMappedFileFilterInputStreamCacheIT.java
+  s_18d0edf93c635f::t_e1f9215a119c7e 1-47,49-58,63-64,67-92
+extensions/modules/file/src/test/java/org/exist/xquery/modules/file/AbstractBinariesTest.java
+  s_18d0edf93c635f::t_5b1b2acb0d7d0b 55
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ee6b2ee39eb8ac0d6679bd6befb9f5d137d6d340",
+  "prompts": {},
+  "sessions": {
+    "s_18d0edf93c635f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "13fbb57a-1ffe-41fd-8e71-1724ff16e35d",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
