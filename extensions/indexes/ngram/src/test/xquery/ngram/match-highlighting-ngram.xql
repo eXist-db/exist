@@ -111,7 +111,6 @@ function mhng:element-match-highlight-none() {
  : [ngram] element match, match-highlighting=attributes.
  :)
 declare
-    %test:pending("#7166: attributes also marks the matches in element text")
     %test:assertTrue
 function mhng:element-match-highlight-attributes() {
     let $result := doc($mhng:COLLECTION || "/test.xml")//el[ngram:contains(., 'tree')]/util:expand(., 'highlight-matches=attributes')

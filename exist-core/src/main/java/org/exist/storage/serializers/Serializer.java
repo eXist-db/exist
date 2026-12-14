@@ -54,7 +54,6 @@ import org.exist.dom.persistent.DocumentImpl;
 import org.exist.dom.persistent.NodeProxy;
 import org.exist.dom.QName;
 import org.exist.dom.persistent.XMLUtil;
-import org.exist.indexing.IndexController;
 import org.exist.indexing.MatchListener;
 import org.exist.numbering.NodeId;
 import org.exist.security.Permission;
@@ -682,14 +681,8 @@ public abstract class Serializer implements XMLReader {
             receiver = xmlout;
         }
 
-        if (root != null && getHighlightingMode() != TAG_NONE) {
-            final IndexController controller = broker.getIndexController();
-            MatchListener listener = controller.getMatchListener(root);
-            if (listener != null) {
-                final MatchListener last = (MatchListener) listener.getLastInChain();
-                last.setNextInChain(receiver);
-                receiver = listener;
-            }
+        if (root != null) {
+            chainIndexMatchListeners(root);
         }
 
         if (root == null && applyFilters && customMatchListeners.getFirst() != null) {
@@ -702,16 +695,23 @@ public abstract class Serializer implements XMLReader {
 
     protected Receiver setupMatchListeners(final NodeProxy p) {
         final Receiver oldReceiver = receiver;
-        if (getHighlightingMode() != TAG_NONE) {
-            final IndexController controller = broker.getIndexController();
-            MatchListener listener = controller.getMatchListener(p);
-            if (listener != null) {
-                final MatchListener last = (MatchListener) listener.getLastInChain();
-                last.setNextInChain(receiver);
-                receiver = listener;
-            }
-        }
+        chainIndexMatchListeners(p);
         return oldReceiver;
+    }
+
+    /**
+     * Puts the match listeners of the indexes in front of the receiver, where matches in element content
+     * are to be marked: that is all they do. Matches in attributes are marked by the serializer itself.
+     */
+    private void chainIndexMatchListeners(final NodeProxy proxy) {
+        if ((getHighlightingMode() & TAG_ELEMENT_MATCHES) != TAG_ELEMENT_MATCHES) {
+            return;
+        }
+        final MatchListener listener = broker.getIndexController().getMatchListener(proxy);
+        if (listener != null) {
+            ((MatchListener) listener.getLastInChain()).setNextInChain(receiver);
+            receiver = listener;
+        }
     }
 
     protected void releasePrettyPrinter(final SAXSerializer prettyPrinter) {
@@ -884,14 +884,8 @@ public abstract class Serializer implements XMLReader {
                 receiver = new ReceiverToSAX(xslHandler);
             }
         }
-        if (root != null && getHighlightingMode() != TAG_NONE) {
-            final IndexController controller = broker.getIndexController();
-            MatchListener listener = controller.getMatchListener(root);
-            if (listener != null) {
-                final MatchListener last = (MatchListener) listener.getLastInChain();
-                last.setNextInChain(receiver);
-                receiver = listener;
-            }
+        if (root != null) {
+            chainIndexMatchListeners(root);
         }
         if (applyFilters && root == null && customMatchListeners.getFirst() != null) {
             customMatchListeners.getLast().setNextInChain(receiver);
