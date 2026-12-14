@@ -1,0 +1,19 @@
+exist-core/src/test/java/org/exist/xquery/PooledQueryRetentionTest.java
+  s_18d0edf93c635f::t_234090e0434fe5 43,161-164,167-168
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7dea6a5c8a2d8030d9d1eb8e71a73d422801f2f5",
+  "prompts": {},
+  "sessions": {
+    "s_18d0edf93c635f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "13fbb57a-1ffe-41fd-8e71-1724ff16e35d",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
