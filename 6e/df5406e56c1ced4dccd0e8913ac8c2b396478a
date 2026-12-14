@@ -1,5 +1,8 @@
 extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/OptimizeFieldPragma.java
   s_e291c5a1704927::t_d96224809ba0c2 24,289-292,302-305,309,311-323,325-328,330
+  s_3e60b7eab63d16::t_3f698e85c3cef3 306-308
+  s_3e60b7eab63d16::t_922f3b934be339 324,329
+  s_3e60b7eab63d16::t_5af73189c5539c 298
 extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/LuceneIndex.java
   s_e291c5a1704927::t_d9cc8d335fc52a 87,89
 extensions/indexes/range/src/main/java/org/exist/indexing/range/ComplexRangeIndexConfigElement.java
@@ -17,6 +20,14 @@ extensions/indexes/range/src/test/xquery/unoptimized-known-failures.lst
   "base_commit_sha": "6edf5406e56c1ced4dccd0e8913ac8c2b396478a",
   "prompts": {},
   "sessions": {
+    "s_3e60b7eab63d16": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "45b15002-8643-422a-a196-bb4e5c603bd6",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
     "s_e291c5a1704927": {
       "agent_id": {
         "tool": "claude",
