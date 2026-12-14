@@ -1,0 +1,23 @@
+exist-core/src/main/java/org/exist/storage/serializers/Serializer.java
+  s_3e60b7eab63d16::t_8ef04f653b4880 1186
+  s_3e60b7eab63d16::t_e76ee15b08728c 1352
+  s_3e60b7eab63d16::t_9f58f0a8de36ef 982-983
+  s_3e60b7eab63d16::t_f11c62ac81b97d 956
+  s_3e60b7eab63d16::t_841acf515f5c3d 1361,1366
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "103928495bcb231bf10b2bdfb637ee8d8e5dd862",
+  "prompts": {},
+  "sessions": {
+    "s_3e60b7eab63d16": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "45b15002-8643-422a-a196-bb4e5c603bd6",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
