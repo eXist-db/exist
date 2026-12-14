@@ -29,11 +29,11 @@ import org.exist.xquery.CompiledXQuery;
 import org.exist.xquery.XPathException;
 import org.exist.xquery.XQuery;
 import org.exist.xquery.XQueryContext;
-import org.junit.ClassRule;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 /**
  * A context that is not reset after execution -- as with util:eval's cached path -- must not keep
@@ -41,7 +41,7 @@ import static org.junit.Assert.fail;
  */
 public class PendingUpdateListAfterFailureTest {
 
-    @ClassRule
+    @RegisterExtension
     public static final ExistEmbeddedServer server = new ExistEmbeddedServer(true, true);
 
     @Test
@@ -58,8 +58,7 @@ public class PendingUpdateListAfterFailureTest {
             } catch (final XPathException e) {
                 // expected
             }
-            assertTrue("pending updates must be discarded when the evaluation fails",
-                    context.getPendingUpdateList().isEmpty());
+            assertTrue(context.getPendingUpdateList().isEmpty(), "pending updates must be discarded when the evaluation fails");
         }
     }
 }

@@ -25,7 +25,11 @@ import org.exist.TestUtils;
 import org.exist.test.ExistXmldbEmbeddedServer;
 import org.exist.xmldb.EXistResource;
 import org.exist.xmldb.IndexQueryService;
-import org.junit.*;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.xmldb.api.DatabaseManager;
 import org.xmldb.api.base.Collection;
 import org.xmldb.api.base.ResourceSet;
@@ -35,7 +39,7 @@ import org.xmldb.api.modules.CollectionManagementService;
 import org.xmldb.api.modules.XMLResource;
 import org.xmldb.api.modules.XQueryService;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests for W3C XQuery Update Facility 3.0 expressions.
@@ -45,7 +49,7 @@ import static org.junit.Assert.*;
  */
 public class XQUFBasicTest {
 
-    @ClassRule
+    @RegisterExtension
     public static final ExistXmldbEmbeddedServer existEmbeddedServer = new ExistXmldbEmbeddedServer(false, true, true);
 
     /** A library module declaring an updating function, for the tests that import it. */
@@ -62,14 +66,14 @@ public class XQUFBasicTest {
 
     private Collection testCollection;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         final CollectionManagementService service =
                 existEmbeddedServer.getRoot().getService(CollectionManagementService.class);
         testCollection = service.createCollection("test");
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws XMLDBException {
         final CollectionManagementService service =
                 existEmbeddedServer.getRoot().getService(CollectionManagementService.class);
@@ -88,13 +92,13 @@ public class XQUFBasicTest {
     private ResourceSet queryResource(final XQueryService service, final String resource,
             final String query, final int expected) throws XMLDBException {
         final ResourceSet result = service.queryResource(resource, query);
-        assertEquals(query, expected, result.getSize());
+        assertEquals(expected, result.getSize(), query);
         return result;
     }
 
     private String queryAndGetString(final XQueryService service, final String query) throws XMLDBException {
         final ResourceSet result = service.query(query);
-        assertEquals("Expected single result for: " + query, 1L, result.getSize());
+        assertEquals(1L, result.getSize(), "Expected single result for: " + query);
         return result.getResource(0).getContent().toString();
     }
 
@@ -301,10 +305,8 @@ public class XQUFBasicTest {
                 return $c""";
 
         final String result = queryAndGetString(service, query);
-        assertTrue("Expected result to contain 'new', got: " + result,
-                result.contains("new"));
-        assertFalse("Expected result to NOT contain 'old', got: " + result,
-                result.contains("old"));
+        assertTrue(result.contains("new"), "Expected result to contain 'new', got: " + result);
+        assertFalse(result.contains("old"), "Expected result to NOT contain 'old', got: " + result);
     }
 
     @Test
@@ -406,62 +408,74 @@ public class XQUFBasicTest {
 
     // === Error condition tests ===
 
-    @Test(expected = XMLDBException.class)
+    @Test
     public void replaceNodeDocumentTarget() throws XMLDBException {
-        final String docName = "error-doc-target.xml";
-        final XQueryService service = storeXMLStringAndGetQueryService(docName, "<root/>");
+        assertThrows(XMLDBException.class, () -> {
+            final String docName = "error-doc-target.xml";
+            final XQueryService service = storeXMLStringAndGetQueryService(docName, "<root/>");
 
-        // Replacing a document node should fail with XUTY0008
-        service.queryResource(docName, "replace node / with <new/>");
+            // Replacing a document node should fail with XUTY0008
+            service.queryResource(docName, "replace node / with <new/>");
+        });
     }
 
-    @Test(expected = XMLDBException.class)
+    @Test
     public void replaceValueOfDocumentTarget() throws XMLDBException {
-        final String docName = "error-doc-target2.xml";
-        final XQueryService service = storeXMLStringAndGetQueryService(docName, "<root/>");
+        assertThrows(XMLDBException.class, () -> {
+            final String docName = "error-doc-target2.xml";
+            final XQueryService service = storeXMLStringAndGetQueryService(docName, "<root/>");
 
-        service.queryResource(docName, "replace value of node / with 'text'");
+            service.queryResource(docName, "replace value of node / with 'text'");
+        });
     }
 
     // === XUST0001 static analysis tests ===
 
-    @Test(expected = XMLDBException.class)
+    @Test
     public void xust0001InsertInNonUpdatingFunction() throws XMLDBException {
-        final String docName = "xust0001-func.xml";
-        final XQueryService service = storeXMLStringAndGetQueryService(docName, "<root><a/></root>");
+        assertThrows(XMLDBException.class, () -> {
+            final String docName = "xust0001-func.xml";
+            final XQueryService service = storeXMLStringAndGetQueryService(docName, "<root><a/></root>");
 
-        // Non-updating function containing an insert expression should fail with XUST0001
-        service.queryResource(docName,
-                """
-                declare function local:f($e as element()) { insert node <b/> into $e };
-                local:f(/root)""");
+            // Non-updating function containing an insert expression should fail with XUST0001
+            service.queryResource(docName,
+                    """
+                    declare function local:f($e as element()) { insert node <b/> into $e };
+                    local:f(/root)""");
+        });
     }
 
-    @Test(expected = XMLDBException.class)
+    @Test
     public void xust0001DeleteInLogicalOp() throws XMLDBException {
-        final String docName = "xust0001-logical.xml";
-        final XQueryService service = storeXMLStringAndGetQueryService(docName, "<root><a/></root>");
+        assertThrows(XMLDBException.class, () -> {
+            final String docName = "xust0001-logical.xml";
+            final XQueryService service = storeXMLStringAndGetQueryService(docName, "<root><a/></root>");
 
-        // Delete expression in logical AND operand should fail with XUST0001
-        service.queryResource(docName, "fn:false() and (delete node /root/a)");
+            // Delete expression in logical AND operand should fail with XUST0001
+            service.queryResource(docName, "fn:false() and (delete node /root/a)");
+        });
     }
 
-    @Test(expected = XMLDBException.class)
+    @Test
     public void xust0001InsertInForInput() throws XMLDBException {
-        final String docName = "xust0001-for.xml";
-        final XQueryService service = storeXMLStringAndGetQueryService(docName, "<root><a/></root>");
+        assertThrows(XMLDBException.class, () -> {
+            final String docName = "xust0001-for.xml";
+            final XQueryService service = storeXMLStringAndGetQueryService(docName, "<root><a/></root>");
 
-        // Insert expression in for clause input should fail with XUST0001
-        service.queryResource(docName, "for $x in (insert node <b/> into /root) return $x");
+            // Insert expression in for clause input should fail with XUST0001
+            service.queryResource(docName, "for $x in (insert node <b/> into /root) return $x");
+        });
     }
 
-    @Test(expected = XMLDBException.class)
+    @Test
     public void xust0001InsertInFunctionArgument() throws XMLDBException {
-        final String docName = "xust0001-arg.xml";
-        final XQueryService service = storeXMLStringAndGetQueryService(docName, "<root><a/></root>");
+        assertThrows(XMLDBException.class, () -> {
+            final String docName = "xust0001-arg.xml";
+            final XQueryService service = storeXMLStringAndGetQueryService(docName, "<root><a/></root>");
 
-        // Insert expression as function argument should fail with XUST0001
-        service.queryResource(docName, "fn:count(insert node <b/> into /root)");
+            // Insert expression as function argument should fail with XUST0001
+            service.queryResource(docName, "fn:count(insert node <b/> into /root)");
+        });
     }
 
     @Test
@@ -475,8 +489,7 @@ public class XQUFBasicTest {
                     "if (fn:false()) then 'not updating' else insert node <b/> into /root");
             fail("Expected XMLDBException for XUST0001 but query succeeded");
         } catch (XMLDBException e) {
-            assertTrue("Expected XUST0001, got: " + e.getMessage(),
-                    e.getMessage().contains("XUST0001"));
+            assertTrue(e.getMessage().contains("XUST0001"), "Expected XUST0001, got: " + e.getMessage());
         }
     }
 
@@ -510,32 +523,36 @@ public class XQUFBasicTest {
         queryResource(service, docName, "/root/c", 1);
     }
 
-    @Test(expected = XMLDBException.class)
+    @Test
     public void xust0028UpdatingFunctionWithReturnType() throws XMLDBException {
-        final String docName = "xust0028.xml";
-        final XQueryService service = storeXMLStringAndGetQueryService(docName, "<root/>");
+        assertThrows(XMLDBException.class, () -> {
+            final String docName = "xust0028.xml";
+            final XQueryService service = storeXMLStringAndGetQueryService(docName, "<root/>");
 
-        // XUST0028: updating function must not declare a return type
-        service.queryResource(docName,
-                """
-                declare updating function local:f() as item()* {
-                  insert node <a/> into /root
-                };
-                local:f()""");
+            // XUST0028: updating function must not declare a return type
+            service.queryResource(docName,
+                    """
+                    declare updating function local:f() as item()* {
+                      insert node <a/> into /root
+                    };
+                    local:f()""");
+        });
     }
 
-    @Test(expected = XMLDBException.class)
+    @Test
     public void xust0002UpdatingFunctionNonUpdatingBody() throws XMLDBException {
-        final String docName = "xust0002.xml";
-        final XQueryService service = storeXMLStringAndGetQueryService(docName, "<root/>");
+        assertThrows(XMLDBException.class, () -> {
+            final String docName = "xust0002.xml";
+            final XQueryService service = storeXMLStringAndGetQueryService(docName, "<root/>");
 
-        // XUST0002: body of updating function must be updating or vacuous
-        service.queryResource(docName,
-                """
-                declare updating function local:f($x as xs:integer) {
-                  $x + 1
-                };
-                local:f(1)""");
+            // XUST0002: body of updating function must be updating or vacuous
+            service.queryResource(docName,
+                    """
+                    declare updating function local:f($x as xs:integer) {
+                      $x + 1
+                    };
+                    local:f(1)""");
+        });
     }
 
     @Test
@@ -548,7 +565,8 @@ public class XQUFBasicTest {
         queryResource(service, docName, "/root/b", 1);
     }
 
-    @Test(timeout = 10000)
+    @Test
+    @Timeout(10)
     public void copyModifyMultipleInsertAfterSameNode() throws XMLDBException {
         final XQueryService service = testCollection.getService(XQueryService.class);
 
@@ -564,8 +582,8 @@ public class XQUFBasicTest {
         final ResourceSet result = service.query(query);
         assertEquals(1L, result.getSize());
         final String xml = result.getResource(0).getContent().toString();
-        assertTrue("Should contain Part Time", xml.contains("Part Time"));
-        assertTrue("Should contain Full Time", xml.contains("Full Time"));
+        assertTrue(xml.contains("Part Time"), "Should contain Part Time");
+        assertTrue(xml.contains("Full Time"), "Should contain Full Time");
     }
 
     // === Multi-step update + query tests (complex-deletes regression) ===
@@ -595,11 +613,11 @@ public class XQUFBasicTest {
         service.declareVariable("doc", doc);
         final ResourceSet result = service.query(
                 "declare variable $doc external; count($doc//child/preceding-sibling::text())");
-        assertEquals("Expected single result", 1L, result.getSize());
+        assertEquals(1L, result.getSize(), "Expected single result");
         final String count = result.getResource(0).getContent().toString();
 
         // After deleting the PI between B and C, B+C merge per W3C spec → 2 text nodes: A, BC
-        assertEquals("Text node count after PI deletion", "2", count);
+        assertEquals("2", count, "Text node count after PI deletion");
     }
 
     @Test
@@ -698,7 +716,7 @@ public class XQUFBasicTest {
                 // W3C spec requires text node merging: after deleting PI between text-1B and text-1C,
                 // they merge into one. Same for text-4C and text-4D. So: north has 2 preceding text,
                 // near-south has 3 preceding text = 5 total.
-                assertEquals("count=" + countStr + ", texts=" + texts + ", targets=" + names, "5", countStr);
+                assertEquals("5", countStr, "count=" + countStr + ", texts=" + texts + ", targets=" + names);
                 ctx.runCleanupTasks();
                 ctx2.runCleanupTasks();
                 ctx3.runCleanupTasks();
@@ -792,7 +810,7 @@ public class XQUFBasicTest {
                 )""";
 
         final ResourceSet result = service.query(query);
-        assertEquals("Expected 2 result elements", 2L, result.getSize());
+        assertEquals(2L, result.getSize(), "Expected 2 result elements");
 
         final String commentResult = result.getResource(0).getContent().toString();
         System.err.println("deletePI comments: " + commentResult);
@@ -803,15 +821,14 @@ public class XQUFBasicTest {
         //   near-south-west, text-4B, <!--Comment-5--> (after PI deletion, text-4C+text-4D merged)
         // So near-south has 1 preceding-sibling comment.
         // Total = 2 comments.
-        assertTrue("Comment count should be 2, got: " + commentResult,
-                commentResult.contains("count=\"2\""));
+        assertTrue(commentResult.contains("count=\"2\""), "Comment count should be 2, got: " + commentResult);
 
         final String textResult = result.getResource(1).getContent().toString();
         // After deleting PIs, adjacent text nodes merge per W3C spec:
         // north: text-1A, (text-1B+text-1C merged) = 2 preceding text siblings
         // near-south: text-4A, text-4B, (text-4C+text-4D merged) = 3 preceding text siblings
         // Total = 5
-        assertTrue("Text count should be 5, got: " + textResult, textResult.contains("count=\"5\""));
+        assertTrue(textResult.contains("count=\"5\""), "Text count should be 5, got: " + textResult);
     }
 
     @Test
@@ -842,8 +859,8 @@ public class XQUFBasicTest {
                 return (count($c/a/@*), count($c/b/@*))""";
 
         final ResourceSet result = service.query(query);
-        assertEquals("a should have 2 attrs", "2", result.getResource(0).getContent().toString());
-        assertEquals("b should have 2 attrs", "2", result.getResource(1).getContent().toString());
+        assertEquals("2", result.getResource(0).getContent().toString(), "a should have 2 attrs");
+        assertEquals("2", result.getResource(1).getContent().toString(), "b should have 2 attrs");
     }
 
     @Test
@@ -862,14 +879,15 @@ public class XQUFBasicTest {
                 return (count($c/a/@*), count($c/b/@*), count($c/c/@*))""";
 
         final ResourceSet result = service.query(query);
-        assertEquals("a", "3", result.getResource(0).getContent().toString());
-        assertEquals("b", "3", result.getResource(1).getContent().toString());
-        assertEquals("c", "2", result.getResource(2).getContent().toString());
+        assertEquals("3", result.getResource(0).getContent().toString(), "a");
+        assertEquals("3", result.getResource(1).getContent().toString(), "b");
+        assertEquals("2", result.getResource(2).getContent().toString(), "c");
     }
 
     // === Insert before — multiple inserts at same target (regression for hang) ===
 
-    @Test(timeout = 10000)
+    @Test
+    @Timeout(10)
     public void insertMultipleGroupsBeforeSameTarget() throws XMLDBException {
         final String docName = "insert-multi-before.xml";
         final XQueryService service = storeXMLStringAndGetQueryService(docName,
@@ -891,38 +909,39 @@ public class XQUFBasicTest {
         assertEquals("7", result.getResource(0).getContent().toString());
     }
 
-    @Test(timeout = 10000)
+    @Test
+    @Timeout(10)
     public void insertMultipleGroupsBeforeSameTargetInMemory() throws XMLDBException {
         final String docName = "dummy.xml";
         final XQueryService service = storeXMLStringAndGetQueryService(docName, "<dummy/>");
 
         // Test insert into in copy-modify
-        assertEquals("insert into", "2", service.query(
+        assertEquals("2", service.query(
                 """
                 copy $c := <employee><empnum>E1</empnum></employee>
                 modify insert node <type>PT</type> into $c
-                return count($c/*)""").getResource(0).getContent().toString());
+                return count($c/*)""").getResource(0).getContent().toString(), "insert into");
 
         // Test insert after in copy-modify
-        assertEquals("insert after", "4", service.query(
+        assertEquals("4", service.query(
                 """
                 copy $c := <employee><empnum>E1</empnum><pnum>P1</pnum><hours>40</hours></employee>
                 modify insert node <type>PT</type> after $c/empnum[1]
-                return count($c/*)""").getResource(0).getContent().toString());
+                return count($c/*)""").getResource(0).getContent().toString(), "insert after");
 
         // Test insert before in copy-modify
-        assertEquals("insert before", "4", service.query(
+        assertEquals("4", service.query(
                 """
                 copy $c := <employee><empnum>E1</empnum><pnum>P1</pnum><hours>40</hours></employee>
                 modify insert node <type>Part Time</type> before $c/empnum[1]
-                return count($c/*)""").getResource(0).getContent().toString());
+                return count($c/*)""").getResource(0).getContent().toString(), "insert before");
 
         // Test insert as first into in copy-modify
-        assertEquals("insert as first", "4", service.query(
+        assertEquals("4", service.query(
                 """
                 copy $c := <employee><empnum>E1</empnum><pnum>P1</pnum><hours>40</hours></employee>
                 modify insert node <type>PT</type> as first into $c
-                return count($c/*)""").getResource(0).getContent().toString());
+                return count($c/*)""").getResource(0).getContent().toString(), "insert as first");
 
         // Now test two inserts using comma expression
         final String query =
@@ -1083,8 +1102,7 @@ public class XQUFBasicTest {
                 System.out.println("Test 094 serialized length: " + serialized.length());
                 System.out.println("Test 094 first 200: " + serialized.substring(0, Math.min(200, serialized.length())));
                 System.out.println("Test 094 last 100: " + serialized.substring(Math.max(0, serialized.length() - 100)));
-                assertTrue("BOOKS element should have ITEMS attribute",
-                        serialized.contains("ITEMS=\"6\"") || serialized.contains("ITEMS=\"1\"") || serialized.contains("ITEMS=\"3\""));
+                assertTrue(serialized.contains("ITEMS=\"6\"") || serialized.contains("ITEMS=\"1\"") || serialized.contains("ITEMS=\"3\""), "BOOKS element should have ITEMS attribute");
                 // Check if fn:serialize adds a trailing newline for document nodes
                 System.out.println("Last char code: " + (int) serialized.charAt(serialized.length() - 1));
                 System.out.println("Ends with newline: " + serialized.endsWith("\n"));
@@ -1105,7 +1123,7 @@ public class XQUFBasicTest {
                                 + " value='" + (ch.getNodeValue() != null ? ch.getNodeValue().substring(0, Math.min(50, ch.getNodeValue().length())).replace("\n", "\\n") : "null") + "'");
                     }
                 }
-                assertEquals("Wrapper should have exactly 1 child", 1, wrapperChildCount);
+                assertEquals(1, wrapperChildCount, "Wrapper should have exactly 1 child");
             }
         }
     }
@@ -1147,9 +1165,9 @@ public class XQUFBasicTest {
                 final String output = result.itemAt(0).getStringValue();
                 System.out.println("Test 052 ordering: " + output);
                 // first must be first, last must be last, mid must be between them
-                assertTrue("first should be first", output.startsWith("first,"));
-                assertTrue("last should be last", output.endsWith(",last"));
-                assertFalse("mid should not come after last", output.indexOf("mid") > output.indexOf("last"));
+                assertTrue(output.startsWith("first,"), "first should be first");
+                assertTrue(output.endsWith(",last"), "last should be last");
+                assertFalse(output.indexOf("mid") > output.indexOf("last"), "mid should not come after last");
             }
         }
     }
@@ -1252,8 +1270,7 @@ public class XQUFBasicTest {
             service.query(query);
             fail("Expected XUDY0009 error for parentless element");
         } catch (final XMLDBException e) {
-            assertTrue("Expected XUDY0009 but got: " + e.getMessage(),
-                    e.getMessage().contains("XUDY0009"));
+            assertTrue(e.getMessage().contains("XUDY0009"), "Expected XUDY0009 but got: " + e.getMessage());
         }
     }
 
@@ -1271,8 +1288,7 @@ public class XQUFBasicTest {
             service.query(query);
             fail("Expected XUTY0008 error for multiple targets");
         } catch (final XMLDBException e) {
-            assertTrue("Expected XUTY0008 but got: " + e.getMessage(),
-                    e.getMessage().contains("XUTY0008"));
+            assertTrue(e.getMessage().contains("XUTY0008"), "Expected XUTY0008 but got: " + e.getMessage());
         }
     }
 
@@ -1297,9 +1313,9 @@ public class XQUFBasicTest {
         final ResourceSet result = service.query("doc('/db/test/compat027.xml')/employee");
         assertEquals(1L, result.getSize());
         final String xml = result.getResource(0).getContent().toString();
-        assertTrue("Expected text 'on leave' in employee, got: " + xml, xml.contains("on leave"));
+        assertTrue(xml.contains("on leave"), "Expected text 'on leave' in employee, got: " + xml);
         // The element should have only text content (no child elements) after replaceElementContent
-        assertFalse("Expected no <empnum> child after replaceElementContent, got: " + xml, xml.contains("<empnum"));
+        assertFalse(xml.contains("<empnum"), "Expected no <empnum> child after replaceElementContent, got: " + xml);
     }
 
     @Test
@@ -1320,9 +1336,9 @@ public class XQUFBasicTest {
         final ResourceSet result = service.query("doc('/db/test/compat029.xml')/employee");
         assertEquals(1L, result.getSize());
         final String xml = result.getResource(0).getContent().toString();
-        assertTrue("Expected text 'on leave' in employee, got: " + xml, xml.contains("on leave"));
+        assertTrue(xml.contains("on leave"), "Expected text 'on leave' in employee, got: " + xml);
         // replaceElementContent should supersede the insert
-        assertFalse("Expected no comment after replaceElementContent, got: " + xml, xml.contains("<!--"));
+        assertFalse(xml.contains("<!--"), "Expected no comment after replaceElementContent, got: " + xml);
     }
 
     // === Namespace propagation in copy-modify ===
@@ -1340,9 +1356,9 @@ public class XQUFBasicTest {
                 return namespace-uri-for-prefix('a', $data/w)""";
 
         final ResourceSet result = service.query(query);
-        assertEquals("Expected single result", 1L, result.getSize());
+        assertEquals(1L, result.getSize(), "Expected single result");
         final String val = result.getResource(0).getContent().toString();
-        assertEquals("Inserted <w> should inherit xmlns:a from copied <v>", "a-one", val);
+        assertEquals("a-one", val, "Inserted <w> should inherit xmlns:a from copied <v>");
     }
 
     @Test
@@ -1370,14 +1386,14 @@ public class XQUFBasicTest {
                     </result>""";
 
         final ResourceSet result = service.query(query);
-        assertEquals("Expected single result", 1L, result.getSize());
+        assertEquals(1L, result.getSize(), "Expected single result");
         final String xml = result.getResource(0).getContent().toString();
         // Check output contains expected namespace values
         final String xmlNorm = xml.replaceAll("\\s+", " ").trim();
-        assertTrue("w should have a=a-one, got: " + xmlNorm, xmlNorm.contains("<w>a-one b-one</w>"));
-        assertTrue("x should have a=a-two, got: " + xmlNorm, xmlNorm.contains("<x>a-two b-one</x>"));
-        assertTrue("y should have a=a-two b=b-two, got: " + xmlNorm, xmlNorm.contains("<y>a-two b-two</y>"));
-        assertTrue("z should have a=a-two b=b-two, got: " + xmlNorm, xmlNorm.contains("<z>a-two b-two</z>"));
+        assertTrue(xmlNorm.contains("<w>a-one b-one</w>"), "w should have a=a-one, got: " + xmlNorm);
+        assertTrue(xmlNorm.contains("<x>a-two b-one</x>"), "x should have a=a-two, got: " + xmlNorm);
+        assertTrue(xmlNorm.contains("<y>a-two b-two</y>"), "y should have a=a-two b=b-two, got: " + xmlNorm);
+        assertTrue(xmlNorm.contains("<z>a-two b-two</z>"), "z should have a=a-two b=b-two, got: " + xmlNorm);
     }
 
     @Test
@@ -1402,9 +1418,9 @@ public class XQUFBasicTest {
         for (long i = 0; i < result.getSize(); i++) {
             System.err.println("Result[" + i + "] = " + result.getResource(i).getContent().toString());
         }
-        assertEquals("Expected single result", 1L, result.getSize());
+        assertEquals(1L, result.getSize(), "Expected single result");
         final String xml = result.getResource(0).getContent().toString();
-        assertTrue("Result should contain w element", xml.contains("<w>"));
+        assertTrue(xml.contains("<w>"), "Result should contain w element");
     }
 
     @Test
@@ -1427,8 +1443,8 @@ public class XQUFBasicTest {
         assertEquals(1L, result.getSize());
         final String xml = result.getResource(0).getContent().toString();
         System.err.println("applyUpdates001_inMemory result: " + xml);
-        assertTrue("hours should contain comment", xml.contains("<!--Testing-->"));
-        assertFalse("hours should not contain '40'", xml.contains("40"));
+        assertTrue(xml.contains("<!--Testing-->"), "hours should contain comment");
+        assertFalse(xml.contains("40"), "hours should not contain '40'");
     }
 
     @Test
@@ -1451,8 +1467,8 @@ public class XQUFBasicTest {
         assertEquals(1L, result.getSize());
         final String xml = result.getResource(0).getContent().toString();
         System.err.println("applyUpdates013_inMemory result: " + xml);
-        assertTrue("should have name='Sylvia'", xml.contains("name=\"Sylvia\""));
-        assertFalse("should not have 'Jane Doe 1'", xml.contains("Jane Doe 1"));
+        assertTrue(xml.contains("name=\"Sylvia\""), "should have name='Sylvia'");
+        assertFalse(xml.contains("Jane Doe 1"), "should not have 'Jane Doe 1'");
     }
 
     @Test
@@ -1481,8 +1497,8 @@ public class XQUFBasicTest {
         assertEquals(1L, result.getSize());
         final String xml = result.getResource(0).getContent().toString();
         System.err.println("applyUpdates001 result: " + xml);
-        assertTrue("hours should contain comment", xml.contains("<!--Testing-->"));
-        assertFalse("hours should not contain '40'", xml.contains("40"));
+        assertTrue(xml.contains("<!--Testing-->"), "hours should contain comment");
+        assertFalse(xml.contains("40"), "hours should not contain '40'");
     }
 
     @Test
@@ -1497,8 +1513,8 @@ public class XQUFBasicTest {
         final ResourceSet result = existEmbeddedServer.executeQuery(query);
         assertEquals(1L, result.getSize());
         final String xml = result.getResource(0).getContent().toString();
-        assertTrue("Root should be renamed to 'workers'", xml.contains("<workers"));
-        assertTrue("Should preserve children", xml.contains("employee"));
+        assertTrue(xml.contains("<workers"), "Root should be renamed to 'workers'");
+        assertTrue(xml.contains("employee"), "Should preserve children");
     }
 
     @Test
@@ -1529,7 +1545,7 @@ public class XQUFBasicTest {
             existEmbeddedServer.executeQuery(query);
             fail("Expected XUDY0014");
         } catch (final XMLDBException e) {
-            assertTrue("Should raise XUDY0014", e.getMessage().contains("XUDY0014"));
+            assertTrue(e.getMessage().contains("XUDY0014"), "Should raise XUDY0014");
         }
     }
 
@@ -1586,8 +1602,8 @@ public class XQUFBasicTest {
         final ResourceSet result = existEmbeddedServer.executeQuery(query);
         assertEquals(1L, result.getSize());
         final String xml = result.getResource(0).getContent().toString();
-        assertTrue("empnum should be E1000", xml.contains("<empnum>E1000</empnum>"));
-        assertTrue("hours should be 10", xml.contains("<hours>10</hours>"));
+        assertTrue(xml.contains("<empnum>E1000</empnum>"), "empnum should be E1000");
+        assertTrue(xml.contains("<hours>10</hours>"), "hours should be 10");
     }
 
     @Test
@@ -1608,12 +1624,12 @@ public class XQUFBasicTest {
         assertEquals(1L, result.getSize());
         final String xml = result.getResource(0).getContent().toString();
         // After deleting @y and @z, only @x should remain
-        assertTrue("a should have only x", xml.contains("<a x=\"1\""));
-        assertFalse("a should not have y", xml.contains("y=\"2\""));
-        assertFalse("a should not have z", xml.contains("z=\"3\""));
-        assertTrue("b should have only x", xml.contains("<b x=\"4\""));
-        assertFalse("b should not have y", xml.contains("y=\"5\""));
-        assertFalse("b should not have z", xml.contains("z=\"6\""));
+        assertTrue(xml.contains("<a x=\"1\""), "a should have only x");
+        assertFalse(xml.contains("y=\"2\""), "a should not have y");
+        assertFalse(xml.contains("z=\"3\""), "a should not have z");
+        assertTrue(xml.contains("<b x=\"4\""), "b should have only x");
+        assertFalse(xml.contains("y=\"5\""), "b should not have y");
+        assertFalse(xml.contains("z=\"6\""), "b should not have z");
     }
 
     @Test
@@ -1629,7 +1645,7 @@ public class XQUFBasicTest {
         assertEquals(1L, result.getSize());
         final String xml = result.getResource(0).getContent().toString();
         System.err.println("deleteDocumentNode: " + xml);
-        assertTrue("Document should be preserved", xml.contains("<root>"));
+        assertTrue(xml.contains("<root>"), "Document should be preserved");
     }
 
     @Test
@@ -1645,8 +1661,7 @@ public class XQUFBasicTest {
         final String xml = result.getResource(0).getContent().toString();
         System.err.println("replaceValueMarkup: " + xml);
         // The markup string should be escaped text, not parsed as XML
-        assertTrue("Should contain escaped markup",
-                xml.contains("&lt;notANode&gt;value&lt;/notANode&gt;"));
+        assertTrue(xml.contains("&lt;notANode&gt;value&lt;/notANode&gt;"), "Should contain escaped markup");
     }
 
     /**
@@ -1670,8 +1685,8 @@ public class XQUFBasicTest {
         final String xml = result.getResource(0).getContent().toString();
         System.err.println("applyUpdates001: " + xml);
         // Should contain the comment but NOT the text "40"
-        assertTrue("Should contain comment", xml.contains("<!--Testing-->"));
-        assertFalse("Should not contain original text '40'", xml.contains("40"));
+        assertTrue(xml.contains("<!--Testing-->"), "Should contain comment");
+        assertFalse(xml.contains("40"), "Should not contain original text '40'");
     }
 
     /**
@@ -1692,8 +1707,8 @@ public class XQUFBasicTest {
         assertEquals(1L, result.getSize());
         final String xml = result.getResource(0).getContent().toString();
         System.err.println("applyUpdates002: " + xml);
-        assertTrue("Should contain comment", xml.contains("<!--Testing-->"));
-        assertFalse("Should not contain original text '40'", xml.contains("40"));
+        assertTrue(xml.contains("<!--Testing-->"), "Should contain comment");
+        assertFalse(xml.contains("40"), "Should not contain original text '40'");
     }
 
     /**
@@ -1714,8 +1729,8 @@ public class XQUFBasicTest {
         assertEquals(1L, result.getSize());
         final String xml = result.getResource(0).getContent().toString();
         System.err.println("renameInMemory: " + xml);
-        assertTrue("Should have 1 'a' element", xml.contains("<a-count>1</a-count>"));
-        assertTrue("Should have 1 'b' element", xml.contains("<b-count>1</b-count>"));
+        assertTrue(xml.contains("<a-count>1</a-count>"), "Should have 1 'a' element");
+        assertTrue(xml.contains("<b-count>1</b-count>"), "Should have 1 'b' element");
     }
 
     /**
@@ -1733,9 +1748,9 @@ public class XQUFBasicTest {
         assertEquals(1L, result.getSize());
         final String xml = result.getResource(0).getContent().toString();
         System.err.println("replaceValueForLoop: " + xml);
-        assertFalse("Should not contain 'old1'", xml.contains("old1"));
-        assertFalse("Should not contain 'old2'", xml.contains("old2"));
-        assertTrue("Should contain 'new'", xml.contains("<item>new</item>"));
+        assertFalse(xml.contains("old1"), "Should not contain 'old1'");
+        assertFalse(xml.contains("old2"), "Should not contain 'old2'");
+        assertTrue(xml.contains("<item>new</item>"), "Should contain 'new'");
     }
 
     /**
@@ -1781,10 +1796,8 @@ public class XQUFBasicTest {
         assertEquals(1L, result.getSize());
         final String xml = result.getResource(0).getContent().toString();
         System.err.println("replaceValuePersistent: " + xml);
-        assertTrue("First se should have content",
-                xml.contains("<se mark=\"1se\">content</se>"));
-        assertTrue("Second se should have content",
-                xml.contains("<se mark=\"2se\">content</se>"));
+        assertTrue(xml.contains("<se mark=\"1se\">content</se>"), "First se should have content");
+        assertTrue(xml.contains("<se mark=\"2se\">content</se>"), "Second se should have content");
     }
 
     /**
@@ -1811,10 +1824,8 @@ public class XQUFBasicTest {
         assertEquals(1L, result.getSize());
         final String xml = result.getResource(0).getContent().toString();
         System.err.println("replaceValueTopLevelPUL: " + xml);
-        assertTrue("First se should have content",
-                xml.contains("<se mark=\"1se\">content</se>"));
-        assertTrue("Second se should have content",
-                xml.contains("<se mark=\"2se\">content</se>"));
+        assertTrue(xml.contains("<se mark=\"1se\">content</se>"), "First se should have content");
+        assertTrue(xml.contains("<se mark=\"2se\">content</se>"), "Second se should have content");
     }
 
     /**
@@ -1846,8 +1857,8 @@ public class XQUFBasicTest {
         assertEquals(1L, result.getSize());
         final String xml = result.getResource(0).getContent().toString();
         System.err.println("renamePersistent: " + xml);
-        assertTrue("Should have 0 'se' elements", xml.contains("<se-count>0</se-count>"));
-        assertTrue("Should have 2 'renamed' elements", xml.contains("<renamed-count>2</renamed-count>"));
+        assertTrue(xml.contains("<se-count>0</se-count>"), "Should have 0 'se' elements");
+        assertTrue(xml.contains("<renamed-count>2</renamed-count>"), "Should have 2 'renamed' elements");
     }
 
     /**
@@ -1895,10 +1906,10 @@ public class XQUFBasicTest {
         final String xml = result.getResource(0).getContent().toString();
         System.err.println("propagateNamespaces: " + xml);
         // With preserve+inherit, inserted children should inherit parent's namespaces
-        assertTrue("w should inherit a-one", xml.contains("<w>a-one b-one</w>"));
-        assertTrue("x should override a with a-two", xml.contains("<x>a-two b-one</x>"));
-        assertTrue("y should override b with b-two", xml.contains("<y>a-two b-two</y>"));
-        assertTrue("z should inherit from y", xml.contains("<z>a-two b-two</z>"));
+        assertTrue(xml.contains("<w>a-one b-one</w>"), "w should inherit a-one");
+        assertTrue(xml.contains("<x>a-two b-one</x>"), "x should override a with a-two");
+        assertTrue(xml.contains("<y>a-two b-two</y>"), "y should override b with b-two");
+        assertTrue(xml.contains("<z>a-two b-two</z>"), "z should inherit from y");
     }
 
     /**
@@ -1934,10 +1945,8 @@ public class XQUFBasicTest {
         System.err.println("replaceValueFollowingSibling r2: " + r2);
 
         // r2 should find both south-east elements with the replaced text
-        assertTrue("Should find south-east with replaced value",
-                r2.contains("<south-east mark=\"1se\">very south east</south-east>"));
-        assertTrue("Should find both south-east elements",
-                r2.contains("count=\"2\""));
+        assertTrue(r2.contains("<south-east mark=\"1se\">very south east</south-east>"), "Should find south-east with replaced value");
+        assertTrue(r2.contains("count=\"2\""), "Should find both south-east elements");
     }
 
     /**
@@ -1957,7 +1966,7 @@ public class XQUFBasicTest {
                 </root>
                 return <r>{count($doc//@x)}</r>""");
         assertEquals(1L, result.getSize());
-        assertEquals("//@x should find 2", "<r>2</r>", result.getResource(0).getContent().toString());
+        assertEquals("<r>2</r>", result.getResource(0).getContent().toString(), "//@x should find 2");
 
         // //(element-name | element-name) should find descendants
         final ResourceSet result2 = existEmbeddedServer.executeQuery(
@@ -1965,8 +1974,8 @@ public class XQUFBasicTest {
                 let $doc := <root><a><b>1</b><c>2</c></a><d><b>3</b></d></root>
                 return <r>{count($doc//(b | c))}</r>""");
         assertEquals(1L, result2.getSize());
-        assertEquals("//(b | c) should find 3 elements", "<r>3</r>",
-                result2.getResource(0).getContent().toString());
+        assertEquals("<r>3</r>",
+                result2.getResource(0).getContent().toString(), "//(b | c) should find 3 elements");
 
         // //(element-union) in nested structure should find all matching descendants
         final ResourceSet result3 = existEmbeddedServer.executeQuery(
@@ -1987,11 +1996,9 @@ public class XQUFBasicTest {
                   <comments>{count($doc//(north | near-south)/preceding-sibling::comment())}</comments>
                 )""");
         assertEquals(2L, result3.getSize());
-        assertTrue("Should find both elements",
-                result3.getResource(0).getContent().toString().contains("north")
-                && result3.getResource(0).getContent().toString().contains("near-south"));
-        assertEquals("Should find 2 preceding-sibling comments",
-                "<comments>2</comments>", result3.getResource(1).getContent().toString());
+        assertTrue(result3.getResource(0).getContent().toString().contains("north")
+                && result3.getResource(0).getContent().toString().contains("near-south"), "Should find both elements");
+        assertEquals("<comments>2</comments>", result3.getResource(1).getContent().toString(), "Should find 2 preceding-sibling comments");
     }
 
     // ---- Mutual exclusion: legacy + XQUF in same module ----
@@ -2007,8 +2014,7 @@ public class XQUFBasicTest {
                     return (update insert <b/> into $doc, insert node <c/> into $doc)""");
             fail("Should reject mixing legacy and XQUF syntax");
         } catch (final XMLDBException e) {
-            assertTrue("Should report syntax conflict",
-                    e.getMessage().contains("legacy") || e.getMessage().contains("W3C"));
+            assertTrue(e.getMessage().contains("legacy") || e.getMessage().contains("W3C"), "Should report syntax conflict");
         }
     }
 
@@ -2023,8 +2029,7 @@ public class XQUFBasicTest {
                     return (insert node <b/> into $doc, update insert <c/> into $doc)""");
             fail("Should reject mixing XQUF and legacy syntax");
         } catch (final XMLDBException e) {
-            assertTrue("Should report syntax conflict",
-                    e.getMessage().contains("legacy") || e.getMessage().contains("W3C"));
+            assertTrue(e.getMessage().contains("legacy") || e.getMessage().contains("W3C"), "Should report syntax conflict");
         }
     }
 
@@ -2075,10 +2080,10 @@ public class XQUFBasicTest {
         final String xml = result.getResource(0).getContent().toString();
         System.err.println("propagateNS01 (preserve,inherit): " + xml);
         // Expected: <w>a-one b-one</w> <x>a-two b-one</x> <y>a-two b-two</y> <z>a-two b-two</z>
-        assertTrue("w should inherit a-one", xml.contains("<w>a-one b-one</w>"));
-        assertTrue("x should have a-two and inherit b-one", xml.contains("<x>a-two b-one</x>"));
-        assertTrue("y should have a-two b-two", xml.contains("<y>a-two b-two</y>"));
-        assertTrue("z should have a-two b-two", xml.contains("<z>a-two b-two</z>"));
+        assertTrue(xml.contains("<w>a-one b-one</w>"), "w should inherit a-one");
+        assertTrue(xml.contains("<x>a-two b-one</x>"), "x should have a-two and inherit b-one");
+        assertTrue(xml.contains("<y>a-two b-two</y>"), "y should have a-two b-two");
+        assertTrue(xml.contains("<z>a-two b-two</z>"), "z should have a-two b-two");
     }
 
     /**
@@ -2106,10 +2111,10 @@ public class XQUFBasicTest {
         final String xml = result.getResource(0).getContent().toString();
         System.err.println("propagateNS02 (preserve,no-inherit): " + xml);
         // Expected: <w/> <x>a-two</x> <y>a-two b-two</y> <z>a-two b-two</z>
-        assertTrue("w should be empty (no-inherit blocks parent ns)", xml.contains("<w/>"));
-        assertTrue("x should have own a-two only", xml.contains("<x>a-two</x>"));
-        assertTrue("y should see a-two from x and own b-two", xml.contains("<y>a-two b-two</y>"));
-        assertTrue("z should see a-two b-two from ancestors", xml.contains("<z>a-two b-two</z>"));
+        assertTrue(xml.contains("<w/>"), "w should be empty (no-inherit blocks parent ns)");
+        assertTrue(xml.contains("<x>a-two</x>"), "x should have own a-two only");
+        assertTrue(xml.contains("<y>a-two b-two</y>"), "y should see a-two from x and own b-two");
+        assertTrue(xml.contains("<z>a-two b-two</z>"), "z should see a-two b-two from ancestors");
     }
 
     /**
@@ -2137,10 +2142,10 @@ public class XQUFBasicTest {
         final String xml = result.getResource(0).getContent().toString();
         System.err.println("propagateNS03 (no-preserve,inherit): " + xml);
         // Expected: all empty — no-preserve strips unused ns, nothing to propagate
-        assertTrue("w should be empty", xml.contains("<w/>"));
-        assertTrue("x should be empty", xml.contains("<x/>") || xml.contains("<x></x>"));
-        assertTrue("y should be empty", xml.contains("<y/>") || xml.contains("<y></y>"));
-        assertTrue("z should be empty", xml.contains("<z/>") || xml.contains("<z></z>"));
+        assertTrue(xml.contains("<w/>"), "w should be empty");
+        assertTrue(xml.contains("<x/>") || xml.contains("<x></x>"), "x should be empty");
+        assertTrue(xml.contains("<y/>") || xml.contains("<y></y>"), "y should be empty");
+        assertTrue(xml.contains("<z/>") || xml.contains("<z></z>"), "z should be empty");
     }
 
     /**
@@ -2167,10 +2172,10 @@ public class XQUFBasicTest {
         final String xml = result.getResource(0).getContent().toString();
         System.err.println("propagateNS04 (no-preserve,no-inherit): " + xml);
         // Expected: all empty
-        assertTrue("w should be empty", xml.contains("<w/>"));
-        assertTrue("x should be empty", xml.contains("<x/>") || xml.contains("<x></x>"));
-        assertTrue("y should be empty", xml.contains("<y/>") || xml.contains("<y></y>"));
-        assertTrue("z should be empty", xml.contains("<z/>") || xml.contains("<z></z>"));
+        assertTrue(xml.contains("<w/>"), "w should be empty");
+        assertTrue(xml.contains("<x/>") || xml.contains("<x></x>"), "x should be empty");
+        assertTrue(xml.contains("<y/>") || xml.contains("<y></y>"), "y should be empty");
+        assertTrue(xml.contains("<z/>") || xml.contains("<z></z>"), "z should be empty");
     }
 
     /**
@@ -2193,9 +2198,9 @@ public class XQUFBasicTest {
         assertEquals(1L, result.getSize());
         final String xml = result.getResource(0).getContent().toString();
         System.err.println("attrReplaceSwap: " + xml);
-        assertTrue("Should have salary attr", xml.contains("salary=\"10\""));
-        assertTrue("Should have name attr with new value", xml.contains("name=\"Blodwyn Jones\""));
-        assertFalse("Should NOT have gender attr", xml.contains("gender="));
+        assertTrue(xml.contains("salary=\"10\""), "Should have salary attr");
+        assertTrue(xml.contains("name=\"Blodwyn Jones\""), "Should have name attr with new value");
+        assertFalse(xml.contains("gender="), "Should NOT have gender attr");
     }
 
     // ======================== FullAxis tests ========================
@@ -2217,7 +2222,7 @@ public class XQUFBasicTest {
         final ResourceSet result = existEmbeddedServer.executeQuery(query);
         assertEquals(1L, result.getSize());
         final String xml = result.getResource(0).getContent().toString();
-        assertTrue("Should have count 2, got: " + xml, xml.contains("count=\"2\""));
+        assertTrue(xml.contains("count=\"2\""), "Should have count 2, got: " + xml);
     }
 
     /**
@@ -2241,8 +2246,8 @@ public class XQUFBasicTest {
         assertEquals(1L, result.getSize());
         final String xml = result.getResource(0).getContent().toString();
         // After deleting trailing comments, only PI-2 should remain as following
-        assertTrue("Should have count 1, got: " + xml, xml.contains("count=\"1\""));
-        assertTrue("Should contain the PI", xml.contains("pi-2"));
+        assertTrue(xml.contains("count=\"1\""), "Should have count 1, got: " + xml);
+        assertTrue(xml.contains("pi-2"), "Should contain the PI");
     }
 
     /**
@@ -2269,9 +2274,9 @@ public class XQUFBasicTest {
         assertEquals(1L, result.getSize());
         final String xml = result.getResource(0).getContent().toString();
         // Trailing comments replaced + PI = 3 following nodes
-        assertTrue("Should have count 3", xml.contains("count=\"3\""));
-        assertTrue("Should contain replaced comment", xml.contains("Replaced"));
-        assertTrue("Should contain the PI", xml.contains("pi-2"));
+        assertTrue(xml.contains("count=\"3\""), "Should have count 3");
+        assertTrue(xml.contains("Replaced"), "Should contain replaced comment");
+        assertTrue(xml.contains("pi-2"), "Should contain the PI");
     }
 
     /**
@@ -2307,8 +2312,8 @@ public class XQUFBasicTest {
         assertEquals(1L, result.getSize());
         final String xml = result.getResource(0).getContent().toString();
         // Should not crash with "node not found"
-        assertTrue("Should have text-a in preceding", xml.contains("text-a"));
-        assertTrue("Should have text-c in preceding", xml.contains("text-c"));
+        assertTrue(xml.contains("text-a"), "Should have text-a in preceding");
+        assertTrue(xml.contains("text-c"), "Should have text-c in preceding");
     }
 
 
@@ -2353,7 +2358,7 @@ public class XQUFBasicTest {
             testCollection.getService(XQueryService.class).query(query);
             fail("expected " + code + " from: " + query);
         } catch (final XMLDBException e) {
-            assertTrue("expected " + code + " but got: " + e.getMessage(), e.getMessage().contains(code));
+            assertTrue(e.getMessage().contains(code), "expected " + code + " but got: " + e.getMessage());
         }
     }
 
@@ -2689,7 +2694,7 @@ public class XQUFBasicTest {
                     "copy $c := <r x='1'/> modify replace node $c/@x with 5 return $c");
             fail("expected XUTY0011");
         } catch (final XMLDBException e) {
-            assertTrue(e.getMessage(), e.getMessage().contains("XUTY0011"));
+            assertTrue(e.getMessage().contains("XUTY0011"), e.getMessage());
         }
     }
 
@@ -2699,7 +2704,7 @@ public class XQUFBasicTest {
             testCollection.getService(XQueryService.class).query("fn:put(<a>hello</a>/text(), '/db/test/put.xml')");
             fail("expected FOUP0001");
         } catch (final XMLDBException e) {
-            assertTrue(e.getMessage(), e.getMessage().contains("FOUP0001"));
+            assertTrue(e.getMessage().contains("FOUP0001"), e.getMessage());
         }
     }
 
@@ -2770,9 +2775,9 @@ public class XQUFBasicTest {
                 "delete node " + doc + "/comment()"
         };
         for (final String update : updates) {
-            final XMLDBException e = assertThrows(update, XMLDBException.class, () -> service.query(update));
-            assertTrue(e.getMessage(), e.getMessage().contains("not supported yet"));
-            assertEquals(update, DOCUMENT_CONTENT, queryAndGetString(service, "serialize(" + doc + ")"));
+            final XMLDBException e = assertThrows(XMLDBException.class, () -> service.query(update), update);
+            assertTrue(e.getMessage().contains("not supported yet"), e.getMessage());
+            assertEquals(DOCUMENT_CONTENT, queryAndGetString(service, "serialize(" + doc + ")"), update);
         }
     }
 }
