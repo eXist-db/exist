@@ -1,0 +1,55 @@
+exist-core/src/main/java/org/exist/storage/serializers/Serializer.java
+  s_e291c5a1704927::t_5e88dbe32f55a2 684-685,698,700-701,702-716,887-888
+exist-core/src/test/java/org/exist/test/xqsuite/XQSuiteTestEngineTest.java
+  s_c60092ea2f1956::t_1db7c5f59690fe 197-198
+extensions/indexes/lucene/src/test/xquery/lucene/serialize.xql
+  s_e291c5a1704927::t_b0759cf8632198 160
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e2cad823cc0286c5e07060c8e3799b6e739d0a73",
+  "prompts": {},
+  "sessions": {
+    "s_3e60b7eab63d16": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "45b15002-8643-422a-a196-bb4e5c603bd6",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": null
+    },
+    "s_90d07903265d5e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2c9e5e8d-ab14-4661-ad8d-0ab7cb8f57ab",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_c60092ea2f1956": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "10e3d3d6-62a5-4cfe-ab8b-32ba0a15b58c",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_e291c5a1704927": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5859a35c-13ef-4612-8412-72db76b0df89",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_e84902f729ea00": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f0e4d37f-1d01-49a6-8c9d-a6b05a0cbb25",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
