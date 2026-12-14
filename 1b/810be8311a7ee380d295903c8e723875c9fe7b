@@ -1,0 +1,22 @@
+exist-distribution/src/main/config/conf.xml
+  s_18d0edf93c635f::t_1080da339e3c2c 513-514,521-523
+  s_18d0edf93c635f::t_0ab4084873f383 61
+schema/conf.xsd
+  s_18d0edf93c635f::t_e4f0913e05d86a 11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1b810be8311a7ee380d295903c8e723875c9fe7b",
+  "prompts": {},
+  "sessions": {
+    "s_18d0edf93c635f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "13fbb57a-1ffe-41fd-8e71-1724ff16e35d",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
