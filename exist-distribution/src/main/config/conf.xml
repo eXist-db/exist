@@ -1121,7 +1121,25 @@
             </module>
             <module uri="http://exist-db.org/xquery/exi" class="org.exist.xquery.modules.exi.ExiModule" enabled="no"/>
             <module uri="http://exist-db.org/xquery/oracle" class="org.exist.xquery.modules.oracle.OracleModule" enabled="no"/>
-            <module uri="http://exist-db.org/xquery/sql" class="org.exist.xquery.modules.sql.SQLModule">
+
+            <!--
+                Modules which connect to other hosts, or read files of the server, for whoever calls them:
+                any user who may have a query executed. They are disabled. Enable one by removing its
+                enabled="no" if applications need it, and mind who may submit queries (the submission
+                attribute of <xquery>).
+                    - jndi:  connects to a directory server (LDAP) at any address
+                    - mail:  connects to a mail server (SMTP, IMAP, POP3) at any address
+                    - sql:   connects to a database at any address a JDBC driver in lib/ accepts
+                    - xslfo: reads the files and URLs a document refers to into what it renders
+
+                A module which is disabled, or which is neither listed here nor registered by its jar,
+                cannot be imported, also not by the name of its class with a location hint
+                (import module ... at "java:..."). Only the modules of an installed package can be
+                imported in addition.
+            -->
+            <module uri="http://exist-db.org/xquery/jndi" class="org.exist.xquery.modules.jndi.JNDIModule" enabled="no"/>
+            <module uri="http://exist-db.org/xquery/mail" class="org.exist.xquery.modules.mail.MailModule" enabled="no"/>
+            <module uri="http://exist-db.org/xquery/sql" class="org.exist.xquery.modules.sql.SQLModule" enabled="no">
 
                 <!--
                 Connection Pools can be setup for SQL connections, for use with sql:get-connection-from-pool($pool-name)
@@ -1160,7 +1178,7 @@
                         - org.exist.xquery.modules.xslfo.RenderXXepProcessorAdapter for RenderX's XEP
                         - org.exist.xquery.modules.xslfo.AntennaHouseProcessorAdapter for AntennaHouse Formatter
             -->
-            <module uri="http://exist-db.org/xquery/xslfo" class="org.exist.xquery.modules.xslfo.XSLFOModule">
+            <module uri="http://exist-db.org/xquery/xslfo" class="org.exist.xquery.modules.xslfo.XSLFOModule" enabled="no">
                 <parameter name="processorAdapter" value="org.exist.xquery.modules.xslfo.ApacheFopProcessorAdapter"/>
             </module>
 
