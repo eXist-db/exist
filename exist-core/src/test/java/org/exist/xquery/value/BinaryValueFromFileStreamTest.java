@@ -57,10 +57,9 @@ class BinaryValueFromFileStreamTest {
     void open() throws Exception {
         file = Files.createTempFile("bvff-stream", ".bin");
         content = new byte[LENGTH];
-        // bytes below 128: single-byte reads are compared with the content directly
         final Random random = new Random(7);
         for (int i = 0; i < LENGTH; i++) {
-            content[i] = (byte) random.nextInt(128);
+            content[i] = (byte) random.nextInt(256);
         }
         Files.write(file, content);
         value = open(file);
@@ -122,7 +121,7 @@ class BinaryValueFromFileStreamTest {
     void readsSingleBytesAcrossTheChunkBoundaries() throws Exception {
         try (final InputStream in = value.getInputStream()) {
             for (int i = 0; i < LENGTH; i++) {
-                assertEquals(content[i], in.read(), "byte " + i);
+                assertEquals(content[i] & 0xFF, in.read(), "byte " + i);
             }
             assertEquals(-1, in.read());
             assertEquals(0, in.available());
@@ -133,7 +132,7 @@ class BinaryValueFromFileStreamTest {
     void skipMovesForwardAndStopsAtTheEnd() throws Exception {
         try (final InputStream in = value.getInputStream()) {
             assertEquals(70_000, in.skip(70_000));
-            assertEquals(content[70_000], in.read());
+            assertEquals(content[70_000] & 0xFF, in.read());
             assertEquals(LENGTH - 70_001, in.available());
             assertEquals(LENGTH - 70_001, in.skip(1_000_000));
             assertEquals(-1, in.read());
@@ -157,10 +156,10 @@ class BinaryValueFromFileStreamTest {
     @Test
     void streamsOverTheSameValueAreIndependent() throws Exception {
         try (final InputStream a = value.getInputStream(); final InputStream b = value.getInputStream()) {
-            assertEquals(content[0], a.read());
+            assertEquals(content[0] & 0xFF, a.read());
             assertEquals(40_000, b.skip(40_000));
-            assertEquals(content[1], a.read());
-            assertEquals(content[40_000], b.read());
+            assertEquals(content[1] & 0xFF, a.read());
+            assertEquals(content[40_000] & 0xFF, b.read());
         }
     }
 
@@ -188,6 +187,32 @@ class BinaryValueFromFileStreamTest {
             emptyValue.close();
         } finally {
             Files.deleteIfExists(empty);
+        }
+    }
+
+    /**
+     * {@code InputStream.read()} returns the byte as a value from 0 to 255, and -1 only at the end. A byte
+     * above 127 must not come back negative: it would read as the end of the stream.
+     */
+    @Test
+    void singleByteReadsAreUnsigned() throws Exception {
+        final Path all = Files.createTempFile("bvff-bytes", ".bin");
+        try {
+            final byte[] bytes = new byte[256 * 3];
+            for (int i = 0; i < bytes.length; i++) {
+                bytes[i] = (byte) i;
+            }
+            Files.write(all, bytes);
+            final BinaryValue allBytes = open(all);
+            try (final InputStream in = allBytes.getInputStream()) {
+                for (int i = 0; i < bytes.length; i++) {
+                    assertEquals(i & 0xFF, in.read(), "byte " + i);
+                }
+                assertEquals(-1, in.read());
+            }
+            allBytes.close();
+        } finally {
+            Files.deleteIfExists(all);
         }
     }
 }

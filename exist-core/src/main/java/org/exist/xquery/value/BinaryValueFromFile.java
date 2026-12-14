@@ -204,8 +204,7 @@ public class BinaryValueFromFile extends BinaryValue {
             if (position < chunkStart || position >= chunkStart + chunkLength) {
                 fillChunk();
             }
-            // the sign is kept, as ByteBufferInputStream.read() returned it
-            return chunk[(int) (position++ - chunkStart)];
+            return chunk[(int) (position++ - chunkStart)] & 0xFF;
         }
 
         @Override
