@@ -103,13 +103,8 @@ public class DoubleValue extends NumericValue {
 
     @Override
     public boolean hasFractionalPart() {
-        if (isNaN()) {
-            return false;
-        }
-        if (isInfinite()) {
-            return false;
-        }
-        return new DecimalValue(getExpression(), BigDecimal.valueOf(value)).hasFractionalPart();
+        return !isNaN() && !isInfinite()
+                && new DecimalValue(getExpression(), BigDecimal.valueOf(value)).hasFractionalPart();
     }
 
     @Override
