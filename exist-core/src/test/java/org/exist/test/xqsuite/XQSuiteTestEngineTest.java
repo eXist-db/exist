@@ -103,6 +103,10 @@ class XQSuiteTestEngineTest {
     static class ListedStatisticsWithoutOptimizer {
     }
 
+    @XQSuite(value = FIXTURES + "only-statistics.xqm", properties = "xquery.enable-query-rewriting=no", fixture = true)
+    static class OnlyStatisticsWithoutOptimizer {
+    }
+
     @XQSuite(value = FIXTURES + "single-test.xqm", properties = "no-separator", fixture = true)
     static class MalformedProperty {
     }
@@ -327,11 +331,16 @@ class XQSuiteTestEngineTest {
         assertTrue(message.endsWith(System.lineSeparator() + "single-test.xqm: f1"), message);
     }
 
-    /** the fixture, how many tests start, and how many of them succeed, fail or are left out */
+    /**
+     * The fixture, how many tests start, and how many of them succeed, fail or are left out. A file of statistics tests
+     * alone has tests, since the discovery finds them: without the optimizer they are left out and the file is not
+     * reported as one without tests.
+     */
     static Stream<Arguments> statisticsTestRuns() {
         return Stream.of(
                 Arguments.of(Statistics.class, 3, 2, 1, 0),
-                Arguments.of(StatisticsWithoutOptimizer.class, 3, 1, 0, 2));
+                Arguments.of(StatisticsWithoutOptimizer.class, 3, 1, 0, 2),
+                Arguments.of(OnlyStatisticsWithoutOptimizer.class, 2, 0, 0, 2));
     }
 
     @SuppressWarnings("PMD.JUnitTestsShouldIncludeAssert") // assertion is delegated to assertStatistics, which asserts internally
