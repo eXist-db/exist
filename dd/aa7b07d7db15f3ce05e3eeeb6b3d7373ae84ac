@@ -1,0 +1,22 @@
+exist-core/src/test/java/org/exist/test/xqsuite/XQSuiteTestEngineTest.java
+  s_3e60b7eab63d16::t_22bb10343ca4d3 265-273
+  s_3e60b7eab63d16::t_2c1de83039c862 102-105
+exist-core/src/test/resources/org/exist/test/runner/only-statistics.xqm
+  s_3e60b7eab63d16::t_02ea82bb3d6316 1-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ddaa7b07d7db15f3ce05e3eeeb6b3d7373ae84ac",
+  "prompts": {},
+  "sessions": {
+    "s_3e60b7eab63d16": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "45b15002-8643-422a-a196-bb4e5c603bd6",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
