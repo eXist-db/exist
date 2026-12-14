@@ -1,0 +1,27 @@
+exist-core/src/main/java/org/exist/storage/serializers/Serializer.java
+  s_e291c5a1704927::t_5e88dbe32f55a2 713,715-716
+exist-core/src/test/xquery/indexing/indexes-base-uri.xq
+  s_e291c5a1704927::t_8fb096332bb682 32-40,45,55,57-61,65,67-71,75,77-81,85,87-91
+extensions/indexes/range/src/test/xquery/range/index-keys.xql
+  s_e291c5a1704927::t_76bcff5292f1a7 226,228
+extensions/indexes/range/src/test/xquery/range/optimizer.xql
+  s_e291c5a1704927::t_dcdb3ed70b5d29 1005
+extensions/indexes/lucene/src/test/xquery/lucene/vector-search.xqm
+  s_e291c5a1704927::t_77084a73f36e40 212-215,222-223,762
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ab81c6c4030d04d7d8aca6f2f008cb42ecbf50dc",
+  "prompts": {},
+  "sessions": {
+    "s_e291c5a1704927": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5859a35c-13ef-4612-8412-72db76b0df89",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
