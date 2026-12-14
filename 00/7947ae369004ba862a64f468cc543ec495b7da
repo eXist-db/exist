@@ -1,0 +1,23 @@
+.github/workflows/probe-windows-file.yml
+  s_18d0edf93c635f::t_4d51268cf93388 1-2,5,12-14,20,23-43,45-46
+extensions/modules/file/src/test/java/org/exist/xquery/modules/file/MappedDeletionProbeTest.java
+  s_18d0edf93c635f::t_c02ff85bc2c498 1-218
+extensions/modules/file/src/test/java/org/exist/xquery/modules/file/SiblingAndThroughputProbeTest.java
+  s_18d0edf93c635f::t_da11bf398ae812 1-262
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "007947ae369004ba862a64f468cc543ec495b7da",
+  "prompts": {},
+  "sessions": {
+    "s_18d0edf93c635f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "13fbb57a-1ffe-41fd-8e71-1724ff16e35d",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
