@@ -293,31 +293,30 @@ public class XQueryTestRunner extends AbstractTestRunner {
             packageName.insert(0, "xqts.");  // add "xqts." prefix
             return packageName.toString();
         } catch (final URISyntaxException e) {
-            throw new RuntimeException(e);
+            throw new IllegalArgumentException(e);
         }
     }
 
-    private void hostNameToPackageName(String host, final StringBuilder buffer) {
-        while (host != null && !host.isEmpty()) {
+    private void hostNameToPackageName(final String host, final StringBuilder buffer) {
+        String remaining = host;
+        while (remaining != null && !remaining.isEmpty()) {
             if (!buffer.isEmpty()) {
                 buffer.append('.');
             }
 
-            final int idx = host.lastIndexOf('.');
+            final int idx = remaining.lastIndexOf('.');
             if (idx > -1) {
-                buffer.append(host.substring(idx + 1));
-                host = host.substring(0, idx);
+                buffer.append(remaining.substring(idx + 1));
+                remaining = remaining.substring(0, idx);
             } else {
-                buffer.append(host);
-                host = null;
+                buffer.append(remaining);
+                remaining = null;
             }
         }
     }
 
-    private void pathToPackageName(String path, final StringBuilder buffer) {
-        path = path.replace('.', '_');
-        path = path.replace('/', '.');
-        buffer.append(path);
+    private void pathToPackageName(final String path, final StringBuilder buffer) {
+        buffer.append(path.replace('.', '_').replace('/', '.'));
     }
 
     @Override
@@ -357,7 +356,7 @@ public class XQueryTestRunner extends AbstractTestRunner {
             executeQuery(brokerPool, query, externalVariableDeclarations);
         } catch(final DatabaseConfigurationException | IOException | EXistException | PermissionDeniedException | XPathException e) {
             //TODO(AR) what to do here?
-            throw new RuntimeException(e);
+            throw new IllegalStateException(e);
         }
     }
 
