@@ -1,0 +1,23 @@
+exist-core/src/main/java/org/exist/xquery/value/DoubleValue.java
+  s_3e60b7eab63d16::t_a61fe3ce6f04f0 106-107
+exist-core/src/main/java/org/exist/xquery/value/FloatValue.java
+  s_3e60b7eab63d16::t_1f3e1b77c27ef3 177-178
+exist-core/src/main/java/org/exist/xquery/value/NumericValue.java
+  s_3e60b7eab63d16::t_06077e86f2cf5c 160,162
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "af557968088053410b0e70969db7dd98007634cd",
+  "prompts": {},
+  "sessions": {
+    "s_3e60b7eab63d16": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "45b15002-8643-422a-a196-bb4e5c603bd6",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
