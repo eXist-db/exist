@@ -1,0 +1,23 @@
+exist-core/src/main/java/org/exist/xquery/value/BinaryValueFromFile.java
+  s_18d0edf93c635f::t_694987ccd8870a 31,51,71-72,112-117,119,147-148,150-162,174-206,208-272
+  s_18d0edf93c635f::t_3a3f28f3a25add 207
+exist-core/src/test/java/org/exist/xquery/value/BinaryValueFromFileStreamTest.java
+  s_18d0edf93c635f::t_4c8bb7e912f693 1-33,36-59,60-61,63-64,70-105,115,117-123,125-134,136-158,160,163-178,180-191,218
+  s_18d0edf93c635f::t_95f0a94ef67cfb 62,124,135,159,161-162,192-205,207-217
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4e1b13c6253b78a563eeba5c48812ef43a2091b1",
+  "prompts": {},
+  "sessions": {
+    "s_18d0edf93c635f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "13fbb57a-1ffe-41fd-8e71-1724ff16e35d",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
