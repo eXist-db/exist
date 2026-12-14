@@ -1,0 +1,21 @@
+exist-core/src/main/java/org/exist/xquery/FunctionCall.java
+  s_18d0edf93c635f::t_050a9f7496f722 268-269,272
+extensions/modules/file/src/test/java/org/exist/xquery/modules/file/BinaryLifecycleProbeTest.java
+  s_18d0edf93c635f::t_81bb287942c78f 1-231
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "faa6124b1fbd4cee077a26e5c266b1e84ce69dc4",
+  "prompts": {},
+  "sessions": {
+    "s_18d0edf93c635f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "13fbb57a-1ffe-41fd-8e71-1724ff16e35d",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
