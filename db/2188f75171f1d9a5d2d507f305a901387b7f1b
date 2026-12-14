@@ -1,0 +1,27 @@
+.github/workflows/probe-windows-file.yml
+  s_18d0edf93c635f::t_93e782157272fc 1-2,5,12-14,20,23-43,45-46
+extensions/modules/file/src/test/java/org/exist/xquery/modules/file/AbstractBinariesTest.java
+  s_18d0edf93c635f::t_d8979677cf72f5 29,70-87
+extensions/modules/file/src/test/java/org/exist/xquery/modules/file/BinaryLifecycleProbeTest.java
+  s_18d0edf93c635f::t_804feb22e55d34 1-235
+extensions/modules/file/src/test/java/org/exist/xquery/modules/file/MappedDeletionProbeTest.java
+  s_18d0edf93c635f::t_9ac93037c4d4a1 1-246
+extensions/modules/file/src/test/java/org/exist/xquery/modules/file/PooledRetentionProbeTest.java
+  s_18d0edf93c635f::t_1f56105a80ef47 1-130
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "db2188f75171f1d9a5d2d507f305a901387b7f1b",
+  "prompts": {},
+  "sessions": {
+    "s_18d0edf93c635f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "13fbb57a-1ffe-41fd-8e71-1724ff16e35d",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
