@@ -4,6 +4,7 @@ extensions/indexes/range/src/main/java/org/exist/indexing/range/NumericKeys.java
   s_e291c5a1704927::t_7f1981e6376cd8 80-87
 extensions/indexes/range/src/main/java/org/exist/indexing/range/IndexedKey.java
   s_e291c5a1704927::t_21c71dbe72640a 39-40,76,134-142
+  s_3e60b7eab63d16::t_d782f1615ebe39 287-288
 extensions/indexes/range/src/test/xquery/range/name-two-types-one-config.xqm
   s_e291c5a1704927::t_d668f1f955b9e5 1-71
 extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/LuceneIndexWorker.java
@@ -35,6 +36,14 @@ extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/LuceneFieldCon
   "base_commit_sha": "d17e390f235c5bd8591e18daa4703361a6af75cc",
   "prompts": {},
   "sessions": {
+    "s_3e60b7eab63d16": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "45b15002-8643-422a-a196-bb4e5c603bd6",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
     "s_e291c5a1704927": {
       "agent_id": {
         "tool": "claude",
