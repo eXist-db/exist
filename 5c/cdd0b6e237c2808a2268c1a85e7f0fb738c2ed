@@ -1,0 +1,19 @@
+extensions/modules/file/src/test/java/org/exist/xquery/modules/file/AbstractBinariesTest.java
+  s_18d0edf93c635f::t_8125f59e2775f7 80,110,135,151,175
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5ccdd0b6e237c2808a2268c1a85e7f0fb738c2ed",
+  "prompts": {},
+  "sessions": {
+    "s_18d0edf93c635f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "13fbb57a-1ffe-41fd-8e71-1724ff16e35d",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}

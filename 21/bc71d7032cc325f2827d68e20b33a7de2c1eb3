@@ -1,0 +1,21 @@
+exist-core/src/main/java/org/exist/xquery/value/BinaryValueFromFile.java
+  s_18d0edf93c635f::t_694987ccd8870a 31,51,71-72,112-117,119,147-148,150-162,174-273
+exist-core/src/test/java/org/exist/xquery/value/BinaryValueFromFileStreamTest.java
+  s_18d0edf93c635f::t_4c8bb7e912f693 1-188
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "21bc71d7032cc325f2827d68e20b33a7de2c1eb3",
+  "prompts": {},
+  "sessions": {
+    "s_18d0edf93c635f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "13fbb57a-1ffe-41fd-8e71-1724ff16e35d",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
