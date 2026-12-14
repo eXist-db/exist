@@ -51,6 +51,7 @@ import org.exist.xquery.value.Type;
 
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 
 
 /**
@@ -160,6 +161,7 @@ public class GeneralComparison extends BinaryOp implements Optimizable, IndexUse
      */
     public void analyze( AnalyzeContextInfo contextInfo ) throws XPathException
     {
+        movePathLeft();
         contextInfo.addFlag( NEED_INDEX_INFO );
         contextInfo.setParent( this );
         super.analyze( contextInfo );
@@ -249,11 +251,69 @@ public class GeneralComparison extends BinaryOp implements Optimizable, IndexUse
 
     @Override
     public Sequence canOptimizeSequence(final Sequence contextSequence) {
-        if (contextQName != null && Optimize.getQNameIndexType(context, contextSequence, contextQName) != Type.ITEM
-                && !collationPreventsIndex(contextSequence)) {
+        final int indexType = contextQName == null
+                ? Type.ITEM
+                : Optimize.getQNameIndexType(context, contextSequence, contextQName);
+        if (indexType != Type.ITEM
+                && !collationPreventsIndex(contextSequence)
+                && !keyTypePreventsIndex(contextSequence, indexType)) {
             return contextSequence;
         }
         return Sequence.EMPTY_SEQUENCE;
+    }
+
+    /**
+     * How the comparison compares untyped text, which decides whether a typed index may answer it (see
+     * {@link IndexKeyTyping}).
+     *
+     * @return the kind of a comparison with truncation or a general comparison; a value comparison overrides this
+     */
+    public IndexKeyTyping.Kind indexKeyKind() {
+        return truncation == StringTruncationOperator.NONE
+                ? IndexKeyTyping.Kind.GENERAL
+                : IndexKeyTyping.Kind.TRUNCATION;
+    }
+
+    /**
+     * Whether the type of the key keeps the legacy index of the context nodes from answering this comparison: the
+     * index compares the text as its own type, and the comparison may not.
+     *
+     * @param contextSequence the context set, to evaluate the key against
+     * @param indexType the type of the index of the context nodes
+     * @return true if the comparison has to be evaluated without the index
+     */
+    private boolean keyTypePreventsIndex(final Sequence contextSequence, final int indexType) {
+        try {
+            return keysPreventIndex(indexKeyKind(), indexType, Atomize.atomize(getRight().eval(contextSequence, null)));
+        } catch (final XPathException e) {
+            // the comparison reports the error when it is evaluated; the index is no reason to say so here
+            return true;
+        }
+    }
+
+    /**
+     * The type of the legacy index of the nodes, or {@link Type#ITEM}, which means no index, if the index may not answer
+     * this comparison with these keys.
+     *
+     * @param nodes the nodes to compare
+     * @param keys the evaluated right operand
+     * @return the type of the index that may answer, or {@link Type#ITEM}
+     * @throws XPathException if the keys cannot be atomized
+     */
+    private int indexTypeThatMayAnswer(final NodeSet nodes, final Sequence keys) throws XPathException {
+        final int indexType = nodes.getIndexType();
+        if (indexType != Type.ITEM && keysPreventIndex(indexKeyKind(), indexType, Atomize.atomize(keys))) {
+            return Type.ITEM;
+        }
+        return indexType;
+    }
+
+    private boolean keysPreventIndex(final IndexKeyTyping.Kind kind, final int indexType, final Sequence keys) {
+        if (IndexKeyTyping.answers(kind, indexType, keys)) {
+            return false;
+        }
+        IndexKeyTyping.reportDeclined(this, "Range index");
+        return true;
     }
 
     /**
@@ -283,7 +343,8 @@ public class GeneralComparison extends BinaryOp implements Optimizable, IndexUse
         final Sequence nodes = getLeft().eval(contextSequence, null);
         if (!nodes.isPersistentSet()) {
             // Evaluates the left operand again, on purpose: a value comparison overrides this method to raise XPTY0004 for an
-            // operand with several items, and the method that takes the evaluated operand is not overridden.
+            // operand with several items, and the method that takes the evaluated operand is not overridden. Only a left
+            // operand over in-memory nodes gets here; it used to fail with a ClassCastException.
             return genericCompare(contextSequence, null);
         }
         return nodeSetCompare(nodes.toNodeSet(), contextSequence);
@@ -535,8 +596,7 @@ public class GeneralComparison extends BinaryOp implements Optimizable, IndexUse
                         if( ( !Dependency.dependsOn( rightOpDeps, Dependency.CONTEXT_ITEM ) ) ) {
                             result = compareInPredicate( contextSequence );
                         } else {
-                            final NodeSet nodes = ( NodeSet )getLeft().eval(contextSequence, null);
-                            result = nodeSetCompare( nodes, contextSequence );
+                            result = compareLeftNodes( contextSequence );
                         }
                     } else {
                         result = genericCompare( contextSequence, contextItem );
@@ -797,8 +857,8 @@ public class GeneralComparison extends BinaryOp implements Optimizable, IndexUse
             return( Sequence.EMPTY_SEQUENCE );
         }
 
-        //get the type of a possible index
-        final int indexType = nodes.getIndexType();
+        //get the type of a possible index, Type.ITEM if the keys keep it from answering
+        final int indexType = indexTypeThatMayAnswer( nodes, rightSeq );
 
         //See if we have a range index defined on the nodes in this sequence
         //remember that Type.ITEM means... no index ;-)
@@ -1307,6 +1367,32 @@ public class GeneralComparison extends BinaryOp implements Optimizable, IndexUse
         setLeft(right);
     }
 
+
+    /**
+     * Moves a path on the right-hand side to the left, inverting an ordering relation: {@code 'x' = @a} becomes
+     * {@code @a = 'x'} and {@code 15 < @n} becomes {@code @n > 15}. The index lookups read only the left operand, so
+     * without this the mirrored spelling used no index. Not when both operands have steps, and not where
+     * {@link #mayMovePathLeft()} says no.
+     */
+    private void movePathLeft() {
+        if (mayMovePathLeft() && !hasLocationStep(getLeft()) && hasLocationStep(getRight())) {
+            switchOperands();
+        }
+    }
+
+    /**
+     * Whether the operands may swap to put a path on the left. Not with truncation, where the order is part of the
+     * meaning: {@code starts-with('abc', @a)} asks whether {@code @a} is a prefix of 'abc'.
+     *
+     * @return true if swapping the operands keeps the comparison's meaning and its errors
+     */
+    protected boolean mayMovePathLeft() {
+        return truncation == StringTruncationOperator.NONE;
+    }
+
+    private static boolean hasLocationStep(final Expression operand) {
+        return BasicExpressionVisitor.findLocationSteps(operand).stream().anyMatch(Objects::nonNull);
+    }
 
     /**
      * Possibly switch operands to simplify execution.
