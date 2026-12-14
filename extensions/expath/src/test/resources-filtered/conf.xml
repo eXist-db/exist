@@ -746,6 +746,7 @@
 
             <!-- Module under test -->
             <module uri="http://expath.org/ns/http-client" class="org.expath.exist.HttpClientModule"/>
+            <module uri="http://expath.org/ns/zip" class="org.expath.exist.ZipModule"/>
 
 
             <!-- Needed for XQSuite! -->
