@@ -28,10 +28,9 @@ import java.io.InputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.RandomAccessFile;
+import java.nio.ByteBuffer;
 import java.nio.InvalidMarkException;
-import java.nio.MappedByteBuffer;
 import java.nio.channels.FileChannel;
-import java.nio.channels.FileChannel.MapMode;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.function.BiConsumer;
@@ -47,7 +46,6 @@ public class BinaryValueFromFile extends BinaryValue {
     private final Path file;
     private final RandomAccessFile fileHandle;
     private final FileChannel channel;
-    private final MappedByteBuffer buf;
     private final long size;
     private final Optional<BiConsumer<Boolean, Path>> closeListener;
 
@@ -69,7 +67,6 @@ public class BinaryValueFromFile extends BinaryValue {
             this.fileHandle = new RandomAccessFile(file.toFile(), "r");
             this.channel = fileHandle.getChannel();
             this.size = channel.size();
-            this.buf = channel.map(MapMode.READ_ONLY, 0, size);
             this.closeListener = closeListener;
         } catch (final IOException ioe) {
             throw new XPathException(getExpression(), ioe);
@@ -151,14 +148,28 @@ public class BinaryValueFromFile extends BinaryValue {
      * Reads up to {@code length} bytes of the file, starting at {@code position}, into {@code dst}.
      * Does not move any position: concurrent streams over the same value do not interfere.
      *
+     * <p>It reads through the channel and does not map the file: a mapping outlives {@code close()} until the
+     * buffer has been collected, and Windows does not delete a mapped file (#7162).</p>
+     *
      * @return the number of bytes read, or -1 when {@code position} is at or past the end of the file
      */
     private int read(final long position, final byte[] dst, final int offset, final int length) throws IOException {
         if (position >= size) {
             return -1;
         }
-        final int count = (int) Math.min(length, size - position);
-        buf.get((int) position, dst, offset, count);
+        final ByteBuffer target = ByteBuffer.wrap(dst, offset, (int) Math.min(length, size - position));
+        int count = 0;
+        while (target.hasRemaining()) {
+            final int read = channel.read(target, position + count);
+            if (read < 0) {
+                break;
+            }
+            count += read;
+        }
+        // the file ended before the size it had when it was opened
+        if (count == 0 && length > 0) {
+            return -1;
+        }
         return count;
     }
 
@@ -203,6 +214,10 @@ public class BinaryValueFromFile extends BinaryValue {
             }
             if (position < chunkStart || position >= chunkStart + chunkLength) {
                 fillChunk();
+                if (chunkLength == 0) {
+                    // the file became shorter than it was when it was opened
+                    return -1;
+                }
             }
             return chunk[(int) (position++ - chunkStart)] & 0xFF;
         }
@@ -225,7 +240,7 @@ public class BinaryValueFromFile extends BinaryValue {
                 chunk = new byte[CHUNK_SIZE];
             }
             chunkStart = position;
-            chunkLength = BinaryValueFromFile.this.read(position, chunk, 0, CHUNK_SIZE);
+            chunkLength = Math.max(0, BinaryValueFromFile.this.read(position, chunk, 0, CHUNK_SIZE));
         }
 
         @Override
