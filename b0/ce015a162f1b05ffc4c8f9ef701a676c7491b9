@@ -1,0 +1,30 @@
+exist-core/src/test/java/org/exist/xquery/PooledQueryRetentionTest.java
+  s_18d0edf93c635f::t_7dfc9e5ea43d09 1-42,44-144,146-160,165-166,169-189
+  s_18d0edf93c635f::t_4e6aa1fb3e1006 145
+  s_18d0edf93c635f::t_234090e0434fe5 43,161-164,167-168
+exist-core/src/test/java/org/exist/xquery/value/BinaryValueFromFileStreamTest.java
+  s_18d0edf93c635f::t_fa03d0884108e9 36-37,67-71,108-116,118,191
+  s_18d0edf93c635f::t_d9dd62b7b7e235 218
+  s_18d0edf93c635f::t_d92e92e65d84b1 27,30,241-257
+exist-core/src/test/java/org/exist/util/io/MemoryMappedFileFilterInputStreamCacheIT.java
+  s_18d0edf93c635f::t_3db25a3fd1093e 48
+exist-core/src/main/java/org/exist/xquery/value/BinaryValueFromFile.java
+  s_18d0edf93c635f::t_95840fa3d957d4 144,191
+  s_18d0edf93c635f::t_e76f0b8290d1ff 217-220,243
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b0ce015a162f1b05ffc4c8f9ef701a676c7491b9",
+  "prompts": {},
+  "sessions": {
+    "s_18d0edf93c635f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "13fbb57a-1ffe-41fd-8e71-1724ff16e35d",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
