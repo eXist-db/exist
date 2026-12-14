@@ -1,0 +1,19 @@
+extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/LuceneIndex.java
+  s_3e60b7eab63d16::t_577167a3b38953 85-87,89
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b23a421267f56d9a462c51c4f407eaadecdf4f3f",
+  "prompts": {},
+  "sessions": {
+    "s_3e60b7eab63d16": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "45b15002-8643-422a-a196-bb4e5c603bd6",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
