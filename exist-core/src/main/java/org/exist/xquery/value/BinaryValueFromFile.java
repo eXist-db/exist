@@ -248,10 +248,11 @@ public class BinaryValueFromFile extends BinaryValue {
 
         @Override
         public long skip(final long n) throws IOException {
-            final long skipped = Math.min(n, size - position);
-            if (position + skipped < 0) {
-                throw new IOException("Unable to skip " + n + " bytes");
+            if (n <= 0) {
+                // InputStream#skip: nothing is skipped for a count that is not positive
+                return 0;
             }
+            final long skipped = Math.min(n, size - position);
             position += skipped;
             return skipped;
         }
