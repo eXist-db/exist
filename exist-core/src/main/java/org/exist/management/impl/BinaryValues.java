@@ -87,19 +87,18 @@ public record BinaryValues(String instanceId) implements BinaryValuesMXBean {
         final List<BinaryInputStreamCacheInfo> results = new ArrayList<>();
         for (final FilterInputStreamCacheInfo cacheInstance : cacheInstances) {
 
-            final BinaryInputStreamCacheInfo result;
             final FilterInputStreamCache cache = cacheInstance.getCache();
-            switch (cache) {
-                case final FileFilterInputStreamCache streamCache1 ->
-                        result = new BinaryInputStreamCacheInfo(CacheType.FILE, cacheInstance.getRegistered(),
-                                Optional.of(streamCache1.getFilePath()), cache.getLength());
+            final BinaryInputStreamCacheInfo result = switch (cache) {
                 case final MemoryMappedFileFilterInputStreamCache streamCache ->
-                        result = new BinaryInputStreamCacheInfo(CacheType.MEMORY_MAPPED_FILE, cacheInstance.getRegistered(),
+                        new BinaryInputStreamCacheInfo(CacheType.MEMORY_MAPPED_FILE, cacheInstance.getRegistered(),
                                 Optional.of(streamCache.getFilePath()), cache.getLength());
+                case final FileFilterInputStreamCache streamCache1 ->
+                        new BinaryInputStreamCacheInfo(CacheType.FILE, cacheInstance.getRegistered(),
+                                Optional.of(streamCache1.getFilePath()), cache.getLength());
                 case null, default ->
-                        result = new BinaryInputStreamCacheInfo(CacheType.MEMORY, cacheInstance.getRegistered(),
+                        new BinaryInputStreamCacheInfo(CacheType.MEMORY, cacheInstance.getRegistered(),
                                 Optional.empty(), cache.getLength()); // DW: This might be a null cache
-            }
+            };
 
             results.add(result);
         }
