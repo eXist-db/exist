@@ -1,0 +1,29 @@
+exist-architecture-tests/src/test/resources/archunit_store/25233bb7-728d-44f8-9a37-45c9b700c990
+  s_e84902f729ea00::t_637d03a58db37b 1-21
+exist-architecture-tests/AGENTS.md
+  s_e84902f729ea00::t_370e306456644c 10-11
+exist-architecture-tests/src/test/resources/archunit_store/stored.rules
+  s_e84902f729ea00::t_85b152c6b6e9ee 2-3,6
+exist-architecture-tests/src/test/java/org/exist/architecture/LocaleRules.java
+  s_e84902f729ea00::t_3982604ef5d7f3 1-71
+exist-architecture-tests/src/test/java/org/exist/architecture/ArchitectureTest.java
+  s_e84902f729ea00::t_b18aa825f97486 42-44
+exist-architecture-tests/src/test/resources/archunit_store/036fc13f-0fbe-4ea6-bb6b-25319dcf06d4
+  s_e84902f729ea00::t_5c7a1b88208b45 1-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6637dd91f3ec61192d86ff832e6915456d70121f",
+  "prompts": {},
+  "sessions": {
+    "s_e84902f729ea00": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f0e4d37f-1d01-49a6-8c9d-a6b05a0cbb25",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
