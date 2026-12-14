@@ -77,15 +77,7 @@ public abstract class AbstractBinariesTest<T, U, E extends Exception> {
         final String query = "import module namespace file = \"http://exist-db.org/xquery/file\";\n" +
                 "file:read-binary('" + tmpFile.toAbsolutePath() + "')";
 
-        final QueryResultAccessor<T, E> resultsAccessor = executeXQuery(query);
-
-        resultsAccessor.accept(results -> {
-            assertEquals(1, size(results));
-
-            final U item = item(results, 0);
-            assertTrue(isBinaryType(item));
-            assertArrayEquals(data, getBytes(item));
-        });
+        assertQueryReturnsBinary(query, data);
     }
 
     /**
@@ -115,13 +107,7 @@ public abstract class AbstractBinariesTest<T, U, E extends Exception> {
                 let $w := <a>{$b}</a>
                 return (count($w), $b)[2]""".formatted(tmpFile.toAbsolutePath());
 
-        final QueryResultAccessor<T, E> resultsAccessor = executeXQuery(query);
-        resultsAccessor.accept(results -> {
-            assertEquals(1, size(results));
-            final U item = item(results, 0);
-            assertTrue(isBinaryType(item));
-            assertArrayEquals(data, getBytes(item));
-        });
+        assertQueryReturnsBinary(query, data);
     }
 
     /**
@@ -146,13 +132,7 @@ public abstract class AbstractBinariesTest<T, U, E extends Exception> {
                 let $b := file:read-binary('%s')
                 return (xmldb:store('%s', 'stored-file-backed.bin', $b, 'application/octet-stream'), $b)[2]""".formatted(tmpFile.toAbsolutePath(), TEST_COLLECTION);
 
-        final QueryResultAccessor<T, E> resultsAccessor = executeXQuery(query);
-        resultsAccessor.accept(results -> {
-            assertEquals(1, size(results));
-            final U item = item(results, 0);
-            assertTrue(isBinaryType(item));
-            assertArrayEquals(data, getBytes(item));
-        });
+        assertQueryReturnsBinary(query, data);
     }
 
     /**
@@ -168,13 +148,7 @@ public abstract class AbstractBinariesTest<T, U, E extends Exception> {
                 let $b := util:binary-doc('%s')
                 return (xmldb:store('%s', 'stored-db-backed.bin', $b, 'application/octet-stream'), $b)[2]""".formatted(TEST_COLLECTION.append(BIN1_FILENAME), TEST_COLLECTION);
 
-        final QueryResultAccessor<T, E> resultsAccessor = executeXQuery(query);
-        resultsAccessor.accept(results -> {
-            assertEquals(1, size(results));
-            final U item = item(results, 0);
-            assertTrue(isBinaryType(item));
-            assertArrayEquals(BIN1_CONTENT, getBytes(item));
-        });
+        assertQueryReturnsBinary(query, BIN1_CONTENT);
     }
 
     /**
@@ -198,13 +172,7 @@ public abstract class AbstractBinariesTest<T, U, E extends Exception> {
                     $b
                 )[3]""".formatted(tmpFile.toAbsolutePath(), TEST_COLLECTION);
 
-        final QueryResultAccessor<T, E> resultsAccessor = executeXQuery(query);
-        resultsAccessor.accept(results -> {
-            assertEquals(1, size(results));
-            final U item = item(results, 0);
-            assertTrue(isBinaryType(item));
-            assertArrayEquals(data, getBytes(item));
-        });
+        assertQueryReturnsBinary(query, data);
     }
 
     /**
