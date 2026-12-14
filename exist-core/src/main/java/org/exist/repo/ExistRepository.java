@@ -360,6 +360,33 @@ public class ExistRepository extends Observable implements BrokerPoolService {
     }
 
     /**
+     * The class of the Java module which an installed package provides for a namespace.
+     *
+     * @param namespace the namespace URI of the module
+     *
+     * @return the name of the class, or null if no installed package provides a Java module for the namespace
+     */
+    public @Nullable String getJavaModuleClassName(final String namespace) {
+        final URI uri;
+        try {
+            uri = new URI(namespace);
+        } catch (final URISyntaxException ex) {
+            return null;
+        }
+        for (final Packages pp : listPackages()) {
+            final Package pkg = pp.latest();
+            final ExistPkgInfo info = (ExistPkgInfo) pkg.getInfo("exist");
+            if (info != null) {
+                final String clazz = info.getJava(uri);
+                if (clazz != null) {
+                    return clazz;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
      * Load a module instance from its class name.  Check the namespace is consistent.
      */
     private Module getModule(final String name, final String namespace, final XQueryContext ctxt)

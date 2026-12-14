@@ -2991,12 +2991,79 @@ public class XQueryContext implements BinaryValueManager, Context {
         };
     }
 
+    /**
+     * May a query import the Java module of this class by naming the class in a location hint?
+     *
+     * Only a module which the configuration has registered and not disabled, see
+     * {@link #PROPERTY_BUILT_IN_MODULES}, or one which an installed package provides for the namespace.
+     * A context without a configuration has no administrator who could have disabled anything.
+     *
+     * @param namespaceURI the namespace of the import, or null if the query does not name one
+     * @param className the name of the class in the location hint
+     *
+     * @return true if the class may be loaded
+     */
+    /**
+     * Is there a class of this name at all? It is looked up, not initialized.
+     *
+     * @param className the name of the class
+     *
+     * @return true if the class loader of the database finds the class
+     */
+    private boolean isOnClassPath(final String className) {
+        final ClassLoader classLoader = getBroker() != null
+                ? getBroker().getBrokerPool().getClassLoader()
+                : Thread.currentThread().getContextClassLoader();
+        try {
+            Class.forName(className, false, classLoader);
+            return true;
+        } catch (final ClassNotFoundException | LinkageError e) {
+            return false;
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private boolean isEnabledJavaModule(@Nullable final String namespaceURI, final String className) {
+        final Configuration config = getConfiguration();
+        if (config == null) {
+            return true;
+        }
+
+        final Map<String, Class<Module>> enabledModules =
+                (Map<String, Class<Module>>) config.getProperty(PROPERTY_BUILT_IN_MODULES);
+        if (enabledModules != null) {
+            for (final Class<Module> moduleClass : enabledModules.values()) {
+                if (moduleClass.getName().equals(className)) {
+                    return true;
+                }
+            }
+        }
+
+        if (namespaceURI != null) {
+            final Optional<ExistRepository> repo = getRepository();
+            return repo.isPresent() && className.equals(repo.get().getJavaModuleClassName(namespaceURI));
+        }
+        return false;
+    }
+
     protected @Nullable Module importModuleFromLocation(final String namespaceURI, @Nullable final String prefix, final AnyURIValue locationHint) throws XPathException {
         String location = locationHint.toString();
 
         // is it a Java module?
         if (location.startsWith(JAVA_URI_START)) {
             location = location.substring(JAVA_URI_START.length());
+            // The hint is text of the query: it may only name a module the administrator has enabled, or
+            // one of an installed package. Otherwise removing or disabling a module in conf.xml would
+            // take nothing away from a user who knows the name of its class.
+            if (!isEnabledJavaModule(namespaceURI, location)) {
+                if (!isOnClassPath(location)) {
+                    // as for an enabled module whose class is missing: there is nothing to import
+                    LOG.warn("module class {} not found. Skipping...", location);
+                    return null;
+                }
+                throw moduleLoadException("The Java module '" + location + "' is not enabled: it is neither"
+                        + " registered and enabled in conf.xml nor provided by an installed package.", location);
+            }
             return loadBuiltInModule(namespaceURI, location);
         }
 

@@ -41,6 +41,7 @@ import org.xmldb.api.modules.CollectionManagementService;
 
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.api.Test;
@@ -100,10 +101,25 @@ public class CleanupTest {
     }
 
     @AfterEach
-    void tearDown() throws XMLDBException {
+    void tearDown() throws XMLDBException, EXistException {
         final CollectionManagementService service =
                 existEmbeddedServer.getRoot().getService(CollectionManagementService.class);
         service.removeCollection("test");
+        enabledModules().remove(MODULE_NS);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Class<?>> enabledModules() throws EXistException {
+        return (Map<String, Class<?>>) BrokerPool.getInstance().getConfiguration()
+                .getProperty(XQueryContext.PROPERTY_BUILT_IN_MODULES);
+    }
+
+    /**
+     * A query imports a Java module by the name of its class only if the module is enabled, which
+     * conf.xml does for the modules of the database. The module of this test is in no conf.xml.
+     */
+    private static void enableTestModule() throws EXistException {
+        enabledModules().put(MODULE_NS, TestModule.class);
     }
 
     @Test
@@ -157,8 +173,9 @@ public class CleanupTest {
     }
 
     @Test
-    void preserveExternalVariable() throws XMLDBException, XPathException {
+    void preserveExternalVariable() throws XMLDBException, XPathException, EXistException {
         // see https://github.com/eXist-db/exist/pull/1512 and use of util:eval
+        enableTestModule();
         final EXistXQueryService service = collection.getService(EXistXQueryService.class);
 
         final CompiledExpression compiled = service.compile(INTERNAL_MODULE_EVAL_TEST);
@@ -176,7 +193,8 @@ public class CleanupTest {
     }
 
     @Test
-    void resetStateofInternalModule() throws XMLDBException, XPathException {
+    void resetStateofInternalModule() throws XMLDBException, XPathException, EXistException {
+        enableTestModule();
         final EXistXQueryService service = collection.getService(EXistXQueryService.class);
 
         final CompiledExpression compiled = service.compile(INTERNAL_MODULE_TEST);
