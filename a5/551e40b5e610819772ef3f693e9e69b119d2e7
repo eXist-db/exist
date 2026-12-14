@@ -1,0 +1,158 @@
+exist-core/src/main/java/org/exist/xquery/AbstractExpression.java
+  h_ff0005bef58c9d 87-89,93-116,119-125
+exist-core/src/main/java/org/exist/xquery/AbstractFLWORClause.java
+  h_ff0005bef58c9d 107,110-118
+exist-core/src/main/java/org/exist/xquery/AbstractRewritableExpression.java
+  h_ff0005bef58c9d 23,34,60-64
+exist-core/src/main/java/org/exist/xquery/AndPredicateSplitter.java
+  h_ff0005bef58c9d 27,84-87,98-117
+exist-core/src/main/java/org/exist/xquery/ArrowOperator.java
+  h_ff0005bef58c9d 35,42,202-207
+exist-core/src/main/java/org/exist/xquery/AtomicToString.java
+  h_ff0005bef58c9d 27,32,101-105
+exist-core/src/main/java/org/exist/xquery/AttributeConstructor.java
+  h_ff0005bef58c9d 33,40,183-191
+exist-core/src/main/java/org/exist/xquery/BindingExpression.java
+  h_ff0005bef58c9d 31,38,97-101
+exist-core/src/main/java/org/exist/xquery/CastableExpression.java
+  h_ff0005bef58c9d 30,37,72-79
+exist-core/src/main/java/org/exist/xquery/CombiningExpression.java
+  h_ff0005bef58c9d 29,37,48-52
+exist-core/src/main/java/org/exist/xquery/ConditionalExpression.java
+  h_ff0005bef58c9d 29,36,53-59
+exist-core/src/main/java/org/exist/xquery/Dependency.java
+  h_ff0005bef58c9d 74-85,90-96,98-105,107-123,125-161
+exist-core/src/main/java/org/exist/xquery/DocumentConstructor.java
+  h_ff0005bef58c9d 33,41,162-166
+exist-core/src/main/java/org/exist/xquery/DynamicAttributeConstructor.java
+  h_ff0005bef58c9d 34,44,225-229
+exist-core/src/main/java/org/exist/xquery/DynamicCommentConstructor.java
+  h_ff0005bef58c9d 29,37,121-125
+exist-core/src/main/java/org/exist/xquery/DynamicPIConstructor.java
+  h_ff0005bef58c9d 32,40,152-156
+exist-core/src/main/java/org/exist/xquery/DynamicTextConstructor.java
+  h_ff0005bef58c9d 29,38,130-134
+exist-core/src/main/java/org/exist/xquery/ElementConstructor.java
+  h_ff0005bef58c9d 42,50,453-460
+exist-core/src/main/java/org/exist/xquery/EmptySequenceExpr.java
+  h_ff0005bef58c9d 38-42
+exist-core/src/main/java/org/exist/xquery/FilteredExpression.java
+  h_ff0005bef58c9d 256-257
+exist-core/src/main/java/org/exist/xquery/Function.java
+  h_ff0005bef58c9d 610-635,687-691
+exist-core/src/main/java/org/exist/xquery/GeneralComparison.java
+  h_ff0005bef58c9d 419-423,430-431,436-441,443
+exist-core/src/main/java/org/exist/xquery/GroupByClause.java
+  h_ff0005bef58c9d 35,43,269-275
+exist-core/src/main/java/org/exist/xquery/InlineFunction.java
+  h_ff0005bef58c9d 95-100
+exist-core/src/main/java/org/exist/xquery/InstanceOfExpression.java
+  h_ff0005bef58c9d 27,34,117-124
+exist-core/src/main/java/org/exist/xquery/LocationStep.java
+  h_ff0005bef58c9d 79-85,126-128,131-132,421
+exist-core/src/main/java/org/exist/xquery/LogicalOp.java
+  h_ff0005bef58c9d 27,34,100-107
+exist-core/src/main/java/org/exist/xquery/Lookup.java
+  h_ff0005bef58c9d 158-164
+exist-core/src/main/java/org/exist/xquery/NodeConstructor.java
+  h_ff0005bef58c9d 66
+exist-core/src/main/java/org/exist/xquery/Operands.java
+  h_ff0005bef58c9d 1-70
+exist-core/src/main/java/org/exist/xquery/Optimizable.java
+  h_ff0005bef58c9d 63-92
+exist-core/src/main/java/org/exist/xquery/Optimizer.java
+  h_ff0005bef58c9d 368-371
+exist-core/src/main/java/org/exist/xquery/OrderByClause.java
+  h_ff0005bef58c9d 31,42,428-434
+exist-core/src/main/java/org/exist/xquery/PathExpr.java
+  h_ff0005bef58c9d 574
+exist-core/src/main/java/org/exist/xquery/QuantifiedExpression.java
+  h_ff0005bef58c9d 200-201
+exist-core/src/main/java/org/exist/xquery/RangeExpression.java
+  h_ff0005bef58c9d 49-53
+exist-core/src/main/java/org/exist/xquery/RootNode.java
+  h_ff0005bef58c9d 68
+exist-core/src/main/java/org/exist/xquery/SimpleStep.java
+  h_ff0005bef58c9d 29,38,117-121
+exist-core/src/main/java/org/exist/xquery/StringConstructor.java
+  h_ff0005bef58c9d 30,35,96-104
+exist-core/src/main/java/org/exist/xquery/SwitchExpression.java
+  h_ff0005bef58c9d 34,42,126-140
+exist-core/src/main/java/org/exist/xquery/TryCatchExpression.java
+  h_ff0005bef58c9d 41,50,93-101
+exist-core/src/main/java/org/exist/xquery/TypeswitchExpression.java
+  h_ff0005bef58c9d 34,42,156-169
+exist-core/src/main/java/org/exist/xquery/WhereClause.java
+  h_ff0005bef58c9d 47,54,482-486
+exist-core/src/main/java/org/exist/xquery/WindowExpr.java
+  h_ff0005bef58c9d 33,39,77-85
+exist-core/src/main/java/org/exist/xquery/functions/array/ArrayConstructor.java
+  h_ff0005bef58c9d 32,37,102-106
+exist-core/src/main/java/org/exist/xquery/functions/fn/FnDefaultLanguage.java
+  h_ff0005bef58c9d 49-54
+exist-core/src/main/java/org/exist/xquery/functions/fn/FunBaseURI.java
+  h_ff0005bef58c9d 89-94
+exist-core/src/main/java/org/exist/xquery/functions/fn/FunCurrentDateTime.java
+  h_ff0005bef58c9d 90-95
+exist-core/src/main/java/org/exist/xquery/functions/fn/FunDefaultCollation.java
+  h_ff0005bef58c9d 63-68
+exist-core/src/main/java/org/exist/xquery/functions/fn/FunDocAvailable.java
+  h_ff0005bef58c9d 71
+exist-core/src/main/java/org/exist/xquery/functions/fn/FunElementWithId.java
+  h_ff0005bef58c9d 46,175-180,183
+exist-core/src/main/java/org/exist/xquery/functions/fn/FunId.java
+  h_ff0005bef58c9d 208-216,219
+exist-core/src/main/java/org/exist/xquery/functions/fn/FunImplicitTimezone.java
+  h_ff0005bef58c9d 62-67
+exist-core/src/main/java/org/exist/xquery/functions/fn/FunLast.java
+  h_ff0005bef58c9d 63-64
+exist-core/src/main/java/org/exist/xquery/functions/fn/FunMatches.java
+  h_ff0005bef58c9d 346-349,351
+exist-core/src/main/java/org/exist/xquery/functions/fn/FunPosition.java
+  h_ff0005bef58c9d 62
+exist-core/src/main/java/org/exist/xquery/functions/fn/FunRemove.java
+  h_ff0005bef58c9d 117
+exist-core/src/main/java/org/exist/xquery/functions/map/MapExpr.java
+  h_ff0005bef58c9d 36,41,108-114
+exist-core/src/test/java/org/exist/xquery/DependencyFocusTest.java
+  h_ff0005bef58c9d 1-305
+exist-core/src/test/xquery/focus-in-key.xqm
+  h_ff0005bef58c9d 1-237
+exist-core/src/test/xquery/id-in-predicate.xqm
+  h_ff0005bef58c9d 1-122
+exist-core/src/test/xquery/matches-pattern-from-the-node.xqm
+  h_ff0005bef58c9d 1-125
+extensions/indexes/lucene/src/main/java/org/exist/xquery/modules/lucene/Query.java
+  h_ff0005bef58c9d 390,392-394,396
+extensions/indexes/lucene/src/main/java/org/exist/xquery/modules/lucene/QueryField.java
+  h_ff0005bef58c9d 183-186
+extensions/indexes/lucene/src/test/xquery/lucene/key-reads-focus.xqm
+  h_ff0005bef58c9d 1-102
+extensions/indexes/ngram/src/main/java/org/exist/xquery/modules/ngram/NGramSearch.java
+  h_ff0005bef58c9d 598,601-603,605
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/FieldLookup.java
+  h_ff0005bef58c9d 274,292,413-415,417
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/Lookup.java
+  h_ff0005bef58c9d 683-685,687
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/RangeQueryRewriter.java
+  h_ff0005bef58c9d 151-162,232-235
+extensions/indexes/range/src/test/java/xquery/range/PathShapesTest.java
+  h_ff0005bef58c9d 281,301,321,341,392-405,807
+extensions/indexes/range/src/test/xquery/range/key-reads-focus.xqm
+  h_ff0005bef58c9d 1-206
+extensions/indexes/range/src/test/xquery/range/path-shapes-noindex.xqm
+  h_ff0005bef58c9d 495-498,508,520
+extensions/indexes/range/src/test/xquery/range/path-shapes.xqm
+  h_ff0005bef58c9d 412-415,418-419,425,437-438,446-449,452-453,459,471-472,480-482,486-487,493,505-506,514-517,527,530,539,627-648
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a5551e40b5e610819772ef3f693e9e69b119d2e7",
+  "prompts": {},
+  "humans": {
+    "h_ff0005bef58c9d": {
+      "author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
