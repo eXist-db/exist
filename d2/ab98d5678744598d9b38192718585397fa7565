@@ -1,0 +1,19 @@
+extensions/indexes/range/src/test/xquery/unoptimized-known-failures.lst
+  s_3e60b7eab63d16::t_0eafa87a824d5e 4-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d2ab98d5678744598d9b38192718585397fa7565",
+  "prompts": {},
+  "sessions": {
+    "s_3e60b7eab63d16": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "45b15002-8643-422a-a196-bb4e5c603bd6",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
