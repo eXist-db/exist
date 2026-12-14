@@ -1,0 +1,41 @@
+exist-architecture-tests/pom.xml
+  s_e84902f729ea00::t_e5b108eb6cc3b6 280-284
+exist-architecture-tests/AGENTS.md
+  s_3e60b7eab63d16::t_edf57028a4d257 38-39
+  s_e84902f729ea00::t_7cfe1e183e9b68 35-37,40-46
+exist-architecture-tests/src/test/java/org/exist/architecture/PendingTestsTest.java
+  s_e84902f729ea00::t_fb032a45cc88e1 1-43,45-56,58-59,61-64,66-68,70-78,80-81,83-140
+  s_3e60b7eab63d16::t_b72e83ab3cb55f 69
+  s_3e60b7eab63d16::t_803f7f9fba306f 44
+  s_3e60b7eab63d16::t_c41b0a86a47ce3 57
+  s_3e60b7eab63d16::t_6cb311ef20eddb 65
+  s_3e60b7eab63d16::t_962f43b9387600 79,82
+  s_3e60b7eab63d16::t_7369573df6b51b 60
+exist-architecture-tests/src/test/resources/pending-without-reason.txt
+  s_e84902f729ea00::t_d09ebefa903599 23-43
+  s_e84902f729ea00::t_49efca02cd3011 1-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "28dba5f51c75e12bf886de95d6d5ae019b2c2e40",
+  "prompts": {},
+  "sessions": {
+    "s_3e60b7eab63d16": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "45b15002-8643-422a-a196-bb4e5c603bd6",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": null
+    },
+    "s_e84902f729ea00": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f0e4d37f-1d01-49a6-8c9d-a6b05a0cbb25",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
