@@ -1,0 +1,27 @@
+exist-core/src/main/java/org/exist/xquery/value/FloatValue.java
+  s_3e60b7eab63d16::t_9fdccefb3d0b36 523
+  s_3e60b7eab63d16::t_cb93138517981f 169
+exist-core/src/test/xquery/numbers/negative-zero.xqm
+  s_3e60b7eab63d16::t_96381470e30d2b 1-274
+exist-core/src/main/java/org/exist/xquery/value/NumericValue.java
+  s_3e60b7eab63d16::t_ea7c917f4f5a0a 152-164
+exist-core/src/main/java/org/exist/xquery/value/DoubleValue.java
+  s_3e60b7eab63d16::t_3daffabce8d509 489
+  s_3e60b7eab63d16::t_7053035b8f00ca 167,169
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bd37bf737d4bcc3de24b0c64b5275c8573e63c74",
+  "prompts": {},
+  "sessions": {
+    "s_3e60b7eab63d16": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "45b15002-8643-422a-a196-bb4e5c603bd6",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
