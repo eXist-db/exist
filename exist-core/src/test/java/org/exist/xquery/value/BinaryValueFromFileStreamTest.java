@@ -140,6 +140,16 @@ class BinaryValueFromFileStreamTest {
     }
 
     @Test
+    void skippingZeroOrANegativeCountSkipsNothing() throws Exception {
+        try (final InputStream in = value.getInputStream()) {
+            assertEquals(100, in.skip(100));
+            assertEquals(0, in.skip(0));
+            assertEquals(0, in.skip(-5));
+            assertEquals(content[100] & 0xFF, in.read());
+        }
+    }
+
+    @Test
     void resetReturnsToTheMark() throws Exception {
         try (final InputStream in = value.getInputStream()) {
             assertEquals(100_000, in.skip(100_000));
