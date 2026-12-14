@@ -26,6 +26,7 @@ extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexConfig
   s_e291c5a1704927::t_02b4047cd48bd3 34,37,54-55,97,100,123-141,166-176
 extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/OptimizeFieldPragma.java
   s_e291c5a1704927::t_3b113c7cf2da82 305-306,313,333-334,336,344
+  s_3e60b7eab63d16::t_35350ccda2b1fa 308
 extensions/indexes/range/src/test/xquery/range/field-overlap.xqm
   s_e291c5a1704927::t_2af4388ebf9681 75-81,101-103,238-263
 extensions/indexes/range/src/test/xquery/range/index-problems.xqm
@@ -37,6 +38,14 @@ extensions/indexes/range/src/test/xquery/range/index-problems.xqm
   "base_commit_sha": "10bd79fa9f1e5a11378b57f5611e7ee174f2715a",
   "prompts": {},
   "sessions": {
+    "s_3e60b7eab63d16": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "45b15002-8643-422a-a196-bb4e5c603bd6",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
     "s_e291c5a1704927": {
       "agent_id": {
         "tool": "claude",
