@@ -1,0 +1,19 @@
+exist-core/src/test/java/org/exist/util/io/MemoryMappedFileFilterInputStreamCacheIT.java
+  s_18d0edf93c635f::t_3db25a3fd1093e 48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "007537c2b197fca3a50297c25fae25924e72d9dc",
+  "prompts": {},
+  "sessions": {
+    "s_18d0edf93c635f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "13fbb57a-1ffe-41fd-8e71-1724ff16e35d",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
