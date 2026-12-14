@@ -1,0 +1,29 @@
+exist-core/src/main/java/org/exist/xquery/value/FloatValue.java
+  s_3e60b7eab63d16::t_9fdccefb3d0b36 523
+  s_3e60b7eab63d16::t_cb93138517981f 169
+exist-core/src/test/xquery/numbers/negative-zero.xqm
+  s_3e60b7eab63d16::t_96381470e30d2b 1-26,30-275
+exist-core/src/main/java/org/exist/xquery/value/NumericValue.java
+  s_3e60b7eab63d16::t_ea7c917f4f5a0a 152-164
+exist-core/src/main/java/org/exist/xquery/value/DoubleValue.java
+  s_3e60b7eab63d16::t_3daffabce8d509 489
+  s_3e60b7eab63d16::t_7053035b8f00ca 167,169
+extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/LuceneIndex.java
+  s_3e60b7eab63d16::t_577167a3b38953 85-87,89
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6b20115169347124ed529f3c982245ac3f6eab1e",
+  "prompts": {},
+  "sessions": {
+    "s_3e60b7eab63d16": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "45b15002-8643-422a-a196-bb4e5c603bd6",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
