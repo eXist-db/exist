@@ -1073,14 +1073,29 @@
             <module uri="http://exist-db.org/xquery/repo" class="org.exist.xquery.modules.expathrepo.ExpathPackageModule"/>
             <module uri="http://exist-db.org/xquery/file" class="org.exist.xquery.modules.file.FileModule"/>
             <module uri="http://exist-db.org/xquery/image" class="org.exist.xquery.modules.image.ImageModule"/>
-            <module uri="http://exist-db.org/xquery/jndi" class="org.exist.xquery.modules.jndi.JNDIModule"/>
-            <module uri="http://exist-db.org/xquery/mail" class="org.exist.xquery.modules.mail.MailModule"/>
+            <!--
+                The jndi, mail, sql and xslfo modules connect to other hosts, or read files of the server,
+                for whoever calls them: any user who may have a query executed. They are disabled. Enable
+                one by turning its comment back into an element if applications need it, and mind who may
+                submit queries (the submission attribute of <xquery>).
+                    - jndi:  connects to a directory server (LDAP) at any address
+                    - mail:  connects to a mail server (SMTP, IMAP, POP3) at any address
+                    - sql:   connects to a database at any address a JDBC driver in lib/ accepts
+                    - xslfo: reads the files and URLs a document refers to into what it renders
+
+                A module which is not listed here cannot be imported, also not by the name of its class
+                with a location hint (import module ... at "java:..."). Only the modules of an installed
+                package can be imported in addition.
+            -->
+            <!-- module uri="http://exist-db.org/xquery/jndi" class="org.exist.xquery.modules.jndi.JNDIModule"/ -->
+            <!-- module uri="http://exist-db.org/xquery/mail" class="org.exist.xquery.modules.mail.MailModule"/ -->
             <!-- module uri="http://exist-db.org/xquery/oracle" class="org.exist.xquery.modules.oracle.OracleModule"/ -->
             <module uri="http://exist-db.org/xquery/persistentlogin" class="org.exist.xquery.modules.persistentlogin.PersistentLoginModule"/>
             <module uri="http://exist-db.org/xquery/process" class="org.exist.xquery.modules.process.ProcessModule"/>
             <module uri="http://exist-db.org/xquery/scheduler" class="org.exist.xquery.modules.scheduler.SchedulerModule"/>
             <module uri="http://exist-db.org/xquery/simple-ql" class="org.exist.xquery.modules.simpleql.SimpleQLModule"/>
-            <module uri="http://exist-db.org/xquery/sql" class="org.exist.xquery.modules.sql.SQLModule">
+            <!-- Disabled, see above. To enable, turn this comment and the "/module" comment below into tags. -->
+            <!-- module uri="http://exist-db.org/xquery/sql" class="org.exist.xquery.modules.sql.SQLModule" -->
 
                 <!--
                 Connection Pools can be setup for SQL connections, for use with sql:get-connection-from-pool($pool-name)
@@ -1111,7 +1126,7 @@
                 <parameter name="pool.2.properties.maximumPoolSize" value="10"/>
                 <parameter name="pool.2.properties.registerMbeans" value="false"/>
                 -->
-            </module>
+            <!-- /module -->
             <module uri="http://exist-db.org/xquery/xmldiff" class="org.exist.xquery.modules.xmldiff.XmlDiffModule"/>
             <!--
                 XSL:FO Transformation Module
@@ -1120,9 +1135,12 @@
                         - org.exist.xquery.modules.xslfo.RenderXXepProcessorAdapter for RenderX's XEP
                         - org.exist.xquery.modules.xslfo.AntennaHouseProcessorAdapter for AntennaHouse Formatter
             -->
+            <!-- Disabled, see above. To enable, remove the comment around the element. -->
+            <!--
             <module uri="http://exist-db.org/xquery/xslfo" class="org.exist.xquery.modules.xslfo.XSLFOModule">
                 <parameter name="processorAdapter" value="org.exist.xquery.modules.xslfo.ApacheFopProcessorAdapter"/>
             </module>
+            -->
 
         </builtin-modules>
     </xquery>
