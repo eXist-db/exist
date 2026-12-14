@@ -1,0 +1,41 @@
+exist-core/src/test/java/org/exist/test/runner/XQueryTestRunner.java
+  s_90d07903265d5e::t_99bf68183ea132 88
+  s_c60092ea2f1956::t_be5169c8956d2b 87,97,101
+exist-core/src/test/java/org/exist/test/xqsuite/XQSuiteTestEngine.java
+  s_3e60b7eab63d16::t_457f0e0b4416aa 223-226
+  s_c60092ea2f1956::t_dd42312b1d2b13 57-58,147-154,157-158,177-192,202-204,209-215,219-222,227-230,260-262
+  s_c60092ea2f1956::t_62bb9362db10f9 83-85
+  s_3e60b7eab63d16::t_fef7b4b0d51825 216-218
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1863971b6fa3485c2aaa657c13c36c6098194963",
+  "prompts": {},
+  "sessions": {
+    "s_3e60b7eab63d16": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "45b15002-8643-422a-a196-bb4e5c603bd6",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": null
+    },
+    "s_90d07903265d5e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2c9e5e8d-ab14-4661-ad8d-0ab7cb8f57ab",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_c60092ea2f1956": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "10e3d3d6-62a5-4cfe-ab8b-32ba0a15b58c",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
