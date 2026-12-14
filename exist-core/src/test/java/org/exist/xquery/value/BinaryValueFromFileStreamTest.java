@@ -24,8 +24,10 @@ package org.exist.xquery.value;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.channels.FileChannel;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.Random;
 
 import org.junit.jupiter.api.AfterEach;
@@ -223,6 +225,34 @@ class BinaryValueFromFileStreamTest {
             allBytes.close();
         } finally {
             Files.deleteIfExists(all);
+        }
+    }
+
+    /**
+     * The stream reads the file through the value's channel, so it stops with the value: closing the value
+     * ends the streams that were taken from it.
+     */
+    @Test
+    void aStreamOfAClosedValueCannotBeRead() throws Exception {
+        final InputStream in = value.getInputStream();
+        value.close();
+        assertThrows(IOException.class, () -> in.read(new byte[16]));
+    }
+
+    /**
+     * The stream knows the size the file had when it was opened. If the file has become shorter by the time a
+     * read reaches the missing part, that is the end of the data, not a byte left over from an earlier read.
+     */
+    @Test
+    void aFileThatBecameShorterEndsTheData() throws Exception {
+        try (final InputStream in = value.getInputStream()) {
+            assertEquals(content[0] & 0xFF, in.read());
+            try (final FileChannel channel = FileChannel.open(file, StandardOpenOption.WRITE)) {
+                channel.truncate(100);
+            }
+            assertEquals(150_000, in.skip(150_000));
+            assertEquals(-1, in.read());
+            assertEquals(-1, in.read(new byte[16]));
         }
     }
 }
