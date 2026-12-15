@@ -50,6 +50,8 @@ import org.exist.xquery.value.Type;
 import org.junit.Rule;
 import org.junit.Test;
 
+import java.util.Optional;
+
 import java.io.IOException;
 import java.util.Map;
 
@@ -72,7 +74,7 @@ public class ConnectionPoolIT {
         final Source mainQuerySource = new StringSource(mainQuery);
 
         final BrokerPool pool = existEmbeddedServer.getBrokerPool();
-        try (final DBBroker broker = pool.getBroker();
+        try (final DBBroker broker = pool.get(Optional.of(pool.getSecurityManager().getSystemSubject()));
              final Txn transaction = pool.getTransactionManager().beginTransaction()) {
 
             final XQueryContext escapedMainQueryContext = withCompiledQuery(broker, mainQuerySource, mainCompiledQuery -> {

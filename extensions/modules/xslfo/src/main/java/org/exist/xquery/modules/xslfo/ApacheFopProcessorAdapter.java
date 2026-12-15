@@ -21,6 +21,7 @@
  */
 package org.exist.xquery.modules.xslfo;
 
+import java.io.IOException;
 import java.io.OutputStream;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -41,8 +42,12 @@ import org.apache.fop.events.EventListener;
 import org.apache.fop.events.model.EventSeverity;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
+import org.apache.xmlgraphics.io.Resource;
 import org.apache.xmlgraphics.io.ResourceResolver;
+import org.apache.xmlgraphics.io.TempResourceURIGenerator;
 import org.apache.xmlgraphics.io.URIResolverAdapter;
+import org.exist.security.ExternalAccess;
+import org.exist.security.PermissionDeniedException;
 import org.exist.storage.DBBroker;
 import org.exist.util.EXistURISchemeURIResolver;
 import org.exist.xquery.value.NodeValue;
@@ -50,6 +55,8 @@ import org.exist.xslt.EXistURIResolver;
 import org.xml.sax.ContentHandler;
 import org.xml.sax.SAXException;
 
+import javax.xml.transform.TransformerException;
+import javax.xml.transform.URIResolver;
 import javax.annotation.Nullable;
 
 
@@ -60,6 +67,9 @@ public class ApacheFopProcessorAdapter implements ProcessorAdapter {
 
     private static final Logger LOG = LogManager.getLogger(ApacheFopProcessorAdapter.class);
     private static final String DEFAULT_BASE_URI = "exist://localhost/db/";
+
+    /** why the first resource was refused that the calling user may not access */
+    @Nullable private volatile PermissionDeniedException denied;
 
     @Override
     public ContentHandler getContentHandler(final DBBroker broker, final NodeValue processorConfig, final Properties parameters, final String mediaType, final OutputStream os) throws SAXException {
@@ -159,14 +169,106 @@ public class ApacheFopProcessorAdapter implements ProcessorAdapter {
      * @return The resource resolver
      */
     private ResourceResolver getResourceResolver(final DBBroker broker, final String baseUri) {
-        final ResourceResolverFactory.SchemeAwareResourceResolverBuilder builder = ResourceResolverFactory.createSchemeAwareResourceResolverBuilder(ResourceResolverFactory.createDefaultResourceResolver());
-        final URIResolverAdapter uriResolver = new URIResolverAdapter(
-                new EXistURISchemeURIResolver(new EXistURIResolver(broker.getBrokerPool(), baseUri))
-        );
+        final ResourceResolverFactory.SchemeAwareResourceResolverBuilder builder = ResourceResolverFactory.createSchemeAwareResourceResolverBuilder(new CheckedResourceResolver(broker, ResourceResolverFactory.createDefaultResourceResolver()));
+        final URIResolver existResolver = new EXistURISchemeURIResolver(new EXistURIResolver(broker.getBrokerPool(), baseUri));
+        final URIResolverAdapter uriResolver = new URIResolverAdapter((href, base) -> {
+            try {
+                return existResolver.resolve(href, base);
+            } catch (final TransformerException e) {
+                // the adapter does not pass on the cause
+                record(e);
+                throw e;
+            }
+        });
         builder.registerResourceResolverForScheme("exist", uriResolver);
         builder.registerResourceResolverForScheme("http", uriResolver);
         builder.registerResourceResolverForScheme("https", uriResolver);
-        return builder.build();
+        return new DenialRecorder(builder.build());
+    }
+
+    @Override
+    public void checkDenied() throws PermissionDeniedException {
+        if (denied != null) {
+            throw denied;
+        }
+    }
+
+    /**
+     * Asks {@link ExternalAccess} before FOP opens what a document or a configuration refers to. Temporary resources
+     * are FOP's own: it reads back only those it has created itself.
+     */
+    private static class CheckedResourceResolver implements ResourceResolver {
+        private final DBBroker broker;
+        private final ResourceResolver resolver;
+
+        CheckedResourceResolver(final DBBroker broker, final ResourceResolver resolver) {
+            this.broker = broker;
+            this.resolver = resolver;
+        }
+
+        @Override
+        public Resource getResource(final URI uri) throws IOException {
+            check(uri, ExternalAccess.Mode.READ);
+            return resolver.getResource(uri);
+        }
+
+        @Override
+        public OutputStream getOutputStream(final URI uri) throws IOException {
+            check(uri, ExternalAccess.Mode.WRITE);
+            return resolver.getOutputStream(uri);
+        }
+
+        private void check(final URI uri, final ExternalAccess.Mode mode) throws IOException {
+            if (TempResourceURIGenerator.isTempURI(uri)) {
+                return;
+            }
+            try {
+                ExternalAccess.check(broker, uri, mode);
+            } catch (final PermissionDeniedException e) {
+                throw new IOException(e.getMessage(), e);
+            }
+        }
+    }
+
+    /**
+     * FOP logs an image it cannot read and goes on without it. Remember that the reason was a denial, so that the
+     * caller is told, see {@link #checkDenied()}.
+     */
+    private class DenialRecorder implements ResourceResolver {
+        private final ResourceResolver resolver;
+
+        DenialRecorder(final ResourceResolver resolver) {
+            this.resolver = resolver;
+        }
+
+        @Override
+        public Resource getResource(final URI uri) throws IOException {
+            try {
+                return resolver.getResource(uri);
+            } catch (final IOException e) {
+                record(e);
+                throw e;
+            }
+        }
+
+        @Override
+        public OutputStream getOutputStream(final URI uri) throws IOException {
+            try {
+                return resolver.getOutputStream(uri);
+            } catch (final IOException e) {
+                record(e);
+                throw e;
+            }
+        }
+
+    }
+
+    private void record(final Exception e) {
+        for (Throwable cause = e; cause != null && denied == null; cause = cause.getCause()) {
+            if (cause instanceof PermissionDeniedException) {
+                denied = (PermissionDeniedException) cause;
+            }
+        }
     }
 
     /**
