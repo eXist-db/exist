@@ -60,6 +60,9 @@ public class ValidationExternalAccessTest {
     public static final ExistEmbeddedServer existEmbeddedServer = new ExistEmbeddedServer(true, true);
 
     private static final String SECRET = "secret on the file system";
+    private static final String PARSER_FEATURES = org.exist.util.XMLReaderPool.XmlParser.XML_PARSER_FEATURES_PROPERTY;
+
+    private Object features;
 
     @Rule
     public final TemporaryFolder temporaryFolder = new TemporaryFolder();
@@ -75,6 +78,15 @@ public class ValidationExternalAccessTest {
 
     @Before
     public void setup() throws IOException {
+        // what is tested is who may fetch an entity, which matters where conf.xml enables them;
+        // JaxpExternalEntitiesTest tests what happens where it does not
+        final org.exist.util.Configuration config = existEmbeddedServer.getBrokerPool().getConfiguration();
+        features = config.getProperty(PARSER_FEATURES);
+        final java.util.Map<String, Boolean> enabled = new java.util.HashMap<>();
+        enabled.put(org.exist.Namespaces.SAX_EXTERNAL_GENERAL_ENTITIES, true);
+        enabled.put(org.exist.Namespaces.SAX_EXTERNAL_PARAMETER_ENTITIES, true);
+        config.setProperty(PARSER_FEATURES, enabled);
+
         directory = temporaryFolder.getRoot().toPath();
         final Path textFile = directory.resolve("secret.txt");
         Files.write(textFile, (SECRET).getBytes(StandardCharsets.UTF_8));
@@ -102,6 +114,7 @@ public class ValidationExternalAccessTest {
 
     @After
     public void closeServer() throws IOException {
+        existEmbeddedServer.getBrokerPool().getConfiguration().setProperty(PARSER_FEATURES, features);
         server.close();
     }
 
