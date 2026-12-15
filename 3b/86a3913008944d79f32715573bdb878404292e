@@ -1,0 +1,25 @@
+exist-core/src/main/java/org/exist/dom/persistent/SpikeVariant.java
+  s_73d47c8cf4033b::t_85bce7f0d306c6 37-38
+exist-core/src/main/java/org/exist/xquery/FilteredExpression.java
+  s_73d47c8cf4033b::t_7092b7d2f831ed 72-74
+exist-core/src/main/java/org/exist/xquery/SpikeRewrite.java
+  s_73d47c8cf4033b::t_b0d09239b4ae31 1-75
+extensions/indexes/range/src/test/java/xquery/range/SpikeIndexScanTest.java
+  s_73d47c8cf4033b::t_774d7295331e52 364
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3b86a3913008944d79f32715573bdb878404292e",
+  "prompts": {},
+  "sessions": {
+    "s_73d47c8cf4033b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cd0b9d6a-54a1-4409-9a0d-e39373aed311",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
