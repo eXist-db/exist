@@ -709,6 +709,14 @@
                         - value
                             the value of the feature flag
 
+                    The features apply to validation:jaxp, validation:jaxp-report
+                    and validation:jaxp-parse as well, whoever calls them. There,
+                    a document with an external entity which is disabled is
+                    reported as an error. "external-parameter-entities" set to
+                    "false" makes an exception for the files which the catalogs
+                    below (see entity-resolver) map, as the DTDs and the named
+                    entities of XHTML need them, and for those in the database.
+
 
         - html-to-xml (optional)
 

@@ -90,6 +90,8 @@ public interface Namespaces {
 	String SAX_NAMESPACES = "http://xml.org/sax/features/namespaces";	
 	String SAX_NAMESPACES_PREFIXES = "http://xml.org/sax/features/namespace-prefixes";	
 	String SAX_VALIDATION = "http://xml.org/sax/features/validation";	
+    String SAX_EXTERNAL_GENERAL_ENTITIES = "http://xml.org/sax/features/external-general-entities";
+    String SAX_EXTERNAL_PARAMETER_ENTITIES = "http://xml.org/sax/features/external-parameter-entities";
 	String SAX_VALIDATION_DYNAMIC =  "http://apache.org/xml/features/validation/dynamic";
         
     String XHTML_NS = "http://www.w3.org/1999/xhtml";

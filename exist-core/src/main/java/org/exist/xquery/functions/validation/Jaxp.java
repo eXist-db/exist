@@ -25,6 +25,7 @@ import java.io.IOException;
 import java.net.MalformedURLException;
 import java.nio.file.Path;
 import java.util.Locale;
+import java.util.Collections;
 import java.util.Map;
 
 import javax.annotation.Nullable;
@@ -54,6 +55,7 @@ import org.exist.storage.BrokerPool;
 import org.exist.util.Configuration;
 import org.exist.util.ExistSAXParserFactory;
 import org.exist.util.XMLReaderObjectFactory;
+import org.exist.util.XMLReaderPool;
 import org.exist.util.io.TemporaryFileManager;
 import org.exist.validation.GrammarPool;
 import org.exist.validation.ReaderGrammarPool;
@@ -84,6 +86,7 @@ import org.xml.sax.SAXException;
 import org.xml.sax.SAXNotRecognizedException;
 import org.xml.sax.SAXNotSupportedException;
 import org.xml.sax.XMLReader;
+import org.xml.sax.helpers.XMLFilterImpl;
 
 import static javax.xml.XMLConstants.FEATURE_SECURE_PROCESSING;
 
@@ -226,7 +229,8 @@ public class Jaxp extends BasicFunction {
             } else {
                 catalogResolver = Shared.resolveCatalogArgument(this, brokerPool, context.getBroker(), context.getSubject(), args[2]);
             }
-            resolver = new CheckedResolver(context.getBroker(), catalogResolver, args.length > 2 && args[2].isEmpty());
+            resolver = new CheckedResolver(context.getBroker(), catalogResolver, args.length > 2 && args[2].isEmpty(),
+                    isFeatureEnabled(Namespaces.SAX_EXTERNAL_GENERAL_ENTITIES), isFeatureEnabled(Namespaces.SAX_EXTERNAL_PARAMETER_ENTITIES));
             XercesXmlResolverAdapter.setXmlReaderEntityResolver(xmlReader, (XMLEntityResolver) resolver);
 
             // Use grammarpool
@@ -255,7 +259,7 @@ public class Jaxp extends BasicFunction {
 
                 final Validator validator = newXsd11Validator(resolver, useCache);
                 validator.setErrorHandler(report);
-                validator.validate(new SAXSource(instance), new SAXResult(contenthandler));
+                validator.validate(new SAXSource(newInstanceReader(resolver), instance), new SAXResult(contenthandler));
 
             } else {
                 // Jaxp document
@@ -354,6 +358,7 @@ public class Jaxp extends BasicFunction {
             }
         }
 
+        configureParserFeatures(xmlReader);
         setXmlReaderFeature(xmlReader, Namespaces.SAX_VALIDATION, true);
         setXmlReaderFeature(xmlReader, Namespaces.SAX_VALIDATION_DYNAMIC, false);
         setXmlReaderFeature(xmlReader, XMLReaderObjectFactory.APACHE_FEATURES_VALIDATION_SCHEMA, true);
@@ -361,6 +366,56 @@ public class Jaxp extends BasicFunction {
         setXmlReaderFeature(xmlReader, Namespaces.SAX_NAMESPACES_PREFIXES, true);
 
         return xmlReader;
+    }
+
+    private void configureParserFeatures(final XMLReader xmlReader) {
+        // the parser features of conf.xml apply here as well
+        final Map<String, Boolean> features = parserFeatures();
+        for (final Map.Entry<String, Boolean> feature : features.entrySet()) {
+            setXmlReaderFeature(xmlReader, feature.getKey(), feature.getValue());
+        }
+        // the CheckedResolver refuses them if they are disabled: the parser would skip them without a word,
+        // and would not even ask for those the system catalog maps
+        setXmlReaderFeature(xmlReader, Namespaces.SAX_EXTERNAL_GENERAL_ENTITIES, true);
+        setXmlReaderFeature(xmlReader, Namespaces.SAX_EXTERNAL_PARAMETER_ENTITIES, true);
+    }
+
+    /**
+     * The reader of the instance for the XSD 1.1 validator. Without one the validator creates a reader of its
+     * own, which knows nothing of the parser features of conf.xml.
+     */
+    private XMLReader newInstanceReader(final CheckedResolver resolver) throws ParserConfigurationException, SAXException {
+        final SAXParserFactory saxFactory = ExistSAXParserFactory.getSAXParserFactory();
+        saxFactory.setNamespaceAware(true);
+        final XMLReader xmlReader = saxFactory.newSAXParser().getXMLReader();
+        xmlReader.setFeature(FEATURE_SECURE_PROCESSING, true);
+        configureParserFeatures(xmlReader);
+        // the validator checks against the schema
+        setXmlReaderFeature(xmlReader, Namespaces.SAX_VALIDATION, false);
+        XercesXmlResolverAdapter.setXmlReaderEntityResolver(xmlReader, (XMLEntityResolver) resolver);
+
+        return new XMLFilterImpl(xmlReader) {
+            @Override
+            public void parse(final InputSource input) throws SAXException, IOException {
+                // the validator sets an entity resolver which does not tell one kind of entity from another:
+                // the reader keeps its own
+                xmlReader.setContentHandler(getContentHandler());
+                xmlReader.setDTDHandler(getDTDHandler());
+                xmlReader.setErrorHandler(getErrorHandler());
+                xmlReader.parse(input);
+            }
+        };
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, Boolean> parserFeatures() {
+        final Map<String, Boolean> features = (Map<String, Boolean>) brokerPool.getConfiguration()
+                .getProperty(XMLReaderPool.XmlParser.XML_PARSER_FEATURES_PROPERTY);
+        return features != null ? features : Collections.emptyMap();
+    }
+
+    private boolean isFeatureEnabled(final String feature) {
+        return parserFeatures().getOrDefault(feature, true);
     }
 
     private void setXmlReaderFeature(XMLReader xmlReader, String featureName, boolean value){
@@ -488,7 +543,8 @@ public class Jaxp extends BasicFunction {
      */
     private ParseTarget retryWithXsd11ValidatorIfNeeded(final Sequence[] args, final ValidationReport report,
             final CheckedResolver catalogResolver, final ContentHandler contenthandler,
-            @Nullable final MemTreeBuilder instanceBuilder, final boolean useCache) throws XPathException, IOException, SAXException {
+            @Nullable final MemTreeBuilder instanceBuilder, final boolean useCache)
+            throws XPathException, IOException, SAXException, ParserConfigurationException {
         // Three independent reasons retrying can't help, checked in order: the first pass
         // already succeeded; the failure isn't the cvc-elt.1.a signature retrying addresses;
         // or there's no way to resolve a schema for the retry to use (no catalog/resolver
@@ -526,7 +582,7 @@ public class Jaxp extends BasicFunction {
 
         final InputSource retryInstance = Shared.getInputSource(args[0].itemAt(0), context);
         try {
-            validator.validate(new SAXSource(retryInstance), new SAXResult(retryContenthandler));
+            validator.validate(new SAXSource(newInstanceReader(catalogResolver), retryInstance), new SAXResult(retryContenthandler));
         } finally {
             Shared.closeInputSource(retryInstance);
         }
@@ -600,6 +656,8 @@ public class Jaxp extends BasicFunction {
             // invisible to this dynamic-discovery validator when the instance carries no
             // schemaLocation hint.
             validator.setResourceResolver(resolver);
+            // the same resolver once more, by the interface which tells an entity from a DTD
+            validator.setProperty(XMLReaderObjectFactory.APACHE_PROPERTIES_INTERNAL_ENTITYRESOLVER, resolver);
         }
         return validator;
     }
