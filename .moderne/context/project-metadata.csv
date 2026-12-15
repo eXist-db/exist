@@ -1,5 +1,5 @@
 Source path,Artifact ID,Group ID,Name,Description,Version,Parent project,Module count
-pom.xml,exist,,eXist-db,eXist-db multi-module project,,org.exist-db:exist-parent:7.0.0-SNAPSHOT,11
+pom.xml,exist,,eXist-db,eXist-db multi-module project,,org.exist-db:exist-parent:7.0.0-SNAPSHOT,12
 extensions/modules/process/pom.xml,exist-process,,eXist-db Process Module,eXist-db XQuery Process Module,,org.exist-db:exist-parent:7.0.0-SNAPSHOT,
 extensions/indexes/range/pom.xml,exist-index-range,,eXist-db Lucene Range Index,eXist-db NoSQL Database Lucene Range Index,,org.exist-db:exist-parent:7.0.0-SNAPSHOT,
 extensions/modules/counter/pom.xml,exist-counter,,eXist-db Counter Module,eXist-db XQuery Counter Module,,org.exist-db:exist-parent:7.0.0-SNAPSHOT,
@@ -49,6 +49,7 @@ extensions/webdav/pom.xml,exist-webdav,,eXist-db WebDAV Extension,eXist-db NoSQL
 extensions/modules/exi/pom.xml,exist-exi,,eXist-db EXI Module,eXist-db XQuery EXIficient Module,,org.exist-db:exist-parent:7.0.0-SNAPSHOT,
 extensions/indexes/vector-it/pom.xml,exist-vector-integration-test,,eXist-db Vector Integration Tests,Integration tests for Lucene vector search and ONNX embedding models,,org.exist-db:exist-parent:7.0.0-SNAPSHOT,
 exist-ant/pom.xml,exist-ant,,eXist-db Ant Tasks,Ant Tasks for eXist-db NoSQL Database Client/Server,,org.exist-db:exist-parent:7.0.0-SNAPSHOT,
+exist-architecture-tests/pom.xml,exist-architecture-tests,,eXist-db Architecture Tests,"ArchUnit rules over exist-core and the other modules; test code only, not published",,org.exist-db:exist-parent:7.0.0-SNAPSHOT,
 exist-samples/pom.xml,exist-samples,,eXist-db Data Samples,Data samples for eXist-db NoSQL Database,,org.exist-db:exist-parent:7.0.0-SNAPSHOT,
 extensions/modules/file/pom.xml,exist-file,,eXist-db File Module,eXist-db XQuery File Module,,org.exist-db:exist-parent:7.0.0-SNAPSHOT,
 extensions/indexes/ngram/pom.xml,exist-index-ngram,,eXist-db NGram Index,eXist-db NoSQL Database n-gram Index,,org.exist-db:exist-parent:7.0.0-SNAPSHOT,
