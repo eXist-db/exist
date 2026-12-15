@@ -1028,8 +1028,12 @@
                 HTTP client module (http:send-request), whatever the method.
                 Members of the dba group always may.
                 The group is created at startup, without members, if it does
-                not exist. Add the users who need the network to it, or the
-                owner of an application which runs with setuid.
+                not exist. Add the users who need the network to it.
+                To give the network to a single query of an application, and
+                not to its users, let the group own the stored query and set
+                its setgid bit. Everybody who may execute that query then
+                uses the network through it, so do not let it connect to an
+                address which the caller chooses.
                 Missing, empty, "dba" or "guest": only members of the dba
                 group may. "guest" is refused because it would let every
                 anonymous caller reach the network.
