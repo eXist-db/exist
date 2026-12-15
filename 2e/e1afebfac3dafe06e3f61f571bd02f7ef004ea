@@ -1,0 +1,29 @@
+exist-core/src/main/java/org/exist/dom/persistent/ContextItem.java
+  s_73d47c8cf4033b::t_bfd6ee8374b5bb 48
+exist-core/src/main/java/org/exist/dom/persistent/ExtArrayNodeSet.java
+  s_73d47c8cf4033b::t_558efa93982d3b 255-257,269
+exist-core/src/main/java/org/exist/dom/persistent/NewArrayNodeSet.java
+  s_73d47c8cf4033b::t_4ef1571f7f0036 280-282,295
+exist-core/src/main/java/org/exist/dom/persistent/NodeProxy.java
+  s_73d47c8cf4033b::t_5ea2bfd7ebfc87 542,634,669
+exist-core/src/main/java/org/exist/dom/persistent/NodeSetHelper.java
+  s_73d47c8cf4033b::t_3caba0b4be8e3c 67-69,110,177-179,229,306-308,330
+exist-core/src/main/java/org/exist/dom/persistent/SpikeCounters.java
+  s_73d47c8cf4033b::t_8233330297fa24 1-81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2ee1afebfac3dafe06e3f61f571bd02f7ef004ea",
+  "prompts": {},
+  "sessions": {
+    "s_73d47c8cf4033b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cd0b9d6a-54a1-4409-9a0d-e39373aed311",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
