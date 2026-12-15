@@ -26,6 +26,8 @@ import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonToken;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.exist.security.ExternalAccess;
+import org.exist.security.PermissionDeniedException;
 import org.exist.storage.BrokerPool;
 import org.exist.storage.DBBroker;
 import org.exist.storage.txn.Txn;
@@ -146,6 +148,12 @@ public class PackageService {
     public Map<String, Object> installFromRegistry(final DBBroker broker, final Txn transaction,
                                                     final String name, final String registryUrl,
                                                     @Nullable final String version) throws PackageException, IOException {
+        try {
+            ExternalAccess.check(broker, registryUrl, ExternalAccess.Mode.READ);
+        } catch (final PermissionDeniedException e) {
+            throw new PackageException(e.getMessage(), e);
+        }
+
         // Build version constraint
         PackageLoader.Version pkgVersion = null;
         if (version != null && !version.isEmpty()) {

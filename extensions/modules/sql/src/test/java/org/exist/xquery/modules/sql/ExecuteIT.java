@@ -36,6 +36,8 @@ import org.exist.xquery.XQueryContext;
 import org.exist.xquery.value.Sequence;
 import org.exist.xquery.value.Type;
 import org.junit.jupiter.api.Test;
+
+import java.util.Optional;
 import org.w3c.dom.Element;
 
 import java.io.IOException;
@@ -79,7 +81,7 @@ public class ExecuteIT {
 
         final BrokerPool pool = existEmbeddedServer.getBrokerPool();
         final Source mainQuerySource = new StringSource(mainQuery);
-        try (final DBBroker broker = pool.getBroker();
+        try (final DBBroker broker = pool.get(Optional.of(pool.getSecurityManager().getSystemSubject()));
              final Txn transaction = pool.getTransactionManager().beginTransaction()) {
 
             final Tuple2<String, String> namespaceAndPrefix = withCompiledQuery(broker, mainQuerySource, mainCompiledQuery -> {

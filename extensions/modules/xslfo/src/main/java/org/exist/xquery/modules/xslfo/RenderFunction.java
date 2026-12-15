@@ -28,9 +28,11 @@ import java.util.Properties;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
 
+import org.exist.security.PermissionDeniedException;
 import org.exist.util.ParametersExtractor;
 import org.apache.commons.io.output.UnsynchronizedByteArrayOutputStream;
 import org.exist.xquery.BasicFunction;
+import org.exist.xquery.ErrorCodes;
 import org.exist.xquery.FunctionSignature;
 import org.exist.xquery.XPathException;
 import org.exist.xquery.XQueryContext;
@@ -132,9 +134,12 @@ public class RenderFunction extends BasicFunction {
             contentHandler.startDocument();
             inputNode.toSAX(context.getBroker(), contentHandler, new Properties());
             contentHandler.endDocument();
+            adapter.checkDenied();
 
             // return the result
             return BinaryValueFromInputStream.getInstance(context, new Base64BinaryValueType(), new ByteArrayInputStream(baos.toByteArray()), this);
+        } catch (final PermissionDeniedException e) {
+            throw new XPathException(this, ErrorCodes.EXXQDY0009, e.getMessage());
         } catch (final IOException | SAXException se) {
             LOG.error(se.getMessage(), se);
             throw new XPathException(this, se.getMessage(), se);

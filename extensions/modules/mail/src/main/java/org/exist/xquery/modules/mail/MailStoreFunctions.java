@@ -34,6 +34,7 @@ import org.exist.xquery.Cardinality;
 import org.exist.xquery.FunctionSignature;
 import org.exist.xquery.XPathException;
 import org.exist.xquery.XQueryContext;
+import org.exist.xquery.modules.ModuleUtils;
 import org.exist.xquery.value.FunctionParameterSequenceType;
 import org.exist.xquery.value.FunctionReturnSequenceType;
 import org.exist.xquery.value.IntegerValue;
@@ -97,6 +98,8 @@ public class MailStoreFunctions extends BasicFunction
 
 	private Sequence getMailStore( Sequence[] args, Sequence contextSequence ) throws XPathException
 	{
+		ModuleUtils.checkNetworkAccess(this, context);
+
 		Store store;
 		
 		// was a session handle specified?
