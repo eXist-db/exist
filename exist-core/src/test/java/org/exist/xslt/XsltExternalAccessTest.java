@@ -301,10 +301,10 @@ public class XsltExternalAccessTest {
         // nothing listens on that port: a refused connection would say so, not "not allowed"
         final String text = "unparsed-text('http://127.0.0.1:1/x.txt')";
         assertThatThrownBy(() -> query(guest(), transform(select(text))))
-                .hasMessageContaining("not allowed to read from a remote URL");
+                .hasMessageContaining("Permission denied: network access");
         assertThatThrownBy(() -> query(guest(), fnTransform(select(text))))
-                .hasMessageContaining("not allowed to read from a remote URL");
+                .hasMessageContaining("Permission denied: network access");
         assertThatThrownBy(() -> query(guest(), transform(importing("http://127.0.0.1:1/x.xsl"))))
-                .hasMessageContaining("not allowed to read from a remote URL");
+                .hasMessageContaining("Permission denied: network access");
     }
 }

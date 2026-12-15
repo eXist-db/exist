@@ -206,9 +206,9 @@ public class SendRequestExternalAccessTest {
 
     @Test
     public void guestSendsNothingByDefault() throws Exception {
-        assertDenied(guest(), get(), "not allowed to read from a remote URL");
-        assertDenied(guest(), post("<http:body media-type='text/plain'>hello</http:body>"), "not allowed to write to a remote URL");
-        assertDenied(guest(), "http:send-request(<http:request method='GET'/>, '" + url + "')", "not allowed to read from a remote URL");
+        assertDenied(guest(), get(), "Permission denied: network access");
+        assertDenied(guest(), post("<http:body media-type='text/plain'>hello</http:body>"), "Permission denied: network access");
+        assertDenied(guest(), "http:send-request(<http:request method='GET'/>, '" + url + "')", "Permission denied: network access");
         assertTrue(received.isEmpty());
     }
 
@@ -226,16 +226,16 @@ public class SendRequestExternalAccessTest {
 
     @Test
     public void userWhoIsNoMemberSendsNothing() throws Exception {
-        assertDenied(user(), get(), "not allowed to read from a remote URL");
-        assertDenied(user(), post("<http:body media-type='text/plain'>hello</http:body>"), "not allowed to write to a remote URL");
+        assertDenied(user(), get(), "Permission denied: network access");
+        assertDenied(user(), post("<http:body media-type='text/plain'>hello</http:body>"), "Permission denied: network access");
         assertTrue(received.isEmpty());
     }
 
     @Test
     public void memberSendsNothingWhenNetworkAccessGroupIsDba() throws Exception {
         setNetworkAccessGroup(ExternalAccess.NetworkAccessGroup.parse("dba"));
-        assertDenied(member(), get(), "not allowed to read from a remote URL");
-        assertDenied(member(), post("<http:body media-type='text/plain'>hello</http:body>"), "not allowed to write to a remote URL");
+        assertDenied(member(), get(), "Permission denied: network access");
+        assertDenied(member(), post("<http:body media-type='text/plain'>hello</http:body>"), "Permission denied: network access");
         assertTrue(received.isEmpty());
     }
 

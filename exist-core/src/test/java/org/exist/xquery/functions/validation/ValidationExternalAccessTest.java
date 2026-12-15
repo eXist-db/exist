@@ -276,7 +276,7 @@ public class ValidationExternalAccessTest {
                 + " xsi:schemaLocation=\"urn:probe:ns " + remote + "/r.xsd\"/>";
         final String report = query(guest(), "validation:jaxp-report(" + binary(instance) + ", false(), " + catalogUri + ")");
         assertThat(connections).as("schema location beside a namespace mapping").hasValue(0);
-        assertThat(report).contains("not allowed to read from a remote URL");
+        assertThat(report).contains("Permission denied: network access");
 
         final String fileInstance = "<r xmlns=\"urn:probe:ns\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\""
                 + " xsi:schemaLocation=\"urn:probe:ns " + secretText + "\"/>";
@@ -344,6 +344,6 @@ public class ValidationExternalAccessTest {
         assertThat(query(guest(), "validation:jaxp-report(" + binary(entity(secretText)) + ", false())"))
                 .contains("not allowed to read from the file system");
         assertThat(query(guest(), "validation:jaxp-report(" + binary(dtd(remote + "/r.dtd")) + ", false())"))
-                .contains("not allowed to read from a remote URL");
+                .contains("Permission denied: network access");
     }
 }

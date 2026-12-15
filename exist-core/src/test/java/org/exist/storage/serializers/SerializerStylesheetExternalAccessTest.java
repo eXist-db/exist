@@ -126,7 +126,7 @@ public class SerializerStylesheetExternalAccessTest {
     public void guestDoesNotFetchStylesheetFromRemoteUrl() {
         // denied before anything connects: nothing listens on that port
         assertThatThrownBy(() -> serialize(guest(), "http://127.0.0.1:1/write.xsl"))
-                .hasMessageContaining("not allowed to read from a remote URL");
+                .hasMessageContaining("Permission denied: network access");
     }
 
     @Test

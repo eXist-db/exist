@@ -149,7 +149,7 @@ public class SourceFactoryExternalAccessTest {
     public void guestIsRefusedRemoteUrlBeforeAnythingConnects() {
         assertThatThrownBy(() -> SourceFactoryExternalAccessTest.<Source>as(guest(), broker -> SourceFactory.getSource(broker, null, URL, false)))
                 .isInstanceOf(PermissionDeniedException.class)
-                .hasMessageContaining("not allowed to read from a remote URL");
+                .hasMessageContaining("Permission denied: network access");
     }
 
     @Test
