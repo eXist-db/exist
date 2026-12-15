@@ -172,6 +172,35 @@ public class RemoteCollectionAccessTest {
         assertTrue(connections.get() > 0);
     }
 
+    /** what conf.xml advises for an application: a stored query of the group, with the setgid bit */
+    @Test
+    public void setGidQueryOfTheGroupConnectsForAnybody() throws Exception {
+        org.xmldb.api.DatabaseManager.registerDatabase(new org.exist.xmldb.DatabaseImpl());
+        final String path = "/db/connect.xq";
+        final BrokerPool pool = existEmbeddedServer.getBrokerPool();
+        final Subject dba = pool.getSecurityManager().getSystemSubject();
+        query(dba, "xmldb:store('/db', 'connect.xq', \"" + queries()[0] + "\", 'application/xquery'),"
+                + "sm:chgrp(xs:anyURI('" + path + "'), '" + ExternalAccess.NetworkAccessGroup.DEFAULT_GROUP + "'),"
+                + "sm:chmod(xs:anyURI('" + path + "'), 'rwxr-xr-x')");
+        final XPathException e = assertThrows(XPathException.class, () -> runStored(guest(), path));
+        assertEquals(ErrorCodes.EXXQDY0009, e.getErrorCode());
+        assertEquals(0, connections.get());
+
+        query(dba, "sm:chmod(xs:anyURI('" + path + "'), 'rwxr-sr-x')");
+        // the listener hangs up, which is an error of its own
+        assertThrows(XPathException.class, () -> runStored(guest(), path));
+        assertTrue(connections.get() > 0);
+    }
+
+    private static void runStored(final Subject subject, final String path) throws Exception {
+        final BrokerPool pool = existEmbeddedServer.getBrokerPool();
+        try (final DBBroker broker = pool.get(Optional.of(subject))) {
+            final org.exist.source.Source source = org.exist.source.SourceFactory.getSource(broker, "", path, false);
+            final org.exist.xquery.XQueryContext context = new org.exist.xquery.XQueryContext(pool);
+            pool.getXQueryService().execute(broker, pool.getXQueryService().compile(context, source), null);
+        }
+    }
+
     @Test
     public void localCollectionNeedsNoNetwork() throws Exception {
         assertEquals("true", query(guest(), "xmldb:collection-available('/db') and xmldb:collection-available('xmldb:exist:///db')"));
