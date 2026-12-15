@@ -56,6 +56,21 @@ import java.util.Locale;
  *     the {@code network-access-group} attribute of {@code <xquery>} in conf.xml, see {@link NetworkAccessGroup}.
  *     Reading from and sending to a remote URL are decided alike.</li>
  * </ul>
+ *
+ * <h2>Extensions which access the network</h2>
+ * Every extension that makes the server open a connection on behalf of a user, whatever the protocol, has to ask
+ * here <strong>before</strong> it connects, resolves a host name or hands the address to a library which does:
+ * <ul>
+ *     <li>A function of an XQuery module calls
+ *     {@link org.exist.xquery.modules.ModuleUtils#checkNetworkAccess(org.exist.xquery.Expression, org.exist.xquery.XQueryContext)},
+ *     which raises the denial as an XQuery error.</li>
+ *     <li>To fetch a URL, use {@link org.exist.source.UrlConnections#openStream(DBBroker, URL)}, which asks for you.</li>
+ *     <li>For a URL opened by other means, a HTTP client for example, call {@link #check(DBBroker, URI, Mode)}.</li>
+ *     <li>For anything which is not a URL, such as a socket, a mail server, a directory or a database connection,
+ *     call {@link #checkNetwork(DBBroker)}.</li>
+ * </ul>
+ * A denial is reported with {@link #NETWORK_ACCESS_DENIED}, whatever the reason. Pass that message on as it is. Never
+ * add why the user was denied: the setting, the name of the group and who is in it are not for the user to know.
  */
 public final class ExternalAccess {
 
@@ -63,6 +78,13 @@ public final class ExternalAccess {
 
     public static final String NETWORK_ACCESS_GROUP_ATTRIBUTE = "network-access-group";
     public static final String PROPERTY_NETWORK_ACCESS_GROUP = "xquery.network-access-group";
+
+    /**
+     * What a user is told who may not access the network. It is the same for every user, every protocol and every
+     * setting, and so does not disclose how the database is configured.
+     * The log has the same text together with the name of the user, for the administrator.
+     */
+    public static final String NETWORK_ACCESS_DENIED = "Permission denied: network access";
 
     private static final String SCHEME_FILE = "file";
     private static final String SCHEME_JAR = "jar";
@@ -332,6 +354,19 @@ public final class ExternalAccess {
     }
 
     /**
+     * Check that the current user of the broker may let the server access the network. This is the method to call
+     * before opening a connection which is not described by a URL; for a URL use {@link #check(DBBroker, URI, Mode)}.
+     *
+     * @param broker the broker, whose current subject is the user and whose configuration holds the
+     *     {@code network-access-group} setting
+     *
+     * @throws PermissionDeniedException with the message {@link #NETWORK_ACCESS_DENIED}, if the user may not
+     */
+    public static void checkNetwork(final DBBroker broker) throws PermissionDeniedException {
+        check(broker.getCurrentSubject(), NetworkAccessGroup.from(broker.getConfiguration()), Location.REMOTE, "the network", Mode.WRITE);
+    }
+
+    /**
      * Check that the current user of the broker may access the URI.
      *
      * @param broker the broker, whose current subject is the user and whose configuration holds the
@@ -407,11 +442,17 @@ public final class ExternalAccess {
 
         LOG.debug("Denied user '{}' to {} {}", subject.getName(), mode == Mode.READ ? "read" : "write", target);
 
+        if (location == Location.REMOTE) {
+            // the administrator finds here what the user is not told; the target may hold credentials, so it is not logged here
+            LOG.error("{}: user '{}' is neither a dba nor allowed by {} in conf.xml", NETWORK_ACCESS_DENIED, subject.getName(), NETWORK_ACCESS_GROUP_ATTRIBUTE);
+            throw new PermissionDeniedException(NETWORK_ACCESS_DENIED);
+        }
+
         final String action = mode == Mode.READ ? "read from" : "write to";
         final String where = switch (location) {
             case FILE_SYSTEM -> "the file system";
             case CLASSPATH, CLASSPATH_MODULE -> "the class path";
-            default -> "a remote URL";
+            case DATABASE, REMOTE -> throw new IllegalStateException("Already handled: " + location);
         };
         throw new PermissionDeniedException("User '" + subject.getName() + "' is not allowed to " + action + " " + where);
     }

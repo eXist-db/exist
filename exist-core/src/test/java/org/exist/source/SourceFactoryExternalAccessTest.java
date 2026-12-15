@@ -145,7 +145,7 @@ class SourceFactoryExternalAccessTest {
     void guestIsRefusedRemoteUrlBeforeAnythingConnects() {
         assertThatThrownBy(() -> SourceFactoryExternalAccessTest.<Source>as(guest(), broker -> SourceFactory.getSource(broker, null, URL, false)))
                 .isInstanceOf(PermissionDeniedException.class)
-                .hasMessageContaining("not allowed to read from a remote URL");
+                .hasMessageContaining("Permission denied: network access");
     }
 
     @Test
@@ -234,7 +234,7 @@ class SourceFactoryExternalAccessTest {
     void urlConnectionsRefusesGuest() {
         assertThatThrownBy(() -> SourceFactoryExternalAccessTest.<Object>as(guest(), broker -> UrlConnections.open(broker, new URL(URL))))
                 .isInstanceOf(PermissionDeniedException.class)
-                .hasMessageContaining("not allowed to read from a remote URL");
+                .hasMessageContaining("Permission denied: network access");
         assertThatThrownBy(() -> SourceFactoryExternalAccessTest.<Object>as(guest(), broker -> UrlConnections.openStream(broker, file.toUri().toURL())))
                 .isInstanceOf(PermissionDeniedException.class)
                 .hasMessageContaining("not allowed to read from the file system");

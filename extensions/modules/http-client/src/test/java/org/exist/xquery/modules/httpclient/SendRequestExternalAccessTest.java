@@ -175,13 +175,13 @@ class SendRequestExternalAccessTest {
     void guestSendsNothingByDefault() {
         assertThatThrownBy(() -> query(guest(), get()))
                 .isInstanceOf(XPathException.class)
-                .hasMessageContaining("not allowed to read from a remote URL");
+                .hasMessageContaining("Permission denied: network access");
         assertThatThrownBy(() -> query(guest(), post("<http:body media-type='text/plain'>hello</http:body>")))
                 .isInstanceOf(XPathException.class)
-                .hasMessageContaining("not allowed to write to a remote URL");
+                .hasMessageContaining("Permission denied: network access");
         assertThatThrownBy(() -> query(guest(), "http:send-request(<http:request method='GET'/>, '" + url + "')"))
                 .isInstanceOf(XPathException.class)
-                .hasMessageContaining("not allowed to read from a remote URL");
+                .hasMessageContaining("Permission denied: network access");
         assertThat(received).isEmpty();
     }
 
@@ -201,10 +201,10 @@ class SendRequestExternalAccessTest {
     void userWhoIsNoMemberSendsNothing() {
         assertThatThrownBy(() -> query(user(), get()))
                 .isInstanceOf(XPathException.class)
-                .hasMessageContaining("not allowed to read from a remote URL");
+                .hasMessageContaining("Permission denied: network access");
         assertThatThrownBy(() -> query(user(), post("<http:body media-type='text/plain'>hello</http:body>")))
                 .isInstanceOf(XPathException.class)
-                .hasMessageContaining("not allowed to write to a remote URL");
+                .hasMessageContaining("Permission denied: network access");
         assertThat(received).isEmpty();
     }
 
@@ -213,10 +213,10 @@ class SendRequestExternalAccessTest {
         setNetworkAccessGroup(ExternalAccess.NetworkAccessGroup.parse("dba"));
         assertThatThrownBy(() -> query(member(), get()))
                 .isInstanceOf(XPathException.class)
-                .hasMessageContaining("not allowed to read from a remote URL");
+                .hasMessageContaining("Permission denied: network access");
         assertThatThrownBy(() -> query(member(), post("<http:body media-type='text/plain'>hello</http:body>")))
                 .isInstanceOf(XPathException.class)
-                .hasMessageContaining("not allowed to write to a remote URL");
+                .hasMessageContaining("Permission denied: network access");
         assertThat(received).isEmpty();
     }
 

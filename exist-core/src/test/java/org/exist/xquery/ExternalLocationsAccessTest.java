@@ -141,7 +141,7 @@ class ExternalLocationsAccessTest {
     void guestDoesNotImportModuleFromUrl() {
         assertThatThrownBy(() -> query(guest(), importAt(URL)))
                 .isInstanceOf(XPathException.class)
-                .hasStackTraceContaining("not allowed to read from a remote URL");
+                .hasStackTraceContaining("Permission denied: network access");
     }
 
     @Test
@@ -177,7 +177,7 @@ class ExternalLocationsAccessTest {
                 .hasMessageNotContaining(SECRET);
         assertThatThrownBy(() -> query(guest(), "transform:transform(<a/>, xs:anyURI('" + URL + "'), ())"))
                 .isInstanceOf(XPathException.class)
-                .hasStackTraceContaining("not allowed to read from a remote URL");
+                .hasStackTraceContaining("Permission denied: network access");
     }
 
     @Test
@@ -200,7 +200,7 @@ class ExternalLocationsAccessTest {
             query(guest(), "util:expand(doc('/db/xi-url.xml'), 'expand-xincludes=yes')");
         } catch (final Exception e) {
             // refused, not: connection refused
-            assertThat(e).hasStackTraceContaining("not allowed to read from a remote URL");
+            assertThat(e).hasStackTraceContaining("Permission denied: network access");
         }
     }
 }

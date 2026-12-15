@@ -42,11 +42,15 @@ import org.exist.dom.memtree.DocumentBuilderReceiver;
 import org.exist.dom.memtree.DocumentImpl;
 import org.exist.dom.memtree.MemTreeBuilder;
 import org.exist.dom.memtree.SAXAdapter;
+import org.exist.security.ExternalAccess;
+import org.exist.security.PermissionDeniedException;
 import org.exist.storage.lock.Lock.LockMode;
 import org.exist.storage.lock.ManagedLock;
 import org.exist.util.HtmlToXmlParser;
 import com.evolvedbinary.j8fu.Either;
+import org.exist.xquery.ErrorCodes;
 import org.exist.xquery.Expression;
+import org.exist.xquery.XPathException;
 import org.exist.xquery.XQueryContext;
 import org.exist.xquery.value.NodeValue;
 import org.w3c.dom.Document;
@@ -589,5 +593,24 @@ public class ModuleUtils {
     private static long getUID() {
         final BigInteger bi = new BigInteger(64, random);
         return bi.longValue();
+    }
+
+    /**
+     * Check that the calling user may let the server access the network. Every function which opens a connection, of
+     * whatever protocol, calls this first: before it connects, resolves a host name, or hands the address to a library.
+     * See {@link ExternalAccess} for the rules.
+     *
+     * @param caller the calling function
+     * @param context the XQuery context
+     *
+     * @throws XPathException exerr:EXXQDY0009 with the message {@link ExternalAccess#NETWORK_ACCESS_DENIED}, if the
+     *     user may not
+     */
+    public static void checkNetworkAccess(final Expression caller, final XQueryContext context) throws XPathException {
+        try {
+            ExternalAccess.checkNetwork(context.getBroker());
+        } catch (final PermissionDeniedException e) {
+            throw new XPathException(caller, ErrorCodes.EXXQDY0009, e.getMessage());
+        }
     }
 }

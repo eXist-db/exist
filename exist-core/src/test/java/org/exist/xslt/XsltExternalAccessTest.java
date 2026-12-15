@@ -268,11 +268,11 @@ class XsltExternalAccessTest {
         for (final String expression : new String[] {
                 "document('http://127.0.0.1:1/x.xml')", "unparsed-text('http://127.0.0.1:1/x.txt')" }) {
             assertThatThrownBy(() -> query(guest(), transform(select(expression))))
-                    .hasMessageContaining("not allowed to read from a remote URL");
+                    .hasMessageContaining("Permission denied: network access");
             assertThatThrownBy(() -> query(guest(), fnTransform(select(expression))))
-                    .hasMessageContaining("not allowed to read from a remote URL");
+                    .hasMessageContaining("Permission denied: network access");
         }
         assertThatThrownBy(() -> query(guest(), transform(importing("http://127.0.0.1:1/x.xsl"))))
-                .hasMessageContaining("not allowed to read from a remote URL");
+                .hasMessageContaining("Permission denied: network access");
     }
 }

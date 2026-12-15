@@ -123,7 +123,7 @@ class EvalExternalAccessTest {
         // nothing listens on that port: a refused connection would say so, not "not allowed"
         assertThatThrownBy(() -> query(guest(), eval("http://127.0.0.1:1/query.xq")))
                 .isInstanceOf(XPathException.class)
-                .hasMessageContaining("not allowed to read from a remote URL");
+                .hasMessageContaining("Permission denied: network access");
     }
 
     @Test
@@ -169,7 +169,7 @@ class EvalExternalAccessTest {
                 .hasMessageContaining("not allowed to read from the file system");
         assertThatThrownBy(() -> query(guest(), evalWithVariableFrom("http://127.0.0.1:1/v.xml")))
                 .isInstanceOf(XPathException.class)
-                .hasMessageContaining("not allowed to read from a remote URL");
+                .hasMessageContaining("Permission denied: network access");
         assertThat(query(dba(), evalWithVariableFrom(xml))).isEqualTo(SECRET);
     }
 }

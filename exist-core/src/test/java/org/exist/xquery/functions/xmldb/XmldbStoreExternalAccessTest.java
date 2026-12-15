@@ -141,7 +141,7 @@ class XmldbStoreExternalAccessTest {
         // nothing listens on that port: a refused connection would say so, not "not allowed"
         assertThatThrownBy(() -> query(guest(), store("guest-remote.xml", "xs:anyURI('http://127.0.0.1:1/x.xml')")))
                 .isInstanceOf(XPathException.class)
-                .hasMessageContaining("not allowed to read from a remote URL");
+                .hasMessageContaining("Permission denied: network access");
     }
 
     @Test

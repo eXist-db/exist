@@ -21,6 +21,12 @@
  */
 package org.exist.security;
 
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.core.LogEvent;
+import org.apache.logging.log4j.core.Logger;
+import org.apache.logging.log4j.core.appender.AbstractAppender;
+import org.apache.logging.log4j.core.config.Property;
 import org.exist.security.ExternalAccess.Location;
 import org.exist.security.ExternalAccess.Mode;
 import org.exist.security.ExternalAccess.NetworkAccessGroup;
@@ -41,6 +47,8 @@ import java.nio.file.Path;
 import java.util.Set;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
+import java.util.List;
+import java.util.ArrayList;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -285,6 +293,49 @@ class ExternalAccessTest {
     }
 
     @Test
+    void networkDenialIsLoggedWithTheUserButNotTheTarget() {
+        final List<String> messages = new ArrayList<>();
+        final AbstractAppender appender = new AbstractAppender("network-denial-capture", null, null, false, Property.EMPTY_ARRAY) {
+            @Override
+            public void append(final LogEvent event) {
+                if (event.getLevel() == Level.ERROR) {
+                    messages.add(event.getMessage().getFormattedMessage());
+                }
+            }
+        };
+        appender.start();
+        final Logger logger = (Logger) LogManager.getLogger(ExternalAccess.class);
+        final Level level = logger.getLevel();
+        logger.addAppender(appender);
+        logger.setLevel(Level.ERROR);
+        try {
+            assertThatThrownBy(() -> ExternalAccess.check(user(), NetworkAccessGroup.parse(NETWORK), "http://me:secret@example.com/", Mode.READ))
+                    .isInstanceOf(PermissionDeniedException.class);
+        } finally {
+            logger.setLevel(level);
+            logger.removeAppender(appender);
+        }
+        assertThat(messages).hasSize(1);
+        assertThat(messages.get(0)).startsWith("Permission denied: network access").contains("'user'").doesNotContain("secret");
+    }
+
+    @ParameterizedTest
+    @MethodSource("settings")
+    void networkDenialIsTheSameWhateverTheReason(final NetworkAccessGroup networkAccessGroup) {
+        // neither the setting, nor the group, nor the user, nor the target
+        for (final Subject subject : List.of(guest(), user())) {
+            for (final Mode mode : Mode.values()) {
+                for (final String target : List.of("http://example.com/", "ftp://example.com/x", "xmldb:exist://example.com/db")) {
+                    assertThatThrownBy(() -> ExternalAccess.check(subject, networkAccessGroup, target, mode))
+                            .isInstanceOf(PermissionDeniedException.class)
+                            .hasMessage("Permission denied: network access")
+                            .hasNoCause();
+                }
+            }
+        }
+    }
+
+    @Test
     void checkDeniesWithoutEchoingTheTarget() {
         assertThatThrownBy(() -> ExternalAccess.check(guest(), NetworkAccessGroup.parse(NETWORK), URI.create("FILE:///etc/passwd"), Mode.READ))
                 .isInstanceOf(PermissionDeniedException.class)
@@ -294,7 +345,7 @@ class ExternalAccessTest {
                 .hasMessage("User 'member' is not allowed to write to the file system");
         assertThatThrownBy(() -> ExternalAccess.check(user(), NetworkAccessGroup.parse(NETWORK), URI.create("http://example.com/sheet.xsl"), Mode.READ))
                 .isInstanceOf(PermissionDeniedException.class)
-                .hasMessage("User 'user' is not allowed to read from a remote URL");
+                .hasMessage("Permission denied: network access");
         assertThatThrownBy(() -> ExternalAccess.check(dba(), NetworkAccessGroup.parse(NETWORK), URI.create("resource:org/exist/x.xq"), Mode.WRITE))
                 .isInstanceOf(PermissionDeniedException.class)
                 .hasMessage("User 'admin' is not allowed to write to the class path");
