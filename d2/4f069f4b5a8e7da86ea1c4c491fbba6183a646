@@ -1,0 +1,19 @@
+exist-core/src/main/java/org/exist/storage/btree/BTree.java
+  s_73d47c8cf4033b::t_cde9b6ce4112f7 91,370,1723,1748,1771,1790
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d24f069f4b5a8e7da86ea1c4c491fbba6183a646",
+  "prompts": {},
+  "sessions": {
+    "s_73d47c8cf4033b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cd0b9d6a-54a1-4409-9a0d-e39373aed311",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
