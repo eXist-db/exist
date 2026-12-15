@@ -226,4 +226,23 @@ public class JaxpExternalEntitiesTest {
         final String direct = "<!DOCTYPE r SYSTEM 'xmldb:exist://" + collection + "/main.dtd'><r>[&x;]</r>";
         assertThat(query("validation:jaxp-parse(" + binary(direct) + ", false(), ())")).isEqualTo("[from the database]");
     }
+
+    @Test
+    public void mappingToAMissingFileDoesNotLetTheSystemIdThrough() throws Exception {
+        final Path catalog = file("missing.xml", "<catalog xmlns='urn:oasis:names:tc:entity:xmlns:xml:catalog'>"
+                + "<public publicId='-//probe//missing//EN' uri='no-such-file.mod'/></catalog>");
+        config().setProperty(XMLReaderObjectFactory.CATALOG_RESOLVER, resolver(catalog));
+        final Subject guest = existEmbeddedServer.getBrokerPool().getSecurityManager().getGuestSubject();
+        final String mapped = "PUBLIC '-//probe//missing//EN' '";
+        final String general = generalEntity().replace("SYSTEM '", mapped);
+        final String parameter = parameterEntity().replace("SYSTEM '", mapped);
+        final String dtd = "<!DOCTYPE r " + mapped + secretDtd.toUri() + "'><r>[&x;]</r>";
+        for (final boolean enabled : new boolean[]{true, false}) {
+            features(enabled, enabled);
+            for (final String instance : new String[]{general, parameter, dtd}) {
+                assertThat(query(guest, "validation:jaxp-parse(" + binary(instance) + ", false(), ())"))
+                        .as(instance + " " + enabled).contains("not allowed").doesNotContain(SECRET);
+            }
+        }
+    }
 }
