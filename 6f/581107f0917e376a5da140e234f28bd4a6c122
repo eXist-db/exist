@@ -1,0 +1,20 @@
+exist-core/src/main/java/org/exist/xquery/SpikeIndexRoute.java
+  s_73d47c8cf4033b::t_6879a539574258 123-138,146
+  s_73d47c8cf4033b::t_707b2cb0eda99a 30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6f581107f0917e376a5da140e234f28bd4a6c122",
+  "prompts": {},
+  "sessions": {
+    "s_73d47c8cf4033b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cd0b9d6a-54a1-4409-9a0d-e39373aed311",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
