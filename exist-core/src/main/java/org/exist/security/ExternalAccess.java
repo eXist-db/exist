@@ -86,7 +86,8 @@ public final class ExternalAccess {
      */
     public static final String NETWORK_ACCESS_DENIED = "Permission denied: network access";
 
-    private static final String SCHEME_FILE = "file";
+    /** The URI scheme of the file system of the server. */
+    public static final String SCHEME_FILE = "file";
     private static final String SCHEME_JAR = "jar";
     private static final String SCHEME_RESOURCE = "resource";
     private static final List<String> XQUERY_MODULE_EXTENSIONS = List.of(".xq", ".xql", ".xqm", ".xquery");

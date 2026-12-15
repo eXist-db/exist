@@ -48,8 +48,6 @@ import static org.exist.xquery.FunctionDSL.*;
 
 public class FunUnparsedText extends BasicFunction {
 
-    private static final String FILE_SCHEME = "file";
-
     private final static FunctionParameterSequenceType PARAM_HREF = optParam("href", Type.STRING, "the URI to load text from");
     private final static FunctionParameterSequenceType PARAM_ENCODING = optParam("encoding", Type.STRING, "character encoding of the resource");
 
@@ -389,7 +387,7 @@ public class FunUnparsedText extends BasicFunction {
                 source = SourceFactory.getSource(broker, null, databaseLocation(uri), false);
             } else {
                 ExternalAccess.check(broker, uri, ExternalAccess.Mode.READ);
-                if (FILE_SCHEME.equalsIgnoreCase(uri.getScheme())) {
+                if (ExternalAccess.SCHEME_FILE.equalsIgnoreCase(uri.getScheme())) {
                     source = fileSource(uri);
                 } else {
                     source = SourceFactory.getSource(broker, null, uri.toASCIIString(), false);
@@ -451,7 +449,7 @@ public class FunUnparsedText extends BasicFunction {
         if (host != null && !host.isEmpty() && !"localhost".equalsIgnoreCase(host)) {
             return null;
         }
-        final Path path = Path.of(new URI(FILE_SCHEME, null, uri.getPath(), null));
+        final Path path = Path.of(new URI(ExternalAccess.SCHEME_FILE, null, uri.getPath(), null));
         return Files.isReadable(path) && !Files.isDirectory(path) ? new FileSource(path, false) : null;
     }
 

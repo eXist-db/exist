@@ -3736,7 +3736,7 @@ public class XQueryContext implements BinaryValueManager, Context {
                     // Load and parse the XML document
                     final java.io.InputStream is;
                     // read on behalf of the user who runs the query
-                    if ("file".equalsIgnoreCase(resolvedUri.getScheme())) {
+                    if (ExternalAccess.SCHEME_FILE.equalsIgnoreCase(resolvedUri.getScheme())) {
                         ExternalAccess.check(getBroker(), resolvedUri, ExternalAccess.Mode.READ);
                         is = Files.newInputStream(Path.of(resolvedUri));
                     } else if (resolvedUri.getScheme() == null) {
