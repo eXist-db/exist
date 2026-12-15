@@ -158,7 +158,11 @@ final class CheckedResolver implements XMLEntityResolver, LSResourceResolver {
         }
 
         // null: the parser fetches it, as it may
-        return catalog != null ? entityResolver.resolveEntity(identifier) : null;
+        final XMLInputSource mapped = catalog != null ? entityResolver.resolveEntity(identifier) : null;
+        if (mapped == null) {
+            checkFallback(identifier.getExpandedSystemId());
+        }
+        return mapped;
     }
 
     @Override
@@ -173,7 +177,11 @@ final class CheckedResolver implements XMLEntityResolver, LSResourceResolver {
 
         authorize(null, publicId, absolute(systemId, baseURI), namespaceURI);
 
-        return catalog != null ? resourceResolver.resolveResource(type, namespaceURI, publicId, systemId, baseURI) : null;
+        final LSInput mapped = catalog != null ? resourceResolver.resolveResource(type, namespaceURI, publicId, systemId, baseURI) : null;
+        if (mapped == null) {
+            checkFallback(absolute(systemId, baseURI));
+        }
+        return mapped;
     }
 
     /**
@@ -233,6 +241,18 @@ final class CheckedResolver implements XMLEntityResolver, LSResourceResolver {
             if (!replacesSystemId(publicId, systemId)) {
                 check(systemId);
             }
+        } catch (final PermissionDeniedException e) {
+            throw new XNIException(e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Checks the system id when the catalog did not deliver: it may map to a file which does not exist, and then
+     * the parser fetches the system id after all.
+     */
+    private void checkFallback(@Nullable final String systemId) throws XNIException {
+        try {
+            check(systemId);
         } catch (final PermissionDeniedException e) {
             throw new XNIException(e.getMessage(), e);
         }
