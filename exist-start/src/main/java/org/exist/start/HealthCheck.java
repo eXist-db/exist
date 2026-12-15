@@ -89,7 +89,7 @@ public final class HealthCheck {
             }
             final String body;
             try (final InputStream in = connection.getInputStream()) {
-                body = new String(readAtMost(in, MAX_BODY_BYTES), StandardCharsets.UTF_8);
+                body = new String(in.readNBytes(MAX_BODY_BYTES), StandardCharsets.UTF_8);
             }
             if (body.contains("<jmx:error") || !body.contains(PING_OK)) {
                 return "no answer to the ping from the database";
@@ -102,17 +102,5 @@ public final class HealthCheck {
                 connection.disconnect();
             }
         }
-    }
-
-    private static byte[] readAtMost(final InputStream in, final int max) throws IOException {
-        final byte[] buf = new byte[max];
-        int total = 0;
-        int read;
-        while (total < max && (read = in.read(buf, total, max - total)) != -1) {
-            total += read;
-        }
-        final byte[] result = new byte[total];
-        System.arraycopy(buf, 0, result, 0, total);
-        return result;
     }
 }

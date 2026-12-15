@@ -29,6 +29,7 @@ import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.charset.Charset;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -3737,12 +3738,12 @@ public class XQueryContext implements BinaryValueManager, Context {
                     // read on behalf of the user who runs the query
                     if ("file".equalsIgnoreCase(resolvedUri.getScheme())) {
                         ExternalAccess.check(getBroker(), resolvedUri, ExternalAccess.Mode.READ);
-                        is = new java.io.FileInputStream(new java.io.File(resolvedUri));
+                        is = Files.newInputStream(Path.of(resolvedUri));
                     } else if (resolvedUri.getScheme() == null) {
                         // Bare path — try as file
                         final Path file = Path.of(resolvedUri.getPath());
                         ExternalAccess.check(getBroker(), file, ExternalAccess.Mode.READ);
-                        is = new java.io.FileInputStream(file.toFile());
+                        is = Files.newInputStream(file);
                     } else {
                         is = UrlConnections.openStream(getBroker(), resolvedUri.toURL());
                     }
