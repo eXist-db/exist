@@ -1,0 +1,19 @@
+exist-core/src/main/java/org/exist/xquery/SpikeRewrite.java
+  s_73d47c8cf4033b::t_a3ee6b2ebfb11d 105-113
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "21ede4f48624e643530fc6f6f655719a0967d8c3",
+  "prompts": {},
+  "sessions": {
+    "s_73d47c8cf4033b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cd0b9d6a-54a1-4409-9a0d-e39373aed311",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
