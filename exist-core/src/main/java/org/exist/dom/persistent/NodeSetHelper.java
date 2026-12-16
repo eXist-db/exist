@@ -647,24 +647,16 @@ public final class NodeSetHelper {
 
     public static final void copyChildren(final Document newDoc, final Node node, final Node newNode) {
         final NodeList children = node.getChildNodes();
-        Node newChild;
         for(int i = 0; i < children.getLength(); i++) {
             final Node child = children.item(i);
             if(child == null) {
                 continue;
             }
-            switch(child.getNodeType()) {
-                case Node.ELEMENT_NODE: {
-                    newChild = copyNode(newDoc, child);
-                    newNode.appendChild(newChild);
-                    break;
+            switch (child.getNodeType()) {
+                case Node.ELEMENT_NODE, Node.TEXT_NODE -> newNode.appendChild(copyNode(newDoc, child));
+                default -> {
+                    // TODO : error for any other one -pb
                 }
-                case Node.TEXT_NODE: {
-                    newChild = copyNode(newDoc, child);
-                    newNode.appendChild(newChild);
-                    break;
-                }
-                // TODO : error for any other one -pb
             }
         }
     }
