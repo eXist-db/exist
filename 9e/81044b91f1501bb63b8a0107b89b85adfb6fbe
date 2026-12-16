@@ -1,0 +1,28 @@
+exist-core/src/main/java/org/exist/storage/dom/DOMFile.java
+  s_73d47c8cf4033b::t_46e4eb6b40e518 3624-3625
+  s_f8a57beda944ea::t_9c21846feb1246 3623,3626-3627
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9e81044b91f1501bb63b8a0107b89b85adfb6fbe",
+  "prompts": {},
+  "sessions": {
+    "s_73d47c8cf4033b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cd0b9d6a-54a1-4409-9a0d-e39373aed311",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_f8a57beda944ea": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2b17e407-b6af-4190-83ac-6568f5950baf",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
