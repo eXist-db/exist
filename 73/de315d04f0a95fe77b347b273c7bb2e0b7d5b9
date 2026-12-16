@@ -1,0 +1,19 @@
+exist-core/src/test/java/org/exist/storage/dom/DomAnchorsTest.java
+  s_8e301e53127fcd::t_af57ece97cf7a7 72,86,98,110,169,188,246,265,284,292,308,325,342
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "73de315d04f0a95fe77b347b273c7bb2e0b7d5b9",
+  "prompts": {},
+  "sessions": {
+    "s_8e301e53127fcd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f75dbb69-42d0-4bb1-87f5-82c455cb06a5",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
