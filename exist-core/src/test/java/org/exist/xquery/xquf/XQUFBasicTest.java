@@ -89,7 +89,7 @@ public class XQUFBasicTest {
         return testCollection.getService(XQueryService.class);
     }
 
-    private ResourceSet queryResource(final XQueryService service, final String resource,
+    private ResourceSet assertQueryResultCount(final XQueryService service, final String resource,
             final String query, final int expected) throws XMLDBException {
         final ResourceSet result = service.queryResource(resource, query);
         assertEquals(expected, result.getSize(), query);
@@ -109,10 +109,10 @@ public class XQUFBasicTest {
         final String docName = "insert-into.xml";
         final XQueryService service = storeXMLStringAndGetQueryService(docName, "<root><a/></root>");
 
-        queryResource(service, docName, "insert node <b/> into /root", 0);
+        assertQueryResultCount(service, docName, "insert node <b/> into /root", 0);
 
-        queryResource(service, docName, "/root/b", 1);
-        queryResource(service, docName, "/root/*", 2);
+        assertQueryResultCount(service, docName, "/root/b", 1);
+        assertQueryResultCount(service, docName, "/root/*", 2);
     }
 
     @Test
@@ -120,9 +120,9 @@ public class XQUFBasicTest {
         final String docName = "insert-nodes.xml";
         final XQueryService service = storeXMLStringAndGetQueryService(docName, "<root/>");
 
-        queryResource(service, docName, "insert nodes (<a/>, <b/>) into /root", 0);
+        assertQueryResultCount(service, docName, "insert nodes (<a/>, <b/>) into /root", 0);
 
-        queryResource(service, docName, "/root/*", 2);
+        assertQueryResultCount(service, docName, "/root/*", 2);
     }
 
     @Test
@@ -130,7 +130,7 @@ public class XQUFBasicTest {
         final String docName = "insert-before.xml";
         final XQueryService service = storeXMLStringAndGetQueryService(docName, "<root><b/></root>");
 
-        queryResource(service, docName, "insert node <a/> before /root/b", 0);
+        assertQueryResultCount(service, docName, "insert node <a/> before /root/b", 0);
 
         // Verify <a/> comes before <b/>
         final ResourceSet result = service.queryResource(docName, "/root/*[1]");
@@ -143,7 +143,7 @@ public class XQUFBasicTest {
         final String docName = "insert-after.xml";
         final XQueryService service = storeXMLStringAndGetQueryService(docName, "<root><a/></root>");
 
-        queryResource(service, docName, "insert node <b/> after /root/a", 0);
+        assertQueryResultCount(service, docName, "insert node <b/> after /root/a", 0);
 
         final ResourceSet result = service.queryResource(docName, "/root/*[2]");
         assertEquals(1L, result.getSize());
@@ -155,7 +155,7 @@ public class XQUFBasicTest {
         final String docName = "insert-first.xml";
         final XQueryService service = storeXMLStringAndGetQueryService(docName, "<root><b/></root>");
 
-        queryResource(service, docName, "insert node <a/> as first into /root", 0);
+        assertQueryResultCount(service, docName, "insert node <a/> as first into /root", 0);
 
         final ResourceSet result = service.queryResource(docName, "/root/*[1]");
         assertEquals(1L, result.getSize());
@@ -167,7 +167,7 @@ public class XQUFBasicTest {
         final String docName = "insert-last.xml";
         final XQueryService service = storeXMLStringAndGetQueryService(docName, "<root><a/></root>");
 
-        queryResource(service, docName, "insert node <b/> as last into /root", 0);
+        assertQueryResultCount(service, docName, "insert node <b/> as last into /root", 0);
 
         final ResourceSet result = service.queryResource(docName, "/root/*[last()]");
         assertEquals(1L, result.getSize());
@@ -179,7 +179,7 @@ public class XQUFBasicTest {
         final String docName = "insert-text.xml";
         final XQueryService service = storeXMLStringAndGetQueryService(docName, "<root/>");
 
-        queryResource(service, docName, "insert node text {'hello'} into /root", 0);
+        assertQueryResultCount(service, docName, "insert node text {'hello'} into /root", 0);
 
         final ResourceSet result = service.queryResource(docName, "string(/root)");
         assertEquals(1L, result.getSize());
@@ -193,10 +193,10 @@ public class XQUFBasicTest {
         final String docName = "delete.xml";
         final XQueryService service = storeXMLStringAndGetQueryService(docName, "<root><a/><b/><c/></root>");
 
-        queryResource(service, docName, "delete node /root/b", 0);
+        assertQueryResultCount(service, docName, "delete node /root/b", 0);
 
-        queryResource(service, docName, "/root/*", 2);
-        queryResource(service, docName, "/root/b", 0);
+        assertQueryResultCount(service, docName, "/root/*", 2);
+        assertQueryResultCount(service, docName, "/root/b", 0);
     }
 
     @Test
@@ -204,10 +204,10 @@ public class XQUFBasicTest {
         final String docName = "delete-nodes.xml";
         final XQueryService service = storeXMLStringAndGetQueryService(docName, "<root><a/><b/><c/></root>");
 
-        queryResource(service, docName, "delete nodes /root/*[position() > 1]", 0);
+        assertQueryResultCount(service, docName, "delete nodes /root/*[position() > 1]", 0);
 
-        queryResource(service, docName, "/root/*", 1);
-        queryResource(service, docName, "/root/a", 1);
+        assertQueryResultCount(service, docName, "/root/*", 1);
+        assertQueryResultCount(service, docName, "/root/a", 1);
     }
 
     // === Replace node tests ===
@@ -217,10 +217,10 @@ public class XQUFBasicTest {
         final String docName = "replace.xml";
         final XQueryService service = storeXMLStringAndGetQueryService(docName, "<root><a>old</a></root>");
 
-        queryResource(service, docName, "replace node /root/a with <b>new</b>", 0);
+        assertQueryResultCount(service, docName, "replace node /root/a with <b>new</b>", 0);
 
-        queryResource(service, docName, "/root/a", 0);
-        queryResource(service, docName, "/root/b", 1);
+        assertQueryResultCount(service, docName, "/root/a", 0);
+        assertQueryResultCount(service, docName, "/root/b", 1);
 
         final ResourceSet result = service.queryResource(docName, "string(/root/b)");
         assertEquals("new", result.getResource(0).getContent().toString());
@@ -233,7 +233,7 @@ public class XQUFBasicTest {
         final String docName = "replace-value.xml";
         final XQueryService service = storeXMLStringAndGetQueryService(docName, "<root><a>old</a></root>");
 
-        queryResource(service, docName, "replace value of node /root/a with 'new'", 0);
+        assertQueryResultCount(service, docName, "replace value of node /root/a with 'new'", 0);
 
         final ResourceSet result = service.queryResource(docName, "string(/root/a)");
         assertEquals("new", result.getResource(0).getContent().toString());
@@ -244,7 +244,7 @@ public class XQUFBasicTest {
         final String docName = "replace-attr-value.xml";
         final XQueryService service = storeXMLStringAndGetQueryService(docName, "<root x='old'/>");
 
-        queryResource(service, docName, "replace value of node /root/@x with 'new'", 0);
+        assertQueryResultCount(service, docName, "replace value of node /root/@x with 'new'", 0);
 
         final ResourceSet result = service.queryResource(docName, "string(/root/@x)");
         assertEquals("new", result.getResource(0).getContent().toString());
@@ -255,7 +255,7 @@ public class XQUFBasicTest {
         final String docName = "replace-text-value.xml";
         final XQueryService service = storeXMLStringAndGetQueryService(docName, "<root>old</root>");
 
-        queryResource(service, docName, "replace value of node /root/text() with 'new'", 0);
+        assertQueryResultCount(service, docName, "replace value of node /root/text() with 'new'", 0);
 
         final ResourceSet result = service.queryResource(docName, "string(/root)");
         assertEquals("new", result.getResource(0).getContent().toString());
@@ -268,10 +268,10 @@ public class XQUFBasicTest {
         final String docName = "rename.xml";
         final XQueryService service = storeXMLStringAndGetQueryService(docName, "<root><oldname>content</oldname></root>");
 
-        queryResource(service, docName, "rename node /root/oldname as 'newname'", 0);
+        assertQueryResultCount(service, docName, "rename node /root/oldname as 'newname'", 0);
 
-        queryResource(service, docName, "/root/oldname", 0);
-        queryResource(service, docName, "/root/newname", 1);
+        assertQueryResultCount(service, docName, "/root/oldname", 0);
+        assertQueryResultCount(service, docName, "/root/newname", 1);
 
         final ResourceSet result = service.queryResource(docName, "string(/root/newname)");
         assertEquals("content", result.getResource(0).getContent().toString());
@@ -282,10 +282,10 @@ public class XQUFBasicTest {
         final String docName = "rename-attr.xml";
         final XQueryService service = storeXMLStringAndGetQueryService(docName, "<root oldattr='value'/>");
 
-        queryResource(service, docName, "rename node /root/@oldattr as 'newattr'", 0);
+        assertQueryResultCount(service, docName, "rename node /root/@oldattr as 'newattr'", 0);
 
-        queryResource(service, docName, "/root/@oldattr", 0);
-        queryResource(service, docName, "/root/@newattr", 1);
+        assertQueryResultCount(service, docName, "/root/@oldattr", 0);
+        assertQueryResultCount(service, docName, "/root/@newattr", 1);
 
         final ResourceSet result = service.queryResource(docName, "string(/root/@newattr)");
         assertEquals("value", result.getResource(0).getContent().toString());
@@ -399,11 +399,11 @@ public class XQUFBasicTest {
                 "<root><item n='1'/><item n='2'/><item n='3'/></root>");
 
         // Delete all items, then insert a new one
-        queryResource(service, docName, "delete nodes /root/item", 0);
-        queryResource(service, docName, "/root/item", 0);
+        assertQueryResultCount(service, docName, "delete nodes /root/item", 0);
+        assertQueryResultCount(service, docName, "/root/item", 0);
 
-        queryResource(service, docName, "insert node <item n='new'/> into /root", 0);
-        queryResource(service, docName, "/root/item[@n='new']", 1);
+        assertQueryResultCount(service, docName, "insert node <item n='new'/> into /root", 0);
+        assertQueryResultCount(service, docName, "/root/item[@n='new']", 1);
     }
 
     // === Error condition tests ===
@@ -505,7 +505,7 @@ public class XQUFBasicTest {
                   insert node <b/> into $e
                 };
                 local:add(/root)""");
-        queryResource(service, docName, "/root/b", 1);
+        assertQueryResultCount(service, docName, "/root/b", 1);
     }
 
     @Test
@@ -520,7 +520,7 @@ public class XQUFBasicTest {
                   insert node <c/> into $e
                 };
                 local:add(/root)""");
-        queryResource(service, docName, "/root/c", 1);
+        assertQueryResultCount(service, docName, "/root/c", 1);
     }
 
     @Test
@@ -561,8 +561,8 @@ public class XQUFBasicTest {
         final XQueryService service = storeXMLStringAndGetQueryService(docName, "<root><a/></root>");
 
         // Insert expression in FLWOR return clause IS allowed (at top level)
-        queryResource(service, docName, "for $x in /root/a return insert node <b/> into /root", 0);
-        queryResource(service, docName, "/root/b", 1);
+        assertQueryResultCount(service, docName, "for $x in /root/a return insert node <b/> into /root", 0);
+        assertQueryResultCount(service, docName, "/root/b", 1);
     }
 
     @Test
@@ -894,7 +894,7 @@ public class XQUFBasicTest {
                 "<employee><empnum>E1</empnum><pnum>P1</pnum><hours>40</hours></employee>");
 
         // Two insert-before expressions targeting the same node — this should not hang
-        queryResource(service, docName,
+        assertQueryResultCount(service, docName,
                 """
                 let $var := /employee
                 return (
@@ -2038,11 +2038,11 @@ public class XQUFBasicTest {
         final XQueryService queryService =
                 existEmbeddedServer.getRoot().getService(XQueryService.class);
         // Should not throw - pure XQUF is fine
-        queryService.query(
+        assertDoesNotThrow(() -> queryService.query(
                 """
                 copy $c := <root><a/></root>
                 modify insert node <b/> into $c
-                return $c""");
+                return $c"""));
     }
 
     @Test
@@ -2050,7 +2050,7 @@ public class XQUFBasicTest {
         final XQueryService queryService =
                 storeXMLStringAndGetQueryService("test-legacy.xml", "<root><a/></root>");
         // Should not throw - pure legacy is fine
-        queryService.query("update insert <b/> into doc('/db/test/test-legacy.xml')/root");
+        assertDoesNotThrow(() -> queryService.query("update insert <b/> into doc('/db/test/test-legacy.xml')/root"));
     }
 
     // === Namespace propagation diagnostic tests ===
