@@ -215,10 +215,7 @@ public class NewArrayNodeSet extends AbstractArrayNodeSet implements ExtNodeSet,
     public boolean contains(final NodeProxy proxy) {
         sort();
         final int idx = findDoc(proxy.getOwnerDocument());
-        if(idx < 0) {
-            return false;
-        }
-        return get(idx, proxy.getNodeId()) != null;
+        return idx >= 0 && get(idx, proxy.getNodeId()) != null;
     }
 
     @Override
@@ -1109,11 +1106,7 @@ public class NewArrayNodeSet extends AbstractArrayNodeSet implements ExtNodeSet,
             }
 
             final int idx = findDoc(docId);
-            if (idx < 0) {
-                return false;
-            }
-
-            return get(idx, ((INode) item).getNodeId()) == item;
+            return idx >= 0 && get(idx, ((INode) item).getNodeId()) == item;
         }
 
         return false;
@@ -1142,11 +1135,7 @@ public class NewArrayNodeSet extends AbstractArrayNodeSet implements ExtNodeSet,
             }
 
             final int idx = findDoc(docId);
-            if (idx < 0) {
-                return false;
-            }
-
-            return get(idx, ((INode) item).getNodeId()).equals(item);
+            return idx >= 0 && get(idx, ((INode) item).getNodeId()).equals(item);
         }
 
         return false;

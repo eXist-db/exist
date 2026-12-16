@@ -345,10 +345,7 @@ public class NodeProxy implements NodeSet, NodeValue, NodeHandle, DocumentSet, C
             return false;
         }
 
-        if(otherNode.doc.getDocId() != doc.getDocId()) {
-            return false;
-        }
-        return otherNode.nodeId.equals(nodeId);
+        return otherNode.doc.getDocId() == doc.getDocId() && otherNode.nodeId.equals(nodeId);
     }
 
     @Override
@@ -357,10 +354,7 @@ public class NodeProxy implements NodeSet, NodeValue, NodeHandle, DocumentSet, C
             throw new XPathException(expression, "Cannot compare persistent node with in-memory node");
         }
         final NodeProxy otherNode = (NodeProxy) other;
-        if(otherNode.doc.getDocId() != doc.getDocId()) {
-            return false;
-        }
-        return otherNode.nodeId.equals(nodeId);
+        return otherNode.doc.getDocId() == doc.getDocId() && otherNode.nodeId.equals(nodeId);
     }
 
     @Override
@@ -998,11 +992,7 @@ public class NodeProxy implements NodeSet, NodeValue, NodeHandle, DocumentSet, C
 
     @Override
     public boolean contains(final NodeProxy proxy) {
-        if(doc.getDocId() != proxy.doc.getDocId()) {
-            return false;
-        } else {
-            return nodeId.equals(proxy.getNodeId());
-        }
+        return doc.getDocId() == proxy.doc.getDocId() && nodeId.equals(proxy.getNodeId());
     }
 
     @Override
@@ -1587,13 +1577,8 @@ public class NodeProxy implements NodeSet, NodeValue, NodeHandle, DocumentSet, C
 
     @Override
     public boolean contains(final DocumentSet other) {
-        if(other.getDocumentCount() > 1) {
-            return false;
-        } else if(other.getDocumentCount() == 0) {
-            return true;
-        } else {
-            return other.contains(doc.getDocId());
-        }
+        final int count = other.getDocumentCount();
+        return count == 0 || (count == 1 && other.contains(doc.getDocId()));
     }
 
     @Override
@@ -1620,14 +1605,7 @@ public class NodeProxy implements NodeSet, NodeValue, NodeHandle, DocumentSet, C
 
     @Override
     public boolean equalDocs(final DocumentSet other) {
-        if(this == other) {
-            // we are comparing the same objects
-            return true;
-        } else if(other.getDocumentCount() != 1) {
-            return false;
-        } else {
-            return other.contains(doc.getDocId());
-        }
+        return other.getDocumentCount() == 1 && other.contains(doc.getDocId());
     }
 
     @Override
