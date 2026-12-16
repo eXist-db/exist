@@ -291,10 +291,10 @@ public class ExtArrayNodeSet extends AbstractArrayNodeSet implements DocumentSet
     public void sort(final boolean mergeContexts) {
         if(isSorted || keepUnOrdered) {
             return;
-        } else if(hasOne) {
+        }
+        if(hasOne) {
             isSorted = true; // shortcut: don't sort if there's just one item
             size = parts[0].removeDuplicates(mergeContexts);
-            return;
         } else {
             size = 0;
             for (int i = 0; i < partCount; i++) {

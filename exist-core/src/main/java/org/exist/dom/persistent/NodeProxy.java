@@ -454,6 +454,7 @@ public class NodeProxy implements NodeSet, NodeValue, NodeHandle, DocumentSet, C
 
     @Override
     public void setTrackMatches(boolean track) {
+        // a single node has nothing to switch
     }
 
     @Override

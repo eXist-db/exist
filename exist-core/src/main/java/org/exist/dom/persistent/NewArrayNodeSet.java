@@ -432,11 +432,11 @@ public class NewArrayNodeSet extends AbstractArrayNodeSet implements ExtNodeSet,
     public void sort(final boolean mergeContexts) {
         if(isSorted) {
             return;
-        } else if(hasOne) {
+        }
+        if(hasOne) {
             isSorted = true; // shortcut: don't sort if there's just one item
             removeDuplicates(mergeContexts);
             updateDocs();
-            return;
         } else {
             if(size > 0) {
                 FastQSort.sort(nodes, 0, size - 1);
@@ -1271,7 +1271,8 @@ public class NewArrayNodeSet extends AbstractArrayNodeSet implements ExtNodeSet,
             if(docIdx > -1) {
                 int low = documentNodesOffset[docIdx];
                 int high = low + (documentNodesCount[docIdx] - 1);
-                int mid, cmp;
+                int mid;
+                int cmp;
                 NodeProxy p;
                 while(low <= high) {
                     mid = (low + high) / 2;

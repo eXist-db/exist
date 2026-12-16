@@ -112,7 +112,8 @@ public abstract class AbstractArrayNodeSet extends AbstractNodeSet implements Do
     public void addAll(final NodeSet other) {
         if(other.isEmpty()) {
             return;
-        } else if(other.hasOne()) {
+        }
+        if(other.hasOne()) {
             add((NodeProxy) other.itemAt(0));
         } else {
             for(final NodeProxy node : other) {
