@@ -311,25 +311,8 @@ public class NewArrayNodeSet extends AbstractArrayNodeSet implements ExtNodeSet,
         if(parentId == NodeId.DOCUMENT_NODE) {
             final int end = documentNodesOffset[docIdx] + documentNodesCount[docIdx];
             for(int i = documentNodesOffset[docIdx]; i < end; i++) {
-                boolean add;
-                if(childOnly) {
-                    add = nodes[i].getNodeId().getTreeLevel() == 1;
-                } else if(includeSelf) {
-                    add = true;
-                } else {
-                    add = nodes[i].getNodeId() != NodeId.DOCUMENT_NODE;
-                }
-                if(add) {
-                    switch(mode) {
-                        case NodeSet.DESCENDANT -> {
-                            final NodeProxy tagged = nodes[i].withContextFrom(parent, contextId);
-                            result.add(copyMatches ? tagged.withMatchesOf(parent) : tagged);
-                        }
-                        case NodeSet.ANCESTOR -> {
-                            final NodeProxy tagged = parent.withContextFrom(nodes[i], contextId);
-                            result.add(copyMatches ? tagged.withMatchesOf(nodes[i]) : tagged, 1);
-                        }
-                    }
+                if (isBelowDocument(nodes[i], childOnly, includeSelf)) {
+                    addJoined(result, nodes[i], parent, mode, contextId, copyMatches);
                 }
             }
         } else {
@@ -364,23 +347,8 @@ public class NewArrayNodeSet extends AbstractArrayNodeSet implements ExtNodeSet,
             for(int i = mid; i < end; i++) {
                 cmp = nodes[i].getNodeId().computeRelation(parentId);
                 if(cmp > -1) {
-                    boolean add = true;
-                    if(childOnly) {
-                        add = cmp == NodeId.IS_CHILD;
-                    } else if(cmp == NodeId.IS_SELF) {
-                        add = includeSelf;
-                    }
-                    if(add) {
-                        switch(mode) {
-                            case NodeSet.DESCENDANT -> {
-                                final NodeProxy tagged = nodes[i].withContextFrom(parent, contextId);
-                                result.add(copyMatches ? tagged.withMatchesOf(parent) : tagged);
-                            }
-                            case NodeSet.ANCESTOR -> {
-                                final NodeProxy tagged = parent.withContextFrom(nodes[i], contextId);
-                                result.add(copyMatches ? tagged.withMatchesOf(nodes[i]) : tagged, 1);
-                            }
-                        }
+                    if (isSelectedByRelation(cmp, childOnly, includeSelf)) {
+                        addJoined(result, nodes[i], parent, mode, contextId, copyMatches);
                     }
                 } else {
                     break;

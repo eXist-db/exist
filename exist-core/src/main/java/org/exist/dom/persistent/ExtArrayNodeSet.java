@@ -867,25 +867,8 @@ public class ExtArrayNodeSet extends AbstractArrayNodeSet implements DocumentSet
             // document nodes are treated specially
             if(parentId == NodeId.DOCUMENT_NODE) {
                 for(int i = 0; i < length; i++) {
-                    boolean add;
-                    if(childOnly) {
-                        add = array[i].getNodeId().getTreeLevel() == 1;
-                    } else if(includeSelf) {
-                        add = true;
-                    } else {
-                        add = array[i].getNodeId() != NodeId.DOCUMENT_NODE;
-                    }
-                    if(add) {
-                        switch(mode) {
-                            case NodeSet.DESCENDANT -> {
-                                final NodeProxy tagged = array[i].withContextFrom(parent, contextId);
-                                result.add(copyMatches ? tagged.withMatchesOf(parent) : tagged);
-                            }
-                            case NodeSet.ANCESTOR -> {
-                                final NodeProxy tagged = parent.withContextFrom(array[i], contextId);
-                                result.add(copyMatches ? tagged.withMatchesOf(array[i]) : tagged, 1);
-                            }
-                        }
+                    if (isBelowDocument(array[i], childOnly, includeSelf)) {
+                        addJoined(result, array[i], parent, mode, contextId, copyMatches);
                     }
                 }
             } else {
@@ -919,24 +902,8 @@ public class ExtArrayNodeSet extends AbstractArrayNodeSet implements DocumentSet
                 for(int i = mid; i < length; i++) {
                     cmp = array[i].getNodeId().computeRelation(parentId);
                     if(cmp > -1) {
-                        boolean add = true;
-                        if(childOnly) {
-                            add = cmp == NodeId.IS_CHILD;
-                        } else if(cmp == NodeId.IS_SELF) {
-                            add = includeSelf;
-                        }
-                        if(add) {
-                            switch(mode) {
-
-                                case NodeSet.DESCENDANT:
-                                    result.add(array[i].withContextFrom(parent, contextId).withMatchesOf(parent));
-                                    break;
-
-                                case NodeSet.ANCESTOR:
-                                    //parent.addContextNode(contextId, array[i]);
-                                    result.add(parent.withContextFrom(array[i], contextId).withMatchesOf(array[i]), 1);
-                                    break;
-                            }
+                        if (isSelectedByRelation(cmp, childOnly, includeSelf)) {
+                            addJoined(result, array[i], parent, mode, contextId, true);
                         }
                     } else {
                         break;

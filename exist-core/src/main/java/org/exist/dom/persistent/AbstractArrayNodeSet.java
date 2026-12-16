@@ -21,6 +21,7 @@
  */
 package org.exist.dom.persistent;
 
+import org.exist.numbering.NodeId;
 import org.exist.xquery.Constants;
 import org.exist.xquery.value.Item;
 import org.exist.xquery.value.Type;
@@ -265,5 +266,41 @@ public abstract class AbstractArrayNodeSet extends AbstractNodeSet implements Do
     public String toString() {
         return "ArrayNodeSet#" + super.toString();
     }
-}
 
+    /** Whether a descendant join below a document node selects a node: any node but a document node is below it. */
+    static boolean isBelowDocument(final NodeProxy node, final boolean childOnly, final boolean includeSelf) {
+        if (childOnly) {
+            return node.getNodeId().getTreeLevel() == 1;
+        }
+        return includeSelf || node.getNodeId() != NodeId.DOCUMENT_NODE;
+    }
+
+    /** Whether a descendant join selects a node with this relation to the parent. */
+    static boolean isSelectedByRelation(final int relation, final boolean childOnly, final boolean includeSelf) {
+        if (childOnly) {
+            return relation == NodeId.IS_CHILD;
+        }
+        return includeSelf || relation != NodeId.IS_SELF;
+    }
+
+    /**
+     * Adds the result node of a matching pair of a descendant join: the descendant or the parent, as the mode asks,
+     * with the predicate context of the other and, if asked, its matches.
+     */
+    static void addJoined(final NodeSet result, final NodeProxy descendant, final NodeProxy parent, final int mode,
+            final int contextId, final boolean copyMatches) {
+        switch (mode) {
+            case NodeSet.DESCENDANT -> {
+                final NodeProxy tagged = descendant.withContextFrom(parent, contextId);
+                result.add(copyMatches ? tagged.withMatchesOf(parent) : tagged);
+            }
+            case NodeSet.ANCESTOR -> {
+                final NodeProxy tagged = parent.withContextFrom(descendant, contextId);
+                result.add(copyMatches ? tagged.withMatchesOf(descendant) : tagged, 1);
+            }
+            default -> {
+                // a descendant join returns one side or the other
+            }
+        }
+    }
+}

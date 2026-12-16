@@ -569,6 +569,62 @@ public class LocationStep extends Step implements CallScopedState {
         return true;
     }
 
+    /** The self step with a wildcard test: any node test, such as {@code self::*} or {@code self::node()}. */
+    private Sequence selectSelfByWildcard(final XQueryContext context, final NodeSet contextSet) {
+        if (nodeTestType == null) {
+            nodeTestType = test.getType();
+        }
+
+        if (!Type.subTypeOf(nodeTestType, Type.NODE)) {
+            final VirtualNodeSet vset = new VirtualNodeSet(context.getBroker(), axis, test, contextId, contextSet);
+            vset.setInPredicate(Expression.NO_CONTEXT_ID != contextId);
+            return vset;
+        }
+        if (Expression.NO_CONTEXT_ID != contextId && contextSet instanceof VirtualNodeSet set
+                && test.getType() == Type.NODE) {
+            // self::node() selects every node of the set, which can stay virtual
+            set.setInPredicate(true);
+            set.setContextId(contextId);
+            set.setSelfIsContext();
+            return contextSet;
+        }
+        // only the nodes that pass the test: returning the whole context set made
+        // e.g. node()[self::comment()] select every node, and node()[not(self::*)] none
+        return selectSelfMatching(contextSet);
+    }
+
+    /** The self step over preloaded data: the preloaded nodes that are in the context. */
+    private Sequence selectPreloadedSelf(final NodeSet preloaded, final Sequence contextSequence) {
+        @Nullable final NodeSet ns = (contextSequence instanceof NodeSet set) ? set : null;
+
+        final NewArrayNodeSet newCurrentSet = new NewArrayNodeSet(preloaded.getItemCount());
+        boolean droppedNodes = false;
+        for (final NodeProxy preloadedNode : preloaded) {
+            // self:: selects from the context: a preloaded node that is not in the context is not selected.
+            // The preloaded set may be evaluated for each node of a larger context, one at a time.
+            @Nullable final NodeProxy np = (ns == null) ? null : ns.get(preloadedNode);
+            if (ns != null && np == null) {
+                droppedNodes = true;
+                continue;
+            }
+            newCurrentSet.add(withContextMatches(preloadedNode, np).withSelfAsContext(contextId));
+        }
+        if (!droppedNodes) {
+            currentSet = newCurrentSet;
+        }
+        return newCurrentSet;
+    }
+
+    /** The node a preloaded self step selects, with the matches of the same node in the context. */
+    private NodeProxy withContextMatches(final NodeProxy preloadedNode, @Nullable final NodeProxy contextNode) {
+        if (contextNode == null) {
+            return preloadedNode;
+        }
+        // the preloaded node is the preloaded set's, which the next context node may need as it was:
+        // the step returns a copy of it with the context node's matches
+        return test.isWildcardTest() ? contextNode : preloadedNode.withMatchesOf(contextNode);
+    }
+
     private Sequence getSelf(final XQueryContext context, final Sequence contextSequence) throws XPathException {
         if (!contextSequence.isPersistentSet()) {
             final MemoryNodeSet nodes = contextSequence.toMemNodeSet();
@@ -579,38 +635,7 @@ public class LocationStep extends Step implements CallScopedState {
         // preloaded data is gone and the step is evaluated from the context like a step without preloaded data
         final NodeSet preloaded = hasPreloadedData() ? currentSet : null;
         if (preloaded != null) {
-            @Nullable final NodeSet ns;
-            if (contextSequence instanceof NodeSet set) {
-                ns = set;
-            } else {
-                ns = null;
-            }
-
-            final NewArrayNodeSet newCurrentSet = new NewArrayNodeSet(preloaded.getItemCount());
-            boolean droppedNodes = false;
-            for (NodeProxy p : preloaded) {
-                // self:: selects from the context: a preloaded node that is not in the context is not selected.
-                // The preloaded set may be evaluated for each node of a larger context, one at a time.
-                @Nullable final NodeProxy np = (ns == null) ? null : ns.get(p);
-                if (ns != null && np == null) {
-                    droppedNodes = true;
-                    continue;
-                }
-                if (test.isWildcardTest()) {
-                    if (np != null) {
-                        p = np;
-                    }
-                } else if (np != null) {
-                    // p is the preloaded set's node, which the next context node may need as it was:
-                    // the step returns a copy of it with np's matches
-                    p = p.withMatchesOf(np);
-                }
-                newCurrentSet.add(p.withSelfAsContext(contextId));
-            }
-            if (!droppedNodes) {
-                currentSet = newCurrentSet;
-            }
-            return newCurrentSet;
+            return selectPreloadedSelf(preloaded, contextSequence);
         }
 
         final NodeSet contextSet = contextSequence.toNodeSet();
@@ -622,57 +647,21 @@ public class LocationStep extends Step implements CallScopedState {
         // the context set needs no index; the VirtualNodeSet the other axes use is not usable on
         // the self axis, which is why the branch that had been commented out here stayed unused.
         if (test.getType() == Type.PROCESSING_INSTRUCTION) {
-            return selfProcessingInstructions(contextSet);
+            return selectSelfMatching(contextSet);
         }
 
         if (test.isWildcardTest()) {
-            if (nodeTestType == null) {
-                nodeTestType = test.getType();
-            }
-
-            if (Type.subTypeOf(nodeTestType, Type.NODE)) {
-                if (Expression.NO_CONTEXT_ID != contextId) {
-                    if (contextSet instanceof VirtualNodeSet set && test.getType() == Type.NODE) {
-                        // self::node() selects every node of the set, which can stay virtual
-                        set.setInPredicate(true);
-                        set.setContextId(contextId);
-                        set.setSelfIsContext();
-                        return contextSet;
-                    }
-                    // only the nodes that pass the test: returning the whole context set made
-                    // e.g. node()[self::comment()] select every node, and node()[not(self::*)] none
-                    final NewArrayNodeSet results = new NewArrayNodeSet();
-                    for (final NodeProxy p : contextSet) {
-                        if (test.matches(p)) {
-                            results.add(p.withSelfAsContext(contextId));
-                        }
-                    }
-                    return results;
-                } else {
-                    final NewArrayNodeSet results = new NewArrayNodeSet();
-                    for (final NodeProxy p : contextSet) {
-                        if(test.matches(p)) {
-                            results.add(p);
-                        }
-                    }
-                    return results;
-                }
-            } else {
-                final VirtualNodeSet vset = new VirtualNodeSet(context.getBroker(), axis, test, contextId, contextSet);
-                vset.setInPredicate(Expression.NO_CONTEXT_ID != contextId);
-                return vset;
-            }
-        } else {
-            final DocumentSet docs = getDocumentSet(contextSet);
-            final StructuralIndex index = context.getBroker().getStructuralIndex();
-            if (context.getProfiler().isEnabled()) {
-                context.getProfiler().message(this, Profiler.OPTIMIZATIONS,
-                        "OPTIMIZATION",
-                        "Using structural index '" + index.toString() + "'");
-            }
-            final NodeSelector selector = new SelfSelector(contextSet, contextId);
-            return index.findElementsByTagName(indexTypeFor(test), docs, test.getName(), selector, this);
+            return selectSelfByWildcard(context, contextSet);
         }
+        final DocumentSet docs = getDocumentSet(contextSet);
+        final StructuralIndex index = context.getBroker().getStructuralIndex();
+        if (context.getProfiler().isEnabled()) {
+            context.getProfiler().message(this, Profiler.OPTIMIZATIONS,
+                    "OPTIMIZATION",
+                    "Using structural index '" + index.toString() + "'");
+        }
+        final NodeSelector selector = new SelfSelector(contextSet, contextId);
+        return index.findElementsByTagName(indexTypeFor(test), docs, test.getName(), selector, this);
     }
 
     /**
@@ -693,18 +682,13 @@ public class LocationStep extends Step implements CallScopedState {
     }
 
     /**
-     * Selects the processing instructions in {@code contextSet} that satisfy this step's test.
+     * The self step matched directly against the context set, without an index: for processing instructions, which
+     * the structural index has none of, and for wildcard tests.
      *
-     * <p>A processing instruction is addressable by name, but the structural index has only an
-     * element half and an attribute half, so there is nowhere to look one up. Matching directly
-     * against the context set needs no index. (The {@code VirtualNodeSet} the other axes use for
-     * processing instructions is not usable on the self axis — it leaves the result without the
-     * context it needs — which is why the branch that once stood here was commented out.)</p>
-     *
-     * @param contextSet the nodes on the self axis
+     * @param contextSet the context nodes
      * @return those matching this step's test, carrying the current context where one applies
      */
-    private Sequence selfProcessingInstructions(final NodeSet contextSet) {
+    private Sequence selectSelfMatching(final NodeSet contextSet) {
         final NewArrayNodeSet results = new NewArrayNodeSet();
         for (final NodeProxy p : contextSet) {
             if (test.matches(p)) {

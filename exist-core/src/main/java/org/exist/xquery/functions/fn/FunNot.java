@@ -111,73 +111,68 @@ public class FunNot extends Function {
 		return deps;
 	}
 	
-	public Sequence eval(Sequence contextSequence, Item contextItem) throws XPathException {
-       if (context.getProfiler().isEnabled()) {
-            context.getProfiler().start(this);       
-            context.getProfiler().message(this, Profiler.DEPENDENCIES, "DEPENDENCIES", Dependency.getDependenciesName(this.getDependencies()));
-            if (contextSequence != null)
-                {context.getProfiler().message(this, Profiler.START_SEQUENCES, "CONTEXT SEQUENCE", contextSequence);}
-            if (contextItem != null)
-                {context.getProfiler().message(this, Profiler.START_SEQUENCES, "CONTEXT ITEM", contextItem.toSequence());}
+    @Override
+    public Sequence eval(final Sequence contextSequence, final Item contextItem) throws XPathException {
+        if (context.getProfiler().isEnabled()) {
+            startProfiling(contextSequence, contextItem);
         }
-           
-		if(contextItem != null)
-			{contextSequence = contextItem.toSequence();}
-		
-        Sequence result;
-        final Expression arg = getArgument(0);		
-		// case 1: if the argument expression returns a node set,
-		// subtract the set from the context node set and return
-		// the remaining set
-		if (Type.subTypeOf(arg.returnsType(), Type.NODE) &&
-            (contextSequence == null || contextSequence.isPersistentSet()) &&
-            !Dependency.dependsOn(arg, Dependency.CONTEXT_ITEM)) {
-			if (contextSequence == null || contextSequence.isEmpty()) {
-				if (inPredicate) {
-					// When used inside a predicate in NODE mode, the result is consumed
-					// as a node set by Predicate.selectByNodeSet(). An empty context
-					// means there are no nodes to filter — the set-difference result
-					// is always empty. Returning a boolean here would crash with
-					// "cannot convert xs:boolean to a node set" (GitHub #2159).
-					result = Sequence.EMPTY_SEQUENCE;
-				} else {
-					result = evalBoolean(contextSequence, contextItem, arg);
-				}
-			} else {
-    			result = contextSequence.toNodeSet().copy();
 
-    			if (inPredicate) {
-    				for (final SequenceIterator i = result.iterate(); i.hasNext();) {
-    					final NodeProxy item = (NodeProxy) i.nextItem();
-//    					item.addContextNode(getExpressionId(), item);
-    					if (contextId != Expression.NO_CONTEXT_ID)
-                            {item.withSelfAsContext(contextId);}
-    					else
-    						{item.withSelfAsContext(getExpressionId());}
-    				}
-    			}
+        final Sequence input = (contextItem == null) ? contextSequence : contextItem.toSequence();
+        final Expression arg = getArgument(0);
+        // case 2: simply invert the boolean value
+        if (!Type.subTypeOf(arg.returnsType(), Type.NODE)
+                || (input != null && !input.isPersistentSet())
+                || Dependency.dependsOn(arg, Dependency.CONTEXT_ITEM)) {
+            return evalBoolean(input, contextItem, arg);
+        }
 
-    			// evaluate argument expression
-    			final Sequence argSeq = arg.eval(result, null);
-    			NodeSet argSet;
-    			if (contextId != Expression.NO_CONTEXT_ID) {
-	    			argSet = argSeq.toNodeSet().getContextNodes(contextId);
-    			} else {
-		    		argSet = argSeq.toNodeSet().getContextNodes(getExpressionId());
-    			}
-    			result = ((NodeSet)result).except(argSet);
+        // case 1: if the argument expression returns a node set,
+        // subtract the set from the context node set and return
+        // the remaining set
+        final Sequence result;
+        if (input != null && !input.isEmpty()) {
+            result = subtractSelected(input, arg);
+        } else if (inPredicate) {
+            // When used inside a predicate in NODE mode, the result is consumed
+            // as a node set by Predicate.selectByNodeSet(). An empty context
+            // means there are no nodes to filter — the set-difference result
+            // is always empty. Returning a boolean here would crash with
+            // "cannot convert xs:boolean to a node set" (GitHub #2159).
+            result = Sequence.EMPTY_SEQUENCE;
+        } else {
+            result = evalBoolean(input, contextItem, arg);
+        }
+
+        if (context.getProfiler().isEnabled()) {
+            context.getProfiler().end(this, "", result);
+        }
+        return result;
+    }
+
+    private void startProfiling(final Sequence contextSequence, final Item contextItem) throws XPathException {
+        context.getProfiler().start(this);
+        context.getProfiler().message(this, Profiler.DEPENDENCIES, "DEPENDENCIES",
+                Dependency.getDependenciesName(this.getDependencies()));
+        if (contextSequence != null) {
+            context.getProfiler().message(this, Profiler.START_SEQUENCES, "CONTEXT SEQUENCE", contextSequence);
+        }
+        if (contextItem != null) {
+            context.getProfiler().message(this, Profiler.START_SEQUENCES, "CONTEXT ITEM", contextItem.toSequence());
+        }
+    }
+
+    /** The nodes of the context that the argument does not select. */
+    private Sequence subtractSelected(final Sequence input, final Expression arg) throws XPathException {
+        final NodeSet candidates = input.toNodeSet().copy();
+        final int tagId = (contextId == Expression.NO_CONTEXT_ID) ? getExpressionId() : contextId;
+        if (inPredicate) {
+            for (final SequenceIterator i = candidates.iterate(); i.hasNext(); ) {
+                ((NodeProxy) i.nextItem()).withSelfAsContext(tagId);
             }
-			
-		// case 2: simply invert the boolean value
-		} else {
-			return evalBoolean(contextSequence, contextItem, arg);
-		}
-        
-        if (context.getProfiler().isEnabled()) 
-            {context.getProfiler().end(this, "", result);} 
-        
-        return result;           
-	}
+        }
+        final NodeSet selected = arg.eval(candidates, null).toNodeSet().getContextNodes(tagId);
+        return candidates.except(selected);
+    }
 
 	/**
 	 * @param contextSequence
