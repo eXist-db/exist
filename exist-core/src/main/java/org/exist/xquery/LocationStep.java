@@ -580,14 +580,6 @@ public class LocationStep extends Step implements CallScopedState {
             vset.setInPredicate(Expression.NO_CONTEXT_ID != contextId);
             return vset;
         }
-        if (Expression.NO_CONTEXT_ID != contextId && contextSet instanceof VirtualNodeSet set
-                && test.getType() == Type.NODE) {
-            // self::node() selects every node of the set, which can stay virtual
-            set.setInPredicate(true);
-            set.setContextId(contextId);
-            set.setSelfIsContext();
-            return contextSet;
-        }
         // only the nodes that pass the test: returning the whole context set made
         // e.g. node()[self::comment()] select every node, and node()[not(self::*)] none
         return selectSelfMatching(contextSet);

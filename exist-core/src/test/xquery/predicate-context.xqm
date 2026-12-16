@@ -160,8 +160,13 @@ function t:variable-twice() {
 };
 
 declare
-    %test:pending("#7177")
     %test:assertEmpty
 function t:wildcard() {
     t:difference(function($d) { $d//*[*[. = "y"]]/@n })
+};
+
+declare
+    %test:assertEmpty
+function t:wildcard-self() {
+    t:difference(function($d) { $d//div[*[.]]/@n })
 };
