@@ -101,7 +101,8 @@ public final class NodeSetHelper {
             default:
                 throw new IllegalArgumentException("Bad 'mode' argument");
         }
-        result.sort();
+        // a node found through several nodes is in the result as a copy for each: it keeps all their contexts
+        result.sort(true);
         return result;
     }
 
@@ -207,6 +208,8 @@ public final class NodeSetHelper {
             default:
                 throw new IllegalArgumentException("Bad 'mode' argument");
         }
+        // a node found through several nodes is in the result as a copy for each: it keeps all their contexts
+        result.sort(true);
         return result;
     }
 
@@ -290,9 +293,11 @@ public final class NodeSetHelper {
                 if(ancestor != null) {
                     final NodeProxy temp = result.get(ancestor);
                     if(temp == null) {
+                        // the result's own copy: further descendants add their context to it below
+                        final NodeProxy own = new NodeProxy(ancestor);
                         final NodeProxy tagged = (contextId == Expression.IGNORE_CONTEXT)
-                                ? ancestor
-                                : ancestor.withPredicateContext(descendant, contextId);
+                                ? own
+                                : own.withPredicateContext(descendant, contextId);
                         result.add(tagged.withMatchesOf(descendant));
                     } else if(Expression.NO_CONTEXT_ID != contextId) {
                         temp.addContextNode(contextId, descendant);
@@ -686,5 +691,20 @@ public final class NodeSetHelper {
                 newNode = null;
         }
         return newNode;
+    }
+
+    /**
+     * Copies of the nodes of a set, each its own context node for a predicate.
+     *
+     * @param nodes the nodes, which are left as they are
+     * @param contextId the predicate's context id
+     * @return a new set of the tagged copies
+     */
+    public static NodeSet selfAsContext(final NodeSet nodes, final int contextId) {
+        final NewArrayNodeSet result = new NewArrayNodeSet();
+        for (final NodeProxy node : nodes) {
+            result.add(node.withSelfAsContext(contextId));
+        }
+        return result;
     }
 }

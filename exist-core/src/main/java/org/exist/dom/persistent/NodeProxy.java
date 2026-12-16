@@ -697,43 +697,57 @@ public class NodeProxy implements NodeSet, NodeValue, NodeHandle, DocumentSet, C
     }
 
     /**
-     * Gives this node the context of a predicate, as a join does for a node of its result: the source becomes a context
-     * node of the predicate, or, without a context id, the source's own context is propagated.
+     * This node with the context of a predicate, as a join gives it to a node of its result: the source becomes a
+     * context node of the predicate, or, without a context id, the source's own context is propagated.
      *
      * @param source the context node
      * @param contextId the predicate's context id, or {@link Expression#NO_CONTEXT_ID}
-     * @return the node that carries the context: this node, tagged in place
+     * @return this node if it has that context already, otherwise a copy
      */
     public NodeProxy withPredicateContext(final NodeProxy source, final int contextId) {
-        if (Expression.NO_CONTEXT_ID != contextId) {
-            addContextNode(contextId, source);
-        } else {
-            propagatePredicateContextFrom(this, source, contextId);
-        }
-        return this;
+        return (contextId == Expression.NO_CONTEXT_ID)
+                ? withContextFrom(source, contextId)
+                : withContextNode(contextId, source);
     }
 
     /**
-     * Gives this node the context of a source node, see {@link #propagatePredicateContextFrom}.
+     * This node with the context propagated from a source, as {@link #propagatePredicateContextFrom} does it, but on
+     * a copy.
      *
      * @param source the node whose context is taken
      * @param contextId the predicate's context id, or {@link Expression#NO_CONTEXT_ID}
-     * @return the node that carries the context: this node, tagged in place
+     * @return this node if it has that context already, otherwise a copy
      */
     public NodeProxy withContextFrom(final NodeProxy source, final int contextId) {
-        propagatePredicateContextFrom(this, source, contextId);
-        return this;
+        if (Expression.NO_CONTEXT_ID != contextId) {
+            return ((context == null) ? withContextOf(source) : this).withContextNode(contextId, source);
+        }
+        return (source.getContext() == null) ? this : withContextOf(source);
     }
 
     /**
-     * Makes this node its own context node for a predicate.
+     * This node as its own context node for a predicate.
      *
      * @param contextId the predicate's context id
-     * @return the node that carries the context: this node, tagged in place
+     * @return this node if it is that already, otherwise a copy
      */
     public NodeProxy withSelfAsContext(final int contextId) {
-        addContextNode(contextId, this);
-        return this;
+        return withContextNode(contextId, this);
+    }
+
+    /**
+     * This node with the context items of another proxy of the same node added to its own, as when a node set drops
+     * the other as a duplicate.
+     *
+     * @param other the other proxy
+     * @return this node if {@code other} adds nothing, otherwise a copy
+     */
+    public NodeProxy withContextAddedFrom(final NodeProxy other) {
+        NodeProxy result = this;
+        for (ContextItem next = other.context; next != null; next = next.getNextDirect()) {
+            result = result.withContextNode(next.getContextId(), next.getNode());
+        }
+        return result;
     }
 
     /**

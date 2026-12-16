@@ -21,8 +21,8 @@
  */
 package org.exist.xquery.functions.fn;
 
-import org.exist.dom.persistent.NodeProxy;
 import org.exist.dom.persistent.NodeSet;
+import org.exist.dom.persistent.NodeSetHelper;
 import org.exist.dom.QName;
 import org.exist.xquery.AnalyzeContextInfo;
 import org.exist.xquery.Cardinality;
@@ -41,7 +41,6 @@ import org.exist.xquery.value.FunctionParameterSequenceType;
 import org.exist.xquery.value.FunctionReturnSequenceType;
 import org.exist.xquery.value.Item;
 import org.exist.xquery.value.Sequence;
-import org.exist.xquery.value.SequenceIterator;
 import org.exist.xquery.value.SequenceType;
 import org.exist.xquery.value.Type;
 
@@ -163,13 +162,10 @@ public class FunNot extends Function {
 
     /** The nodes of the context that the argument does not select. */
     private Sequence subtractSelected(final Sequence input, final Expression arg) throws XPathException {
-        final NodeSet candidates = input.toNodeSet().copy();
         final int tagId = (contextId == Expression.NO_CONTEXT_ID) ? getExpressionId() : contextId;
-        if (inPredicate) {
-            for (final SequenceIterator i = candidates.iterate(); i.hasNext(); ) {
-                ((NodeProxy) i.nextItem()).withSelfAsContext(tagId);
-            }
-        }
+        final NodeSet candidates = inPredicate
+                ? NodeSetHelper.selfAsContext(input.toNodeSet(), tagId)
+                : input.toNodeSet().copy();
         final NodeSet selected = arg.eval(candidates, null).toNodeSet().getContextNodes(tagId);
         return candidates.except(selected);
     }

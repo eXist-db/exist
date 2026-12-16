@@ -22,6 +22,7 @@
 package org.exist.xquery;
 
 import org.exist.dom.persistent.NodeSet;
+import org.exist.dom.persistent.NodeSetHelper;
 import org.exist.xquery.util.ExpressionDumper;
 import org.exist.xquery.value.BooleanValue;
 import org.exist.xquery.value.Item;
@@ -70,20 +71,19 @@ public class OpAnd extends LogicalOp {
     private Sequence evalOperands(final Sequence contextSequence) throws XPathException {
         final boolean tryOptimize = optimize && (contextSequence == null || contextSequence.isPersistentSet());
 
-//        setContextId(getExpressionId());
-        if (tryOptimize && contextSequence != null) {
-            contextSequence.setSelfAsContext(getContextId());
-        }
+        final Sequence input = (tryOptimize && contextSequence != null)
+                ? NodeSetHelper.selfAsContext(contextSequence.toNodeSet(), getContextId())
+                : contextSequence;
 
-        final Sequence ls = getLeft().eval(contextSequence, null);
+        final Sequence ls = getLeft().eval(input, null);
         if (tryOptimize && (ls.isPersistentSet() || ls.isEmpty())) {
-            return inPredicate ? selectByBoth(ls) : andOfValues(ls, getRight().eval(contextSequence, null));
+            return inPredicate ? selectByBoth(ls) : andOfValues(ls, getRight().eval(input, null));
         }
         //Immediately return false if the left operand is false
         if (!ls.effectiveBooleanValue()) {
             return BooleanValue.FALSE;
         }
-        return BooleanValue.valueOf(getRight().eval(contextSequence, null).effectiveBooleanValue());
+        return BooleanValue.valueOf(getRight().eval(input, null).effectiveBooleanValue());
     }
 
     /** The context nodes for which both operands of a predicate select something: the right one is asked only of the left's. */

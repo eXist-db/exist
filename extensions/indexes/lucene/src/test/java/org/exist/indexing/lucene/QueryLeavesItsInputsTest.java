@@ -48,10 +48,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 /**
  * A query leaves the nodes it was given as they were: after evaluating a query over the nodes bound to {@code $c} and
@@ -167,38 +165,6 @@ public class QueryLeavesItsInputsTest {
             "$c[not(..)]"
     );
 
-    /**
-     * The shapes whose predicate context still goes onto the nodes they were given: the self step, the joins,
-     * {@code and}, {@code fn:not} and {@code getContextNodes} tag nodes, {@code (predicate id -> node)}, in place.
-     * Their matches are left alone.
-     *
-     * @see <a href="https://github.com/eXist-db/exist/issues/6923">#6923</a>
-     */
-    private static final Set<String> CONTEXT_LEAKS = Set.of(
-            "$c[ft:query(., 'alpha')]",
-            "$c[ft:query(., 'alpha')][ft:query(., 'beta')]",
-            "$c[ft:query(., 'alpha')]/..",
-            "$c[. = 'gamma']",
-            "for $n in $c return $n[. = 'gamma']",
-            "declare function local:id($n) { $n }; local:id($c)[. = 'gamma']",
-            "$c intersect $c[ft:query(., 'alpha')]",
-            "$c[ft:query(., 'alpha')] intersect $c",
-            "$c | $c[ft:query(., 'alpha')]",
-            "$c[ft:query(., 'alpha')] | $c",
-            "$d[.//p[ft:query(., 'alpha')]]",
-            "$c[ft:query(., 'alpha')]/ancestor::div intersect $d",
-            "$d intersect $c[ft:query(., 'alpha')]/..",
-            "($c, $c[ft:query(., 'alpha')])/self::p",
-            "($c[ft:query(., 'alpha')], $c)/.",
-            "for $n in $c where $n[ft:query(., 'alpha')] return $n",
-            "$d[p[ft:query(., 'alpha')] and p]",
-            "$d[not(p[ft:query(., 'beta')])]",
-            "$c[self::node()]",
-            "$d[.//text()]",
-            "$c[../p or . = 'x']",
-            "$c[.. and .]"
-    );
-
     @BeforeAll
     public static void store() throws Exception {
         final BrokerPool pool = existEmbeddedServer.getBrokerPool();
@@ -229,8 +195,6 @@ public class QueryLeavesItsInputsTest {
     @ParameterizedTest
     @MethodSource("shapes")
     public void theInputNodesKeepTheirContext(final String query) throws Exception {
-        assumeFalse(CONTEXT_LEAKS.contains(query),
-                "known: a predicate still tags the nodes it was given, #6923");
         final List<List<String>> beforeAndAfter = evaluate(query);
         assertEquals(String.join("\n", context(beforeAndAfter.get(0))),
                 String.join("\n", context(beforeAndAfter.get(1))));
