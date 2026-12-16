@@ -22,10 +22,12 @@
 package org.exist.xquery.modules.jndi;
 
 import org.exist.EXistException;
+import org.exist.security.Account;
 import org.exist.security.AuthenticationException;
 import org.exist.security.ExternalAccess;
 import org.exist.security.PermissionDeniedException;
 import org.exist.security.Subject;
+import org.exist.security.internal.aider.UserAider;
 import org.exist.storage.BrokerPool;
 import org.exist.storage.DBBroker;
 import org.exist.test.ExistEmbeddedServer;
@@ -43,6 +45,7 @@ import java.net.Socket;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import static org.exist.security.ExternalAccess.NETWORK_ACCESS_DENIED;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -96,7 +99,7 @@ class JndiNetworkAccessTest {
         if (!pool.getSecurityManager().hasAccount(name)) {
             final Subject dba = pool.getSecurityManager().getSystemSubject();
             try (final DBBroker broker = pool.get(Optional.of(dba))) {
-                final org.exist.security.Account account = new org.exist.security.internal.aider.UserAider(name);
+                final Account account = new UserAider(name);
                 account.setPassword(name);
                 account.addGroup("guest");
                 for (final String group : groups) {
@@ -124,7 +127,7 @@ class JndiNetworkAccessTest {
     private void assertDenied(final Subject subject, final String query) {
         final XPathException e = assertThrows(XPathException.class, () -> query(subject, query));
         assertEquals(ErrorCodes.EXXQDY0009, e.getErrorCode());
-        assertEquals("Permission denied: network access", e.getDetailMessage());
+        assertEquals(NETWORK_ACCESS_DENIED, e.getDetailMessage());
         assertEquals(0, connections.get(), "nothing may be contacted");
     }
 

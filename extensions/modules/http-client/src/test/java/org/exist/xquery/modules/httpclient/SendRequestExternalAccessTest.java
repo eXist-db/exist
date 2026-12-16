@@ -51,6 +51,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.exist.security.ExternalAccess.NETWORK_ACCESS_DENIED;
 
 /**
  * http:send-request leaves the database on behalf of the calling user: it sends a request only for a
@@ -175,13 +176,13 @@ class SendRequestExternalAccessTest {
     void guestSendsNothingByDefault() {
         assertThatThrownBy(() -> query(guest(), get()))
                 .isInstanceOf(XPathException.class)
-                .hasMessageContaining("Permission denied: network access");
+                .hasMessageContaining(NETWORK_ACCESS_DENIED);
         assertThatThrownBy(() -> query(guest(), post("<http:body media-type='text/plain'>hello</http:body>")))
                 .isInstanceOf(XPathException.class)
-                .hasMessageContaining("Permission denied: network access");
+                .hasMessageContaining(NETWORK_ACCESS_DENIED);
         assertThatThrownBy(() -> query(guest(), "http:send-request(<http:request method='GET'/>, '" + url + "')"))
                 .isInstanceOf(XPathException.class)
-                .hasMessageContaining("Permission denied: network access");
+                .hasMessageContaining(NETWORK_ACCESS_DENIED);
         assertThat(received).isEmpty();
     }
 
@@ -201,10 +202,10 @@ class SendRequestExternalAccessTest {
     void userWhoIsNoMemberSendsNothing() {
         assertThatThrownBy(() -> query(user(), get()))
                 .isInstanceOf(XPathException.class)
-                .hasMessageContaining("Permission denied: network access");
+                .hasMessageContaining(NETWORK_ACCESS_DENIED);
         assertThatThrownBy(() -> query(user(), post("<http:body media-type='text/plain'>hello</http:body>")))
                 .isInstanceOf(XPathException.class)
-                .hasMessageContaining("Permission denied: network access");
+                .hasMessageContaining(NETWORK_ACCESS_DENIED);
         assertThat(received).isEmpty();
     }
 
@@ -213,10 +214,10 @@ class SendRequestExternalAccessTest {
         setNetworkAccessGroup(ExternalAccess.NetworkAccessGroup.parse("dba"));
         assertThatThrownBy(() -> query(member(), get()))
                 .isInstanceOf(XPathException.class)
-                .hasMessageContaining("Permission denied: network access");
+                .hasMessageContaining(NETWORK_ACCESS_DENIED);
         assertThatThrownBy(() -> query(member(), post("<http:body media-type='text/plain'>hello</http:body>")))
                 .isInstanceOf(XPathException.class)
-                .hasMessageContaining("Permission denied: network access");
+                .hasMessageContaining(NETWORK_ACCESS_DENIED);
         assertThat(received).isEmpty();
     }
 

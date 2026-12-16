@@ -42,6 +42,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.exist.security.ExternalAccess.NETWORK_ACCESS_DENIED;
 
 /**
  * A stylesheet which is run by the transform module must not reach the file system of the server
@@ -268,11 +269,11 @@ class XsltExternalAccessTest {
         for (final String expression : new String[] {
                 "document('http://127.0.0.1:1/x.xml')", "unparsed-text('http://127.0.0.1:1/x.txt')" }) {
             assertThatThrownBy(() -> query(guest(), transform(select(expression))))
-                    .hasMessageContaining("Permission denied: network access");
+                    .hasMessageContaining(NETWORK_ACCESS_DENIED);
             assertThatThrownBy(() -> query(guest(), fnTransform(select(expression))))
-                    .hasMessageContaining("Permission denied: network access");
+                    .hasMessageContaining(NETWORK_ACCESS_DENIED);
         }
         assertThatThrownBy(() -> query(guest(), transform(importing("http://127.0.0.1:1/x.xsl"))))
-                .hasMessageContaining("Permission denied: network access");
+                .hasMessageContaining(NETWORK_ACCESS_DENIED);
     }
 }

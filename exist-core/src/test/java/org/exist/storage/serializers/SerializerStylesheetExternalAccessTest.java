@@ -40,6 +40,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.exist.security.ExternalAccess.NETWORK_ACCESS_DENIED;
 
 /**
  * The stylesheet a document is serialized with, the {@code _xsl} parameter of the REST server,
@@ -126,7 +127,7 @@ class SerializerStylesheetExternalAccessTest {
     void guestDoesNotFetchStylesheetFromRemoteUrl() {
         // denied before anything connects: nothing listens on that port
         assertThatThrownBy(() -> serialize(guest(), "http://127.0.0.1:1/write.xsl"))
-                .hasMessageContaining("Permission denied: network access");
+                .hasMessageContaining(NETWORK_ACCESS_DENIED);
     }
 
     @Test

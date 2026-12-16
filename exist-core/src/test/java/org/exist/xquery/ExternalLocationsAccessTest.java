@@ -41,6 +41,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.exist.security.ExternalAccess.NETWORK_ACCESS_DENIED;
 
 /**
  * Ways to make the server read a file or fetch a URL which do not go through a function that
@@ -141,7 +142,7 @@ class ExternalLocationsAccessTest {
     void guestDoesNotImportModuleFromUrl() {
         assertThatThrownBy(() -> query(guest(), importAt(URL)))
                 .isInstanceOf(XPathException.class)
-                .hasStackTraceContaining("Permission denied: network access");
+                .hasStackTraceContaining(NETWORK_ACCESS_DENIED);
     }
 
     @Test
@@ -177,7 +178,7 @@ class ExternalLocationsAccessTest {
                 .hasMessageNotContaining(SECRET);
         assertThatThrownBy(() -> query(guest(), "transform:transform(<a/>, xs:anyURI('" + URL + "'), ())"))
                 .isInstanceOf(XPathException.class)
-                .hasStackTraceContaining("Permission denied: network access");
+                .hasStackTraceContaining(NETWORK_ACCESS_DENIED);
     }
 
     @Test
@@ -200,7 +201,7 @@ class ExternalLocationsAccessTest {
             query(guest(), "util:expand(doc('/db/xi-url.xml'), 'expand-xincludes=yes')");
         } catch (final Exception e) {
             // refused, not: connection refused
-            assertThat(e).hasStackTraceContaining("Permission denied: network access");
+            assertThat(e).hasStackTraceContaining(NETWORK_ACCESS_DENIED);
         }
     }
 }

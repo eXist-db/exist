@@ -46,6 +46,7 @@ import java.util.jar.JarOutputStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.exist.security.ExternalAccess.NETWORK_ACCESS_DENIED;
 
 /**
  * {@link SourceFactory#getSource} and {@link UrlConnections#open} ask {@link ExternalAccess}
@@ -145,7 +146,7 @@ class SourceFactoryExternalAccessTest {
     void guestIsRefusedRemoteUrlBeforeAnythingConnects() {
         assertThatThrownBy(() -> SourceFactoryExternalAccessTest.<Source>as(guest(), broker -> SourceFactory.getSource(broker, null, URL, false)))
                 .isInstanceOf(PermissionDeniedException.class)
-                .hasMessageContaining("Permission denied: network access");
+                .hasMessageContaining(NETWORK_ACCESS_DENIED);
     }
 
     @Test
@@ -234,7 +235,7 @@ class SourceFactoryExternalAccessTest {
     void urlConnectionsRefusesGuest() {
         assertThatThrownBy(() -> SourceFactoryExternalAccessTest.<Object>as(guest(), broker -> UrlConnections.open(broker, new URL(URL))))
                 .isInstanceOf(PermissionDeniedException.class)
-                .hasMessageContaining("Permission denied: network access");
+                .hasMessageContaining(NETWORK_ACCESS_DENIED);
         assertThatThrownBy(() -> SourceFactoryExternalAccessTest.<Object>as(guest(), broker -> UrlConnections.openStream(broker, file.toUri().toURL())))
                 .isInstanceOf(PermissionDeniedException.class)
                 .hasMessageContaining("not allowed to read from the file system");

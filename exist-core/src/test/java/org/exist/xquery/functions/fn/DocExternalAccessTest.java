@@ -41,6 +41,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.exist.security.ExternalAccess.NETWORK_ACCESS_DENIED;
 
 /**
  * fn:doc, fn:doc-available and fn:json-doc read a document outside the database only for a user
@@ -134,8 +135,8 @@ class DocExternalAccessTest {
     void guestIsDeniedRemoteUrlBeforeAnythingConnects() {
         // nothing listens on that port: a refused connection would say so, not "not allowed"
         assertThatThrownBy(() -> query(guest(), "doc('http://127.0.0.1:1/x.xml')"))
-                .hasMessageContaining("Permission denied: network access");
+                .hasMessageContaining(NETWORK_ACCESS_DENIED);
         assertThatThrownBy(() -> query(guest(), "json-doc('http://127.0.0.1:1/x.json')"))
-                .hasMessageContaining("Permission denied: network access");
+                .hasMessageContaining(NETWORK_ACCESS_DENIED);
     }
 }
