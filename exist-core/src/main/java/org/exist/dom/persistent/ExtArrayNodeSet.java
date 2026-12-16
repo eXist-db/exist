@@ -598,11 +598,12 @@ public class ExtArrayNodeSet extends AbstractArrayNodeSet implements DocumentSet
             this.array = new NodeProxy[initialSize];
         }
 
-        public void selectParentChild(final NodeSet result, NodeProxy na,
+        public void selectParentChild(final NodeSet result, final NodeProxy first,
                 final NodeSetIterator ia, final int mode, final  int contextId) {
             if(length == 0) {
                 return;
             }
+            NodeProxy na = first;
             int pos = 0;
             int startPos = 0;
             NodeProxy nb = array[pos];

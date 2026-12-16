@@ -301,15 +301,15 @@ public abstract class AbstractNodeSet extends AbstractSequence implements NodeSe
         if(includeSelf && temp != null) {
             return temp;
         }
-        nodeId = nodeId.getParentId();
-        while(nodeId != null) {
-            temp = get(doc, nodeId);
+        NodeId ancestorId = nodeId.getParentId();
+        while(ancestorId != null) {
+            temp = get(doc, ancestorId);
             if(temp != null) {
                 return temp;
             } else if(directParent) {
                 return null;
             }
-            nodeId = nodeId.getParentId();
+            ancestorId = ancestorId.getParentId();
         }
         return null;
     }
