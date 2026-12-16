@@ -151,9 +151,9 @@ public class FunNot extends Function {
     					final NodeProxy item = (NodeProxy) i.nextItem();
 //    					item.addContextNode(getExpressionId(), item);
     					if (contextId != Expression.NO_CONTEXT_ID)
-                            {item.addContextNode(contextId, item);}
+                            {item.withSelfAsContext(contextId);}
     					else
-    						{item.addContextNode(getExpressionId(), item);}
+    						{item.withSelfAsContext(getExpressionId());}
     				}
     			}
 

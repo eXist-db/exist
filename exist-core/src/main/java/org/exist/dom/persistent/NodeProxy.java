@@ -702,6 +702,46 @@ public class NodeProxy implements NodeSet, NodeValue, NodeHandle, DocumentSet, C
     }
 
     /**
+     * Gives this node the context of a predicate, as a join does for a node of its result: the source becomes a context
+     * node of the predicate, or, without a context id, the source's own context is propagated.
+     *
+     * @param source the context node
+     * @param contextId the predicate's context id, or {@link Expression#NO_CONTEXT_ID}
+     * @return the node that carries the context: this node, tagged in place
+     */
+    public NodeProxy withPredicateContext(final NodeProxy source, final int contextId) {
+        if (Expression.NO_CONTEXT_ID != contextId) {
+            addContextNode(contextId, source);
+        } else {
+            propagatePredicateContextFrom(this, source, contextId);
+        }
+        return this;
+    }
+
+    /**
+     * Gives this node the context of a source node, see {@link #propagatePredicateContextFrom}.
+     *
+     * @param source the node whose context is taken
+     * @param contextId the predicate's context id, or {@link Expression#NO_CONTEXT_ID}
+     * @return the node that carries the context: this node, tagged in place
+     */
+    public NodeProxy withContextFrom(final NodeProxy source, final int contextId) {
+        propagatePredicateContextFrom(this, source, contextId);
+        return this;
+    }
+
+    /**
+     * Makes this node its own context node for a predicate.
+     *
+     * @param contextId the predicate's context id
+     * @return the node that carries the context: this node, tagged in place
+     */
+    public NodeProxy withSelfAsContext(final int contextId) {
+        addContextNode(contextId, this);
+        return this;
+    }
+
+    /**
      * The method <code>clearContext</code>
      *
      * @param contextId an <code>int</code> value

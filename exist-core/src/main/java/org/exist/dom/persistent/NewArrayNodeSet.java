@@ -321,14 +321,14 @@ public class NewArrayNodeSet extends AbstractArrayNodeSet implements ExtNodeSet,
                 }
                 if(add) {
                     switch(mode) {
-                        case NodeSet.DESCENDANT:
-                            NodeProxy.propagatePredicateContextFrom(nodes[i], parent, contextId);
-                            result.add(copyMatches ? nodes[i].withMatchesOf(parent) : nodes[i]);
-                            break;
-                        case NodeSet.ANCESTOR:
-                            NodeProxy.propagatePredicateContextFrom(parent, nodes[i], contextId);
-                            result.add(copyMatches ? parent.withMatchesOf(nodes[i]) : parent, 1);
-                            break;
+                        case NodeSet.DESCENDANT -> {
+                            final NodeProxy tagged = nodes[i].withContextFrom(parent, contextId);
+                            result.add(copyMatches ? tagged.withMatchesOf(parent) : tagged);
+                        }
+                        case NodeSet.ANCESTOR -> {
+                            final NodeProxy tagged = parent.withContextFrom(nodes[i], contextId);
+                            result.add(copyMatches ? tagged.withMatchesOf(nodes[i]) : tagged, 1);
+                        }
                     }
                 }
             }
@@ -372,14 +372,14 @@ public class NewArrayNodeSet extends AbstractArrayNodeSet implements ExtNodeSet,
                     }
                     if(add) {
                         switch(mode) {
-                            case NodeSet.DESCENDANT:
-                                NodeProxy.propagatePredicateContextFrom(nodes[i], parent, contextId);
-                                result.add(copyMatches ? nodes[i].withMatchesOf(parent) : nodes[i]);
-                                break;
-                            case NodeSet.ANCESTOR:
-                                NodeProxy.propagatePredicateContextFrom(parent, nodes[i], contextId);
-                                result.add(copyMatches ? parent.withMatchesOf(nodes[i]) : parent, 1);
-                                break;
+                            case NodeSet.DESCENDANT -> {
+                                final NodeProxy tagged = nodes[i].withContextFrom(parent, contextId);
+                                result.add(copyMatches ? tagged.withMatchesOf(parent) : tagged);
+                            }
+                            case NodeSet.ANCESTOR -> {
+                                final NodeProxy tagged = parent.withContextFrom(nodes[i], contextId);
+                                result.add(copyMatches ? tagged.withMatchesOf(nodes[i]) : tagged, 1);
+                            }
                         }
                     }
                 } else {
@@ -947,10 +947,10 @@ public class NewArrayNodeSet extends AbstractArrayNodeSet implements ExtNodeSet,
             ContextItem contextNode = current.getContext();
             while(contextNode != null) {
                 if(contextNode.getContextId() == contextId) {
-                    final NodeProxy context = contextNode.getNode().withMatchesOf(current);
-                    if(Expression.NO_CONTEXT_ID != contextId) {
-                        context.addContextNode(contextId, context);
-                    }
+                    final NodeProxy matched = contextNode.getNode().withMatchesOf(current);
+                    final NodeProxy context = (contextId == Expression.NO_CONTEXT_ID)
+                            ? matched
+                            : matched.withSelfAsContext(contextId);
                     if(lastDoc != null && lastDoc.getDocId() != context.getOwnerDocument().getDocId()) {
                         lastDoc = context.getOwnerDocument();
                         result.add(context, getSizeHint(lastDoc));

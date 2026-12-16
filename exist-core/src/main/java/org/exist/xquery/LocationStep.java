@@ -605,8 +605,7 @@ public class LocationStep extends Step implements CallScopedState {
                     // the step returns a copy of it with np's matches
                     p = p.withMatchesOf(np);
                 }
-                p.addContextNode(contextId, p);
-                newCurrentSet.add(p);
+                newCurrentSet.add(p.withSelfAsContext(contextId));
             }
             if (!droppedNodes) {
                 currentSet = newCurrentSet;
@@ -645,8 +644,7 @@ public class LocationStep extends Step implements CallScopedState {
                     final NewArrayNodeSet results = new NewArrayNodeSet();
                     for (final NodeProxy p : contextSet) {
                         if (test.matches(p)) {
-                            p.addContextNode(contextId, p);
-                            results.add(p);
+                            results.add(p.withSelfAsContext(contextId));
                         }
                     }
                     return results;
@@ -710,10 +708,7 @@ public class LocationStep extends Step implements CallScopedState {
         final NewArrayNodeSet results = new NewArrayNodeSet();
         for (final NodeProxy p : contextSet) {
             if (test.matches(p)) {
-                if (Expression.NO_CONTEXT_ID != contextId) {
-                    p.addContextNode(contextId, p);
-                }
-                results.add(p);
+                results.add((contextId == Expression.NO_CONTEXT_ID) ? p : p.withSelfAsContext(contextId));
             }
         }
         return results;
