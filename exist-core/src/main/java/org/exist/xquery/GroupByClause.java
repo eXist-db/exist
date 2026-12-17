@@ -31,6 +31,7 @@ import org.exist.xquery.functions.fn.FunDeepEqual;
 import org.exist.xquery.util.ExpressionDumper;
 import org.exist.xquery.value.*;
 
+import javax.annotation.Nullable;
 import java.util.*;
 
 /**
@@ -58,6 +59,18 @@ public class GroupByClause extends AbstractFLWORClause {
 
         private boolean initialized = false;
 
+        /**
+         * Set when postEval starts to return the groups, after which no tuple may be added to this frame.
+         */
+        private boolean grouped = false;
+
+        /**
+         * The focus of the FLWOR expression, which the grouping keys and the return clause share, as a group by
+         * clause doesn't change it.
+         */
+        @Nullable private Sequence contextSequence;
+        @Nullable private Item contextItem;
+
         public GroupByData(final Strategy<Sequence> keyHashStrategy) {
             this.groupedMap = new Object2ObjectLinkedOpenCustomHashMap<>(8, Hash.FAST_LOAD_FACTOR, keyHashStrategy);
         }
@@ -78,15 +91,29 @@ public class GroupByClause extends AbstractFLWORClause {
         return super.preEval(seq);
     }
 
+    /**
+     * The frame that collects the tuples of this evaluation of the FLWOR expression. A FLWOR expression that starts
+     * with a let clause calls postEval but not preEval, so its frame is pushed here: when there is none, or when the
+     * frame on top is returning its groups and this is a recursive call.
+     */
+    private GroupByData currentFrame() {
+        if (stack.isEmpty() || stack.peek().grouped) {
+            stack.push(new GroupByData(new DeepEqualKeysHashStrategy(groupSpecs)));
+        }
+        return stack.peek();
+    }
+
     @Override
     public Sequence eval(final Sequence contextSequence, final Item contextItem) throws XPathException {
-        final GroupByData data = stack.peek();
+        final GroupByData data = currentFrame();
+        data.contextSequence = contextSequence;
+        data.contextItem = contextItem;
 
         // Evaluate group spec to create grouping key sequence
         final List<Sequence> groupingValues = new ArrayList<>();
         final Sequence groupingKeys = new ArrayListValueSequence();
         for (final GroupSpec spec: groupSpecs) {
-            final Sequence groupingSeq = spec.getGroupExpression().eval(null, null);
+            final Sequence groupingSeq = spec.getGroupExpression().eval(contextSequence, contextItem);
             if (groupingSeq.getItemCount() > 1) {
                 throw new XPathException(this, ErrorCodes.XPTY0004, "Grouping variable " + spec.getKeyVarName() + " " +
                         "evaluates to more than one item");
@@ -131,13 +158,15 @@ public class GroupByClause extends AbstractFLWORClause {
         }
 
         data.initialized = true;
-        return contextSequence;
+        // postEval returns the groups; the tuples evaluated here give no result of their own
+        return Sequence.EMPTY_SEQUENCE;
     }
 
     @Override
     public Sequence postEval(final Sequence seq) throws XPathException {
         if (!stack.isEmpty()) {
             final GroupByData data = stack.peek();
+            data.grouped = true;
             Sequence result = new ValueSequence();
             final LocalVariable mark = context.markLocalVariables(false);
             try {
@@ -168,7 +197,7 @@ public class GroupByClause extends AbstractFLWORClause {
                         final LocalVariable var = data.variables.get(entry.getKey());
                         var.setValue(entry.getValue());
                     }
-                    final Sequence r = returnExpr.eval(null, null);
+                    final Sequence r = returnExpr.eval(data.contextSequence, data.contextItem);
                     result.addAll(r);
                 }
             } finally {
@@ -394,5 +423,19 @@ public class GroupByClause extends AbstractFLWORClause {
         }
 
         return vars;
+    }
+
+    /**
+     * Also what the grouping keys depend on, e.g. {@code group by $k := .}.
+     */
+    @Override
+    public int getDependencies() {
+        int dependencies = super.getDependencies();
+        if (groupSpecs != null) {
+            for (final GroupSpec groupSpec : groupSpecs) {
+                dependencies |= groupSpec.getGroupExpression().getDependencies();
+            }
+        }
+        return dependencies;
     }
 }
