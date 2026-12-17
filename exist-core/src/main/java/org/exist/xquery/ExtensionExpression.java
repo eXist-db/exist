@@ -199,4 +199,9 @@ public class ExtensionExpression extends AbstractExpression {
 
         return result.toString();
     }
+
+    @Override
+    public ContextOrigin contextOrigin() {
+        return getExpression().contextOrigin();
+    }
 }

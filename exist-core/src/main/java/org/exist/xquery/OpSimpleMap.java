@@ -129,4 +129,12 @@ public class OpSimpleMap extends AbstractExpression {
         left.resetState(postOptimization);
         right.resetState(postOptimization);
     }
+
+    /** As with a path: a right side that reads from the current item leaves the nodes where the left one found them. */
+    @Override
+    public ContextOrigin contextOrigin() {
+        final ContextOrigin items = getLeft().contextOrigin();
+        final ContextOrigin mapped = getRight().contextOrigin();
+        return (mapped == ContextOrigin.CONTEXT) ? items : items.and(mapped);
+    }
 }

@@ -179,4 +179,14 @@ public class Lookup extends AbstractExpression {
 
         Sequence keys() throws XPathException;
     }
+
+    /** What is looked into produces the nodes; the key matters only if that reads nothing from the context. */
+    @Override
+    public ContextOrigin contextOrigin() {
+        if (contextExpression == null) {
+            return ContextOrigin.MIXED;
+        }
+        final ContextOrigin source = contextExpression.contextOrigin();
+        return (keyExpression == null) ? source : source.withSearchKey(keyExpression.contextOrigin());
+    }
 }

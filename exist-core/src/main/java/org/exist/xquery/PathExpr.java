@@ -685,4 +685,22 @@ public class PathExpr extends AbstractExpression implements CompiledXQuery,
         }
         return this;
     }
+
+    /** A path starts where its first step does; a later step leaves that only if it brings in other nodes. */
+    @Override
+    public ContextOrigin contextOrigin() {
+        if (getSubExpressionCount() == 0) {
+            return ContextOrigin.MIXED;
+        }
+        final ContextOrigin origin = getSubExpression(0).contextOrigin();
+        if (origin != ContextOrigin.CONTEXT) {
+            return origin;
+        }
+        for (int i = 1; i < getSubExpressionCount(); i++) {
+            if (getSubExpression(i).contextOrigin() != ContextOrigin.CONTEXT) {
+                return ContextOrigin.MIXED;
+            }
+        }
+        return origin;
+    }
 }

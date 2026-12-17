@@ -160,4 +160,9 @@ public class SequenceConstructor extends PathExpr {
     public void resetState(final boolean postOptimization) {
         super.resetState(postOptimization);
     }
+
+    @Override
+    public ContextOrigin contextOrigin() {
+        return ContextOrigin.ofAll(this);
+    }
 }

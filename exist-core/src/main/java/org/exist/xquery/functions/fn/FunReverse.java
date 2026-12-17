@@ -112,4 +112,9 @@ public class FunReverse extends Function {
         return result;
 	}
 
+    /** Every node of the argument is kept. */
+    @Override
+    public ContextOrigin contextOrigin() {
+        return getArgument(0).contextOrigin();
+    }
 }

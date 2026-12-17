@@ -220,4 +220,8 @@ public class DynamicTypeCheck extends AbstractRewritableExpression {
 		expression.accept(visitor);
 	}
 
+    @Override
+    public ContextOrigin contextOrigin() {
+        return getSubExpression(0).contextOrigin();
+    }
 }

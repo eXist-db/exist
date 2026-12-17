@@ -205,4 +205,8 @@ public class UntypedValueCheck extends AbstractRewritableExpression {
         return expression.getColumn();
     }
 
+    @Override
+    public ContextOrigin contextOrigin() {
+        return getSubExpression(0).contextOrigin();
+    }
 }

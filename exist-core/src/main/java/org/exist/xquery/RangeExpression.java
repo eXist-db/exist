@@ -145,4 +145,10 @@ public class RangeExpression extends PathExpr {
     public Expression simplify() {
         return this;
     }
+
+    /** Not a path. */
+    @Override
+    public ContextOrigin contextOrigin() {
+        return ContextOrigin.MIXED;
+    }
 }

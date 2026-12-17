@@ -268,4 +268,9 @@ public class FilteredExpression extends AbstractExpression {
     public Expression getParent() {
         return parent;
     }
+
+    @Override
+    public ContextOrigin contextOrigin() {
+        return expression.contextOrigin();
+    }
 }

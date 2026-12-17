@@ -161,4 +161,11 @@ public class MapExpr extends AbstractExpression implements Operands {
             value.resetState(postOptimization);
         }
     }
+
+    /** A map holds the nodes of its values; the keys matter only if those read nothing from the context. */
+    @Override
+    public ContextOrigin contextOrigin() {
+        return ContextOrigin.ofEach(mappings.stream().map(mapping -> mapping.value))
+                .withSearchKey(ContextOrigin.ofEach(mappings.stream().map(mapping -> mapping.key)));
+    }
 }

@@ -27,6 +27,7 @@ import org.exist.dom.QName;
 import org.exist.xquery.AnalyzeContextInfo;
 import org.exist.xquery.Cardinality;
 import org.exist.xquery.Constants;
+import org.exist.xquery.ContextOrigin;
 import org.exist.xquery.Dependency;
 import org.exist.xquery.DynamicCardinalityCheck;
 import org.exist.xquery.Expression;
@@ -59,7 +60,6 @@ public class FunNot extends Function {
 				 new FunctionParameterSequenceType("arg", Type.ITEM, Cardinality.ZERO_OR_MORE, "The input items")},
 			new FunctionReturnSequenceType(Type.BOOLEAN, Cardinality.EXACTLY_ONE, "the negated effective boolean value (ebv) of $arg"));
 
-	@SuppressWarnings("unused")
 	private boolean inWhereClause = false;
 	
 	public FunNot(XQueryContext context) {
@@ -77,9 +77,17 @@ public class FunNot extends Function {
 	public int returnsType() {
 		//TODO: test for possible performance lost
 		//return Type.BOOLEAN;
-		return Type.subTypeOf(getArgument(0).returnsType(), Type.NODE)
+		return Type.subTypeOf(getArgument(0).returnsType(), Type.NODE) && !isNotFromContext(getArgument(0))
 			? Type.NODE
 			: Type.BOOLEAN;
+	}
+
+	/**
+	 * In a predicate, only nodes found from the context can be subtracted from it. In a where clause the context is what
+	 * the variables are bound to.
+	 */
+	private boolean isNotFromContext(final Expression arg) {
+		return inPredicate && !inWhereClause && arg.contextOrigin() != ContextOrigin.CONTEXT;
 	}
 
 	/* (non-Javadoc)
@@ -121,7 +129,8 @@ public class FunNot extends Function {
         // case 2: simply invert the boolean value
         if (!Type.subTypeOf(arg.returnsType(), Type.NODE)
                 || (input != null && !input.isPersistentSet())
-                || Dependency.dependsOn(arg, Dependency.CONTEXT_ITEM)) {
+                || Dependency.dependsOn(arg, Dependency.CONTEXT_ITEM)
+                || isNotFromContext(arg)) {
             return evalBoolean(input, contextItem, arg);
         }
 
@@ -180,4 +189,9 @@ public class FunNot extends Function {
         final Sequence seq = arg.eval(contextSequence, contextItem);
 		return seq.effectiveBooleanValue() ? BooleanValue.FALSE : BooleanValue.TRUE;
 	}
+
+    @Override
+    public ContextOrigin contextOrigin() {
+        return getArgument(0).contextOrigin();
+    }
 }

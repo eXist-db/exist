@@ -60,7 +60,9 @@ public class Predicate extends PathExpr implements CallScopedState {
         UNKNOWN,
         NODE,
         BOOLEAN,
-        POSITIONAL
+        POSITIONAL,
+        /** the value does not depend on the item and is a non-empty node sequence: every item passes */
+        ALL
     }
 
     private CachedResult cached = null;
@@ -109,7 +111,8 @@ public class Predicate extends PathExpr implements CallScopedState {
         // and return all nodes from the context, for which the
         // predicate expression returns a non-empty sequence.
         if (Type.subTypeOf(innerType, Type.NODE)
-                && !Dependency.dependsOn(inner, Dependency.CONTEXT_ITEM)) {
+                && !Dependency.dependsOn(inner, Dependency.CONTEXT_ITEM)
+                && inner.contextOrigin() == ContextOrigin.CONTEXT) {
             executionMode = NODE;
             // Case 2: predicate expression returns a unique number and has no
             // dependency with the context item.
@@ -184,6 +187,7 @@ public class Predicate extends PathExpr implements CallScopedState {
                 profileChoice("Node selection");
                 yield selectByNodeSet(contextSequence);
             }
+            case ALL -> contextSequence;
             case BOOLEAN -> {
                 profileChoice("Boolean evaluation");
                 yield evalBoolean(contextSequence, inner, mode);
@@ -228,14 +232,22 @@ public class Predicate extends PathExpr implements CallScopedState {
                         + Type.getTypeName(positions.itemAt(0).getType()) + " value");
     }
 
+    /**
+     * Whether the expression can be evaluated once over the whole context, to see what kind of value it has. Nodes of
+     * mixed origin cannot: a function of the context item would get all of it.
+     */
+    private static boolean mayEvaluateOverWholeContext(final Expression inner) {
+        return !Dependency.dependsOn(inner, Dependency.CONTEXT_ITEM)
+                && !(Type.subTypeOf(inner.returnsType(), Type.NODE) && inner.contextOrigin() == ContextOrigin.MIXED);
+    }
+
     /** How the value of an expression that was evaluated once over the whole context selects. */
-    private static ExecutionMode modeOfValue(final Sequence value) throws XPathException {
-        // Try to promote a boolean evaluation to a nodeset one
-        if (Type.subTypeOf(value.getItemType(), Type.NODE) && value.isPersistentSet()) {
-            return NODE;
+    private static ExecutionMode modeOfValue(final ContextOrigin origin, final Sequence value) throws XPathException {
+        if (Type.subTypeOf(value.getItemType(), Type.NODE) && value.isPersistentSet() && origin != ContextOrigin.MIXED) {
+            // nodes that are not found from the context count for every item alike
+            return (origin == ContextOrigin.CONTEXT) ? NODE : ALL;
         }
-        // Try to promote a boolean evaluation to a positional one
-        // Only if we have an actual *singleton* of numeric items
+        // a positional predicate only if we have an actual *singleton* of numeric items
         if (value.hasOne() && Type.subTypeOfUnion(value.getItemType(), Type.NUMERIC)) {
             return POSITIONAL;
         }
@@ -275,7 +287,7 @@ public class Predicate extends PathExpr implements CallScopedState {
         } else if (executionMode == NODE && !contextSequence.isPersistentSet()) {
             recomputedExecutionMode = BOOLEAN;
         } else {
-            if (executionMode == BOOLEAN && !Dependency.dependsOn(inner, Dependency.CONTEXT_ITEM)) {
+            if (executionMode == BOOLEAN && mayEvaluateOverWholeContext(inner)) {
                 /*
                  *
                  * WARNING : this sequence will be evaluated with
@@ -283,7 +295,7 @@ public class Predicate extends PathExpr implements CallScopedState {
                  */
                 innerSeq = inner.eval(contextSequence, null);
                 // We are now sure of the inner sequence return type
-                recomputedExecutionMode = modeOfValue(innerSeq);
+                recomputedExecutionMode = modeOfValue(inner.contextOrigin(), innerSeq);
             }
         }
 
@@ -785,5 +797,10 @@ public class Predicate extends PathExpr implements CallScopedState {
     @Override
     public Expression simplify() {
         return this;
+    }
+
+    @Override
+    public ContextOrigin contextOrigin() {
+        return ContextOrigin.ofAll(this);
     }
 }

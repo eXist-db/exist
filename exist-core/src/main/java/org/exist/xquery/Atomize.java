@@ -155,4 +155,9 @@ public class Atomize extends AbstractExpression {
     	
 	    throw new IndexOutOfBoundsException("Index: "+index+", Size: "+getSubExpressionCount());
     }
+
+    @Override
+    public ContextOrigin contextOrigin() {
+        return getExpression().contextOrigin();
+    }
 }
