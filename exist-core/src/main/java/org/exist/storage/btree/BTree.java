@@ -88,6 +88,7 @@ import org.exist.util.FileUtils;
 import org.exist.util.Lockable;
 import org.exist.xquery.TerminatedException;
 
+import javax.annotation.Nullable;
 import java.io.*;
 import java.nio.file.Path;
 import java.text.NumberFormat;
@@ -345,6 +346,30 @@ public class BTree extends Paged implements Lockable {
      */
     public long findValue(final Value value) throws IOException, BTreeException {
         return getRootNode().findValue(value);
+    }
+
+    /**
+     * An entry of the tree: a key and the pointer stored with it.
+     *
+     * @param key a copy of the key
+     * @param pointer the pointer stored with the key
+     */
+    public record FloorEntry(Value key, long pointer) {
+    }
+
+    /**
+     * Finds the entry with the greatest key that is less than or equal to the given one.
+     *
+     * @param value the key
+     *
+     * @return the entry, or null if every key is greater
+     *
+     * @throws IOException if an I/O error occurs
+     * @throws BTreeException if an error occurs with the tree
+     */
+    @Nullable
+    public FloorEntry findFloor(final Value value) throws IOException, BTreeException {
+        return getRootNode().findFloor(value);
     }
 
     /**
@@ -1682,6 +1707,111 @@ public class BTree extends Paged implements Lockable {
                 default :
                     throw new BTreeException("Invalid Page Type In findValue");
             }
+        }
+
+        /**
+         * Finds the entry with the greatest key that is less than or equal to the given one, in the subtree of this
+         * node.
+         *
+         * @param value the key
+         *
+         * @return the entry, or null if every key of the subtree is greater
+         *
+         * @throws IOException if an I/O error occurs
+         * @throws BTreeException if an error occurs with the tree
+         */
+        @Nullable
+        private FloorEntry findFloor(final Value value) throws IOException, BTreeException {
+            final int idx = searchKey(value);
+            return switch (pageHeader.getStatus()) {
+                case BRANCH -> findFloorInChild(value, idx < 0 ? - (idx + 1) : idx + 1);
+                case LEAF -> {
+                    final int pos = idx >= 0 ? idx : - (idx + 1) - 1;
+                    yield pos < 0 ? null : entryAt(pos);
+                }
+                default -> throw new BTreeException("Invalid Page Type In findFloor");
+            };
+        }
+
+        /**
+         * Finds the entry with the greatest key that is less than or equal to the given one in a child of this branch
+         * node, or else the last entry of a child to its left.
+         *
+         * @param value the key
+         * @param child the position of the child whose keys the given one falls between
+         *
+         * @return the entry, or null if every key from that child on is greater
+         *
+         * @throws IOException if an I/O error occurs
+         * @throws BTreeException if an error occurs with the tree
+         */
+        @Nullable
+        private FloorEntry findFloorInChild(final Value value, final int child) throws IOException, BTreeException {
+            final BTreeNode node = getChildNode(child);
+            if (node == null) {
+                throw new BTreeException("Unexpected " + child + ", " + page.getPageNum() + ": value '" +
+                        value.toString() + "' doesn't exist");
+            }
+            final FloorEntry entry = node.findFloor(value);
+            if (entry != null) {
+                return entry;
+            }
+            // every key of that child is greater (or it has none left after removals): look to its left
+            return lastEntryOfChildren(child - 1);
+        }
+
+        /**
+         * Returns the entry with the greatest key in the subtree of this node.
+         *
+         * @return the entry, or null if the subtree has none
+         *
+         * @throws IOException if an I/O error occurs
+         * @throws BTreeException if an error occurs with the tree
+         */
+        @Nullable
+        private FloorEntry lastEntry() throws IOException, BTreeException {
+            return switch (pageHeader.getStatus()) {
+                case BRANCH -> lastEntryOfChildren(nPtrs - 1);
+                case LEAF -> nKeys == 0 ? null : entryAt(nKeys - 1);
+                default -> throw new BTreeException("Invalid Page Type In lastEntry");
+            };
+        }
+
+        /**
+         * Returns the entry with the greatest key in the children of this branch node up to the given one.
+         *
+         * @param last the position of the rightmost child to look in
+         *
+         * @return the entry, or null if those children have none
+         *
+         * @throws IOException if an I/O error occurs
+         * @throws BTreeException if an error occurs with the tree
+         */
+        @Nullable
+        private FloorEntry lastEntryOfChildren(final int last) throws IOException, BTreeException {
+            for (int i = last; i >= 0; i--) {
+                final FloorEntry entry = childOf(i).lastEntry();
+                if (entry != null) {
+                    return entry;
+                }
+            }
+            return null;
+        }
+
+        /**
+         * Returns a child page, or fails the way a search does when the pointer leads nowhere, instead of with a NullPointerException.
+         */
+        private BTreeNode childOf(final int pos) throws IOException, BTreeException {
+            final BTreeNode child = getChildNode(pos);
+            if (child == null) {
+                throw new BTreeException("Unexpected child " + pos + " of page " + page.getPageNum());
+            }
+            return child;
+        }
+
+        private FloorEntry entryAt(final int pos) {
+            final Value key = keys[pos];
+            return new FloorEntry(new Value(Arrays.copyOfRange(key.data(), key.start(), key.start() + key.getLength())), ptrs[pos]);
         }
 
         @Override
