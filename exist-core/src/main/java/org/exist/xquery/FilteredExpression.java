@@ -24,6 +24,7 @@ package org.exist.xquery;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.exist.dom.persistent.NodeProxy;
 import org.exist.dom.persistent.NodeSet;
 import org.exist.dom.memtree.NodeImpl;
 import org.exist.xquery.util.ExpressionDumper;
@@ -98,11 +99,30 @@ public class FilteredExpression extends AbstractExpression {
             contextSequence = contextItem.toSequence();
         }
 
-        final Sequence result = filter(contextSequence, expression.eval(contextSequence, contextItem));
+        final Sequence filtered = expression.eval(contextSequence, contextItem);
+        final Sequence result = filter(allUnderContext(contextSequence, filtered) ? contextSequence : null, filtered);
         if (context.getProfiler().isEnabled()) {
             context.getProfiler().end(this, "", result);
         }
         return result;
+    }
+
+    /**
+     * A positional predicate counts per context node the nodes that lie below it. Where some of the filtered nodes lie
+     * below none, as the nodes of a variable may, the positions are those of the filtered nodes themselves.
+     */
+    private static boolean allUnderContext(@Nullable final Sequence contextSequence, final Sequence filtered)
+            throws XPathException {
+        if (contextSequence == null || !contextSequence.isPersistentSet() || !filtered.isPersistentSet()) {
+            return true;
+        }
+        final NodeSet contextSet = contextSequence.toNodeSet();
+        for (final NodeProxy node : filtered.toNodeSet()) {
+            if (contextSet.parentWithChild(node.getOwnerDocument(), node.getNodeId(), false, true) == null) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
