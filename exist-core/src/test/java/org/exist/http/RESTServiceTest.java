@@ -775,6 +775,28 @@ try {
     }
 
     @Test
+    void queryWrappedResultReportsExecutionTime() throws IOException {
+        final String query = "util:wait(1500)";
+        final String uri = getCollectionUri() + "?_wrap=yes&_query=" + URLEncoder.encode(query, UTF_8);
+        final HttpURLConnection connect = getConnection(uri);
+        try {
+            connect.setRequestMethod("GET");
+            connect.connect();
+
+            final int r = connect.getResponseCode();
+            assertEquals(HttpStatus.OK_200, r, "Server returned response code " + r);
+
+            final String response = readResponse(connect.getInputStream());
+            final Matcher matcher = Pattern.compile("exist:execution-time=\"(\\d+)\"").matcher(response);
+            assertTrue(matcher.find(), "Expected exist:execution-time in: " + response);
+            final long executionTime = Long.parseLong(matcher.group(1));
+            assertTrue(executionTime >= 1000, "Expected execution-time of at least 1000ms, but was " + executionTime + "ms in: " + response);
+        } finally {
+            connect.disconnect();
+        }
+    }
+
+    @Test
     void requestModule() throws IOException {
         String uri = getCollectionUri() + "?_query=request:get-uri()&_wrap=no";
         HttpURLConnection connect = getConnection(uri);
