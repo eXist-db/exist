@@ -17,22 +17,19 @@ concurrency:
 
 env:
   DEV_JDK: '21'
-  # Kept small enough that both benchmark suites fit in the job timeout on a
+  # Kept small enough that each benchmark suite fits in its job timeout on a
   # shared GitHub-hosted runner; not intended to produce publishable numbers,
   # only a consistent trend line. See exist-core-jmh/README.md and
   # exist-indexes-jmh/README.md for slower, more precise local invocations.
   JMH_ARGS: '-wi 2 -i 5 -f 1'
 
 jobs:
-  benchmarks:
-    name: Run JMH benchmarks
+  # One job per module, so that each has its own timeout: together they no longer fit in one job.
+  # They run one after the other, because both push to gh-pages.
+  core:
+    name: Run exist-core-jmh benchmarks
     runs-on: ubuntu-24.04
-    # Generous margin: several benchmarks were previously failing instantly
-    # (near-zero wall time) due to bugs fixed alongside this workflow change
-    # (missing Lucene index config, a broken conf.xml codegen path in
-    # exist-indexes-jmh) and will now run to their full configured duration.
-    # This is a report-only weekly/manual job that blocks no PR, so a longer
-    # timeout only costs CI minutes on a schedule, not developer time.
+    # Report-only weekly/manual job that blocks no PR, so a long timeout only costs CI minutes on a schedule.
     timeout-minutes: 180
     permissions:
       contents: write  # github-action-benchmark pushes the data series to gh-pages
@@ -71,6 +68,25 @@ jobs:
           comment-on-alert: true
           fail-on-alert: false
           summary-always: true
+
+  indexes:
+    name: Run exist-indexes-jmh benchmarks
+    needs: core
+    # Also after a failed or timed out core job: the two result series are independent.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ env.DEV_JDK }}
+
+      - uses: ./.github/actions/maven-cache
 
       - name: Build exist-indexes-jmh
         run: >
