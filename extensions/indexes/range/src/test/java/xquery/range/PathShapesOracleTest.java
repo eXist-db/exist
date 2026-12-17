@@ -93,7 +93,7 @@ class PathShapesOracleTest {
     }
 
     /** What a matrix's tests run over: the stored documents, copied to memory and parsed by Saxon-HE. */
-    private record Corpus(String prolog, String memoryVariables, String saxonVariables, XdmMap saxonCollections, XdmMap saxonDocuments) {
+    private record Corpus(String variables, String prolog, String memoryVariables, String saxonVariables, XdmMap saxonCollections, XdmMap saxonDocuments) {
     }
 
     private static List<Source> sources() {
@@ -131,11 +131,15 @@ class PathShapesOracleTest {
     @MethodSource("checkedCells")
     void answersAgree(final String label, final Cell cell) throws Exception {
         final Corpus corpus = CORPORA.get(label);
-        final String body = "ps:answer(" + COLLECTION_CALL.matcher(DOC_CALL.matcher(cell.query()).replaceAll("local:doc("))
-                .replaceAll("local:collection(") + ")";
+        final String body = overCopies(corpus.variables() + "ps:answer(" + cell.query() + ")");
         assertAll(
                 () -> assertEquals(cell.expected(), inMemory(corpus, body), "eXist on in-memory copies of the documents"),
                 () -> assertEquals(cell.expected(), saxon(corpus, body), "Saxon-HE on the same documents"));
+    }
+
+    /** The query with its stored collections and documents replaced by the copies. */
+    private static String overCopies(final String query) {
+        return COLLECTION_CALL.matcher(DOC_CALL.matcher(query).replaceAll("local:doc(")).replaceAll("local:collection(");
     }
 
     @Test
@@ -203,7 +207,7 @@ class PathShapesOracleTest {
         for (final Map.Entry<String, XdmNode> e : saxonDocuments.entrySet()) {
             documentsMap = documentsMap.put(new XdmAtomicValue(e.getKey()), e.getValue());
         }
-        return new Corpus(prolog, memory.toString(), "declare variable $colls external; declare variable $docs external; ", collectionsMap, documentsMap);
+        return new Corpus(source.matrix().variables(), prolog, memory.toString(), "declare variable $colls external; declare variable $docs external; ", collectionsMap, documentsMap);
     }
 
     private static String inMemory(final Corpus corpus, final String body) throws Exception {
