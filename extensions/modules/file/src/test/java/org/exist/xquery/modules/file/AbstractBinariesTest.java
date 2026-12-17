@@ -27,7 +27,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.junit.jupiter.api.io.TempDirDeletionStrategy;
 
 import java.io.File;
 import java.io.IOException;
@@ -53,7 +52,7 @@ public abstract class AbstractBinariesTest<T, U, E extends Exception> {
     protected static final String BIN1_FILENAME = "1.bin";
     protected static final byte[] BIN1_CONTENT = "1234567890".getBytes(UTF_8);
 
-    @TempDir(deletionStrategy = TempDirDeletionStrategy.IgnoreFailures.class)
+    @TempDir
     public static File temporaryFolder;
 
     @BeforeEach
@@ -77,15 +76,7 @@ public abstract class AbstractBinariesTest<T, U, E extends Exception> {
         final String query = "import module namespace file = \"http://exist-db.org/xquery/file\";\n" +
                 "file:read-binary('" + tmpFile.toAbsolutePath() + "')";
 
-        final QueryResultAccessor<T, E> resultsAccessor = executeXQuery(query);
-
-        resultsAccessor.accept(results -> {
-            assertEquals(1, size(results));
-
-            final U item = item(results, 0);
-            assertTrue(isBinaryType(item));
-            assertArrayEquals(data, getBytes(item));
-        });
+        assertQueryReturnsBinary(query, data);
     }
 
     /**
@@ -115,13 +106,7 @@ public abstract class AbstractBinariesTest<T, U, E extends Exception> {
                 let $w := <a>{$b}</a>
                 return (count($w), $b)[2]""".formatted(tmpFile.toAbsolutePath());
 
-        final QueryResultAccessor<T, E> resultsAccessor = executeXQuery(query);
-        resultsAccessor.accept(results -> {
-            assertEquals(1, size(results));
-            final U item = item(results, 0);
-            assertTrue(isBinaryType(item));
-            assertArrayEquals(data, getBytes(item));
-        });
+        assertQueryReturnsBinary(query, data);
     }
 
     /**
@@ -146,13 +131,7 @@ public abstract class AbstractBinariesTest<T, U, E extends Exception> {
                 let $b := file:read-binary('%s')
                 return (xmldb:store('%s', 'stored-file-backed.bin', $b, 'application/octet-stream'), $b)[2]""".formatted(tmpFile.toAbsolutePath(), TEST_COLLECTION);
 
-        final QueryResultAccessor<T, E> resultsAccessor = executeXQuery(query);
-        resultsAccessor.accept(results -> {
-            assertEquals(1, size(results));
-            final U item = item(results, 0);
-            assertTrue(isBinaryType(item));
-            assertArrayEquals(data, getBytes(item));
-        });
+        assertQueryReturnsBinary(query, data);
     }
 
     /**
@@ -168,13 +147,7 @@ public abstract class AbstractBinariesTest<T, U, E extends Exception> {
                 let $b := util:binary-doc('%s')
                 return (xmldb:store('%s', 'stored-db-backed.bin', $b, 'application/octet-stream'), $b)[2]""".formatted(TEST_COLLECTION.append(BIN1_FILENAME), TEST_COLLECTION);
 
-        final QueryResultAccessor<T, E> resultsAccessor = executeXQuery(query);
-        resultsAccessor.accept(results -> {
-            assertEquals(1, size(results));
-            final U item = item(results, 0);
-            assertTrue(isBinaryType(item));
-            assertArrayEquals(BIN1_CONTENT, getBytes(item));
-        });
+        assertQueryReturnsBinary(query, BIN1_CONTENT);
     }
 
     /**
@@ -198,13 +171,7 @@ public abstract class AbstractBinariesTest<T, U, E extends Exception> {
                     $b
                 )[3]""".formatted(tmpFile.toAbsolutePath(), TEST_COLLECTION);
 
-        final QueryResultAccessor<T, E> resultsAccessor = executeXQuery(query);
-        resultsAccessor.accept(results -> {
-            assertEquals(1, size(results));
-            final U item = item(results, 0);
-            assertTrue(isBinaryType(item));
-            assertArrayEquals(data, getBytes(item));
-        });
+        assertQueryReturnsBinary(query, data);
     }
 
     /**
