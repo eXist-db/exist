@@ -55,7 +55,11 @@ return
                         },
                         attribute arity { function-arity($f) },
                         (: where the function is declared, so that a tool can jump to the test :)
-                        attribute line { ($meta/@line/string(), "0")[1] }
+                        attribute line { ($meta/@line/string(), "0")[1] },
+                        (: asserts on the query statistics, which a suite without the optimizer does not check :)
+                        attribute statistics {
+                            exists($meta/annotation[@namespace = $test-namespace][matches(@name, ":stats$")])
+                        }
                     }
                 )
             else

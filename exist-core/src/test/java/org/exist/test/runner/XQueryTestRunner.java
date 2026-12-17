@@ -205,7 +205,8 @@ public class XQueryTestRunner extends AbstractTestRunner {
                             moduleNsUri = localFunctionSignature.getName().getNamespaceURI();
                         }
 
-                        testFunctions.add(new XQueryTestInfo.TestFunctionDef(testName, testArity, 0));
+                        testFunctions.add(new XQueryTestInfo.TestFunctionDef(testName, testArity, 0,
+                                hasStatisticsAnnotation(annotations)));
                     }
                 } // end while
 
@@ -218,6 +219,11 @@ public class XQueryTestRunner extends AbstractTestRunner {
         } catch (final DatabaseConfigurationException | IOException | PermissionDeniedException | XPathException e) {
             throw new TestInitializationException(e);
         }
+    }
+
+    private static boolean hasStatisticsAnnotation(@Nullable final Annotation[] annotations) {
+        return annotations != null && Arrays.stream(annotations).map(Annotation::getName)
+                .anyMatch(name -> XQSUITE_NAMESPACE.equals(name.getNamespaceURI()) && "stats".equals(name.getLocalPart()));
     }
 
     /**
@@ -258,7 +264,8 @@ public class XQueryTestRunner extends AbstractTestRunner {
                 final String name = f.getAttribute("name");
                 final int arity = Integer.parseInt(f.getAttribute("arity"));
                 final String line = f.getAttribute("line");
-                testFunctions.add(new XQueryTestInfo.TestFunctionDef(name, arity, line.isEmpty() ? 0 : Integer.parseInt(line)));
+                testFunctions.add(new XQueryTestInfo.TestFunctionDef(name, arity, line.isEmpty() ? 0 : Integer.parseInt(line),
+                        Boolean.parseBoolean(f.getAttribute("statistics"))));
             }
             return new XQueryTestInfo(prefix, namespace, testFunctions);
         } catch (final Exception e) {
@@ -322,6 +329,11 @@ public class XQueryTestRunner extends AbstractTestRunner {
     }
 
     @Override
+    public List<Boolean> getTestsOfStatistics() {
+        return info.testFunctions().stream().map(XQueryTestInfo.TestFunctionDef::statistics).toList();
+    }
+
+    @Override
     public void run(final TestEvents events, final BrokerPool brokerPool) {
         try {
             final String pkgName = getClass().getPackage().getName().replace('.', '/');
@@ -349,6 +361,6 @@ public class XQueryTestRunner extends AbstractTestRunner {
 
     record XQueryTestInfo(String prefix, String namespace, List<TestFunctionDef> testFunctions) {
         /** @param line the line the function is declared on, or 0 if not known (tests found by compiling the module) */
-        record TestFunctionDef(String localName, int arity, int line) { }
+        record TestFunctionDef(String localName, int arity, int line, boolean statistics) { }
     }
 }

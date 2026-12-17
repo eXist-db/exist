@@ -30,8 +30,16 @@ import org.junit.platform.engine.support.descriptor.AbstractTestDescriptor;
  */
 final class XQTestDescriptor extends AbstractTestDescriptor {
 
-    XQTestDescriptor(final UniqueId id, final String name, final TestSource source) {
+    private final boolean statistics;
+
+    XQTestDescriptor(final UniqueId id, final String name, final TestSource source, final boolean statistics) {
         super(id, name, source);
+        this.statistics = statistics;
+    }
+
+    /** Whether the test asserts on the query statistics, see {@code %test:stats}. */
+    boolean isOfStatistics() {
+        return statistics;
     }
 
     @Override

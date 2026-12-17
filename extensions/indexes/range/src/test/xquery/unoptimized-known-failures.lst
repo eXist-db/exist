@@ -1,17 +1,16 @@
 # Tests of RangeTests that fail without the optimizer, see RangeUnoptimizedTests.
 # Remove a test once it passes without the optimizer; the suite fails while a listed test passes.
 
-# Checks of the optimizer itself (%test:stats, or an index pragma that needs it); these stay
-collation-default.xqm: eq-same-collation-range-uses-index
-collation-default.xqm: eq-field-same-collation-uses-index
-collation.xqm: eq-without-collation-collated-range-uses-index
-collation.xqm: equals-without-collation-range-uses-index
-collation.xqm: starts-with-codepoint-range-uses-index
-comparison-typing.xqm: converter-answers-a-float-key
-comparison-typing.xqm: converter-answers-a-date-key
+# Checks that need the optimizer's rewrite of an index pragma; these stay
+optimizer.xql: issue4942-test-with-pragma-direct
+optimizer.xql: issue4942-test-with-pragma-variable
+
+# By design: the index's configuration defines the comparison (case="no", collations, filters such as lowercasing
+# and folding, converters such as date normalization and string keys that a converter rewrites), so with the index
+# the answer differs from plain XPath's;
+# these stay
 comparison-typing.xqm: converter-date-key-finds-the-filled-in-digits
 comparison-typing.xqm: converter-date-key-finds-the-normalised-year
-comparison-typing.xqm: converter-field-answers-a-date-key
 comparison-typing.xqm: converter-field-date-key-finds-the-normalised-year
 comparison-typing.xqm: converter-key-not-indexed-not-equal-finds-the-indexed-nodes
 comparison-typing.xqm: converter-string-answers-with-the-text-it-indexed
@@ -23,105 +22,6 @@ comparison-typing.xqm: converter-string-key-is-converted-for-ends-with
 comparison-typing.xqm: converter-string-key-is-converted-for-less-than
 comparison-typing.xqm: converter-string-key-is-converted-for-not-equal
 comparison-typing.xqm: converter-string-key-is-converted-for-starts-with
-comparison-typing.xqm: fields-answer-a-general-comparison
-comparison-typing.xqm: fields-answer-a-string-key
-comparison-typing.xqm: legacy-answers-a-general-comparison
-comparison-typing.xqm: legacy-answers-a-string-key
-comparison-typing.xqm: range-answers-a-general-comparison
-comparison-typing.xqm: range-answers-a-string-key
-conditions.xql: multiple-conditions
-conditions.xql: multiple-conditions-inbetween
-conditions.xql: optimize-contains
-conditions.xql: optimize-ends-with
-conditions.xql: optimize-eq
-conditions.xql: optimize-eq-func
-conditions.xql: optimize-eq-numeric
-conditions.xql: optimize-eq-reverse
-conditions.xql: optimize-eq-reverse-var-nested
-conditions.xql: optimize-eq-static-var
-conditions.xql: optimize-eq-var
-conditions.xql: optimize-eq2
-conditions.xql: optimize-ge
-conditions.xql: optimize-gt
-conditions.xql: optimize-gt-inverse
-conditions.xql: optimize-le
-conditions.xql: optimize-lt
-conditions.xql: optimize-lt-numeric
-conditions.xql: optimize-matches
-conditions.xql: optimize-matches-no-case
-conditions.xql: optimize-ne
-conditions.xql: optimize-starts-with
-conditions.xql: use-config-without-condition-optimize
-fields.xql: field-div-eq-optimize
-fields.xql: field-head-ends-with-optimize
-fields.xql: field-l-eq-optimize
-fields.xql: field-speaker-eq-optimize
-fields.xql: field-stage-eq-optimize
-optimizer.xql: issue2363-formulation1-optimized
-optimizer.xql: issue4881-eq-uses-index
-optimizer.xql: issue4881-matches-case-insensitive-uses-index
-optimizer.xql: issue4881-matches-exact-uses-index
-optimizer.xql: issue4881-matches-suffix-uses-index
-optimizer.xql: issue4881-matches-uses-index
-optimizer.xql: issue4942-test-with-pragma-direct
-optimizer.xql: issue4942-test-with-pragma-variable
-optimizer.xql: issue5043-direct-path-uses-index
-optimizer.xql: issue5043-wildcard-path-uses-index
-optimizer.xql: no-optimize-field-multi
-optimizer.xql: optimize-contains-field
-optimizer.xql: optimize-contains-string
-optimizer.xql: optimize-ends-with-field
-optimizer.xql: optimize-ends-with-string
-optimizer.xql: optimize-eq-field
-optimizer.xql: optimize-eq-field-multi
-optimizer.xql: optimize-eq-field-nested
-optimizer.xql: optimize-eq-int-attribute
-optimizer.xql: optimize-eq-string
-optimizer.xql: optimize-eq-string-self
-optimizer.xql: optimize-field-self
-optimizer.xql: optimize-ge-field
-optimizer.xql: optimize-ge-string
-optimizer.xql: optimize-gt-field
-optimizer.xql: optimize-gt-string
-optimizer.xql: optimize-le-field
-optimizer.xql: optimize-le-string
-optimizer.xql: optimize-lt-field
-optimizer.xql: optimize-lt-field-nested
-optimizer.xql: optimize-lt-string
-optimizer.xql: optimize-matches-field
-optimizer.xql: optimize-matches-string
-optimizer.xql: optimize-matches-bare-start-anchor
-optimizer.xql: optimize-matches-bare-end-anchor
-optimizer.xql: optimize-mixed-op-field
-optimizer.xql: optimize-ne-field
-optimizer.xql: optimize-ne-string
-optimizer.xql: optimize-ne-string-self
-optimizer.xql: optimize-ne-string2
-optimizer.xql: optimize-starts-with-field
-optimizer.xql: optimize-starts-with-string
-predicate-shapes.xqm: anchored-matches-of-self-on-an-attribute-step-reports-optimized
-predicate-shapes.xqm: anchored-matches-of-self-reports-optimized
-prefixed-conditions.xql: optimize-ncname-attribute
-prefixed-conditions.xql: optimize-prefixed-attribute
-rhs-path.xqm: attribute-range-uses-index
-rhs-path.xqm: element-range-uses-index
-rhs-path.xqm: less-than-legacy-uses-index
-rhs-path.xqm: less-than-range-uses-index
-types.xql: eq-date-field-optimize
-types.xql: eq-date-field-type-conversion-optimize
-types.xql: eq-date-optimize
-types.xql: eq-date-type-conversion-optimize
-types.xql: eq-dateTime-optimize
-types.xql: eq-time-optimize
-types.xql: gt-date-field-optimize
-types.xql: gt-date-optimize
-types.xql: lt-date-field-optimize
-types.xql: lt-date-optimize
-types.xql: string-contains-optimized
-
-# By design: the index's configuration defines the comparison (case="no", collations, filters such as lowercasing
-# and folding, converters such as date normalization), so with the index the answer differs from plain XPath's;
-# these stay
 collation-filter.xqm: filter-field-without-collation
 collation-filter.xqm: filter-without-collation
 collation.xqm: eq-without-collation-collated-range
@@ -152,22 +52,5 @@ types.xql: exclude-nested
 types.xql: starts-with-ignore-case
 types.xql: string-contains-ignore-case
 types.xql: string-equals-2-ignore-case
-not-equal.xqm: not-equal-uses-the-index
-wildcard-keys.xqm: contains-uses-the-index
-many-keys.xqm: equal-integers-use-the-index
-many-keys.xqm: join-uses-the-index
-many-keys.xqm: field-join-uses-the-index
-many-keys.xqm: not-equal-uses-the-index
-many-keys.xqm: less-than-uses-the-index
-many-keys.xqm: many-patterns-use-the-index
 types.xql: string-equals-ignore-case
 
-# Pre-selection itself
-path-shapes.xqm: fast--comparison
-path-shapes.xqm: fast--comparison-child
-path-shapes.xqm: fast--range-eq
-path-shapes.xqm: fast--comparison-on-a-field
-path-shapes.xqm: fast--anchored-matches-of-self
-path-shapes.xqm: fast--anchored-matches-of-a-child
-path-shapes.xqm: fast--anchored-matches-of-an-attribute
-path-shapes.xqm: fast--anchored-matches-ignoring-case

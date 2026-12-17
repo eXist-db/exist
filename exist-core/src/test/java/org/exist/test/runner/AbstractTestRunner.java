@@ -89,6 +89,14 @@ public abstract class AbstractTestRunner {
     }
 
     /**
+     * @return for each test of {@link #getTestNames()}, in the same order, whether it asserts on the query statistics
+     * ({@code %test:stats}), which are those of the optimized query; empty if no test of the file does
+     */
+    public List<Boolean> getTestsOfStatistics() {
+        return List.of();
+    }
+
+    /**
      * Runs the tests of this file, reporting each outcome to {@code events}.
      *
      * @param events receives the outcome of each test

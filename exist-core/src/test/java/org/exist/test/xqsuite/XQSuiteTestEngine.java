@@ -165,8 +165,10 @@ public final class XQSuiteTestEngine implements TestEngine {
             final FileDescriptor file = new FileDescriptor(suiteId.append("file", runner.getSourcePath().toString()), runner);
             final List<String> testNames = runner.getTestNames();
             final List<Integer> testLines = runner.getTestLines();
+            final List<Boolean> ofStatistics = runner.getTestsOfStatistics();
             for (int i = 0; i < testNames.size(); i++) {
-                file.addTest(testNames.get(i), i < testLines.size() ? testLines.get(i) : 0);
+                file.addTest(testNames.get(i), i < testLines.size() ? testLines.get(i) : 0,
+                        i < ofStatistics.size() && ofStatistics.get(i));
             }
             suite.addChild(file);
         }

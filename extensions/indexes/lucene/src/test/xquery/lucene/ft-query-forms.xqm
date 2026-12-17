@@ -955,12 +955,13 @@ function qrys:fields-keyword-no-context() {
 
 (:~ Fields: remove document then query-field (previously commented out in XML). Restores text1.xml so later tests are not broken. :)
 declare
-    %test:pending("previously commented out; remove document then ft:query-field")
-    %test:assertEmpty
+    %test:assertEquals(0)
 function qrys:fields-remove-document() {
     xmldb:remove($qrys:COLLECTION, "text1.xml"),
-    let $result := ft:query-field("id", "a11.b22.c33.d44")
-    return ( xmldb:store($qrys:COLLECTION, "text1.xml", document { $qrys:TEXT1 }), $result )
+    let $found := count(ft:query-field("id", "a11.b22.c33.d44"))
+    (: store it again for the tests that follow; the path that store returns is no part of the result :)
+    let $restored := xmldb:store($qrys:COLLECTION, "text1.xml", document { $qrys:TEXT1 })
+    return $found
 };
 
 (: --- GitHub #4389: multi-field regex in ft:query string/query nodes --- :)

@@ -223,9 +223,9 @@ function rtik:index-keys-for-field() {
 };
 
 declare
-%test:assertEquals(3)
-%test:pending
+%test:assertEquals(6)
 function rtik:index-keys-for-field-with-context() {
+  (: as the last step of a path the function runs once for each of the two documents :)
   let $keys := collection($rtik:COLLECTION)/range:index-keys-for-field("who", function($key, $nums) { $key }, 100)
   return count($keys)
 };

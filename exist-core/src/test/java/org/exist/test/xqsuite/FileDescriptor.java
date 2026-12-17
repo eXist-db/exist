@@ -54,18 +54,19 @@ final class FileDescriptor extends AbstractTestDescriptor {
      * and each is a test in its own right, so a repeated name adds a further occurrence.
      */
     synchronized XQTestDescriptor addTest(final String name) {
-        return addTest(name, 0);
+        return addTest(name, 0, false);
     }
 
     /**
      * @param line the line the test starts on, which an IDE jumps to, or 0 if it is not known
+     * @param statistics whether the test asserts on the query statistics
      */
-    synchronized XQTestDescriptor addTest(final String name, final int line) {
+    synchronized XQTestDescriptor addTest(final String name, final int line, final boolean statistics) {
         final List<XQTestDescriptor> occurrences = tests.computeIfAbsent(name, n -> new ArrayList<>());
         final String segment = occurrences.isEmpty() ? name : name + "#" + (occurrences.size() + 1);
         // surefire reports a test under its display name and all tests of a suite under the suite class, so the
         // file has to be in the name, or tests of different files of one suite cannot be told apart
-        final XQTestDescriptor test = new XQTestDescriptor(getUniqueId().append("test", segment), getDisplayName() + ": " + name, testSource(line));
+        final XQTestDescriptor test = new XQTestDescriptor(getUniqueId().append("test", segment), getDisplayName() + ": " + name, testSource(line), statistics);
         occurrences.add(test);
         addChild(test);
         return test;

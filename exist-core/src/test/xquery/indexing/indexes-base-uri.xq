@@ -29,17 +29,20 @@ declare variable $but:XML := <item/>;
 
 declare variable $but:test-col-name := "but";
 declare variable $but:test-col-uri := "/db/" || $but:test-col-name;
-declare variable $but:test-col-a-name := "a";
-declare variable $but:test-col-a-uri := $but:test-col-uri || "/" || $but:test-col-a-name;
-declare variable $but:test-col-b-name := "b";
-declare variable $but:test-col-b-uri := $but:test-col-uri || "/" || $but:test-col-b-name;
+(: each test works in a folder of its own: setUp and tearDown run once for the file, not once per test :)
+declare %private function but:fixture($name as xs:string) as xs:string {
+    let $root := xmldb:create-collection($but:test-col-uri, $name)
+    let $a := xmldb:create-collection($root, "a")
+    let $b := xmldb:create-collection($root, "b")
+    let $data := xmldb:create-collection($a, "data")
+    let $doc := xmldb:store($data, "test.xml", $but:XML)
+    return $root
+};
 
 declare
     %test:setUp
 function but:setup() {
-    xmldb:create-collection("/db", $but:test-col-name),
-    xmldb:create-collection($but:test-col-uri, $but:test-col-a-name),
-    xmldb:create-collection($but:test-col-uri, $but:test-col-b-name)
+    xmldb:create-collection("/db", $but:test-col-name)
 };
 
 declare
@@ -49,68 +52,41 @@ function but:tearDown() {
 };
 
 declare
-    %test:pending("Each test interferes with each other test, we need to figure out how to have but:tearDown called after every test")
-    %test:assertEquals("/db/but/a/data/test.xml", "/db/but/a/data/test.xml", "/db/but/b/data/test.xml")
+    %test:assertEquals("/db/but/collection-copy/a/data/test.xml", "/db/but/collection-copy/a/data/test.xml", "/db/but/collection-copy/b/data/test.xml")
 function but:base-uri-after-collection-copy() {
-    let $test-col-a-data-uri := xmldb:create-collection($but:test-col-a-uri, "data")
-    let $doc-path := xmldb:store($test-col-a-data-uri, "test.xml", $but:XML)
-    let $base-uri-before-copy := collection($but:test-col-uri)/item/base-uri(.)
-    return
-
-    let $_ := xmldb:copy-collection($test-col-a-data-uri, $but:test-col-b-uri)
-    return
-        let $base-uri-after-copy := collection($but:test-col-uri)/item/base-uri(.)
-        return
-
-            ($base-uri-before-copy, $base-uri-after-copy)
+    let $root := but:fixture("collection-copy")
+    let $before := collection($root)/item/base-uri(.)
+    let $done := xmldb:copy-collection($root || "/a/data", $root || "/b")
+    (: the order of documents in different collections is not defined :)
+    return ($before, sort(collection($root)/item/base-uri(.)))
 };
 
 declare
-    %test:assertEquals("/db/but/a/data/test.xml", "/db/but/b/data/test.xml")
+    %test:assertEquals("/db/but/collection-move/a/data/test.xml", "/db/but/collection-move/b/data/test.xml")
 function but:base-uri-after-collection-move() {
-    let $test-col-a-data-uri := xmldb:create-collection($but:test-col-a-uri, "data")
-    let $doc-path := xmldb:store($test-col-a-data-uri, "test.xml", $but:XML)
-    let $base-uri-before-move := collection($but:test-col-uri)/item/base-uri(.)
-    return
-
-    let $_ := xmldb:move($test-col-a-data-uri, $but:test-col-b-uri)
-    return
-        let $base-uri-after-move := collection($but:test-col-uri)/item/base-uri(.)
-        return
-
-            ($base-uri-before-move, $base-uri-after-move)
+    let $root := but:fixture("collection-move")
+    let $before := collection($root)/item/base-uri(.)
+    let $done := xmldb:move($root || "/a/data", $root || "/b")
+    (: the order of documents in different collections is not defined :)
+    return ($before, sort(collection($root)/item/base-uri(.)))
 };
 
 declare
-    %test:pending("Each test interferes with each other test, we need to figure out how to have but:tearDown called after every test")
-    %test:assertEquals("/db/but/a/data/test.xml", "/db/but/a/data/test.xml", "/db/but/b/test.xml")
+    %test:assertEquals("/db/but/resource-copy/a/data/test.xml", "/db/but/resource-copy/a/data/test.xml", "/db/but/resource-copy/b/test.xml")
 function but:base-uri-after-resource-copy() {
-    let $test-col-a-data-uri := xmldb:create-collection($but:test-col-a-uri, "data")
-    let $doc-path := xmldb:store($test-col-a-data-uri, "test.xml", $but:XML)
-    let $base-uri-before-copy := collection($but:test-col-uri)/item/base-uri(.)
-    return
-
-    let $_ := xmldb:copy-resource($test-col-a-data-uri, "test.xml", $but:test-col-b-uri, ())
-    return
-        let $base-uri-after-copy := collection($but:test-col-uri)/item/base-uri(.)
-        return
-
-            ($base-uri-before-copy, $base-uri-after-copy)
+    let $root := but:fixture("resource-copy")
+    let $before := collection($root)/item/base-uri(.)
+    let $done := xmldb:copy-resource($root || "/a/data", "test.xml", $root || "/b", ())
+    (: the order of documents in different collections is not defined :)
+    return ($before, sort(collection($root)/item/base-uri(.)))
 };
 
 declare
-    %test:pending("Each test interferes with each other test, we need to figure out how to have but:tearDown called after every test")
-    %test:assertEquals("/db/but/a/data/test.xml", "/db/but/b/test.xml")
+    %test:assertEquals("/db/but/resource-move/a/data/test.xml", "/db/but/resource-move/b/test.xml")
 function but:base-uri-after-resource-move() {
-    let $test-col-a-data-uri := xmldb:create-collection($but:test-col-a-uri, "data")
-    let $doc-path := xmldb:store($test-col-a-data-uri, "test.xml", $but:XML)
-    let $base-uri-before-move := collection($but:test-col-uri)/item/base-uri(.)
-    return
-
-    let $_ := xmldb:move($test-col-a-data-uri, $but:test-col-b-uri, "test.xml")
-    return
-        let $base-uri-after-move := collection($but:test-col-uri)/item/base-uri(.)
-        return
-
-            ($base-uri-before-move, $base-uri-after-move)
+    let $root := but:fixture("resource-move")
+    let $before := collection($root)/item/base-uri(.)
+    let $done := xmldb:move($root || "/a/data", $root || "/b", "test.xml")
+    (: the order of documents in different collections is not defined :)
+    return ($before, sort(collection($root)/item/base-uri(.)))
 };
