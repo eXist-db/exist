@@ -29,7 +29,6 @@ import org.apache.lucene.util.automaton.Automaton;
 import org.apache.lucene.util.automaton.Operations;
 import org.apache.lucene.util.automaton.RegExp;
 import org.apache.lucene.util.automaton.TooComplexToDeterminizeException;
-import org.exist.xquery.regex.RegexUtil;
 
 import javax.annotation.Nullable;
 import java.util.Collections;
@@ -74,9 +73,10 @@ public final class XPathToLuceneRegexTranslator {
     /**
      * Escapes whose meaning differs between the two dialects, or which Lucene does not support:
      * back-references, XML name classes and their complements, Unicode properties and blocks,
-     * the Perl-style classes, and the whitespace escapes Lucene would read as letters.
+     * the Perl-style classes, the whitespace escapes Lucene would read as letters, and the word
+     * boundaries, which are not XPath 3.1 syntax and are left to {@code fn:matches} to reject.
      */
-    private static final String UNTRANSLATABLE_ESCAPES = "123456789icICpPdDwWsSnrt";
+    private static final String UNTRANSLATABLE_ESCAPES = "123456789icICpPdDwWsSnrtbB";
 
     /** What XPath's {@code .} matches, spelled for Lucene: any character except LF and CR. */
     private static final String XPATH_ANY_CHARACTER = "[^\n\r]";
@@ -124,8 +124,7 @@ public final class XPathToLuceneRegexTranslator {
         if (!xpathPattern.startsWith("^") && !endsWithAnchor(xpathPattern)) {
             return false;
         }
-        return !RegexUtil.needsXQuery40JavaRegex(xpathPattern)
-                && !containsUntranslatableConstruct(xpathPattern, caseInsensitive);
+        return !containsUntranslatableConstruct(xpathPattern, caseInsensitive);
     }
 
     /**
@@ -245,14 +244,16 @@ public final class XPathToLuceneRegexTranslator {
 
     /**
      * Inside a class, a nested {@code [} is XPath's class subtraction, which Lucene misreads.
-     * Outside one, {@code (?} opens a non-capturing group, which Lucene does not have.
+     * Outside one, {@code (?} opens a non-capturing group or a lookaround, and {@code (*} an
+     * XPath 4.0 lookaround, which Lucene does not have.
      */
     private static boolean isUntranslatableAt(final String pattern, final int i, final boolean inClass) {
         final char c = pattern.charAt(i);
         if (inClass) {
             return c == '[';
         }
-        return c == '(' && i + 1 < pattern.length() && pattern.charAt(i + 1) == '?';
+        return c == '(' && i + 1 < pattern.length()
+                && (pattern.charAt(i + 1) == '?' || pattern.charAt(i + 1) == '*');
     }
 
     /**
