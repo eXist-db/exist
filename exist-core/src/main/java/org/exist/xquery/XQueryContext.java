@@ -3624,6 +3624,15 @@ public class XQueryContext implements BinaryValueManager, Context {
         updateListener.addListener(listener);
     }
 
+    /**
+     * Gets the number of update listeners expressions registered with this context in the current query.
+     *
+     * @return the number of registered update listeners, 0 if none
+     */
+    int getUpdateListenerCount() {
+        return updateListener == null ? 0 : updateListener.listeners.get().size();
+    }
+
     protected void clearUpdateListeners() {
         if (updateListener != null) {
             final DBBroker broker = getBroker();
