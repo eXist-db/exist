@@ -84,7 +84,8 @@ public class XQueryTestRunner extends AbstractTestRunner {
      * When a database is available, try runDiscovery first so we run a single
      * discovery XQuery instead of compiling the module twice. Fall back to extractTestInfo in two
      * cases: (1) the DB is not started, or (2) the DB is started but runDiscovery returns null
-     * (e.g. discovery failed, empty result, or wrong XML shape).
+     * (e.g. discovery failed, empty result, or wrong XML shape) or finds no test: compiling the
+     * module then reports the error of a module that does not compile.
      *
      * @param path the path to the XQuery file containing the XQSuite tests
      * @return test info (from discovery or from compiling the module)
@@ -93,10 +94,11 @@ public class XQueryTestRunner extends AbstractTestRunner {
     private static XQueryTestInfo discoverOrExtractTestInfo(final Path path, @Nullable final BrokerPool pool) throws TestInitializationException {
         if (pool != null) {
             final XQueryTestInfo discovered = runDiscovery(pool, path);
-            if (discovered != null) {
+            if (discovered != null && !discovered.testFunctions().isEmpty()) {
                 return discovered;
             }
         }
+        // no tests found by the discovery: compiling the module reports why, if it does not compile
         return extractTestInfo(path);
     }
 

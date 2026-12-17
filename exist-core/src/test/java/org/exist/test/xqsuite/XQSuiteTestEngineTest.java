@@ -103,8 +103,29 @@ class XQSuiteTestEngineTest {
     static class ListedStatisticsWithoutOptimizer {
     }
 
+    @XQSuite(value = FIXTURES + "only-statistics.xqm", properties = "xquery.enable-query-rewriting=no", fixture = true)
+    static class OnlyStatisticsWithoutOptimizer {
+    }
+
     @XQSuite(value = FIXTURES + "single-test.xqm", properties = "no-separator", fixture = true)
     static class MalformedProperty {
+    }
+
+    @XQSuite(value = FIXTURES + "keyword-prefix.xqm", fixture = true)
+    static class KeywordPrefix {
+    }
+
+    @XQSuite(value = FIXTURES + "global-trace.xqm", parallel = true, fixture = true)
+    static class GlobalTraceParallel {
+    }
+
+    @XQSuite(value = FIXTURES + "global-trace.xqm", fixture = true)
+    static class GlobalTraceSerial {
+    }
+
+    /** a file without tests, then a file with one */
+    @XQSuite(value = FIXTURES + "one-bad-file", fixture = true)
+    static class OneBadFile {
     }
 
     private static EngineExecutionResults run(final Class<?> suite) {
@@ -211,10 +232,52 @@ class XQSuiteTestEngineTest {
                 "the error should keep its Java stack trace so an IDE can navigate to the code");
     }
 
+    /** the failure of the suite: a test event if the suite has no file to run, the suite's own event otherwise */
+    private static Throwable suiteFailure(final EngineExecutionResults results) {
+        final List<Event> failed = results.allEvents().failed().list().stream()
+                .filter(event -> event.getTestDescriptor().getUniqueId().getLastSegment().getType().equals("suite"))
+                .toList();
+        assertEquals(1, failed.size());
+        return failed.get(0).getRequiredPayload(TestExecutionResult.class).getThrowable().orElseThrow();
+    }
+
+    @Test
+    void fileWithoutTestsFailsTheSuite() {
+        // a file that the discovery finds no test in is a mistake (it did not compile, or its prefix confused the
+        // discovery), not a file to skip: the run would look green with its tests missing
+        final EngineExecutionResults results = run(NoTests.class);
+        final String message = suiteFailure(results).getMessage();
+        assertTrue(message.contains("no-tests.xqm") && message.contains("no tests"), message);
+    }
+
     @SuppressWarnings("PMD.JUnitTestsShouldIncludeAssert") // assertion is delegated to assertStatistics, which asserts internally
     @Test
-    void fileWithoutTestsRunsNothing() {
-        run(NoTests.class).testEvents().assertStatistics(stats -> stats.started(0));
+    void moduleWhosePrefixIsAKeywordRuns() {
+        // a module whose prefix is an XQuery keyword is found by the discovery like any other
+        run(KeywordPrefix.class).testEvents().assertStatistics(stats -> stats.started(1).succeeded(1));
+    }
+
+    @Test
+    void fileWithoutTestsDoesNotHideTheOtherFiles() {
+        final EngineExecutionResults results = run(OneBadFile.class);
+        // the test of the second file runs and passes; the suite, which reports the first file, fails
+        results.testEvents().assertStatistics(stats -> stats.succeeded(1));
+        final String message = suiteFailure(results).getMessage();
+        assertTrue(message.contains("a-no-tests.xqm"), message);
+    }
+
+    @Test
+    void databaseTraceInAParallelSuiteFailsTheSuite() {
+        final EngineExecutionResults results = run(GlobalTraceParallel.class);
+        final String message = suiteFailure(results).getMessage();
+        assertTrue(message.contains("global-trace.xqm") && message.contains("system:clear-trace")
+                && message.contains("%test:stats"), message);
+    }
+
+    @SuppressWarnings("PMD.JUnitTestsShouldIncludeAssert") // assertion is delegated to assertStatistics, which asserts internally
+    @Test
+    void databaseTraceInASerialSuiteRuns() {
+        run(GlobalTraceSerial.class).testEvents().assertStatistics(stats -> stats.started(1).succeeded(1).failed(0));
     }
 
     @Test
@@ -268,11 +331,16 @@ class XQSuiteTestEngineTest {
         assertTrue(message.endsWith(System.lineSeparator() + "single-test.xqm: f1"), message);
     }
 
-    /** the fixture, how many tests start, and how many of them succeed, fail or are left out */
+    /**
+     * The fixture, how many tests start, and how many of them succeed, fail or are left out. A file of statistics tests
+     * alone has tests, since the discovery finds them: without the optimizer they are left out and the file is not
+     * reported as one without tests.
+     */
     static Stream<Arguments> statisticsTestRuns() {
         return Stream.of(
                 Arguments.of(Statistics.class, 3, 2, 1, 0),
-                Arguments.of(StatisticsWithoutOptimizer.class, 3, 1, 0, 2));
+                Arguments.of(StatisticsWithoutOptimizer.class, 3, 1, 0, 2),
+                Arguments.of(OnlyStatisticsWithoutOptimizer.class, 2, 0, 0, 2));
     }
 
     @SuppressWarnings("PMD.JUnitTestsShouldIncludeAssert") // assertion is delegated to assertStatistics, which asserts internally
