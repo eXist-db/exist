@@ -866,8 +866,7 @@ public class ValueSequence extends AbstractSequence implements MemoryNodeSet {
 
             final int docCmp = n1Doc.compareTo(n2Doc);
             if (docCmp == 0) {
-                return n1.getNodeNumber() == n2.getNodeNumber() ? Constants.EQUAL :
-                        (n1.getNodeNumber() > n2.getNodeNumber() ? Constants.SUPERIOR : Constants.INFERIOR);
+                return n1.compareTo(n2);
             } else {
                 return docCmp;
             }
