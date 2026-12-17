@@ -157,11 +157,9 @@ public abstract class NumericValue extends ComputableValue {
         }
 
         if (Type.subTypeOfUnion(other.getType(), Type.NUMERIC)) {
-            if (isNaN()) {
+            if (isNaN() && ((NumericValue) other).isNaN()) {
                 //NaN does not equal itself.
-                if (((NumericValue) other).isNaN()) {
-                    return Constants.INFERIOR;
-                }
+                return Constants.INFERIOR;
             }
 
             final IntSupplier comparison = createComparisonWith((NumericValue) other);

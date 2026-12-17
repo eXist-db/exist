@@ -953,7 +953,7 @@ public abstract class Serializer implements XMLReader {
      * @param executionTime   The time taken to execute the query which produced the sequence
      * @throws SAXException If an error occurs during serialization
      */
-    public void toSAX(final Sequence seq, int start, final int count, final boolean wrap, final boolean typed, final long compilationTime, final long executionTime) throws SAXException {
+    public void toSAX(final Sequence seq, final int start, final int count, final boolean wrap, final boolean typed, final long compilationTime, final long executionTime) throws SAXException {
         try {
             setStylesheetFromProperties(null);
         } catch (final TransformerConfigurationException e) {
@@ -979,7 +979,8 @@ public abstract class Serializer implements XMLReader {
             receiver.startElement(ELEM_RESULT_QNAME, attrs);
         }
 
-        for (int i = --start; i < start + count; i++) {
+        final int first = start - 1;
+        for (int i = first; i < first + count; i++) {
             final Item item = seq.itemAt(i);
             if (item == null) {
                 LOG.debug("item {} not found", i);
@@ -1182,6 +1183,7 @@ public abstract class Serializer implements XMLReader {
 
     @Override
     public void setDTDHandler(final DTDHandler handler) {
+        // no DTD events are reported, so there is no handler to keep
     }
 
     @Override
@@ -1347,7 +1349,7 @@ public abstract class Serializer implements XMLReader {
         }
 
         @Override
-        public Source resolve(String href, final String base) throws TransformerException {
+        public Source resolve(final String href, final String base) throws TransformerException {
             LOG.debug("resolving stylesheet ref {}", href);
             if (href.indexOf(':') != Constants.STRING_NOT_FOUND) {
                 // href is an URL pointing to an external resource
@@ -1356,12 +1358,12 @@ public abstract class Serializer implements XMLReader {
             ///TODO : use dedicated function in XmldbURI
             final URI baseURI = URI.create(collectionId + "/");
             final URI uri = URI.create(href);
-            href = baseURI.resolve(uri).toString();
+            final String resolved = baseURI.resolve(uri).toString();
 
             // TODO(AR) ideally we should reuse from DBBroker.borrowSerializer
             final Serializer serializer = new NativeSerializer(broker, broker.getConfiguration());
 
-            return new SAXSource(serializer, new InputSource(href));
+            return new SAXSource(serializer, new InputSource(resolved));
         }
     }
 
