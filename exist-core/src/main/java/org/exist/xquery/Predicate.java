@@ -168,57 +168,78 @@ public class Predicate extends PathExpr implements CallScopedState {
                 executionMode = BOOLEAN;
             }
 
-            final Tuple2<ExecutionMode, Sequence> recomputed = recomputeExecutionMode(contextSequence, inner);
-            final ExecutionMode recomputedExecutionMode = recomputed._1;
-            @Nullable Sequence innerSeq = recomputed._2;
-
-            switch (recomputedExecutionMode) {
-                case NODE:
-                    if (context.getProfiler().isEnabled()) {
-                        context.getProfiler().message(this,
-                                Profiler.OPTIMIZATION_FLAGS, "OPTIMIZATION CHOICE", "Node selection");
-                    }
-                    result = selectByNodeSet(contextSequence);
-                    break;
-                case BOOLEAN:
-                    if (context.getProfiler().isEnabled()) {
-                        context.getProfiler().message(this,
-                                Profiler.OPTIMIZATION_FLAGS, "OPTIMIZATION CHOICE", "Boolean evaluation");
-                    }
-                    result = evalBoolean(contextSequence, inner, mode);
-                    break;
-                case POSITIONAL:
-                    if (context.getProfiler().isEnabled()) {
-                        context.getProfiler().message(this,
-                                Profiler.OPTIMIZATION_FLAGS, "OPTIMIZATION CHOICE", "Positional evaluation");
-                    }
-                    // In case it hasn't been evaluated above
-                    if (innerSeq == null) {
-                        // for a positional predicate, check if it depends on the context item
-                        // if not, do not pass the context sequence to avoid cardinality errors
-                        context.setContextSequencePosition(0, contextSequence);
-                        innerSeq = inner.eval(Dependency.dependsOn(inner.getDependencies(), Dependency.CONTEXT_ITEM)
-                                ? contextSequence : null, null);
-                    }
-
-                    // We must check for empty sequences here to avoid an NPE
-                    if (innerSeq.isEmpty()) {
-                        result = Sequence.EMPTY_SEQUENCE;
-                    } else if (innerSeq.getCardinality().isSubCardinalityOrEqualOf(Cardinality.EXACTLY_ONE)) {
-                        result = selectByPosition(outerSequence, contextSequence, mode, innerSeq);
-                    } else {
-                        throw new XPathException(this, ErrorCodes.FORG0006, "Effective boolean value is not defined for a sequence of two or more items starting with a " + Type.getTypeName(innerSeq.itemAt(0).getType()) + " value");
-                    }
-                    break;
-                default:
-                    throw new IllegalArgumentException(
-                            "Unsupported execution mode: '" + recomputedExecutionMode + "'");
-            }
+            result = evaluate(outerSequence, contextSequence, inner, mode);
         }
         if (context.getProfiler().isEnabled()) {
             context.getProfiler().end(this, "", result);
         }
         return result;
+    }
+
+    private Sequence evaluate(final Sequence outerSequence, final Sequence contextSequence, final Expression inner,
+            final int mode) throws XPathException {
+        final Tuple2<ExecutionMode, Sequence> recomputed = recomputeExecutionMode(contextSequence, inner);
+        return switch (recomputed._1) {
+            case NODE -> {
+                profileChoice("Node selection");
+                yield selectByNodeSet(contextSequence);
+            }
+            case BOOLEAN -> {
+                profileChoice("Boolean evaluation");
+                yield evalBoolean(contextSequence, inner, mode);
+            }
+            case POSITIONAL -> {
+                profileChoice("Positional evaluation");
+                yield evalPositional(outerSequence, contextSequence, inner, mode, recomputed._2);
+            }
+            default -> throw new IllegalArgumentException("Unsupported execution mode: '" + recomputed._1 + "'");
+        };
+    }
+
+    private void profileChoice(final String choice) {
+        if (context.getProfiler().isEnabled()) {
+            context.getProfiler().message(this, Profiler.OPTIMIZATION_FLAGS, "OPTIMIZATION CHOICE", choice);
+        }
+    }
+
+    /**
+     * @param value the value of the predicate's expression, or {@code null} where it has not been evaluated yet
+     */
+    private Sequence evalPositional(final Sequence outerSequence, final Sequence contextSequence,
+            final Expression inner, final int mode, @Nullable final Sequence value) throws XPathException {
+        Sequence positions = value;
+        if (positions == null) {
+            // for a positional predicate, check if it depends on the context item
+            // if not, do not pass the context sequence to avoid cardinality errors
+            context.setContextSequencePosition(0, contextSequence);
+            positions = inner.eval(Dependency.dependsOn(inner.getDependencies(), Dependency.CONTEXT_ITEM)
+                    ? contextSequence
+                    : null, null);
+        }
+        // We must check for empty sequences here to avoid an NPE
+        if (positions.isEmpty()) {
+            return Sequence.EMPTY_SEQUENCE;
+        }
+        if (positions.getCardinality().isSubCardinalityOrEqualOf(Cardinality.EXACTLY_ONE)) {
+            return selectByPosition(outerSequence, contextSequence, mode, positions);
+        }
+        throw new XPathException(this, ErrorCodes.FORG0006,
+                "Effective boolean value is not defined for a sequence of two or more items starting with a "
+                        + Type.getTypeName(positions.itemAt(0).getType()) + " value");
+    }
+
+    /** How the value of an expression that was evaluated once over the whole context selects. */
+    private static ExecutionMode modeOfValue(final Sequence value) throws XPathException {
+        // Try to promote a boolean evaluation to a nodeset one
+        if (Type.subTypeOf(value.getItemType(), Type.NODE) && value.isPersistentSet()) {
+            return NODE;
+        }
+        // Try to promote a boolean evaluation to a positional one
+        // Only if we have an actual *singleton* of numeric items
+        if (value.hasOne() && Type.subTypeOfUnion(value.getItemType(), Type.NUMERIC)) {
+            return POSITIONAL;
+        }
+        return BOOLEAN;
     }
 
     private Tuple2<ExecutionMode, Sequence> recomputeExecutionMode(final Sequence contextSequence, final Expression inner) throws XPathException {
@@ -261,17 +282,8 @@ public class Predicate extends PathExpr implements CallScopedState {
                  * preloadable nodesets !
                  */
                 innerSeq = inner.eval(contextSequence, null);
-                // Try to promote a boolean evaluation to a nodeset one
                 // We are now sure of the inner sequence return type
-                if (Type.subTypeOf(innerSeq.getItemType(), Type.NODE)
-                        && innerSeq.isPersistentSet()) {
-                    recomputedExecutionMode = NODE;
-                    // Try to promote a boolean evaluation to a positional one
-                    // Only if we have an actual *singleton* of numeric items
-                } else if (innerSeq.hasOne()
-                        && Type.subTypeOfUnion(innerSeq.getItemType(), Type.NUMERIC)) {
-                    recomputedExecutionMode = POSITIONAL;
-                }
+                recomputedExecutionMode = modeOfValue(innerSeq);
             }
         }
 
