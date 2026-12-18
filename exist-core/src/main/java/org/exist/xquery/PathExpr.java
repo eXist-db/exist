@@ -24,6 +24,7 @@ package org.exist.xquery;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.exist.dom.persistent.DocumentSet;
+import org.exist.dom.persistent.NodeSet;
 import org.exist.dom.persistent.VirtualNodeSet;
 import org.exist.xquery.util.ExpressionDumper;
 import org.exist.xquery.value.*;
@@ -348,7 +349,13 @@ public class PathExpr extends AbstractExpression implements CompiledXQuery,
                         gotAtomicResult = true;
                     }
                     if (isPathOperatorResult(stepIdx, result)) {
-                        result.removeDuplicates();
+                        if (!(result instanceof NodeSet) && result.isPersistentSet()) {
+                            // removeDuplicates() does not sort stored nodes; toNodeSet() returns them in document order
+                            // and leaves the sequence, which may be the value of a variable, unchanged
+                            result = result.toNodeSet();
+                        } else {
+                            result.removeDuplicates();
+                        }
                     }
 
                     /**
