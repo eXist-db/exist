@@ -24,8 +24,8 @@ package org.exist.indexing;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Something that an index does not do as its configuration says: a definition it cannot read or cannot keep, or one that
- * repeats another.
+ * Something that an index does not do as its configuration says: a definition it cannot read or cannot keep, one that
+ * repeats another, or one it applies with something else than it names.
  *
  * @param severity whether something is lost, or only done twice
  * @param index the index, by a short name such as {@code range}
@@ -38,9 +38,9 @@ public record IndexConfigurationProblem(Severity severity, String index, String 
 
     /** How serious a problem is. */
     public enum Severity {
-        /** A definition does not apply. */
+        /** A definition does not apply: nothing is indexed for it. */
         ERROR,
-        /** A definition applies but repeats another. */
+        /** A definition applies, but not as written: it repeats another, or entries are written with something else. */
         WARNING
     }
 }

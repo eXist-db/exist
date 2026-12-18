@@ -25,6 +25,7 @@ import org.apache.lucene.analysis.Analyzer;
 import org.apache.lucene.document.*;
 import org.apache.lucene.index.IndexableField;
 import org.apache.lucene.util.BytesRef;
+import org.exist.indexing.IndexConfigurationProblem;
 import org.exist.dom.persistent.NodeProxy;
 import org.exist.security.PermissionDeniedException;
 import org.exist.storage.DBBroker;
@@ -113,6 +114,13 @@ public class LuceneFieldConfig extends AbstractFieldConfig {
         }
 
         this.binary = Configuration.parseBooleanAttribute(configElement, ATTR_BINARY, false);
+    }
+
+    @Override
+    List<IndexConfigurationProblem> compileProblems(final DBBroker broker, final String definition) {
+        final List<IndexConfigurationProblem> problems = super.compileProblems(broker, definition);
+        condition.flatMap(code -> compileProblem(broker, definition, "condition", code)).ifPresent(problems::add);
+        return problems;
     }
 
     @NonNull
