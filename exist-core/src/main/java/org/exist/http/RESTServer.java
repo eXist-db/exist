@@ -2501,11 +2501,21 @@ public class RESTServer {
 
             final String mimeType = resolveXmlContentType(resource, serializer, asMimeType, encoding, response);
             if (mimeType.equals(MimeType.HTML_TYPE.getName())) {
-                outputProperties.setProperty("method", "xhtml");
+                // the transformer hands its result on as SAX events, so the stylesheet's xsl:output method
+                // is only applied if it is set on the serializer that writes them
+                if (serializer.isStylesheetApplied() && "html".equals(serializer.getStylesheetProperty(OutputKeys.METHOD))) {
+                    outputProperties.setProperty("method", "html");
+                    final String htmlVersion = serializer.getStylesheetProperty(EXistOutputKeys.HTML_VERSION);
+                    if (htmlVersion != null) {
+                        outputProperties.setProperty(EXistOutputKeys.HTML_VERSION, htmlVersion);
+                    }
+                } else {
+                    outputProperties.setProperty("method", "xhtml");
+                    outputProperties.setProperty("omit-xml-declaration", "no");
+                }
                 // the charset is not part of the media-type parameter (Serialization 3.1, 3); the encoding parameter sets it
                 outputProperties.setProperty("media-type", MimeType.HTML_TYPE.getName());
                 outputProperties.setProperty("indent", "yes");
-                outputProperties.setProperty("omit-xml-declaration", "no");
             }
 
             final OutputStreamWriter writer = new OutputStreamWriter(response.getOutputStream(), encoding);
