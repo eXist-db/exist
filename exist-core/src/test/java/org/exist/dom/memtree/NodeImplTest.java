@@ -22,10 +22,13 @@
 
 package org.exist.dom.memtree;
 
+import org.exist.dom.QName;
 import org.exist.xquery.NodeTest;
 import org.exist.xquery.value.Sequence;
 import org.exist.xquery.value.SequenceIterator;
 import org.junit.jupiter.api.Test;
+
+import javax.xml.XMLConstants;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -87,6 +90,35 @@ class NodeImplTest {
         }
 
         assertEquals(0, count);
+    }
+
+    @Test
+    void compareToFollowsDocumentOrder() {
+        final MemTreeBuilder builder = new MemTreeBuilder();
+        builder.startDocument();
+        builder.startElement(new QName("a", XMLConstants.NULL_NS_URI), null);
+        builder.namespaceNode("p", "http://p");
+        builder.addAttribute(new QName("x", XMLConstants.NULL_NS_URI), "1");
+        builder.startElement(new QName("b", XMLConstants.NULL_NS_URI), null);
+        builder.addAttribute(new QName("y", XMLConstants.NULL_NS_URI), "2");
+        builder.endElement();
+        builder.endElement();
+        builder.endDocument();
+        final DocumentImpl doc = builder.getDocument();
+
+        final NodeImpl a = doc.getNode(1);
+        final NodeImpl p = doc.getNamespaceNode(0);
+        final NodeImpl x = doc.getAttribute(0);
+        final NodeImpl b = doc.getNode(2);
+        final NodeImpl y = doc.getAttribute(1);
+
+        final NodeImpl[] documentOrder = {doc, a, p, x, b, y};
+        for (int i = 0; i < documentOrder.length; i++) {
+            for (int j = 0; j < documentOrder.length; j++) {
+                final int expected = Integer.compare(i, j);
+                assertEquals(expected, documentOrder[i].compareTo(documentOrder[j]), i + " compared to " + j);
+            }
+        }
     }
 
     private static class StubNodeImpl extends NodeImpl<StubNodeImpl> {

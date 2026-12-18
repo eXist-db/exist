@@ -305,11 +305,18 @@ public abstract class NodeImpl<T extends NodeImpl<T>> implements INode<DocumentI
         if(other.document == document) {
             if(nodeNumber == other.nodeNumber && getNodeType() == other.getNodeType()) {
                 return Constants.EQUAL;
-            } else if(nodeNumber < other.nodeNumber) {
-                return Constants.INFERIOR;
-            } else {
-                return Constants.SUPERIOR;
             }
+            final int treeNodeNumber = getTreeNodeNumber();
+            final int otherTreeNodeNumber = other.getTreeNodeNumber();
+            if(treeNodeNumber != otherTreeNodeNumber) {
+                return treeNodeNumber < otherTreeNodeNumber ? Constants.INFERIOR : Constants.SUPERIOR;
+            }
+            final int rank = getRankAfterTreeNode();
+            final int otherRank = other.getRankAfterTreeNode();
+            if(rank != otherRank) {
+                return rank < otherRank ? Constants.INFERIOR : Constants.SUPERIOR;
+            }
+            return nodeNumber < other.nodeNumber ? Constants.INFERIOR : Constants.SUPERIOR;
         } else {
             final long thisDocId = document != null ? document.docId : 0;
             final long otherDocId = other.document != null ? other.document.docId : 0;
@@ -321,6 +328,33 @@ public abstract class NodeImpl<T extends NodeImpl<T>> implements INode<DocumentI
                 return Constants.EQUAL;
             }
         }
+    }
+
+    /**
+     * Attributes and namespaces are numbered apart from the other nodes of the document;
+     * in document order they come right after the element they belong to.
+     *
+     * @return the node number of the element of an attribute or namespace, else of this node
+     */
+    private int getTreeNodeNumber() {
+        return switch (getNodeType()) {
+            case Node.ATTRIBUTE_NODE -> document.attrParent[nodeNumber];
+            case NodeImpl.NAMESPACE_NODE -> document.namespaceParent[nodeNumber];
+            default -> nodeNumber;
+        };
+    }
+
+    /**
+     * An element is followed by its namespaces, then by its attributes, then by its children.
+     *
+     * @return 1 for a namespace, 2 for an attribute, else 0
+     */
+    private int getRankAfterTreeNode() {
+        return switch (getNodeType()) {
+            case NodeImpl.NAMESPACE_NODE -> 1;
+            case Node.ATTRIBUTE_NODE -> 2;
+            default -> 0;
+        };
     }
 
     @Override
