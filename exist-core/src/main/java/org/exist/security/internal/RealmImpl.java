@@ -38,11 +38,13 @@ import org.exist.security.AbstractRealm;
 import org.exist.security.Account;
 import org.exist.security.AuthenticationException;
 import org.exist.security.EXistSchemaType;
+import org.exist.security.ExternalAccess;
 import org.exist.security.Group;
 import org.exist.security.PermissionDeniedException;
 import org.exist.security.SecurityManager;
 import org.exist.security.Subject;
 import org.exist.util.UUIDGenerator;
+import org.exist.security.internal.aider.GroupAider;
 import org.exist.security.internal.aider.UserAider;
 import org.exist.storage.BrokerPool;
 import org.exist.storage.DBBroker;
@@ -129,6 +131,7 @@ public class RealmImpl extends AbstractRealm {
         super.start(broker, transaction);
         try {
             createAdminAndGuestIfNotExist(broker);
+            createNetworkAccessGroupIfNotExist(broker);
         } catch(final PermissionDeniedException pde) {
             final boolean exportOnly = broker.getConfiguration().getProperty(BrokerPool.PROPERTY_EXPORT_ONLY, false);
             if(!exportOnly) {
@@ -137,6 +140,58 @@ public class RealmImpl extends AbstractRealm {
         }
     }
     
+    static final String NETWORK_ACCESS_GROUP_DESCRIPTION =
+            "Members may let the server connect to remote URLs (network-access-group in conf.xml)";
+
+    /**
+     * Create the group named by {@code network-access-group} in conf.xml, without members, if it does not
+     * exist yet. Its members may let the server connect to remote URLs; see
+     * {@link ExternalAccess.NetworkAccessGroup}. Nothing is created when only the dba group may.
+     *
+     * If the group cannot be created, the database starts all the same: a group that does not
+     * exist has no members, so only the dba group may connect to remote URLs.
+     *
+     * If the group exists already, its members are logged: at INFO when the group was created for this
+     * setting, at WARN when it was not and has members. A group of that name which an installation
+     * keeps for another purpose would otherwise give all its members the network without anybody
+     * noticing.
+     *
+     * @param broker the broker of the system subject
+     */
+    private void createNetworkAccessGroupIfNotExist(final DBBroker broker) {
+        final String name = ExternalAccess.NetworkAccessGroup.from(broker.getConfiguration()).group();
+        if (name == null) {
+            return;
+        }
+        final Group existing = getSecurityManager().getGroup(name);
+        if (existing != null) {
+            logNetworkAccessGroupMembers(existing);
+            return;
+        }
+        final GroupAider group = new GroupAider(getId(), name);
+        group.setMetadataValue(EXistSchemaType.DESCRIPTION, NETWORK_ACCESS_GROUP_DESCRIPTION);
+        try {
+            getSecurityManager().addGroup(broker, group);
+            LOG.info("Created group '{}' named by network-access-group in conf.xml; its members may let the server connect to remote URLs", name);
+        } catch (final PermissionDeniedException | EXistException e) {
+            LOG.error("Could not create group '{}' named by network-access-group in conf.xml; only members of the dba group may connect to remote URLs: {}",
+                    name, e.getMessage(), e);
+        }
+    }
+
+    private void logNetworkAccessGroupMembers(final Group group) {
+        final List<String> members = getSecurityManager().findAllGroupMembers(group.getName());
+        final String listed = members.isEmpty() ? "none" : String.join(", ", members);
+        if (NETWORK_ACCESS_GROUP_DESCRIPTION.equals(group.getMetadataValue(EXistSchemaType.DESCRIPTION)) || members.isEmpty()) {
+            LOG.info("Members of group '{}' may let the server connect to remote URLs (network-access-group in conf.xml): {}",
+                    group.getName(), listed);
+        } else {
+            LOG.warn("Group '{}' named by network-access-group in conf.xml existed already and was not created for it. "
+                    + "Its members may let the server connect to remote URLs: {}. If they should not, name another "
+                    + "group in conf.xml or remove them from this one.", group.getName(), listed);
+        }
+    }
+
     private void createAdminAndGuestIfNotExist(final DBBroker broker) throws EXistException, PermissionDeniedException {
     	
         //Admin account

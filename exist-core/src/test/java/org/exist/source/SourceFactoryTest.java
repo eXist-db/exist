@@ -49,7 +49,7 @@ public class SourceFactoryTest {
         final URL libraryUrl = getClass().getResource("library.xqm");
         final String location = libraryUrl.toString();
 
-        final Source source = SourceFactory.getSource(null, contextPath, location, false);
+        final Source source = SourceFactory.getTrustedSource(null, contextPath, location, false);
 
         assertTrue(source instanceof FileSource);
         assertEquals(new java.io.File(libraryUrl.toURI()).getAbsolutePath(), source.path());
@@ -62,7 +62,7 @@ public class SourceFactoryTest {
         final URL libraryUrl = getClass().getResource("library.xqm");
         final String location = Paths.get(libraryUrl.toURI()).toAbsolutePath().toString();
 
-        final Source source = SourceFactory.getSource(null, contextPath, location, false);
+        final Source source = SourceFactory.getTrustedSource(null, contextPath, location, false);
 
         assertTrue(source instanceof FileSource);
         assertEquals(new java.io.File(libraryUrl.toURI()).getAbsolutePath(), source.path());
@@ -74,7 +74,7 @@ public class SourceFactoryTest {
         final String contextPath = mainUrl.toString();
         final String location = "library.xqm";
 
-        final Source source = SourceFactory.getSource(null, contextPath, location, false);
+        final Source source = SourceFactory.getTrustedSource(null, contextPath, location, false);
 
         assertTrue(source instanceof FileSource);
         assertEquals(new java.io.File(getClass().getResource("library.xqm").toURI()).getAbsolutePath(), source.path());
@@ -86,7 +86,7 @@ public class SourceFactoryTest {
         final String contextPath = Paths.get(mainUrl.toURI()).toAbsolutePath().toString();
         final String location = "library.xqm";
 
-        final Source source = SourceFactory.getSource(null, contextPath, location, false);
+        final Source source = SourceFactory.getTrustedSource(null, contextPath, location, false);
 
         assertTrue(source instanceof FileSource);
         assertEquals(new java.io.File(getClass().getResource("library.xqm").toURI()).getAbsolutePath(), source.path());
@@ -99,7 +99,7 @@ public class SourceFactoryTest {
         //final String contextPath = mainParent.substring(0, mainParent.lastIndexOf('/'));
         final String location = "library.xqm";
 
-        final Source source = SourceFactory.getSource(null, contextPath, location, false);
+        final Source source = SourceFactory.getTrustedSource(null, contextPath, location, false);
 
         assertTrue(source instanceof FileSource);
         assertEquals(Paths.get(getClass().getResource("library.xqm").toURI()).toString(), source.path());
@@ -110,7 +110,7 @@ public class SourceFactoryTest {
         final String contextPath = "resource:org/exist/source/main.xq";
         final String location = "library.xqm";
 
-        final Source source = SourceFactory.getSource(null, contextPath, location, false);
+        final Source source = SourceFactory.getTrustedSource(null, contextPath, location, false);
 
         assertTrue(source instanceof ClassLoaderSource);
         assertEquals(getClass().getResource("library.xqm").getFile(), source.path());
@@ -121,7 +121,7 @@ public class SourceFactoryTest {
         final String contextPath = "resource:org/exist/source/main.xq";
         final String location = "resource:org/exist/source/library.xqm";
 
-        final Source source = SourceFactory.getSource(null, contextPath, location, false);
+        final Source source = SourceFactory.getTrustedSource(null, contextPath, location, false);
 
         assertTrue(source instanceof ClassLoaderSource);
         assertEquals(getClass().getResource("library.xqm").getFile(), source.path());
@@ -132,7 +132,7 @@ public class SourceFactoryTest {
         final String contextPath = "resource:org/exist/source/main.xq";
         final String location = "library.xqm";
 
-        final Source source = SourceFactory.getSource(null, contextPath, location, false);
+        final Source source = SourceFactory.getTrustedSource(null, contextPath, location, false);
 
         assertTrue(source instanceof ClassLoaderSource);
         assertEquals(getClass().getResource("library.xqm").getFile(), source.path());
@@ -143,10 +143,10 @@ public class SourceFactoryTest {
         final String contextPath = "resource:org/exist/source/main.xq";
         final String location = "library.xqm";
 
-        final Source mainSource = SourceFactory.getSource(null, "", contextPath, false);
+        final Source mainSource = SourceFactory.getTrustedSource(null, "", contextPath, false);
         assertTrue(mainSource instanceof ClassLoaderSource);
 
-        final Source relativeSource = SourceFactory.getSource(null, ((ClassLoaderSource)mainSource).getSource(), location, false);
+        final Source relativeSource = SourceFactory.getTrustedSource(null, ((ClassLoaderSource)mainSource).getSource(), location, false);
 
         assertTrue(relativeSource instanceof ClassLoaderSource);
         assertEquals(getClass().getResource(location).getFile(), relativeSource.path());
@@ -157,7 +157,7 @@ public class SourceFactoryTest {
         final String contextPath = "resource:org/exist/source";
         final String location = "library.xqm";
 
-        final Source source = SourceFactory.getSource(null, contextPath, location, false);
+        final Source source = SourceFactory.getTrustedSource(null, contextPath, location, false);
 
         assertTrue(source instanceof ClassLoaderSource);
         assertEquals(getClass().getResource("library.xqm").getFile(), source.path());
@@ -168,7 +168,7 @@ public class SourceFactoryTest {
         final String contextPath = "resource:org/exist/source";
         final String location = "resource:org/exist/source/library.xqm";
 
-        final Source source = SourceFactory.getSource(null, contextPath, location, false);
+        final Source source = SourceFactory.getTrustedSource(null, contextPath, location, false);
 
         assertTrue(source instanceof ClassLoaderSource);
         assertEquals(getClass().getResource("library.xqm").getFile(), source.path());
@@ -179,7 +179,7 @@ public class SourceFactoryTest {
         final String contextPath = "resource:org/exist/source";
         final String location = "library.xqm";
 
-        final Source source = SourceFactory.getSource(null, contextPath, location, false);
+        final Source source = SourceFactory.getTrustedSource(null, contextPath, location, false);
 
         assertTrue(source instanceof ClassLoaderSource);
         assertEquals(getClass().getResource("library.xqm").getFile(), source.path());
@@ -190,10 +190,10 @@ public class SourceFactoryTest {
         final String contextPath = "resource:org/exist/source";
         final String location = "library.xqm";
 
-        final Source mainSource = SourceFactory.getSource(null, "", contextPath, false);
+        final Source mainSource = SourceFactory.getTrustedSource(null, "", contextPath, false);
         assertTrue(mainSource instanceof ClassLoaderSource);
 
-        final Source relativeSource = SourceFactory.getSource(null, ((ClassLoaderSource)mainSource).getSource(), location, false);
+        final Source relativeSource = SourceFactory.getTrustedSource(null, ((ClassLoaderSource)mainSource).getSource(), location, false);
 
         assertTrue(relativeSource instanceof ClassLoaderSource);
         assertEquals(getClass().getResource(location).getFile(), relativeSource.path());
@@ -216,7 +216,7 @@ public class SourceFactoryTest {
 
         replay(mockBroker, mockLockedDoc, mockBinDoc);
 
-        final Source libSource = SourceFactory.getSource(mockBroker, contextPath, location, false);
+        final Source libSource = SourceFactory.getTrustedSource(mockBroker, contextPath, location, false);
         assertTrue(libSource instanceof DBSource);
         assertEquals(XmldbURI.create(location), ((DBSource)libSource).getDocumentPath());
 
@@ -240,7 +240,7 @@ public class SourceFactoryTest {
 
         replay(mockBroker, mockLockedDoc, mockBinDoc);
 
-        final Source libSource = SourceFactory.getSource(mockBroker, contextPath, location, false);
+        final Source libSource = SourceFactory.getTrustedSource(mockBroker, contextPath, location, false);
         assertTrue(libSource instanceof DBSource);
         assertEquals(XmldbURI.create(contextPath).append(location), ((DBSource)libSource).getDocumentPath());
 
@@ -257,7 +257,7 @@ public class SourceFactoryTest {
 
         replay(mockBroker);
 
-        final Source libSource = SourceFactory.getSource(mockBroker, contextPath, location, false);
+        final Source libSource = SourceFactory.getTrustedSource(mockBroker, contextPath, location, false);
         assertNull(libSource);
 
         verify(mockBroker);
@@ -273,7 +273,7 @@ public class SourceFactoryTest {
 
         replay(mockBroker);
 
-        final Source libSource = SourceFactory.getSource(mockBroker, contextPath, location, false);
+        final Source libSource = SourceFactory.getTrustedSource(mockBroker, contextPath, location, false);
         assertNull(libSource);
 
         verify(mockBroker);
@@ -296,7 +296,7 @@ public class SourceFactoryTest {
 
         replay(mockBroker, mockLockedDoc, mockBinDoc);
 
-        final Source libSource = SourceFactory.getSource(mockBroker, contextPath, location, false);
+        final Source libSource = SourceFactory.getTrustedSource(mockBroker, contextPath, location, false);
         assertTrue(libSource instanceof DBSource);
         assertEquals(XmldbURI.create(location), ((DBSource)libSource).getDocumentPath());
 
@@ -320,7 +320,7 @@ public class SourceFactoryTest {
 
         replay(mockBroker, mockLockedDoc, mockBinDoc);
 
-        final Source libSource = SourceFactory.getSource(mockBroker, contextPath, location, false);
+        final Source libSource = SourceFactory.getTrustedSource(mockBroker, contextPath, location, false);
         assertTrue(libSource instanceof DBSource);
         assertEquals(XmldbURI.create(contextPath).append(location), ((DBSource)libSource).getDocumentPath());
 
@@ -337,7 +337,7 @@ public class SourceFactoryTest {
 
         replay(mockBroker);
 
-        final Source libSource = SourceFactory.getSource(mockBroker, contextPath, location, false);
+        final Source libSource = SourceFactory.getTrustedSource(mockBroker, contextPath, location, false);
         assertNull(libSource);
 
         verify(mockBroker);
@@ -353,7 +353,7 @@ public class SourceFactoryTest {
 
         replay(mockBroker);
 
-        final Source libSource = SourceFactory.getSource(mockBroker, contextPath, location, false);
+        final Source libSource = SourceFactory.getTrustedSource(mockBroker, contextPath, location, false);
         assertNull(libSource);
 
         verify(mockBroker);
@@ -376,7 +376,7 @@ public class SourceFactoryTest {
 
         replay(mockBroker, mockLockedDoc, mockBinDoc);
 
-        final Source libSource = SourceFactory.getSource(mockBroker, contextPath, location, false);
+        final Source libSource = SourceFactory.getTrustedSource(mockBroker, contextPath, location, false);
         assertTrue(libSource instanceof DBSource);
         assertEquals(XmldbURI.create(contextPath).append(location), ((DBSource)libSource).getDocumentPath());
 
@@ -400,7 +400,7 @@ public class SourceFactoryTest {
 
         replay(mockBroker, mockLockedDoc, mockBinDoc);
 
-        final Source libSource = SourceFactory.getSource(mockBroker, contextPath, location, false);
+        final Source libSource = SourceFactory.getTrustedSource(mockBroker, contextPath, location, false);
         assertTrue(libSource instanceof DBSource);
         assertEquals(XmldbURI.create(location), ((DBSource)libSource).getDocumentPath());
 
@@ -417,7 +417,7 @@ public class SourceFactoryTest {
 
         replay(mockBroker);
 
-        final Source libSource = SourceFactory.getSource(mockBroker, contextPath, location, false);
+        final Source libSource = SourceFactory.getTrustedSource(mockBroker, contextPath, location, false);
         assertNull(libSource);
 
         verify(mockBroker);
@@ -433,7 +433,7 @@ public class SourceFactoryTest {
 
         replay(mockBroker);
 
-        final Source libSource = SourceFactory.getSource(mockBroker, contextPath, location, false);
+        final Source libSource = SourceFactory.getTrustedSource(mockBroker, contextPath, location, false);
         assertNull(libSource);
 
         verify(mockBroker);
@@ -444,7 +444,7 @@ public class SourceFactoryTest {
         final String contextPath = null;
         final String location = "library.xqm";
 
-        final Source mainSource = SourceFactory.getSource(null, contextPath, location, false);
+        final Source mainSource = SourceFactory.getTrustedSource(null, contextPath, location, false);
         assertNull(mainSource);
     }
 }

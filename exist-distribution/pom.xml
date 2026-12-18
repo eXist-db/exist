@@ -48,6 +48,9 @@
     <properties>
         <assemble.dir>${project.build.directory}/${project.artifactId}-dir</assemble.dir>
         <public.xar.repo.uri>http://exist-db.org/exist/apps/public-repo</public.xar.repo.uri>
+        <!-- where public-xar-repo-plugin caches the xars it bundles; a release build can point this at a cache
+             holding exactly the xars to bundle and resolve offline (-Dxar.resolve.offline=true) -->
+        <xar.cache.dir>${settings.localRepository}/.cache/public-xar-repo-plugin</xar.cache.dir>
         <expath.pkg.dir>${project.build.directory}/expath-pkgs</expath.pkg.dir>
         <mac.bundle.dir>${project.build.directory}/${project.artifactId}-${project.version}.app</mac.bundle.dir>
         <mac.bundle.resources.dir>${mac.bundle.dir}/Contents/Resources</mac.bundle.resources.dir>
@@ -672,6 +675,7 @@
                         </goals>
                         <configuration>
                             <repoUri>${public.xar.repo.uri}</repoUri>
+                            <cacheDirectory>${xar.cache.dir}</cacheDirectory>
                             <outputDirectory>${expath.pkg.dir}</outputDirectory>
                             <existDbVersion>${project.version}</existDbVersion>
                             <packages>

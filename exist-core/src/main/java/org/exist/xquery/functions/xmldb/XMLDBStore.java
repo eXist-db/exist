@@ -36,6 +36,8 @@ import java.util.Properties;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import org.exist.security.ExternalAccess;
+import org.exist.security.PermissionDeniedException;
 import org.exist.storage.serializers.EXistOutputKeys;
 import org.exist.util.FileUtils;
 import org.exist.util.MimeTable;
@@ -89,6 +91,8 @@ public class XMLDBStore extends XMLDBAbstractCollectionManipulator {
         SERIALIZATION_PROPERTIES.setProperty(EXistOutputKeys.EXPAND_XINCLUDES, "no");
     }
 
+    private static final String SCHEME_FILE = "file";
+
     private static final String FS_STORE_NAME = "store";
     static final FunctionSignature[] FS_STORE = functionSignatures(
             FS_STORE_NAME,
@@ -98,7 +102,8 @@ public class XMLDBStore extends XMLDBAbstractCollectionManipulator {
                     + " The contents $contents, is either a node, an xs:string, a Java file object or an xs:anyURI. "
                     + "A node will be serialized to SAX. It becomes the root node of the new "
                     + "document. If $contents is of type xs:anyURI, the resource is loaded "
-                    + "from that URI. "
+                    + "from that URI. Loading from the server's file system requires the DBA role, "
+                    + "loading from a remote URL requires it or membership of the group named by network-access-group in conf.xml. "
                     + "Returns the path to the new document if successfully stored, "
                     + "otherwise an XPathException is thrown.",
             FS_RETURN_PATH,
@@ -117,7 +122,8 @@ public class XMLDBStore extends XMLDBAbstractCollectionManipulator {
                     + " The contents $contents, is either a node, an xs:string, a Java file object or an xs:anyURI. "
                     + "A node will be serialized to SAX. It becomes the root node of the new "
                     + "document. If $contents is of type xs:anyURI, the resource is loaded "
-                    + "from that URI. "
+                    + "from that URI. Loading from the server's file system requires the DBA role, "
+                    + "loading from a remote URL requires it or membership of the group named by network-access-group in conf.xml. "
                     + "Returns the path to the new document if successfully stored, "
                     + "otherwise an XPathException is thrown.",
             FS_RETURN_PATH,
@@ -165,9 +171,9 @@ public class XMLDBStore extends XMLDBAbstractCollectionManipulator {
             if (Type.subTypeOf(item.getType(), Type.JAVA_OBJECT)) {
                 final Object obj = ((JavaObjectValue) item).getObject();
                 if(obj instanceof java.io.File) {
-                    resource = loadFromFile(collection, ((java.io.File)obj).toPath(), docName, mimeType);
+                    resource = loadFromFileSystem(collection, ((java.io.File)obj).toPath(), docName, mimeType);
                 } else if(obj instanceof java.nio.file.Path) {
-                    resource = loadFromFile(collection, (Path)obj, docName, mimeType);
+                    resource = loadFromFileSystem(collection, (Path)obj, docName, mimeType);
                 } else {
                     LOGGER.error("Passed java object should be either a java.nio.file.Path or java.io.File");
                     throw new XPathException(this, "Passed java object should be either a java.nio.file.Path or java.io.File");
@@ -254,8 +260,15 @@ public class XMLDBStore extends XMLDBAbstractCollectionManipulator {
 
     private Resource loadFromURI(final Collection collection, final URI uri, final String docName, final MimeType mimeType)
             throws XPathException {
+        // the content is read on behalf of the calling user: decide before anything is opened
+        try {
+            ExternalAccess.check(context.getBroker(), uri, ExternalAccess.Mode.READ);
+        } catch (final PermissionDeniedException e) {
+            throw new XPathException(this, e.getMessage());
+        }
+
         Resource resource;
-        if ("file".equals(uri.getScheme())) {
+        if (SCHEME_FILE.equalsIgnoreCase(uri.getScheme())) {
             final String path = uri.getPath();
             if (path == null) {
                 throw new XPathException(this, "Cannot read from URI: " + uri.toASCIIString());
@@ -279,7 +292,8 @@ public class XMLDBStore extends XMLDBAbstractCollectionManipulator {
                         temporaryFileManager.returnTemporaryFile(temp);
                     }
                 }
-            } catch (final MalformedURLException e) {
+            } catch (final MalformedURLException | IllegalArgumentException e) {
+                // IllegalArgumentException: the URI is not absolute
                 throw new XPathException(this, "Malformed URL: " + uri.toString(), e);
 
             } catch (final IOException e) {
@@ -288,6 +302,19 @@ public class XMLDBStore extends XMLDBAbstractCollectionManipulator {
             }
         }
         return resource;
+    }
+
+    /**
+     * Store a file which the query named itself, as a Java object.
+     */
+    private Resource loadFromFileSystem(final Collection collection, final Path file, final String docName, final MimeType mimeType)
+            throws XPathException {
+        try {
+            ExternalAccess.check(context.getBroker(), file, ExternalAccess.Mode.READ);
+        } catch (final PermissionDeniedException e) {
+            throw new XPathException(this, e.getMessage());
+        }
+        return loadFromFile(collection, file, docName, mimeType);
     }
 
     private Resource loadFromFile(final Collection collection, final Path file, String docName, final MimeType mimeType)

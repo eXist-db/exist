@@ -73,10 +73,10 @@ public class XsltURIResolverHelper {
             }
         }
 
-        if (resolvers.size() > 0) {
-            return new URIResolverHierarchy(resolvers);
-        } else {
-            return null;
-        }
+        // what none of them resolved, Saxon fetches itself: for the user who runs the stylesheet,
+        // if that user may (on 6.x Saxon has no resource resolver on the configuration to do this)
+        resolvers.add(SaxonExternalAccess.lastResolver(brokerPool));
+
+        return new URIResolverHierarchy(resolvers);
     }
 }

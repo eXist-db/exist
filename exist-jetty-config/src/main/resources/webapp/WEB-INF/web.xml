@@ -70,6 +70,33 @@
             <param-name>charset</param-name>
             <param-value>UTF-8</param-value>
         </init-param>
+        <!--
+            Who may submit XQuery or XUpdate to the XML-RPC API and have
+            it executed is configured for the whole database, with the
+            submission attribute of <xquery> and of <xupdate> in
+            conf.xml: "disabled", "enabled" or "authenticated".
+            Executing a query which is stored in the database is not
+            affected, the permissions of the query decide about that.
+            Who may name a stylesheet with a request is configured
+            likewise, with the submission attribute of <transformer>.
+
+            Set these parameters only to restrict this servlet further:
+            the stricter of the two settings applies, a parameter never
+            allows more than what is configured for the database.
+
+        <init-param>
+            <param-name>xquery-submission</param-name>
+            <param-value>authenticated</param-value>
+        </init-param>
+        <init-param>
+            <param-name>xupdate-submission</param-name>
+            <param-value>authenticated</param-value>
+        </init-param>
+        <init-param>
+            <param-name>xsl-submission</param-name>
+            <param-value>authenticated</param-value>
+        </init-param>
+        -->
     </servlet>
 
     <!--
@@ -137,6 +164,11 @@
             - authenticated
                 Allows any authenticated (non-guest) user to submit
                 XQuery for execution
+
+            The submission attribute of <xquery> in conf.xml is the
+            limit for the whole database, which also applies to the
+            XML-RPC API: this parameter can only restrict this servlet
+            further, the stricter of the two settings applies.
         -->
         <init-param>
             <param-name>xquery-submission</param-name>
@@ -159,9 +191,45 @@
             - authenticated
                 Allows any authenticated (non-guest) user to submit
                 XUpdate for execution
+
+            The submission attribute of <xupdate> in conf.xml is the
+            limit for the whole database, which also applies to the
+            XML-RPC API: this parameter can only restrict this servlet
+            further, the stricter of the two settings applies.
         -->
         <init-param>
             <param-name>xupdate-submission</param-name>
+            <param-value>enabled</param-value>
+        </init-param>
+
+        <!--
+            Determines who is allowed to have the servlet transform a
+            document with a stylesheet.
+
+            The RESTServer applies the stylesheet named by the
+            GET query parameter _xsl, and with _xsl=yes the
+            stylesheet which the document names itself in an
+            xml-stylesheet processing instruction.
+
+            - disabled
+                Does not allow anyone to have a stylesheet applied
+
+            - enabled
+                Allows anyone to have a stylesheet applied
+
+            - authenticated
+                Allows any authenticated (non-guest) user to have
+                a stylesheet applied.
+
+            The submission attribute of <transformer> in conf.xml is the
+            limit for the whole database, which also applies to the
+            XML-RPC API: this parameter can only restrict this servlet
+            further, the stricter of the two settings applies. Whoever
+            applies a stylesheet, what it reads or writes outside the
+            database is checked for that user.
+        -->
+        <init-param>
+            <param-name>xsl-submission</param-name>
             <param-value>enabled</param-value>
         </init-param>
 

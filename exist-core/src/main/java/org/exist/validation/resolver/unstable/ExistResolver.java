@@ -31,9 +31,13 @@ import javax.xml.transform.URIResolver;
 import javax.xml.transform.stream.StreamSource;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.exist.EXistException;
 import org.exist.protocolhandler.embedded.EmbeddedInputStream;
 import org.exist.protocolhandler.xmldb.XmldbURL;
+import org.exist.security.ExternalAccess;
+import org.exist.security.PermissionDeniedException;
 import org.exist.storage.BrokerPool;
+import org.exist.storage.DBBroker;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 import org.xml.sax.ext.EntityResolver2;
@@ -125,6 +129,7 @@ public class ExistResolver implements EntityResolver2, URIResolver {
                 inputsource.setSystemId(path);
 
             } else {
+                checkRead(bPool, path);
                 final InputStream is = new URL(path).openStream();
                 inputsource.setByteStream(is);
                 inputsource.setSystemId(path);
@@ -148,6 +153,7 @@ public class ExistResolver implements EntityResolver2, URIResolver {
                     streamsource.setSystemId(path);
 
                 } else {
+                    checkRead(bPool, path);
                     final InputStream is = new URL(path).openStream();
                     streamsource.setInputStream(is);
                     streamsource.setSystemId(path);
@@ -159,5 +165,16 @@ public class ExistResolver implements EntityResolver2, URIResolver {
         }
         
         return streamsource;
+    }
+
+    /**
+     * What is fetched from outside the database is fetched on behalf of the current user.
+     */
+    private static void checkRead(final BrokerPool bPool, final String path) throws IOException {
+        try (final DBBroker broker = bPool.getBroker()) {
+            ExternalAccess.check(broker, path, ExternalAccess.Mode.READ);
+        } catch (final EXistException | PermissionDeniedException e) {
+            throw new IOException(e.getMessage(), e);
+        }
     }
 }

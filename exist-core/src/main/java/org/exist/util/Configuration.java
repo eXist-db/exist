@@ -31,6 +31,8 @@ import org.exist.repo.Deployment;
 
 import org.exist.resolver.ResolverFactory;
 import org.exist.start.Main;
+import org.exist.security.ExternalAccess;
+import org.exist.security.Submission;
 import org.exist.storage.lock.LockManager;
 import org.exist.storage.lock.LockTable;
 import org.exist.util.io.ContentFilePool;
@@ -399,6 +401,13 @@ public class Configuration implements ErrorHandler
         config.put( XQueryContext.PROPERTY_XQUERY_RAISE_ERROR_ON_FAILED_RETRIEVAL, Configuration.parseBoolean( raiseErrorOnFailedRetrieval, XQueryContext.XQUERY_RAISE_ERROR_ON_FAILED_RETRIEVAL_DEFAULT ) );
         LOG.debug(XQueryContext.PROPERTY_XQUERY_RAISE_ERROR_ON_FAILED_RETRIEVAL + ": {}", config.get(XQueryContext.PROPERTY_XQUERY_RAISE_ERROR_ON_FAILED_RETRIEVAL));
 
+        final String networkAccessGroupValue = getConfigAttributeValue( xquery, ExternalAccess.NETWORK_ACCESS_GROUP_ATTRIBUTE );
+        final ExternalAccess.NetworkAccessGroup networkAccessGroup = networkAccessGroupValue == null || networkAccessGroupValue.isEmpty() ? ExternalAccess.NetworkAccessGroup.DEFAULT : ExternalAccess.NetworkAccessGroup.parse( networkAccessGroupValue );
+        config.put( ExternalAccess.PROPERTY_NETWORK_ACCESS_GROUP, networkAccessGroup );
+
+        configureSubmission( xquery, Submission.PROPERTY_XQUERY_SUBMISSION );
+        LOG.debug(ExternalAccess.PROPERTY_NETWORK_ACCESS_GROUP + ": {}", config.get(ExternalAccess.PROPERTY_NETWORK_ACCESS_GROUP));
+
         final String trace = getConfigAttributeValue( xquery, PerformanceStats.CONFIG_ATTR_TRACE );
         config.put( PerformanceStats.CONFIG_PROPERTY_TRACE, trace );
 
@@ -531,8 +540,31 @@ public class Configuration implements ErrorHandler
      *
      * @throws  NumberFormatException
      */
+    /**
+     * Who may submit code: the submission attribute of {@code <xquery>} or {@code <xupdate>}.
+     */
+    private void configureSubmission( final Element element, final String property )
+    {
+        final String value = getConfigAttributeValue( element, Submission.SUBMISSION_ATTRIBUTE );
+        final Submission submission;
+        if ( value == null || value.isEmpty() ) {
+            submission = Submission.DEFAULT;
+        } else {
+            final Submission parsed = Submission.parse( value );
+            if ( parsed != null ) {
+                submission = parsed;
+            } else {
+                submission = Submission.UNKNOWN;
+                LOG.warn( "Using {}=\"{}\" for <{}>", Submission.SUBMISSION_ATTRIBUTE, submission.configValue(), element.getLocalName() );
+            }
+        }
+        config.put( property, submission );
+    }
+
     private void configureXUpdate( Element xupdate ) throws NumberFormatException
     {
+        configureSubmission( xupdate, Submission.PROPERTY_XUPDATE_SUBMISSION );
+
         final String fragmentation = getConfigAttributeValue( xupdate, DBBroker.XUPDATE_FRAGMENTATION_FACTOR_ATTRIBUTE );
 
         if( fragmentation != null ) {
@@ -551,6 +583,8 @@ public class Configuration implements ErrorHandler
 
     private void configureTransformer( Element transformer )
     {
+        configureSubmission( transformer, Submission.PROPERTY_XSL_SUBMISSION );
+
         final String className = getConfigAttributeValue( transformer, TransformerFactoryAllocator.TRANSFORMER_CLASS_ATTRIBUTE );
 
         if( className != null ) {

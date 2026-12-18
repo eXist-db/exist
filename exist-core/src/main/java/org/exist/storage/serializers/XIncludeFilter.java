@@ -29,6 +29,7 @@ import org.exist.dom.persistent.BinaryDocument;
 import org.exist.dom.persistent.DocumentImpl;
 import org.exist.dom.QName;
 import org.exist.dom.memtree.SAXAdapter;
+import org.exist.security.ExternalAccess;
 import org.exist.security.Permission;
 import org.exist.security.PermissionDeniedException;
 import org.exist.source.DBSource;
@@ -511,6 +512,8 @@ public class XIncludeFilter implements Receiver {
 
     private Either<ResourceError, org.exist.dom.memtree.DocumentImpl> parseExternal(final URI externalUri) throws ParserConfigurationException, SAXException {
         try {
+            // read on behalf of the user for whom the document is serialized
+            ExternalAccess.check(serializer.broker, externalUri, ExternalAccess.Mode.READ);
             final URLConnection con = externalUri.toURL().openConnection();
             if (con instanceof HttpURLConnection) {
                 final HttpURLConnection httpConnection = (HttpURLConnection) con;
@@ -538,6 +541,8 @@ public class XIncludeFilter implements Receiver {
                     parserPool.returnXMLReader(reader);
                 }
             }
+        } catch (final PermissionDeniedException e) {
+            return Either.Left(new ResourceError("XInclude: " + e.getMessage(), e));
         } catch (final IOException e) {
             return Either.Left(new ResourceError("XInclude: unable to retrieve and parse document from URI: " + externalUri.toString(), e));
         }

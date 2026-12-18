@@ -42,6 +42,7 @@ import org.exist.EXistException;
 import org.exist.dom.persistent.DocumentImpl;
 import org.exist.dom.persistent.LockedDocument;
 import org.exist.resolver.ResolverFactory;
+import org.exist.security.ExternalAccess;
 import org.exist.security.PermissionDeniedException;
 import org.exist.security.Subject;
 import org.exist.storage.BrokerPool;
@@ -172,6 +173,12 @@ public class SearchResourceResolver implements XMLEntityResolver {
             LOG.debug("resourcePath='" + resourcePath + "'");
         }
         
+        try {
+            // a catalog in the database may map to a location outside of it
+            ExternalAccess.check(subject, ExternalAccess.NetworkAccessGroup.from(brokerPool.getConfiguration()), resourcePath, ExternalAccess.Mode.READ);
+        } catch (final PermissionDeniedException e) {
+            throw new XNIException(e.getMessage(), e);
+        }
         final InputStream is = new URL(resourcePath).openStream();
 
         final XMLInputSource xis = new XMLInputSource(xri.getPublicId(), xri.getExpandedSystemId(), xri.getBaseSystemId(), is, UTF_8.name());

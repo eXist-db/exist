@@ -221,6 +221,10 @@ public class Jaxp extends BasicFunction {
             instance = Shared.getInputSource(args[0].itemAt(0), context);
 
             // Handle catalog
+            // The parser always gets a resolver: without one it fetches whatever the document
+            // points to, for anyone.
+            XMLEntityResolver catalogResolver = null;
+            boolean systemCatalog = false;
             if (args.length == 2) {
                 LOG.debug("No Catalog specified");
 
@@ -229,7 +233,8 @@ public class Jaxp extends BasicFunction {
                 LOG.debug("Using system catalog.");
                 final Configuration config = brokerPool.getConfiguration();
                 final Resolver resolver = (Resolver) config.getProperty(XMLReaderObjectFactory.CATALOG_RESOLVER);
-                XercesXmlResolverAdapter.setXmlReaderEntityResolver(xmlReader, resolver);
+                catalogResolver = resolver != null ? new XercesXmlResolverAdapter(resolver) : null;
+                systemCatalog = true;
 
             } else {
                 // Get URL for catalog
@@ -239,14 +244,15 @@ public class Jaxp extends BasicFunction {
                 if (singleUrl.endsWith("/")) {
                     // Search grammar in collection specified by URL. Just one collection is used.
                     LOG.debug("Search for grammar in {}", singleUrl);
-                    final XMLEntityResolver resolver = new SearchResourceResolver(brokerPool, context.getSubject(), catalogUrls[0]);
-                    XercesXmlResolverAdapter.setXmlReaderEntityResolver(xmlReader, resolver);
+                    catalogResolver = new SearchResourceResolver(brokerPool, context.getSubject(), catalogUrls[0]);
 
                 } else if (singleUrl.endsWith(".xml")) {
                     LOG.debug("Using catalogs {}", getStrings(catalogUrls));
 
                     final List<Tuple2<String, Optional<InputSource>>> catalogs = new ArrayList<>();
                     for (String catalogUrl : catalogUrls) {
+                        // a catalog outside the database is fetched on behalf of the calling user
+                        Shared.checkRead(context, args[2].itemAt(0), catalogUrl);
 
                         /* NOTE(AR): Catalog URL if stored in database must start with
                            URI Scheme xmldb:// so that the XML Resolver can use
@@ -270,13 +276,15 @@ public class Jaxp extends BasicFunction {
                         catalogs.add(Tuple(catalogUrl, maybeInputSource));
                     }
                     final Resolver resolver = ResolverFactory.newResolver(catalogs);
-                    XercesXmlResolverAdapter.setXmlReaderEntityResolver(xmlReader, resolver);
+                    catalogResolver = new XercesXmlResolverAdapter(resolver);
 
                 } else {
                     LOG.error("Catalog URLs should end on / or .xml");
                 }
 
             }
+            XercesXmlResolverAdapter.setXmlReaderEntityResolver(xmlReader,
+                    (XMLEntityResolver) new CheckedResolver(context.getBroker(), catalogResolver, systemCatalog));
 
             // Use grammarpool
             final boolean useCache = ((BooleanValue) args[1].itemAt(0)).getValue();

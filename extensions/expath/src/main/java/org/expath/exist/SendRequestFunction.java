@@ -23,10 +23,15 @@ package org.expath.exist;
 
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.nio.file.Paths;
+import java.util.Locale;
 import org.apache.http.HttpStatus;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.exist.dom.QName;
+import org.exist.security.ExternalAccess;
+import org.exist.security.PermissionDeniedException;
+import org.exist.storage.DBBroker;
 import org.exist.xquery.BasicFunction;
 import org.exist.xquery.Cardinality;
 import org.exist.xquery.FunctionSignature;
@@ -49,6 +54,7 @@ import org.expath.tools.model.Element;
 import org.expath.tools.model.exist.EXistElement;
 import org.expath.httpclient.model.exist.EXistResult;
 import org.expath.tools.model.exist.EXistSequence;
+import org.w3c.dom.Node;
 
 /**
  * @author <a href="mailto:adam@existsolutions.com">Adam Retter</a>
@@ -63,11 +69,16 @@ public class SendRequestFunction extends BasicFunction {
     private final static FunctionParameterSequenceType BODIES_PARAM = new FunctionParameterSequenceType("bodies", Type.ITEM, Cardinality.ZERO_OR_MORE, "$bodies is the request body content, for HTTP methods that can contain a body in the request (e.g. POST). This is an error if this param is not the empty sequence for methods that must be empty (e.g. DELETE). The details of the methods are defined in their respective specs (e.g. [RFC 2616] or [RFC 4918]). In case of a multipart request, it can be a sequence of several items, each one is the body of the corresponding body descriptor in $request.");
     private final static FunctionReturnSequenceType RETURN_TYPE = new FunctionReturnSequenceType(Type.ITEM, Cardinality.ONE_OR_MORE, "A sequence representing the response from the server. This sequence has an http:response element as first item, which is followed by an additional item for each body or body part in the response. Further detail can be found here - http://www.expath.org/spec/http-client#d2e483");
     
+    private static final String DESCRIPTION = "Sends a HTTP request to a server and returns the response. "
+            + "Whatever the method, only members of the dba group and of the group named by network-access-group "
+            + "in conf.xml (\"system-network\" in the distribution) may send a request. An http:body/@src is read from the file "
+            + "system of the server, which is for a dba only.";
+
     public final static FunctionSignature signatures[] = {
         //http:send-request($request as element(http:request)?) as item()+
         new FunctionSignature(
             new QName("send-request", HttpClientModule.NAMESPACE_URI, HttpClientModule.PREFIX),
-            "Sends a HTTP request to a server and returns the response.",
+            DESCRIPTION,
             new SequenceType[]{
                 REQUEST_PARAM
             },
@@ -76,7 +87,7 @@ public class SendRequestFunction extends BasicFunction {
         //http:send-request($request as element(http:request)?, $href as xs:string?) as item()+
         new FunctionSignature(
             new QName("send-request", HttpClientModule.NAMESPACE_URI, HttpClientModule.PREFIX),
-            "Sends a HTTP request to a server and returns the response.",
+            DESCRIPTION,
             new SequenceType[]{
                 REQUEST_PARAM,
                 HREF_PARAM
@@ -86,7 +97,7 @@ public class SendRequestFunction extends BasicFunction {
         //http:send-request($request as element(http:request)?, $href as xs:string?, $bodies as item()*) as item()+
         new FunctionSignature(
             new QName("send-request", HttpClientModule.NAMESPACE_URI, HttpClientModule.PREFIX),
-            "Sends a HTTP request to a server and returns the response.",
+            DESCRIPTION,
             new SequenceType[]{
                 REQUEST_PARAM,
                 HREF_PARAM,
@@ -148,6 +159,10 @@ public class SendRequestFunction extends BasicFunction {
             }
         
             final URI uri = new URI(req.getHref());
+
+            // the request leaves the database on behalf of the calling user: decide before anything is read or sent
+            checkAccess(req, request);
+
             final EXistResult result = sendOnce(uri, req, parser);
             return result.getResult();
                 
@@ -158,6 +173,61 @@ public class SendRequestFunction extends BasicFunction {
         }
     }
     
+    /**
+     * Checks that the calling user may have the server send this request, as {@link ExternalAccess}
+     * decides: a request which only retrieves (GET, HEAD, OPTIONS) is a read of a remote URL, any
+     * other method is a write. Every http:body/@src of the request, also in a multipart, is read by
+     * the EXPath library from the file system of the server, from the path of the URI whatever its
+     * scheme, so it is checked as a read of that path.
+     */
+    private void checkAccess(final HttpRequest req, final NodeValue request) throws XPathException {
+        final DBBroker broker = context.getBroker();
+        final String method = req.getMethod() == null ? "GET" : req.getMethod();
+        final ExternalAccess.Mode mode = isRetrieval(method) ? ExternalAccess.Mode.READ : ExternalAccess.Mode.WRITE;
+        try {
+            ExternalAccess.check(broker, req.getHref(), mode);
+            if (request != null) {
+                checkBodySources(broker, request.getNode());
+            }
+        } catch (final PermissionDeniedException e) {
+            throw new XPathException(this, e.getMessage());
+        }
+    }
+
+    private static boolean isRetrieval(final String method) {
+        switch (method.toUpperCase(Locale.ROOT)) {
+            case "GET":
+            case "HEAD":
+            case "OPTIONS":
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private void checkBodySources(final DBBroker broker, final Node node) throws XPathException, PermissionDeniedException {
+        if (node.getNodeType() == Node.ELEMENT_NODE
+                && HttpClientModule.NAMESPACE_URI.equals(node.getNamespaceURI())
+                && "body".equals(node.getLocalName())) {
+            final Node src = node.getAttributes().getNamedItem("src");
+            if (src != null) {
+                final String path;
+                try {
+                    path = new URI(src.getNodeValue()).getPath();
+                } catch (final URISyntaxException e) {
+                    throw new XPathException(this, "http:body/@src is not a valid URI: " + src.getNodeValue());
+                }
+                if (path == null || path.isEmpty()) {
+                    throw new XPathException(this, "http:body/@src has no path: " + src.getNodeValue());
+                }
+                ExternalAccess.check(broker, Paths.get(path), ExternalAccess.Mode.READ);
+            }
+        }
+        for (Node child = node.getFirstChild(); child != null; child = child.getNextSibling()) {
+            checkBodySources(broker, child);
+        }
+    }
+
     /**
      * Send one request, not following redirect but handling authentication.
      * 

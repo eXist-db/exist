@@ -39,6 +39,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.exist.dom.persistent.DocumentImpl;
 import org.exist.dom.persistent.LockedDocument;
+import org.exist.security.ExternalAccess;
 import org.exist.security.PermissionDeniedException;
 import org.exist.storage.BrokerPool;
 import org.exist.storage.DBBroker;
@@ -108,6 +109,8 @@ public class StylesheetResolverAndCompiler implements Stylesheet {
       }
 
     } else {
+      // read on behalf of the user who asked for the transformation
+      ExternalAccess.check(broker, uri, ExternalAccess.Mode.READ);
       final URL url = new URL(uri);
       final URLConnection connection = url.openConnection();
       long modified = connection.getLastModified();

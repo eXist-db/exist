@@ -739,12 +739,14 @@
     <xquery enable-java-binding="no" disable-deprecated-functions="no" 
             enable-query-rewriting="yes" backwardCompatible="no" 
             enforce-index-use="always"
-            raise-error-on-failed-retrieval="no">
+            raise-error-on-failed-retrieval="no"
+            network-access-group="system-network">
 
         <builtin-modules>
 
             <!-- Module under test -->
             <module uri="http://expath.org/ns/http-client" class="org.expath.exist.HttpClientModule"/>
+            <module uri="http://expath.org/ns/zip" class="org.expath.exist.ZipModule"/>
 
 
             <!-- Needed for XQSuite! -->

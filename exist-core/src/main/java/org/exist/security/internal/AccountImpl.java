@@ -193,6 +193,7 @@ public class AccountImpl extends AbstractAccount {
 
             setPassword(user.getPassword());
             digestPassword = user.getDigestPassword();
+            setEnabled(user.isEnabled());
         } else {
             addGroup(from_user.getDefaultGroup());
             //TODO: groups

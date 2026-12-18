@@ -58,6 +58,7 @@ public class InternalModuleTest {
 
     @Test
     public void moduleVariables() throws XMLDBException {
+        enableTestModule();
         final Source querySource = new StringSource(getModuleVariableQuery("org.exist.xquery.InternalModuleTest$TestModuleWithVariables"));
         final EXistXQueryService queryService = (EXistXQueryService)existServer.getRoot().getService("XQueryService", "1.0");
 
@@ -72,6 +73,7 @@ public class InternalModuleTest {
      */
     @Test
     public void reusedModuleVariables() throws XMLDBException {
+        enableTestModule();
         final Source querySource = new StringSource(getModuleVariableQuery("org.exist.xquery.InternalModuleTest$TestModuleWithVariables"));
         final EXistXQueryService queryService = (EXistXQueryService)existServer.getRoot().getService("XQueryService", "1.0");
 
@@ -130,6 +132,20 @@ public class InternalModuleTest {
                 .build();
 
         assertFalse(diff.toString(), diff.hasDifferences());
+    }
+
+    /**
+     * A query imports a Java module by the name of its class only if the module is enabled, which
+     * conf.xml does for the modules of the database. The module of this test is in no conf.xml.
+     */
+    @SuppressWarnings("unchecked")
+    private static void enableTestModule() {
+        try {
+            ((Map<String, Class<?>>) org.exist.storage.BrokerPool.getInstance().getConfiguration()
+                    .getProperty(XQueryContext.PROPERTY_BUILT_IN_MODULES)).put(NS, TestModuleWithVariables.class);
+        } catch (final org.exist.EXistException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private static String getModuleVariableQuery(final String javaClass) {

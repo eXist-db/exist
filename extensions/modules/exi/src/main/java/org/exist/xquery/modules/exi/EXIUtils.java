@@ -21,6 +21,8 @@
  */
 package org.exist.xquery.modules.exi;
 
+import org.exist.security.ExternalAccess;
+import org.exist.security.PermissionDeniedException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.MalformedURLException;
@@ -55,6 +57,12 @@ public class EXIUtils {
                     url = "xmldb:exist://" + url;
                 }
 
+                // fetched on behalf of the calling user
+                try {
+                    ExternalAccess.check(context.getBroker(), url, ExternalAccess.Mode.READ);
+                } catch (final PermissionDeniedException e) {
+                    throw new XPathException(expression, e.getMessage());
+                }
                 return new URL(url).openStream();
             case Type.ELEMENT:
             case Type.DOCUMENT:

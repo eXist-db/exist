@@ -37,6 +37,8 @@ import org.apache.logging.log4j.Logger;
 import org.exist.dom.persistent.NodeProxy;
 import org.exist.dom.memtree.MemTreeBuilder;
 import org.exist.dom.memtree.NodeImpl;
+import org.exist.security.ExternalAccess;
+import org.exist.security.PermissionDeniedException;
 import org.exist.storage.DBBroker;
 import org.exist.storage.serializers.Serializer;
 import org.apache.commons.io.input.UnsynchronizedByteArrayInputStream;
@@ -111,6 +113,17 @@ public class Shared {
         return returnSources;
     }
 
+    /**
+     * An instance, a grammar or a catalog outside the database is read on behalf of the calling user.
+     */
+    static void checkRead(final XQueryContext context, final Item item, final String url) throws XPathException {
+        try {
+            ExternalAccess.check(context.getBroker(), url, ExternalAccess.Mode.READ);
+        } catch (final PermissionDeniedException e) {
+            throw new XPathException(item, e.getMessage());
+        }
+    }
+
     public static StreamSource getStreamSource(Item item, XQueryContext context) throws XPathException, IOException {
 
         final StreamSource streamSource = new StreamSource();
@@ -123,6 +136,9 @@ public class Shared {
             }
 
             final File inputFile = (File) obj;
+
+            checkRead(context, item, inputFile.toURI().toString());
+
             final InputStream is = new FileInputStream(inputFile);
             streamSource.setInputStream(is);
             streamSource.setSystemId(inputFile.toURI().toURL().toString());
@@ -137,6 +153,9 @@ public class Shared {
             if (url.startsWith("/")) {
                 url = "xmldb:exist://" + url;
             }
+
+            // fetched on behalf of the calling user
+            checkRead(context, item, url);
 
             final InputStream is = new URL(url).openStream();
             streamSource.setInputStream(is);
