@@ -733,6 +733,15 @@ public class Predicate extends PathExpr {
         }
     }
 
+    /**
+     * The result cached by the last evaluation, until {@link #resetState(boolean)} clears it.
+     *
+     * @return the cached result, or null
+     */
+    @Nullable CachedResult getCachedResult() {
+        return cached;
+    }
+
     @Override
     public Expression getParent() {
         return parent;

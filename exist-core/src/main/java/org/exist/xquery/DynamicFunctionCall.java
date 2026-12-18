@@ -116,15 +116,22 @@ public class DynamicFunctionCall extends AbstractExpression {
             // cachedContextInfo will stay in memory
 	        ref.analyze(new AnalyzeContextInfo(cachedContextInfo));
 	        // Evaluate the function
+            Sequence result = null;
             try {
-                return ref.eval(contextSequence, contextItem);
+                result = ref.eval(contextSequence, contextItem);
+                return result;
             } catch (XPathException e) {
                 if (e.getLine() <= 0) {
                     e.setLocation(getLine(), getColumn(), getSource());
                 }
                 throw e;
             } finally {
-                ref.close();
+                // A deferred (recursive) call has not run the function body yet. Resetting it now would
+                // let the body fill its state afterwards, and would mark it reset, so the reset by the
+                // enclosing call, once the body has run, would be skipped and that state kept.
+                if (!(result instanceof DeferredFunctionCall)) {
+                    ref.close();
+                }
             }
         }
     }
