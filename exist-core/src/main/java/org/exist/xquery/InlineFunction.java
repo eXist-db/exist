@@ -37,7 +37,7 @@ import org.exist.xquery.value.Type;
  * @author wolf
  *
  */
-public class InlineFunction extends AbstractExpression {
+public class InlineFunction extends AbstractExpression implements CallScopedState {
 
 	public final static QName INLINE_FUNCTION_QNAME = QName.EMPTY_QNAME;
 	
@@ -45,6 +45,7 @@ public class InlineFunction extends AbstractExpression {
 	private ArrayDeque<FunctionCall> calls = new ArrayDeque<>();
 	
     private AnalyzeContextInfo cachedContextInfo;
+    private boolean callStateRegistered = false;
 
     public InlineFunction(XQueryContext context, UserDefinedFunction function) {
 		super(context);
@@ -83,6 +84,7 @@ public class InlineFunction extends AbstractExpression {
 		// push the created function call to the stack so we can clear
         // it after execution
 		calls.push(call);
+		registerCallState();
 
 		return new FunctionReference(this, call);
 	}
@@ -97,5 +99,18 @@ public class InlineFunction extends AbstractExpression {
         super.resetState(postOptimization);
         calls.clear();
         function.resetState(postOptimization);
+    }
+
+    private void registerCallState() {
+        if (!callStateRegistered) {
+            callStateRegistered = true;
+            context.registerCallScopedState(this);
+        }
+    }
+
+    @Override
+    public void releaseCallState() {
+        callStateRegistered = false;
+        calls.clear();
     }
 }

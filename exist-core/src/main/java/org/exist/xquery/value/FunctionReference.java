@@ -52,6 +52,9 @@ public class FunctionReference extends AtomicValue implements AutoCloseable {
     private Sequence capturedContextSequence;
     private Item capturedContextItem;
 
+    // where the state this function item's calls populate starts, see close(); -1 when not marked
+    private int callStateMark = -1;
+
     public FunctionReference(final FunctionCall functionCall) {
         this(null, functionCall);
     }
@@ -140,6 +143,12 @@ public class FunctionReference extends AtomicValue implements AutoCloseable {
      * @throws XPathException in case of static error
      */
     public void analyze(AnalyzeContextInfo contextInfo) throws XPathException {
+        // Whether a call through this item is recursive depends on the call stack at this call
+        // only. The FunctionCall is shared by every item made from the same function reference, so
+        // a flag set by a nested call would otherwise stay set, and every later call (including
+        // calls from outside the function, and the next run of a pooled query) would return an
+        // unevaluated DeferredFunctionCall that nothing runs until its result is read.
+        functionCall.clearRecursive();
         functionCall.analyze(contextInfo);
         if (functionCall.getContext().optimizationsEnabled()) {
             final Optimizer optimizer = new Optimizer(functionCall.getContext());
@@ -171,6 +180,7 @@ public class FunctionReference extends AtomicValue implements AutoCloseable {
      * @throws XPathException in case of dynamic error
      */
     public Sequence eval(final Sequence contextSequence, final Item contextItem) throws XPathException {
+        markCallState();
         if (hasCapturedContext()) {
             // Per F&O 3.1 section 16.1.1, when fn:function-lookup returns a
             // context-dependent built-in, the function body must see the focus
@@ -196,6 +206,7 @@ public class FunctionReference extends AtomicValue implements AutoCloseable {
      * @throws XPathException in case of dynamic error
      */
     public Sequence evalFunction(Sequence contextSequence, Item contextItem, Sequence[] seq) throws XPathException {
+        markCallState();
         if (hasCapturedContext()) {
             return functionCall.evalFunction(capturedContextSequence, capturedContextItem, seq);
         }
@@ -210,9 +221,34 @@ public class FunctionReference extends AtomicValue implements AutoCloseable {
         functionCall.setContext(context);
     }
 
+    private void markCallState() {
+        if (callStateMark < 0) {
+            callStateMark = functionCall.getContext().markCallScopedState();
+        }
+    }
+
+    /**
+     * Releases what the calls of this function item since the last close populated: the arguments
+     * and the state expressions registered as {@link org.exist.xquery.CallScopedState}. Unlike
+     * {@link #resetState(boolean)}, this does not walk the expression tree of the function body.
+     */
     @Override
     public void close() {
-        resetState(false);
+        if (callStateMark >= 0) {
+            releaseCallState(callStateMark);
+        }
+    }
+
+    /**
+     * Releases what was populated since a mark the caller took before the call, as
+     * {@link #close()} does. A caller that calls the function item once uses this rather than
+     * {@link #close()}, so a recursive call of the same function item releases only its own state.
+     *
+     * @param mark a mark from {@link org.exist.xquery.XQueryContext#markCallScopedState()}
+     */
+    public void releaseCallState(final int mark) {
+        callStateMark = -1;
+        functionCall.getContext().releaseCallScopedState(mark);
     }
 
     public void resetState(boolean postOptimization) {

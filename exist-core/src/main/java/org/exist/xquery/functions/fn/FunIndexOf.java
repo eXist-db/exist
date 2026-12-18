@@ -28,6 +28,7 @@ import java.util.TreeMap;
 import com.ibm.icu.text.Collator;
 import org.exist.dom.QName;
 import org.exist.xquery.BasicFunction;
+import org.exist.xquery.CallScopedState;
 import org.exist.xquery.Cardinality;
 import org.exist.xquery.Constants.Comparison;
 import org.exist.xquery.Constants.StringTruncationOperator;
@@ -54,7 +55,7 @@ import org.exist.xquery.value.ValueSequence;
  * @author wolf
  *
  */
-public class FunIndexOf extends BasicFunction {
+public class FunIndexOf extends BasicFunction implements CallScopedState {
 
 	protected static final FunctionReturnSequenceType RETURN_TYPE = new FunctionReturnSequenceType(Type.INTEGER, Cardinality.ZERO_OR_MORE, "the sequence of positive integers giving the positions within the sequence");
 
@@ -150,6 +151,7 @@ The result sequence is in ascending numeric order.""";
     private TreeMap<AtomicValue, IntList> cachedIndex;
     /** True if a previous build attempt aborted (e.g. incomparable types). */
     private boolean cachedSourceUnindexable;
+    private boolean callStateRegistered = false;
 
 	public FunIndexOf(XQueryContext context, FunctionSignature signature) {
 		super(context, signature);
@@ -247,6 +249,7 @@ The result sequence is in ascending numeric order.""";
     }
 
     private void updateFingerprint(final Sequence source, final int size) throws XPathException {
+        registerCallState();
         cachedSize = size;
         cachedSample0 = sampleString(source, 0);
         cachedSample1 = sampleString(source, size / 4);
@@ -357,6 +360,23 @@ The result sequence is in ascending numeric order.""";
     @Override
     public void resetState(final boolean postOptimization) {
         super.resetState(postOptimization);
+        clearCache();
+    }
+
+    private void registerCallState() {
+        if (!callStateRegistered) {
+            callStateRegistered = true;
+            context.registerCallScopedState(this);
+        }
+    }
+
+    @Override
+    public void releaseCallState() {
+        callStateRegistered = false;
+        clearCache();
+    }
+
+    private void clearCache() {
         cachedSize = -1;
         cachedSample0 = null;
         cachedSample1 = null;

@@ -40,7 +40,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 
-public class Optimize extends AbstractPragma {
+public class Optimize extends AbstractPragma implements CallScopedState {
     public static final String OPTIMIZE_PRAGMA_LOCAL_NAME = "optimize";
     public static final QName OPTIMIZE_PRAGMA = new QName(OPTIMIZE_PRAGMA_LOCAL_NAME, Namespaces.EXIST_NS, "exist");
 
@@ -57,6 +57,7 @@ public class Optimize extends AbstractPragma {
     private NodeSet cachedContext = null;
     private int cachedTimestamp;
     private boolean cachedOptimize;
+    private boolean callStateRegistered = false;
 
     public Optimize(@Nullable final Expression expression, final XQueryContext context, final QName pragmaName, @Nullable final String contents, final boolean explicit) throws XPathException {
         super(expression, pragmaName, contents);
@@ -194,6 +195,7 @@ public class Optimize extends AbstractPragma {
     private Sequence evalPreSelected(final Sequence initialContext, final NodeSet originalContext) throws XPathException {
         Sequence contextSequence = initialContext;
         cachedContext = originalContext;
+        registerCallState();
         cachedTimestamp = originalContext == null ? 0 : originalContext.getState();
         cachedOptimize = true;
         NodeSet result = null;
@@ -350,6 +352,19 @@ public class Optimize extends AbstractPragma {
     @Override
     public void resetState(final boolean postOptimization) {
         super.resetState(postOptimization);
+        cachedContext = null;
+    }
+
+    private void registerCallState() {
+        if (!callStateRegistered) {
+            callStateRegistered = true;
+            context.registerCallScopedState(this);
+        }
+    }
+
+    @Override
+    public void releaseCallState() {
+        callStateRegistered = false;
         cachedContext = null;
     }
 

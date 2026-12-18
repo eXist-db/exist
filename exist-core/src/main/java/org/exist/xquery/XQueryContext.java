@@ -252,6 +252,9 @@ public class XQueryContext implements BinaryValueManager, Context {
     // Inline functions using closures need to be cleared after execution
     private final Deque<UserDefinedFunction> closures = new ArrayDeque<>();
 
+    // Expressions holding state that a function call populated, see CallScopedState
+    private final List<CallScopedState> callScopedStates = new ArrayList<>();
+
     // List of options declared for this query at compile time - i.e. declare option
     private List<Option> staticOptions = null;
 
@@ -1672,6 +1675,10 @@ public class XQueryContext implements BinaryValueManager, Context {
         closures.forEach(func -> func.setClosureVariables(null));
         closures.clear();
 
+        // release what function calls left behind, including calls of function items no
+        // expression of the query tree leads to
+        releaseCallScopedState(0);
+
         fragmentStack = new ArrayDeque<>();
         callStack.clear();
         protectedDocuments = null;
@@ -2819,6 +2826,36 @@ public class XQueryContext implements BinaryValueManager, Context {
         closures.add(func);
     }
 
+    /**
+     * Marks the start of a function call, for {@link #releaseCallScopedState(int)}.
+     *
+     * @return the mark to release to when the call is finished
+     */
+    public int markCallScopedState() {
+        return getRootContext().callScopedStates.size();
+    }
+
+    /**
+     * Registers an expression that populated state the current function call has to release.
+     *
+     * @param state the expression; it registers once until it is released
+     */
+    public void registerCallScopedState(final CallScopedState state) {
+        getRootContext().callScopedStates.add(state);
+    }
+
+    /**
+     * Releases the state registered since a mark, latest first.
+     *
+     * @param mark a mark from {@link #markCallScopedState()}
+     */
+    public void releaseCallScopedState(final int mark) {
+        final List<CallScopedState> states = getRootContext().callScopedStates;
+        for (int i = states.size() - 1; i >= mark; i--) {
+            states.remove(i).releaseCallState();
+        }
+    }
+
     @Override
     public int getCurrentStackSize() {
         return variableStackSize;
@@ -3622,6 +3659,15 @@ public class XQueryContext implements BinaryValueManager, Context {
             broker.getBrokerPool().getNotificationService().subscribe(updateListener);
         }
         updateListener.addListener(listener);
+    }
+
+    /**
+     * Gets the number of update listeners expressions registered with this context in the current query.
+     *
+     * @return the number of registered update listeners, 0 if none
+     */
+    int getUpdateListenerCount() {
+        return updateListener == null ? 0 : updateListener.listeners.get().size();
     }
 
     protected void clearUpdateListeners() {

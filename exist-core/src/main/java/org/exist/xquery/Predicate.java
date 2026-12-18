@@ -54,7 +54,7 @@ import static com.evolvedbinary.j8fu.tuple.Tuple.Tuple;
  *
  * @author Wolfgang Meier
  */
-public class Predicate extends PathExpr {
+public class Predicate extends PathExpr implements CallScopedState {
 
     public enum ExecutionMode {
         UNKNOWN,
@@ -64,6 +64,7 @@ public class Predicate extends PathExpr {
     }
 
     private CachedResult cached = null;
+    private boolean callStateRegistered = false;
 
     private ExecutionMode executionMode = UNKNOWN;
 
@@ -431,6 +432,7 @@ public class Predicate extends PathExpr {
         withMatches.addTo(result, nodes);
         if (contextSequence.isCacheable()) {
             cached = new CachedResult(contextSequence, null, result);
+            registerCallState();
         }
         contextSet.setTrackMatches(true);
         return result;
@@ -731,6 +733,28 @@ public class Predicate extends PathExpr {
         if (!postOptimization) {
             cached = null;
         }
+    }
+
+    /**
+     * The result cached by the last evaluation, until {@link #resetState(boolean)} clears it.
+     *
+     * @return the cached result, or null
+     */
+    @Nullable CachedResult getCachedResult() {
+        return cached;
+    }
+
+    private void registerCallState() {
+        if (!callStateRegistered) {
+            callStateRegistered = true;
+            context.registerCallScopedState(this);
+        }
+    }
+
+    @Override
+    public void releaseCallState() {
+        callStateRegistered = false;
+        cached = null;
     }
 
     @Override

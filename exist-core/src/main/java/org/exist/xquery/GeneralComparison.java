@@ -61,7 +61,7 @@ import java.util.Objects;
  * @author  andrzej@chaeron.com
  * @author <a href="mailto:adam@evolvedbinary.com">Adam Retter</a>
  */
-public class GeneralComparison extends BinaryOp implements Optimizable, IndexUseReporter
+public class GeneralComparison extends BinaryOp implements Optimizable, IndexUseReporter, CallScopedState
 {
     /** The type of operator used for the comparison, i.e. =, !=, &lt;, &gt; ... One of the constants declared in class {@link Constants}. */
     protected Comparison          relation              = Comparison.EQ;
@@ -77,6 +77,7 @@ public class GeneralComparison extends BinaryOp implements Optimizable, IndexUse
 
     /** The class might cache the entire results of a previous execution. */
     protected CachedResult cached                = null;
+    private boolean callStateRegistered = false;
 
     /** Extra argument (to standard functions starts-with/contains etc.) to indicate the collation to be used for string comparisons. */
     protected Object       collationArg          = null;
@@ -614,6 +615,7 @@ public class GeneralComparison extends BinaryOp implements Optimizable, IndexUse
 
             if( canCache ) {
                 cached = new CachedResult( contextSequence, contextItem, result );
+                registerCallState();
             }
 
         }
@@ -1533,6 +1535,20 @@ public class GeneralComparison extends BinaryOp implements Optimizable, IndexUse
     public void accept( ExpressionVisitor visitor )
     {
         visitor.visitGeneralComparison( this );
+    }
+
+    private void registerCallState() {
+        if (!callStateRegistered) {
+            callStateRegistered = true;
+            context.registerCallScopedState(this);
+        }
+    }
+
+    @Override
+    public void releaseCallState() {
+        callStateRegistered = false;
+        cached = null;
+        preselectResult = null;
     }
 
     public final static class IndexFlags

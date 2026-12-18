@@ -40,13 +40,14 @@ import java.util.Iterator;
  * 
  * @author <a href="mailto:meier@ifs.tu-darmstadt.de">Wolfgang Meier</a>
  */
-public class RootNode extends Step {
+public class RootNode extends Step implements CallScopedState {
 
     @SuppressWarnings("unused")
 	private NodeSet cached = null;
 
     @SuppressWarnings("unused")
 	private DocumentSet cachedDocs = null;
+	private boolean callStateRegistered = false;
 
     private UpdateListener listener = null;
 
@@ -165,6 +166,7 @@ public class RootNode extends Step {
             }
 	        cached = result;
 	        cachedDocs = ds;
+	        registerCallState();
 
         // NOTE(AR) see comment above regards locking the documents
 //        } catch (final LockException e) {
@@ -245,6 +247,20 @@ public class RootNode extends Step {
      */
     public void resetState(boolean postOptimization) {
     	super.resetState(postOptimization);
+        cached = null;
+        cachedDocs = null;
+    }
+
+    private void registerCallState() {
+        if (!callStateRegistered) {
+            callStateRegistered = true;
+            context.registerCallScopedState(this);
+        }
+    }
+
+    @Override
+    public void releaseCallState() {
+        callStateRegistered = false;
         cached = null;
         cachedDocs = null;
     }
