@@ -50,6 +50,10 @@ public class OpSimpleMap extends AbstractExpression {
         // that is only valid for the outer predicate's direct children.
         final AnalyzeContextInfo rightContextInfo = new AnalyzeContextInfo(contextInfo);
         rightContextInfo.removeFlag(IN_PREDICATE);
+        // Like the steps after the first one of a path in a predicate, the
+        // right side keeps the context of the left-side items instead of
+        // adding its own context nodes under the predicate's id.
+        rightContextInfo.setContextId(Expression.NO_CONTEXT_ID);
         right.analyze(rightContextInfo);
     }
 
