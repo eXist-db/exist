@@ -81,12 +81,36 @@ docker inspect --format='{{json .State.Health}}' exist
 ```
 
 ### Logging
-There is a slight modification to eXist's logger to ease access to the logs via:
+The container writes all its logs to the console, where Docker collects them:
 ```bash
 docker logs exist
 ```
 
-This works best when providing the `-t` flag when running an image.
+There are no log files inside the container, `/exist/logs` stays empty. 
+The image uses `/exist/etc/log4j2-container.xml` instead of the `log4j2.xml` of a regular installation. 
+Messages that usually go to separate files, e.g. `restxq.log`, are part of the same output. 
+Each line has the name of the Java source file it comes from, which you can use as a filter:
+```bash
+docker logs exist 2>&1 | grep -E '\((RestXq|ExistXqueryRegistry|ResourceFunctionExecutorImpl)'
+```
+
+HTTP requests are not logged by default, because the entries contain the IP addresses of clients. 
+Use `-e EXIST_REQUEST_LOG_LEVEL=info` with `docker run` to log them.
+
+To get the separate log files back, switch to `log4j2.xml`. Mount a directory to read them from the host:
+```bash
+docker run -dit -p 8080:8080 \
+  -e JDK_JAVA_OPTIONS="-Dlog4j.configurationFile=/exist/etc/log4j2.xml" \
+  -v "$(pwd)/logs:/exist/logs" \
+  --name exist existdb/existdb:latest
+```
+
+Without a mounted directory you can copy single files out of the container:
+```bash
+docker cp exist:/exist/logs/restxq.log .
+```
+
+With this configuration `EXIST_REQUEST_LOG_LEVEL=info` writes the HTTP requests to `logs/jetty/requests.log`.
 
 ## Use as base image
 A common usage of these images is as a base image for your own applications. 
@@ -290,10 +314,8 @@ e.g.:
 # Config files are modified here
 RUN echo 'modifying conf files'\
 && cd $EXIST_HOME/etc \
-&& xmlstarlet ed  -L -s '/Configuration/Loggers/Root' -t elem -n 'AppenderRefTMP' -v '' \
- -i //AppenderRefTMP -t attr -n 'ref' -v 'STDOUT'\
- -r //AppenderRefTMP -v AppenderRef \
- log4j2.xml
+&& xmlstarlet ed -L -u '/Configuration/Loggers/Root/@level' -v 'debug' \
+ log4j2-container.xml
 ```
 
 
