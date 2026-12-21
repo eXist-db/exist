@@ -250,7 +250,8 @@ public class RequestBuilder {
         final DBBroker broker = context.getBroker();
         try {
             ExternalAccess.check(broker, bodySrc, ExternalAccess.Mode.READ);
-            final Source source = SourceFactory.getSource(broker, null, inDatabaseIfWithoutScheme(bodySrc), false);
+            final String location = resolvableLocation(bodySrc);
+            final Source source = location == null ? null : SourceFactory.getSource(broker, null, location, false);
             if (source == null) {
                 throw new XPathException((org.exist.xquery.Expression) null, HttpClientModule.HC005,
                         "Could not resolve http:body/@src: " + bodySrc);
@@ -272,20 +273,33 @@ public class RequestBuilder {
     }
 
     /**
-     * A location without a scheme is a resource of this database, as {@link ExternalAccess} classifies
-     * it, and is read from there: {@link SourceFactory} would otherwise take it for a path on the file
-     * system. A file is named with a {@code file:} URI.
+     * Where {@code http:body/@src} is read from. A location without a scheme is a resource of this
+     * database, as {@link ExternalAccess} classifies it, and is read from there: {@link SourceFactory}
+     * would otherwise take it for a path on the file system. A file is named with a {@code file:} URI.
+     * What {@link ExternalAccess} takes for the file system without that scheme is a path, not a database
+     * path: a Windows path ({@code C:\dir\file}, {@code C:/dir/file}) or any string which is no URI, such
+     * as a path with a space. It is not read from anywhere.
+     *
+     * @return the location to read from, or null if it names nothing which can be read
      */
-    private static String inDatabaseIfWithoutScheme(final String location) {
+    private static String resolvableLocation(final String location) {
+        final String trimmed = location.trim();
         try {
-            if (new URI(location.trim()).getScheme() == null) {
-                final String path = location.trim();
-                return XmldbURI.EMBEDDED_SERVER_URI_PREFIX + (path.startsWith("/") ? path : "/" + path);
+            if (new URI(trimmed).getScheme() == null) {
+                return XmldbURI.EMBEDDED_SERVER_URI_PREFIX + (trimmed.startsWith("/") ? trimmed : "/" + trimmed);
             }
         } catch (final URISyntaxException e) {
-            // not a URI: the gate has classified it as a path on the file system
+            // no URI: a path on the file system for ExternalAccess, unless it names a scheme which says so
         }
-        return location;
+        if (ExternalAccess.classify(trimmed) == ExternalAccess.Location.FILE_SYSTEM && !namesFile(trimmed)) {
+            return null;
+        }
+        return trimmed;
+    }
+
+    private static boolean namesFile(final String location) {
+        final String lower = location.toLowerCase(Locale.ROOT);
+        return lower.startsWith("file:") || lower.startsWith("jar:");
     }
 
     private void addHeader(final Element headerElem) {
