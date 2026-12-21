@@ -118,10 +118,13 @@ public class JmxRemoteTest extends AbstractHttpTest {
         assertThat(jmxXml, hasXPath("//jmx:NodeLookups/jmx:InstanceId").withNamespaceContext(prefix2Uri));
     }
 
-    /** Monex asks for one category at a time, as in {@code ?c=processes}: the category has to exist, the default one is a wildcard. */
+    /**
+     * Monex asks for one category at a time, as in {@code ?c=processes}: the category has to exist, the default one is a wildcard.
+     * The category is not one of those reported without the token, so the request sends it, as monex does.
+     */
     @Test
     void nodeLookupsCategoryIncludesNodeLookups() throws IOException {
-        final HttpRequest request = HttpRequest.newBuilder(URI.create(getServerUri() + "?c=nodelookups")).GET().build();
+        final HttpRequest request = HttpRequest.newBuilder(URI.create(getServerUriWithToken("c=nodelookups"))).GET().build();
         final String jmxXml = withHttpClient(client ->
                 AbstractHttpTest.executeForStatusAndBody(client, request).body());
 
