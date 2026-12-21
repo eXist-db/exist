@@ -111,20 +111,29 @@ public class DynamicFunctionCall extends AbstractExpression {
         } else if (ref instanceof AbstractMapType || ref instanceof ArrayType) {
             return callMapOrArray(ref, contextSequence, contextItem);
         } else {
+            // release only what this call populated, not the state of an enclosing call of the same function item
+            final int callStateMark = ref.getCall().getContext().markCallScopedState();
 	        ref.setArguments(arguments);
             // need to create a new AnalyzeContextInfo to avoid memory leak
             // cachedContextInfo will stay in memory
 	        ref.analyze(new AnalyzeContextInfo(cachedContextInfo));
 	        // Evaluate the function
+            Sequence result = null;
             try {
-                return ref.eval(contextSequence, contextItem);
+                result = ref.eval(contextSequence, contextItem);
+                return result;
             } catch (XPathException e) {
                 if (e.getLine() <= 0) {
                     e.setLocation(getLine(), getColumn(), getSource());
                 }
                 throw e;
             } finally {
-                ref.close();
+                // A deferred (recursive) call has not run the function body yet: it runs when the
+                // enclosing call of the function reads the result, so the state it populates is
+                // registered after this mark and released by the enclosing call, as this would be.
+                if (!(result instanceof DeferredFunctionCall)) {
+                    ref.releaseCallState(callStateMark);
+                }
             }
         }
     }
