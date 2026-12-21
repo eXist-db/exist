@@ -122,7 +122,7 @@ imports,Static imports from org.exist.xquery.modules.file,org.exist.xquery.modul
 imports,Static imports from org.exist.xquery.modules.image,org.exist.xquery.modules.image.ImageModule.functionSignatures,,project-wide
 imports,Static imports from org.exist.xquery.modules.xmldiff,org.exist.xquery.modules.xmldiff.XmlDiffModule.functionSignature,,project-wide
 imports,Static imports from org.exist.contentextraction.xquery,org.exist.contentextraction.xquery.Util.executeQuery,,project-wide
-imports,Static imports from com.tngtech.archunit.lang.syntax,com.tngtech.archunit.lang.syntax.ArchRuleDefinition.codeUnits,,project-wide
+imports,Static imports from com.tngtech.archunit.lang.syntax,com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses,,project-wide
 imports,Static imports from org.exist.samples,org.exist.samples.Samples.SAMPLES,,project-wide
 imports,Static imports from org.junit.platform.engine.discovery,org.junit.platform.engine.discovery.DiscoverySelectors.selectClass,,project-wide
 imports,Static imports from org.exist.repo,org.exist.repo.AutoDeploymentTrigger.AUTODEPLOY_PROPERTY,,project-wide
