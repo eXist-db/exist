@@ -64,7 +64,6 @@ public class Predicate extends PathExpr implements CallScopedState {
     }
 
     private CachedResult cached = null;
-    private boolean callStateRegistered = false;
 
     private ExecutionMode executionMode = UNKNOWN;
 
@@ -432,7 +431,7 @@ public class Predicate extends PathExpr implements CallScopedState {
         withMatches.addTo(result, nodes);
         if (contextSequence.isCacheable()) {
             cached = new CachedResult(contextSequence, null, result);
-            registerCallState();
+            context.registerCallScopedState(this);
         }
         contextSet.setTrackMatches(true);
         return result;
@@ -744,16 +743,8 @@ public class Predicate extends PathExpr implements CallScopedState {
         return cached;
     }
 
-    private void registerCallState() {
-        if (!callStateRegistered) {
-            callStateRegistered = true;
-            context.registerCallScopedState(this);
-        }
-    }
-
     @Override
     public void releaseCallState() {
-        callStateRegistered = false;
         cached = null;
     }
 

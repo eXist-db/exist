@@ -151,7 +151,6 @@ The result sequence is in ascending numeric order.""";
     private TreeMap<AtomicValue, IntList> cachedIndex;
     /** True if a previous build attempt aborted (e.g. incomparable types). */
     private boolean cachedSourceUnindexable;
-    private boolean callStateRegistered = false;
 
 	public FunIndexOf(XQueryContext context, FunctionSignature signature) {
 		super(context, signature);
@@ -249,7 +248,7 @@ The result sequence is in ascending numeric order.""";
     }
 
     private void updateFingerprint(final Sequence source, final int size) throws XPathException {
-        registerCallState();
+        context.registerCallScopedState(this);
         cachedSize = size;
         cachedSample0 = sampleString(source, 0);
         cachedSample1 = sampleString(source, size / 4);
@@ -363,16 +362,8 @@ The result sequence is in ascending numeric order.""";
         clearCache();
     }
 
-    private void registerCallState() {
-        if (!callStateRegistered) {
-            callStateRegistered = true;
-            context.registerCallScopedState(this);
-        }
-    }
-
     @Override
     public void releaseCallState() {
-        callStateRegistered = false;
         clearCache();
     }
 
