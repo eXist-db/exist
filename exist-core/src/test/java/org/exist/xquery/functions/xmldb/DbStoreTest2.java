@@ -37,6 +37,8 @@ import org.xmldb.api.modules.XPathQueryService;
 
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.Files;
@@ -91,7 +93,8 @@ public class DbStoreTest2 {
             fOut.write(buff);
         }
 
-        jettyServer = new Server(jettyPort);
+        // loopback only, so the test server is not reachable from the network
+        jettyServer = new Server(new InetSocketAddress(InetAddress.getLoopbackAddress(), jettyPort));
         final ResourceHandler resource_handler = new ResourceHandler();
         resource_handler.setDirectoriesListed(true);
         final String dir = jettyRootDir.toAbsolutePath().toFile().getCanonicalPath();
@@ -127,7 +130,7 @@ public class DbStoreTest2 {
                         "xmldb:store(\n" +
                                 "        '/db',\n" +
                                 "        'image.jpg',\n" +
-                                "        xs:anyURI('http://localhost:" + jettyPort + "/picture.jpg'),\n" +
+                                "        xs:anyURI('http://127.0.0.1:" + jettyPort + "/picture.jpg'),\n" +
                                 "        'image/png'\n" +
                                 "    )");
         assertNotNull(rs);
@@ -157,7 +160,7 @@ public class DbStoreTest2 {
                         "xmldb:store(\n" +
                                 "        '/db',\n" +
                                 "        'image.jpg',\n" +
-                                "        xs:anyURI('http://localhost:" + jettyPort + "/large-file.bin'),\n" +
+                                "        xs:anyURI('http://127.0.0.1:" + jettyPort + "/large-file.bin'),\n" +
                                 "        'image/png'\n" +
                                 "    )");
         assertNotNull(rs);
