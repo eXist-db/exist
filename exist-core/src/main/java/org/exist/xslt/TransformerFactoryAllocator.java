@@ -118,6 +118,13 @@ public class TransformerFactoryAllocator {
             }
         }
 
+        if (factory instanceof net.sf.saxon.jaxp.SaxonTransformerFactory saxonFactory) {
+            SaxonExternalAccess.install(saxonFactory.getConfiguration(), pool);
+        }
+        // whoever sets up resolvers for a stylesheet keeps the resolver of the factory as the last
+        // one, see XsltURIResolverHelper: what nobody resolved is checked before it is fetched
+        factory.setURIResolver(SaxonExternalAccess.lastResolver(pool));
+
         return factory;
     }
 

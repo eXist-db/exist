@@ -78,11 +78,8 @@ ENV JAVA_TOOL_OPTIONS="\
   -XX:+ExitOnOutOfMemoryError \
   -agentlib:jdwp=transport=dt_socket,server=y,suspend=${JVM_JDWP_SUSPEND:-n},address=5005"
 
-HEALTHCHECK CMD [ "java", \
-    "org.exist.start.Main", "client", \
-    "--no-gui",  \
-    "--user", "guest", "--password", "guest", \
-    "--xpath", "system:get-version()" ]
+# asks the status servlet to ping the database: no login and no query, so it works whoever may submit queries
+HEALTHCHECK CMD [ "java", "org.exist.start.HealthCheck" ]
 
 CMD [ "java", \
     "org.exist.start.Main", "jetty" ]

@@ -246,7 +246,7 @@ public class XQueryStartupTrigger implements StartupTrigger {
         XQueryContext context = null;
         try {
             // Get path to xquery
-            Source source = SourceFactory.getSource(broker, null, path, false);
+            Source source = SourceFactory.getTrustedSource(broker, null, path, false);
 
             if (source == null) {
                 LOG.info("No XQuery found at '{}'", path);

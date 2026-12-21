@@ -242,10 +242,13 @@ public class Jaxv extends BasicFunction  {
             // so an xs:import with no schemaLocation (resolved purely by namespace) also works
             // through an org.xmlresolver.Resolver-backed (OASIS/system) catalog -- see that
             // method's Javadoc for why the raw Resolver alone can't do this.
-            if (args.length == 4) {
-                final LSResourceResolver resolver = Shared.resolveCatalogArgument(this, brokerPool, context.getBroker(), context.getSubject(), args[3]);
-                factory.setResourceResolver(XercesXmlResolverAdapter.asLSResourceResolver(resolver));
-            }
+            // The factory and the validator always get a resolver: without one they fetch
+            // whatever a grammar or the document points to, for anyone.
+            final LSResourceResolver catalogResolver = args.length == 4
+                    ? Shared.resolveCatalogArgument(this, brokerPool, context.getBroker(), context.getSubject(), args[3])
+                    : null;
+            final LSResourceResolver resolver = new CheckedResolver(context.getBroker(), catalogResolver, args.length == 4 && args[3].isEmpty());
+            factory.setResourceResolver(resolver);
 
             // Create grammar -- xs:import/xs:include resolution (via the resolver se
             // above, if any) happens here, during schema compilation.
@@ -254,6 +257,7 @@ public class Jaxv extends BasicFunction  {
             // Setup validator
             final Validator validator = schema.newValidator();
             validator.setErrorHandler(report);
+            validator.setResourceResolver(resolver);
 
             // Perform validation
             validator.validate(instance);

@@ -87,8 +87,12 @@ public abstract class AbstractJournalTest<T> {
     protected static final boolean COMMIT = true;
     protected static final boolean NO_COMMIT = false;
 
-    protected static final int FIRST_USABLE_DOC_ID = 5;
-    protected static final int FIRST_USABLE_PAGE = 5;
+    /**
+     * The first document id after those of the documents a new database stores at startup,
+     * among them the group named by network-access-group in the test conf.xml.
+     */
+    protected static final int FIRST_USABLE_DOC_ID = 6;
+    protected static final int FIRST_USABLE_PAGE = 6; // after the pages of the documents a new database stores at startup
 
     /**
      * We set useTemporaryStorage=true for ExistEmbeddedServer

@@ -31,6 +31,8 @@ import org.exist.repo.Deployment;
 
 import org.exist.resolver.ResolverFactory;
 import org.exist.start.Main;
+import org.exist.security.ExternalAccess;
+import org.exist.security.Submission;
 import org.exist.source.UrlConnections;
 import org.exist.storage.BrokerPoolConstants;
 import org.exist.storage.lock.LockManager;
@@ -595,6 +597,8 @@ public class Configuration implements ErrorHandler {
         configureProperty(xquery, RESOLVE_NAMESPACE_AS_URL_ATTRIBUTE, PROPERTY_RESOLVE_NAMESPACE_AS_URL, Configuration::asBoolean, RESOLVE_NAMESPACE_AS_URL_DEFAULT);
         configureProperty(xquery, URL_CONNECT_TIMEOUT_ATTRIBUTE, PROPERTY_URL_CONNECT_TIMEOUT, Configuration::asNonNegativeInteger, UrlConnections.DEFAULT_CONNECT_TIMEOUT);
         configureProperty(xquery, URL_READ_TIMEOUT_ATTRIBUTE, PROPERTY_URL_READ_TIMEOUT, Configuration::asNonNegativeInteger, UrlConnections.DEFAULT_READ_TIMEOUT);
+        configureProperty(xquery, Submission.SUBMISSION_ATTRIBUTE, Submission.PROPERTY_XQUERY_SUBMISSION, Submission::parse, Submission.DEFAULT);
+        configureProperty(xquery, ExternalAccess.NETWORK_ACCESS_GROUP_ATTRIBUTE, ExternalAccess.PROPERTY_NETWORK_ACCESS_GROUP, ExternalAccess.NetworkAccessGroup::parse, ExternalAccess.NetworkAccessGroup.DEFAULT);
 
         // built-in-modules
         final Map<String, Class<?>> classMap = new HashMap<>();
@@ -748,6 +752,7 @@ public class Configuration implements ErrorHandler {
     private void configureXUpdate(final Element xupdate) throws NumberFormatException {
         configureProperty(xupdate, XUPDATE_FRAGMENTATION_FACTOR_ATTRIBUTE, PROPERTY_XUPDATE_FRAGMENTATION_FACTOR, Configuration::asInteger, null);
         configureProperty(xupdate, XUPDATE_CONSISTENCY_CHECKS_ATTRIBUTE, PROPERTY_XUPDATE_CONSISTENCY_CHECKS, Configuration::asBoolean, FALSE);
+        configureProperty(xupdate, Submission.SUBMISSION_ATTRIBUTE, Submission.PROPERTY_XUPDATE_SUBMISSION, Submission::parse, Submission.DEFAULT);
     }
 
     private void configureSaxon(final Element saxon) {
@@ -793,6 +798,7 @@ public class Configuration implements ErrorHandler {
         }
 
         configureProperty(transformer, TRANSFORMER_CACHING_ATTRIBUTE, PROPERTY_CACHING_ATTRIBUTE, Configuration::asBoolean, FALSE);
+        configureProperty(transformer, Submission.SUBMISSION_ATTRIBUTE, Submission.PROPERTY_XSL_SUBMISSION, Submission::parse, Submission.DEFAULT);
     }
 
     private void configureParser(final Element parser) throws DatabaseConfigurationException {

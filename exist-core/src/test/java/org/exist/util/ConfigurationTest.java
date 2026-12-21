@@ -22,6 +22,7 @@
 package org.exist.util;
 
 import org.exist.indexing.IndexManager;
+import org.exist.security.ExternalAccess;
 import org.exist.source.UrlConnections;
 import org.exist.storage.NativeBroker;
 import org.exist.xquery.ModuleRegistration;
@@ -182,6 +183,51 @@ class ConfigurationTest {
 
         assertThat(configuration.getProperty(XQueryContext.PROPERTY_URL_CONNECT_TIMEOUT)).isEqualTo(UrlConnections.DEFAULT_CONNECT_TIMEOUT);
         assertThat(configuration.getProperty(XQueryContext.PROPERTY_URL_READ_TIMEOUT)).isEqualTo(2500);
+    }
+
+    private static Configuration withNetworkAccessGroup(final Path existHomeDir, final String networkAccessGroup) throws Exception {
+        final String canonical;
+        try (InputStream in = ConfigurationTest.class.getResourceAsStream("/conf.xml")) {
+            canonical = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
+        assertThat(canonical).contains("network-access-group=\"system-network\"");
+        final String withNetworkAccessGroup = canonical.replace("network-access-group=\"system-network\"", networkAccessGroup);
+
+        final Path conf = existHomeDir.resolve("test-conf.xml");
+        Files.writeString(conf, withNetworkAccessGroup, StandardCharsets.UTF_8);
+        return new Configuration(conf.toString(), Optional.of(existHomeDir));
+    }
+
+    @Test
+    void distributionNamesTheNetworkGroup(@TempDir final Path existHomeDir) throws Exception {
+        assertThat(ExternalAccess.NetworkAccessGroup.from(withNetworkAccessGroup(existHomeDir, "network-access-group=\"system-network\"")))
+                .isEqualTo(new ExternalAccess.NetworkAccessGroup(ExternalAccess.NetworkAccessGroup.DEFAULT_GROUP));
+    }
+
+    @Test
+    void missingNetworkAccessGroupIsDbaOnly(@TempDir final Path existHomeDir) throws Exception {
+        assertThat(ExternalAccess.NetworkAccessGroup.from(withNetworkAccessGroup(existHomeDir, ""))).isEqualTo(ExternalAccess.NetworkAccessGroup.DBA_ONLY);
+    }
+
+    @Test
+    void networkAccessGroupNamesAGroup(@TempDir final Path existHomeDir) throws Exception {
+        assertThat(ExternalAccess.NetworkAccessGroup.from(withNetworkAccessGroup(existHomeDir, "network-access-group=\"feeds\"")))
+                .isEqualTo(new ExternalAccess.NetworkAccessGroup("feeds"));
+    }
+
+    @Test
+    void networkAccessGroupDbaIsDbaOnly(@TempDir final Path existHomeDir) throws Exception {
+        assertThat(ExternalAccess.NetworkAccessGroup.from(withNetworkAccessGroup(existHomeDir, "network-access-group=\"dba\""))).isEqualTo(ExternalAccess.NetworkAccessGroup.DBA_ONLY);
+    }
+
+    @Test
+    void networkAccessGroupGuestIsDbaOnly(@TempDir final Path existHomeDir) throws Exception {
+        assertThat(ExternalAccess.NetworkAccessGroup.from(withNetworkAccessGroup(existHomeDir, "network-access-group=\"guest\""))).isEqualTo(ExternalAccess.NetworkAccessGroup.DBA_ONLY);
+    }
+
+    @Test
+    void emptyNetworkAccessGroupIsDbaOnly(@TempDir final Path existHomeDir) throws Exception {
+        assertThat(ExternalAccess.NetworkAccessGroup.from(withNetworkAccessGroup(existHomeDir, "network-access-group=\"\""))).isEqualTo(ExternalAccess.NetworkAccessGroup.DBA_ONLY);
     }
 
     // #6563: enabled="no"-suppressed built-in modules/indexes are retained (not discarded) in a

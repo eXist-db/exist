@@ -37,7 +37,6 @@ import org.exist.dom.QName;
 import org.exist.dom.memtree.MemTreeBuilder;
 import org.exist.dom.memtree.NodeImpl;
 import org.exist.source.UrlConnections;
-import org.exist.source.UrlConnections.Timeouts;
 import org.exist.storage.BrokerPool;
 import org.exist.util.Configuration;
 import org.exist.validation.GrammarPool;
@@ -185,6 +184,8 @@ public class GrammarTooling extends BasicFunction  {
             // Setup for XML schema support only
             final XMLGrammarPreparser parser = new XMLGrammarPreparser();
             parser.registerPreparser(TYPE_XSD , null);
+            // what a grammar imports or includes is fetched on behalf of the calling user
+            parser.setEntityResolver(new CheckedResolver(context.getBroker(), null, false));
             
            
             final List<Grammar> allGrammars = new ArrayList<>();
@@ -196,12 +197,14 @@ public class GrammarTooling extends BasicFunction  {
                 url = XmldbURI.embeddedServerUrl(url);
 
                 LOG.debug("Parsing {}", url);
+
+                Shared.checkRead(context, args[0].itemAt(0), url);
                 
                 // parse XSD grammar
                 try {
                     if(url.endsWith(".xsd")){
                         
-                        final InputStream is = UrlConnections.openStream(new URL(url), Timeouts.from(config));
+                        final InputStream is = UrlConnections.openStream(context.getBroker(), new URL(url));
                         final XMLInputSource xis = new XMLInputSource(null, url, url, is, null);
                         final Grammar schema = parser.preparseGrammar(TYPE_XSD, xis);
                         is.close();

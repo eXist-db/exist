@@ -29,6 +29,7 @@ import org.exist.xquery.Cardinality;
 import org.exist.xquery.FunctionSignature;
 import org.exist.xquery.XPathException;
 import org.exist.xquery.XQueryContext;
+import org.exist.xquery.modules.ModuleUtils;
 import org.exist.xquery.value.FunctionParameterSequenceType;
 import org.exist.xquery.value.IntegerValue;
 import org.exist.xquery.value.Sequence;
@@ -100,6 +101,9 @@ public class GetJNDIConnectionFunction extends BasicFunction {
         if (args[0].isEmpty()) {
             return (Sequence.EMPTY_SEQUENCE);
         }
+
+        // the name may itself be the URL of a directory, so ask before it is looked up
+        ModuleUtils.checkNetworkAccess(this, context);
 
         try {
             Connection con = null;

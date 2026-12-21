@@ -121,7 +121,7 @@ public class AnyUriResolver implements XMLEntityResolver {
 
         } else {
 
-            is = UrlConnections.openStream(URI.create(resourcePath).toURL(), Timeouts.current());
+            is = UrlConnections.openStreamTrusted(URI.create(resourcePath).toURL(), Timeouts.current());
         }
 
         final XMLInputSource xis = new XMLInputSource(xri.getPublicId(), resourcePath,

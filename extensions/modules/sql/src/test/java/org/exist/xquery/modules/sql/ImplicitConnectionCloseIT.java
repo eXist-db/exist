@@ -60,6 +60,8 @@ import org.exist.xquery.value.Type;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import java.util.Optional;
 import org.osjava.sj.loader.JndiLoader;
 import org.xml.sax.SAXException;
 
@@ -136,7 +138,7 @@ public class ImplicitConnectionCloseIT {
 
         final BrokerPool pool = existEmbeddedServer.getBrokerPool();
         final Source mainQuerySource = new StringSource(mainQuery);
-        try (final DBBroker broker = pool.getBroker();
+        try (final DBBroker broker = pool.get(Optional.of(pool.getSecurityManager().getSystemSubject()));
              final Txn transaction = pool.getTransactionManager().beginTransaction()) {
 
             final XQueryContext escapedMainQueryContext = withCompiledQuery(broker, mainQuerySource, mainCompiledQuery -> {

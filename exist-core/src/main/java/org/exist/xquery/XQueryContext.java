@@ -29,6 +29,7 @@ import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.charset.Charset;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -77,10 +78,10 @@ import org.exist.numbering.NodeId;
 import org.exist.repo.ExistRepository;
 import org.exist.security.AuthenticationException;
 import org.exist.security.Permission;
+import org.exist.security.ExternalAccess;
 import org.exist.security.PermissionDeniedException;
 import org.exist.security.Subject;
 import org.exist.source.*;
-import org.exist.source.UrlConnections.Timeouts;
 import org.exist.stax.ExtendedXMLStreamReader;
 import org.exist.storage.BrokerPool;
 import org.exist.storage.DBBroker;
@@ -2990,12 +2991,79 @@ public class XQueryContext implements BinaryValueManager, Context {
         };
     }
 
+    /**
+     * May a query import the Java module of this class by naming the class in a location hint?
+     *
+     * Only a module which the configuration has registered and not disabled, see
+     * {@link #PROPERTY_BUILT_IN_MODULES}, or one which an installed package provides for the namespace.
+     * A context without a configuration has no administrator who could have disabled anything.
+     *
+     * @param namespaceURI the namespace of the import, or null if the query does not name one
+     * @param className the name of the class in the location hint
+     *
+     * @return true if the class may be loaded
+     */
+    /**
+     * Is there a class of this name at all? It is looked up, not initialized.
+     *
+     * @param className the name of the class
+     *
+     * @return true if the class loader of the database finds the class
+     */
+    private boolean isOnClassPath(final String className) {
+        final ClassLoader classLoader = getBroker() != null
+                ? getBroker().getBrokerPool().getClassLoader()
+                : Thread.currentThread().getContextClassLoader();
+        try {
+            Class.forName(className, false, classLoader);
+            return true;
+        } catch (final ClassNotFoundException | LinkageError e) {
+            return false;
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private boolean isEnabledJavaModule(@Nullable final String namespaceURI, final String className) {
+        final Configuration config = getConfiguration();
+        if (config == null) {
+            return true;
+        }
+
+        final Map<String, Class<Module>> enabledModules =
+                (Map<String, Class<Module>>) config.getProperty(PROPERTY_BUILT_IN_MODULES);
+        if (enabledModules != null) {
+            for (final Class<Module> moduleClass : enabledModules.values()) {
+                if (moduleClass.getName().equals(className)) {
+                    return true;
+                }
+            }
+        }
+
+        if (namespaceURI != null) {
+            final Optional<ExistRepository> repo = getRepository();
+            return repo.isPresent() && className.equals(repo.get().getJavaModuleClassName(namespaceURI));
+        }
+        return false;
+    }
+
     protected @Nullable Module importModuleFromLocation(final String namespaceURI, @Nullable final String prefix, final AnyURIValue locationHint) throws XPathException {
         String location = locationHint.toString();
 
         // is it a Java module?
         if (location.startsWith(JAVA_URI_START)) {
             location = location.substring(JAVA_URI_START.length());
+            // The hint is text of the query: it may only name a module the administrator has enabled, or
+            // one of an installed package. Otherwise removing or disabling a module in conf.xml would
+            // take nothing away from a user who knows the name of its class.
+            if (!isEnabledJavaModule(namespaceURI, location)) {
+                if (!isOnClassPath(location)) {
+                    // as for an enabled module whose class is missing: there is nothing to import
+                    LOG.warn("module class {} not found. Skipping...", location);
+                    return null;
+                }
+                throw moduleLoadException("The Java module '" + location + "' is not enabled: it is neither"
+                        + " registered and enabled in conf.xml nor provided by an installed package.", location);
+            }
             return loadBuiltInModule(namespaceURI, location);
         }
 
@@ -3049,6 +3117,8 @@ public class XQueryContext implements BinaryValueManager, Context {
                 contextPath = moduleLoadPath;
             }
 
+            // on behalf of the user who runs the query, also when the importing module is itself a
+            // file on the server: a module outside the database is imported for a dba only
             moduleSource = SourceFactory.getSource(getBroker(), contextPath, location, true);
             if (moduleSource == null) {
                 throw moduleLoadException("Source for module '" + namespaceURI + "' " +
@@ -3732,13 +3802,17 @@ public class XQueryContext implements BinaryValueManager, Context {
 
                     // Load and parse the XML document
                     final java.io.InputStream is;
-                    if ("file".equals(resolvedUri.getScheme())) {
-                        is = new java.io.FileInputStream(new java.io.File(resolvedUri));
+                    // read on behalf of the user who runs the query
+                    if (ExternalAccess.SCHEME_FILE.equalsIgnoreCase(resolvedUri.getScheme())) {
+                        ExternalAccess.check(getBroker(), resolvedUri, ExternalAccess.Mode.READ);
+                        is = Files.newInputStream(Path.of(resolvedUri));
                     } else if (resolvedUri.getScheme() == null) {
                         // Bare path — try as file
-                        is = new java.io.FileInputStream(resolvedUri.getPath());
+                        final Path file = Path.of(resolvedUri.getPath());
+                        ExternalAccess.check(getBroker(), file, ExternalAccess.Mode.READ);
+                        is = Files.newInputStream(file);
                     } else {
-                        is = UrlConnections.openStream(resolvedUri.toURL(), Timeouts.from(getConfiguration()));
+                        is = UrlConnections.openStream(getBroker(), resolvedUri.toURL());
                     }
 
                     try (is) {

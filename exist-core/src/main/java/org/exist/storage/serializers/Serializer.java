@@ -57,6 +57,7 @@ import org.exist.dom.persistent.XMLUtil;
 import org.exist.indexing.IndexController;
 import org.exist.indexing.MatchListener;
 import org.exist.numbering.NodeId;
+import org.exist.security.ExternalAccess;
 import org.exist.security.Permission;
 import org.exist.security.PermissionDeniedException;
 import org.exist.security.Subject;
@@ -77,6 +78,7 @@ import org.exist.xquery.value.NodeValue;
 import org.exist.xquery.value.Sequence;
 import org.exist.xquery.value.SequenceIterator;
 import org.exist.xquery.value.Type;
+import org.exist.xslt.SaxonExternalAccess;
 import org.exist.xslt.TransformerFactoryAllocator;
 import org.w3c.dom.Document;
 import org.w3c.dom.Node;
@@ -781,6 +783,15 @@ public abstract class Serializer implements XMLReader {
         }
         // does stylesheet point to an external resource?
         if (externalUri != null) {
+            // the stylesheet is fetched, and then run, on behalf of the current user
+            if (!externalUri.isAbsolute()) {
+                throw new TransformerConfigurationException("stylesheet not found: " + stylesheet);
+            }
+            try {
+                ExternalAccess.check(broker, externalUri, ExternalAccess.Mode.READ);
+            } catch (final PermissionDeniedException e) {
+                throw new TransformerConfigurationException(e.getMessage());
+            }
             final StreamSource source = new StreamSource(externalUri.toString());
             this.templates = factory.get().newTemplates(source);
             // read stylesheet from the database
@@ -823,8 +834,8 @@ public abstract class Serializer implements XMLReader {
 
             // restore handlers
             receiver = oldReceiver;
-            // Saxon 12 rejects null URIResolver; reset to default identity resolver
-            factory.get().setURIResolver((href, base) -> null);
+            // Saxon 12 rejects null URIResolver; reset to the resolver which only checks
+            factory.get().setURIResolver(SaxonExternalAccess.lastResolver(broker.getBrokerPool()));
         }
         LOG.debug("compiling stylesheet took {}", System.currentTimeMillis() - start);
         if (templates != null) {
@@ -1353,7 +1364,7 @@ public abstract class Serializer implements XMLReader {
             LOG.debug("resolving stylesheet ref {}", href);
             if (href.indexOf(':') != Constants.STRING_NOT_FOUND) {
                 // href is an URL pointing to an external resource
-                return null;
+                return SaxonExternalAccess.lastResolver(broker.getBrokerPool()).resolve(href, base);
             }
             ///TODO : use dedicated function in XmldbURI
             final URI baseURI = URI.create(collectionId + "/");

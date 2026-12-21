@@ -125,7 +125,7 @@ public class JndiConnectionIT {
 
         final BrokerPool pool = existEmbeddedServer.getBrokerPool();
         final Source mainQuerySource = new StringSource(mainQuery);
-        try (final DBBroker broker = pool.getBroker();
+        try (final DBBroker broker = pool.get(Optional.of(pool.getSecurityManager().getSystemSubject()));
              final Txn transaction = pool.getTransactionManager().beginTransaction()) {
 
             final XQueryContext escapedMainQueryContext = withCompiledQuery(broker, mainQuerySource, mainCompiledQuery -> {

@@ -39,6 +39,7 @@ import org.apache.logging.log4j.Logger;
 import org.exist.dom.QName;
 import org.exist.util.ParametersExtractor;
 import org.exist.xquery.*;
+import org.exist.xquery.modules.ModuleUtils;
 import org.exist.xquery.value.FunctionParameterSequenceType;
 import org.exist.xquery.value.FunctionReturnSequenceType;
 import org.exist.xquery.value.IntegerValue;
@@ -113,6 +114,9 @@ public class GetConnectionFunction extends BasicFunction {
      */
     @Override
     public Sequence eval(final Sequence[] args, final Sequence contextSequence) throws XPathException {
+        // a connection from the pool as well: it is the calling user who makes the server talk to the other database
+        ModuleUtils.checkNetworkAccess(this, context);
+
         final Connection connection;
         if (isCalledAs(FN_GET_CONNECTION)) {
             // was a db driver and url specified?

@@ -24,7 +24,10 @@ package org.exist.source;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.exist.EXistException;
+import org.exist.security.ExternalAccess;
+import org.exist.security.PermissionDeniedException;
 import org.exist.storage.BrokerPool;
+import org.exist.storage.DBBroker;
 import org.exist.util.Configuration;
 import org.exist.xquery.XQueryContext;
 
@@ -110,7 +113,50 @@ public final class UrlConnections {
     }
 
     /**
-     * Open a connection to the URL with the timeouts applied.
+     * Open a connection to read from the URL on behalf of the current user of the broker, with the
+     * configured timeouts applied.
+     *
+     * The URL is only opened for a user who may access it, see {@link ExternalAccess}: a URL which
+     * names a file for members of the dba group, a remote URL for them and for the members of
+     * the group named by {@code network-access-group} in conf.xml. This is the method to call for a URL which a user supplied, directly or through a
+     * query, a stylesheet or a document.
+     *
+     * @param broker the broker, whose current subject is the user
+     * @param url the URL
+     *
+     * @return the configured, not yet connected, connection
+     *
+     * @throws PermissionDeniedException if the user may not read from the URL
+     * @throws IOException if the connection cannot be opened
+     */
+    public static URLConnection open(final DBBroker broker, final URL url) throws IOException, PermissionDeniedException {
+        ExternalAccess.check(broker, url.toExternalForm(), ExternalAccess.Mode.READ);
+        return openTrusted(url, Timeouts.from(broker.getConfiguration()));
+    }
+
+    /**
+     * Open a stream to read from the URL on behalf of the current user of the broker, in place of
+     * {@link URL#openStream()}, see {@link #open(DBBroker, URL)}.
+     *
+     * @param broker the broker, whose current subject is the user
+     * @param url the URL
+     *
+     * @return the stream
+     *
+     * @throws PermissionDeniedException if the user may not read from the URL
+     * @throws IOException if the URL cannot be read
+     */
+    public static InputStream openStream(final DBBroker broker, final URL url) throws IOException, PermissionDeniedException {
+        return open(broker, url).getInputStream();
+    }
+
+    /**
+     * Open a connection to a URL which is NOT under the control of the user on whose behalf the
+     * code runs, with the timeouts applied: a URL an administrator configured, or one which the
+     * caller has already checked with {@link ExternalAccess}.
+     *
+     * Nobody is asked whether the URL may be opened. Never pass it a URL which a user can choose
+     * and which has not been checked.
      *
      * @param url the URL
      * @param timeouts the timeouts to apply
@@ -119,7 +165,7 @@ public final class UrlConnections {
      *
      * @throws IOException if the connection cannot be opened
      */
-    public static URLConnection open(final URL url, final Timeouts timeouts) throws IOException {
+    public static URLConnection openTrusted(final URL url, final Timeouts timeouts) throws IOException {
         final URLConnection connection = url.openConnection();
         connection.setConnectTimeout(timeouts.connect());
         connection.setReadTimeout(timeouts.read());
@@ -127,7 +173,8 @@ public final class UrlConnections {
     }
 
     /**
-     * Open a stream to the URL with the timeouts applied, in place of {@link URL#openStream()}.
+     * Open a stream to a URL which is NOT under the control of the user on whose behalf the code
+     * runs, see {@link #openTrusted(URL, Timeouts)}.
      *
      * @param url the URL
      * @param timeouts the timeouts to apply
@@ -136,7 +183,7 @@ public final class UrlConnections {
      *
      * @throws IOException if the URL cannot be read
      */
-    public static InputStream openStream(final URL url, final Timeouts timeouts) throws IOException {
-        return open(url, timeouts).getInputStream();
+    public static InputStream openStreamTrusted(final URL url, final Timeouts timeouts) throws IOException {
+        return openTrusted(url, timeouts).getInputStream();
     }
 }

@@ -36,6 +36,7 @@ import org.exist.dom.persistent.DocumentImpl;
 import org.exist.dom.persistent.LockedDocument;
 import org.exist.dom.persistent.NodeProxy;
 import org.exist.dom.memtree.SAXAdapter;
+import org.exist.security.ExternalAccess;
 import org.exist.security.Permission;
 import org.exist.security.PermissionDeniedException;
 import org.exist.storage.BrokerPool;
@@ -162,6 +163,9 @@ public class DocUtils {
     }
 
     private static Sequence getDocumentByPathFromURL(final XQueryContext context, final String path, final Expression expression, final boolean resolvedFromBaseUri) throws XPathException, PermissionDeniedException {
+        // outside the database: read on behalf of the calling user
+        ExternalAccess.check(context.getBroker(), path, ExternalAccess.Mode.READ);
+
         try {
             // Only use direct file: access for URIs resolved from a relative path
             // against a file: base URI. Absolute file: URIs go through SourceFactory

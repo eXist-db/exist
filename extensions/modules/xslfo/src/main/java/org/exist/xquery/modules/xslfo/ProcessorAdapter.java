@@ -23,6 +23,7 @@ package org.exist.xquery.modules.xslfo;
 
 import java.io.OutputStream;
 import java.util.Properties;
+import org.exist.security.PermissionDeniedException;
 import org.exist.storage.DBBroker;
 import org.exist.xquery.XPathException;
 import org.exist.xquery.value.NodeValue;
@@ -37,4 +38,13 @@ public interface ProcessorAdapter {
     ContentHandler getContentHandler(DBBroker broker, NodeValue processorConfig, Properties parameters, String mediaType, OutputStream os) throws XPathException, SAXException;
 
     void cleanup();
+
+    /**
+     * Called after the document was processed: was something it refers to refused because the calling user may not
+     * access it?
+     *
+     * @throws PermissionDeniedException if so
+     */
+    default void checkDenied() throws PermissionDeniedException {
+    }
 }

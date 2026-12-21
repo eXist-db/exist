@@ -302,6 +302,10 @@ public class RpcConnection implements RpcAPI {
      */
     @Deprecated(since = "7.0")
     private CompiledXQuery compile(final DBBroker broker, final Source source, final Map<String, Object> parameters) throws XPathException, IOException, PermissionDeniedException {
+        if (source instanceof StringSource) {
+            // the text of the query came with the request; a stored query is up to its permissions
+            factory.getXQuerySubmission().check(user, "XQuery");
+        }
         final XQuery xquery = broker.getBrokerPool().getXQueryService();
         final XQueryPool pool = broker.getBrokerPool().getXQueryPool();
         CompiledXQuery compiled = pool.borrowCompiledXQuery(broker, source);
@@ -868,6 +872,7 @@ public class RpcConnection implements RpcAPI {
     }
 
     private int xupdate(final XmldbURI collUri, final String xupdate) throws PermissionDeniedException, EXistException {
+        factory.getXUpdateSubmission().check(user, "XUpdate");
         return withDb((broker, transaction) -> {
             try (final Collection collectionRef = this.<Collection>readCollection(collUri).apply((collection, broker1, transaction1) -> collection);
                  final Reader reader = new StringReader(xupdate)) {
@@ -897,6 +902,7 @@ public class RpcConnection implements RpcAPI {
     }
 
     private int xupdateResource(final XmldbURI docUri, final String xupdate) throws PermissionDeniedException, EXistException {
+        factory.getXUpdateSubmission().check(user, "XUpdate");
         return withDb((broker, transaction) -> {
             final MutableDocumentSet docs = this.<MutableDocumentSet>readDocument(docUri).apply((document, broker1, transaction1) -> {
                 //TODO : register a lock (which one ?) within the transaction ?
@@ -1607,7 +1613,7 @@ public class RpcConnection implements RpcAPI {
     }
 
     protected String printAll(final DBBroker broker, final Sequence resultSet, int howmany,
-                              int start, final Map<String, Object> properties, final long queryTime) throws EXistException, SAXException, XPathException, IOException {
+                              int start, final Map<String, Object> properties, final long queryTime) throws EXistException, PermissionDeniedException, SAXException, XPathException, IOException {
         if (resultSet.isEmpty()) {
             final StringBuilder buf = new StringBuilder();
             final String opt = (String) properties.get(OutputKeys.OMIT_XML_DECLARATION);
@@ -3081,7 +3087,18 @@ public class RpcConnection implements RpcAPI {
         });
     }
 
-    private Properties toProperties(final Map<String, Object> parameters) {
+    /**
+     * The serialization parameters which came with a request.
+     *
+     * @throws PermissionDeniedException if they have the server run a stylesheet, the one they name
+     *     or the one the document names itself, and the user may not ask for that
+     */
+    private Properties toProperties(final Map<String, Object> parameters) throws PermissionDeniedException {
+        final Object stylesheet = parameters.get(EXistOutputKeys.STYLESHEET);
+        if ((stylesheet != null && !stylesheet.toString().isEmpty())
+                || "yes".equalsIgnoreCase(String.valueOf(parameters.get(EXistOutputKeys.PROCESS_XSL_PI)))) {
+            factory.getXslSubmission().check(user, "a stylesheet");
+        }
         final Properties properties = new Properties();
         properties.putAll(parameters);
         return properties;

@@ -21,6 +21,10 @@
  */
 package org.exist.validation.resolver.unstable;
 
+import org.exist.EXistException;
+import org.exist.security.ExternalAccess;
+import org.exist.security.PermissionDeniedException;
+import org.exist.storage.DBBroker;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.exist.protocolhandler.embedded.EmbeddedInputStream;
@@ -126,7 +130,8 @@ public class ExistResolver implements EntityResolver2, URIResolver {
                 inputsource.setSystemId(path);
 
             } else {
-                final InputStream is = UrlConnections.openStream(URI.create(path).toURL(), Timeouts.from(bPool.getConfiguration()));
+                checkRead(bPool, path);
+                final InputStream is = UrlConnections.openStreamTrusted(URI.create(path).toURL(), Timeouts.from(bPool.getConfiguration()));
                 inputsource.setByteStream(is);
                 inputsource.setSystemId(path);
             }
@@ -149,7 +154,8 @@ public class ExistResolver implements EntityResolver2, URIResolver {
                     streamsource.setSystemId(path);
 
                 } else {
-                    final InputStream is = UrlConnections.openStream(URI.create(path).toURL(), Timeouts.from(bPool.getConfiguration()));
+                    checkRead(bPool, path);
+                    final InputStream is = UrlConnections.openStreamTrusted(URI.create(path).toURL(), Timeouts.from(bPool.getConfiguration()));
                     streamsource.setInputStream(is);
                     streamsource.setSystemId(path);
                 }
@@ -160,5 +166,16 @@ public class ExistResolver implements EntityResolver2, URIResolver {
         }
 
         return streamsource;
+    }
+
+    /**
+     * What is fetched from outside the database is fetched on behalf of the current user.
+     */
+    private static void checkRead(final BrokerPool bPool, final String path) throws IOException {
+        try (final DBBroker broker = bPool.getBroker()) {
+            ExternalAccess.check(broker, path, ExternalAccess.Mode.READ);
+        } catch (final EXistException | PermissionDeniedException e) {
+            throw new IOException(e.getMessage(), e);
+        }
     }
 }

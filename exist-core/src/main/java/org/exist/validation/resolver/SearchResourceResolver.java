@@ -29,6 +29,8 @@ import org.apache.xerces.xni.XNIException;
 import org.apache.xerces.xni.parser.XMLEntityResolver;
 import org.apache.xerces.xni.parser.XMLInputSource;
 import org.exist.resolver.ResolverFactory;
+import org.exist.security.ExternalAccess;
+import org.exist.security.PermissionDeniedException;
 import org.exist.security.Subject;
 import org.exist.source.UrlConnections;
 import org.exist.source.UrlConnections.Timeouts;
@@ -162,7 +164,13 @@ public class SearchResourceResolver implements XMLEntityResolver, LSResourceReso
             LOG.debug("resourcePath='{}'", resourcePath);
         }
 
-        final InputStream is = UrlConnections.openStream(URI.create(resourcePath).toURL(), Timeouts.from(brokerPool.getConfiguration()));
+        try {
+            // a catalog in the database may map to a location outside of it
+            ExternalAccess.check(subject, ExternalAccess.NetworkAccessGroup.from(brokerPool.getConfiguration()), resourcePath, ExternalAccess.Mode.READ);
+        } catch (final PermissionDeniedException e) {
+            throw new XNIException(e.getMessage(), e);
+        }
+        final InputStream is = UrlConnections.openStreamTrusted(URI.create(resourcePath).toURL(), Timeouts.from(brokerPool.getConfiguration()));
 
         final XMLInputSource xis = new XMLInputSource(xri.getPublicId(), xri.getExpandedSystemId(), xri.getBaseSystemId(), is, UTF_8.name());
 
@@ -201,7 +209,7 @@ public class SearchResourceResolver implements XMLEntityResolver, LSResourceReso
         }
 
         try {
-            final InputStream is = UrlConnections.openStream(URI.create(resourcePath).toURL(), Timeouts.from(brokerPool.getConfiguration()));
+            final InputStream is = UrlConnections.openStreamTrusted(URI.create(resourcePath).toURL(), Timeouts.from(brokerPool.getConfiguration()));
             return new DatabaseLSInput(publicId, systemId, baseURI, is);
         } catch (final IOException e) {
             LOG.error("Could not open resolved schema resource '{}': {}", resourcePath, e.getMessage());

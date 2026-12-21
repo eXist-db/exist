@@ -32,6 +32,7 @@ import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.net.HttpURLConnection;
+import java.net.Socket;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpRequest;
@@ -845,6 +846,89 @@ public class UrlRewritePipelineHttpTest extends AbstractHttpTest {
     // ================================================================================
     // Shared helpers
     // ================================================================================
+    // The url cache: what a controller asked to cache with cache-control
+    // ================================================================================
+
+    /**
+     * What a controller asked to cache is stored for the path of the request. The Host header is
+     * chosen by the client and must not make a new entry for each of its values.
+     */
+    @Test
+    void cachedResultDoesNotDependOnTheHostHeader() throws IOException {
+        final String testCollectionName = "test-cache-host-header";
+
+        // a controller which forwards to the document named like the first label of the Host header
+        storeAppsDoc(testCollectionName, XQUERY_CONTROLLER_FILENAME, "application/xquery", """
+                xquery version "3.1";
+                declare variable $exist:controller external;
+                <dispatch xmlns="http://exist.sourceforge.net/NS/exist">
+                    <forward url="{$exist:controller}/{substring-before(request:get-header('Host'), '.')}.xml"/>
+                    <cache-control cache="yes"/>
+                </dispatch>""");
+        storeAppsDoc(testCollectionName, "a.xml", "application/xml", "<a/>");
+        storeAppsDoc(testCollectionName, "b.xml", "application/xml", "<b/>");
+
+        // the controller runs and its result is cached
+        String response = getAppsDocWithHost(testCollectionName, "cached", "a.example");
+        assertTrue(response.contains(" 200 ") && response.contains("<a/>"), response);
+
+        // the same path with another Host header: the cached result, the controller does not run
+        response = getAppsDocWithHost(testCollectionName, "cached", "b.example");
+        assertTrue(response.contains(" 200 ") && response.contains("<a/>"), response);
+
+        // another path: the controller runs
+        response = getAppsDocWithHost(testCollectionName, "other", "b.example");
+        assertTrue(response.contains(" 200 ") && response.contains("<b/>"), response);
+    }
+
+    /**
+     * The query string is part of the key: a result which was cached for one query string is not
+     * used for another one.
+     */
+    @Test
+    void cachedResultIsForItsQueryString() throws IOException {
+        final String testCollectionName = "test-cache-query-string";
+
+        // a controller which forwards to the document named by a parameter
+        storeAppsDoc(testCollectionName, XQUERY_CONTROLLER_FILENAME, "application/xquery", """
+                xquery version "3.1";
+                declare variable $exist:controller external;
+                <dispatch xmlns="http://exist.sourceforge.net/NS/exist">
+                    <forward url="{$exist:controller}/{request:get-parameter('doc', 'a')}.xml"/>
+                    <cache-control cache="yes"/>
+                </dispatch>""");
+        storeAppsDoc(testCollectionName, "a.xml", "application/xml", "<a/>");
+        storeAppsDoc(testCollectionName, "b.xml", "application/xml", "<b/>");
+
+        for (int i = 0; i < 2; i++) {
+            Tuple2<Integer, String> responseCodeAndBody = getAppsDoc(testCollectionName, "cached");
+            assertEquals(HTTP_OK, (int) responseCodeAndBody._1);
+            assertEquals("<a/>", responseCodeAndBody._2.trim());
+
+            responseCodeAndBody = getAppsDoc(testCollectionName, "cached?doc=b");
+            assertEquals(HTTP_OK, (int) responseCodeAndBody._1);
+            assertEquals("<b/>", responseCodeAndBody._2.trim());
+        }
+    }
+
+    // ================================================================================
+
+    /**
+     * GET {@code /apps/<collection>/<name>} with the given Host header, returning the whole
+     * response. Over a socket, because the HTTP client does not let a request set that header.
+     */
+    private String getAppsDocWithHost(final String collection, final String name, final String host) throws IOException {
+        final URI uri = URI.create(getAppsUri(existWebServer) + "/" + collection + "/" + name);
+        try (final Socket socket = new Socket(uri.getHost(), uri.getPort())) {
+            socket.getOutputStream().write((
+                    "GET " + uri.getRawPath() + " HTTP/1.0\r\n"
+                    + "Host: " + host + "\r\n"
+                    + "Authorization: " + basicAuthorizationHeader(TestUtils.ADMIN_DB_USER, TestUtils.ADMIN_DB_PWD) + "\r\n"
+                    + "\r\n").getBytes(UTF_8));
+            socket.getOutputStream().flush();
+            return new String(socket.getInputStream().readAllBytes(), UTF_8);
+        }
+    }
 
     /** Store a document at {@code /db/apps/<collection>/<name>} via REST, asserting 201. */
     private void storeAppsDoc(final String collection, final String name, final String mediaType, final String content)

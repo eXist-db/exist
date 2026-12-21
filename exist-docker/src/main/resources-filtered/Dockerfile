@@ -72,11 +72,8 @@ ENV JAVA_TOOL_OPTIONS="\
   -XX:MaxRAMPercentage=${JVM_MAX_RAM_PERCENTAGE:-75.0} \
   -XX:+ExitOnOutOfMemoryError"
 
-HEALTHCHECK CMD [ "java", \
-    "org.exist.start.Main", "client", \
-    "--no-gui",  \
-    "--user", "guest", "--password", "guest", \
-    "--xpath", "system:get-version()" ]
+# asks the status servlet to ping the database: no login and no query, so it works whoever may submit queries
+HEALTHCHECK CMD [ "java", "org.exist.start.HealthCheck" ]
 
 ENTRYPOINT [ "java", \
     "org.exist.start.Main"]

@@ -23,9 +23,13 @@ package org.exist.xquery.modules.httpclient;
 
 import com.github.mizosoft.methanol.MediaType;
 import com.github.mizosoft.methanol.MultipartBodyPublisher;
+import org.exist.security.ExternalAccess;
 import org.exist.security.PermissionDeniedException;
+import org.exist.source.FileSource;
 import org.exist.source.Source;
 import org.exist.source.SourceFactory;
+import org.exist.storage.DBBroker;
+import org.exist.xmldb.XmldbURI;
 import org.exist.xquery.XPathException;
 import org.exist.xquery.XQueryContext;
 import org.exist.xquery.modules.httpclient.config.RequestOptions;
@@ -44,6 +48,7 @@ import java.io.InputStream;
 
 import java.io.StringWriter;
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.http.HttpHeaders;
 import java.net.http.HttpRequest;
 import java.nio.charset.Charset;
@@ -201,31 +206,86 @@ public class RequestBuilder {
     }
 
     /**
+     * Checks that the calling user may have the server send this request. The request leaves the
+     * database on the user's behalf, so {@link ExternalAccess} decides: a request which only
+     * retrieves (GET, HEAD, OPTIONS) is a read of a remote URL, any other method is a write.
+     * Call this after {@link #parse(NodeValue, String, Sequence)} and before anything is read or sent.
+     *
+     * @param broker the broker, whose current subject is the calling user
+     * @throws XPathException err:HC001 if the user may not send the request
+     */
+    public void checkAccess(final DBBroker broker) throws XPathException {
+        final ExternalAccess.Mode mode = isRetrieval(method) ? ExternalAccess.Mode.READ : ExternalAccess.Mode.WRITE;
+        try {
+            ExternalAccess.check(broker, href, mode);
+        } catch (final PermissionDeniedException e) {
+            throw new XPathException((org.exist.xquery.Expression) null, HttpClientModule.HC001, e.getMessage());
+        }
+    }
+
+    private static boolean isRetrieval(final String method) {
+        return switch (method.toUpperCase(Locale.ROOT)) {
+            case "GET", "HEAD", "OPTIONS" -> true;
+            default -> false;
+        };
+    }
+
+    /**
      * Resolves an {@code http:body/@src} resource to the bytes used as the request body. {@code @src}
      * is a URI reference resolved like {@code fn:doc}: a database path ({@code /db/...} or
-     * {@code xmldb:}), a {@code file:} URI, or an {@code http:}/classpath location. No-op when there is
-     * no {@code @src}.
+     * {@code xmldb:}), a {@code file:} URI, or an {@code http:}/classpath location. A location without
+     * a scheme is always a database path. No-op when there is no {@code @src}.
+     *
+     * A resource outside the database is read on behalf of the calling user, so
+     * {@link ExternalAccess} decides whether it may be read.
      *
      * @param context the query context (supplies the broker used to read the resource)
-     * @throws XPathException err:HC005 if the resource cannot be resolved or read
+     * @throws XPathException err:HC005 if the resource cannot be resolved or read, err:HC001 if the
+     *     user may not read it
      */
     public void resolveBodySource(final XQueryContext context) throws XPathException {
         if (bodySrc == null) {
             return;
         }
+        final DBBroker broker = context.getBroker();
         try {
-            final Source source = SourceFactory.getSource(context.getBroker(), null, bodySrc, false);
+            ExternalAccess.check(broker, bodySrc, ExternalAccess.Mode.READ);
+            final Source source = SourceFactory.getSource(broker, null, inDatabaseIfWithoutScheme(bodySrc), false);
             if (source == null) {
                 throw new XPathException((org.exist.xquery.Expression) null, HttpClientModule.HC005,
                         "Could not resolve http:body/@src: " + bodySrc);
             }
+            if (source instanceof FileSource fileSource) {
+                // whatever the location looked like: what is read from the file system is checked as such
+                ExternalAccess.check(broker, fileSource.getPath(), ExternalAccess.Mode.READ);
+            }
             try (final InputStream is = source.getInputStream()) {
                 bodyResourceBytes = is.readAllBytes();
             }
-        } catch (final IOException | PermissionDeniedException e) {
+        } catch (final PermissionDeniedException e) {
+            throw new XPathException((org.exist.xquery.Expression) null, HttpClientModule.HC001,
+                    "Permission denied to read http:body/@src: " + e.getMessage());
+        } catch (final IOException e) {
             throw new XPathException((org.exist.xquery.Expression) null, HttpClientModule.HC005,
                     "Failed to read http:body/@src '" + bodySrc + "': " + e.getMessage(), e);
         }
+    }
+
+    /**
+     * A location without a scheme is a resource of this database, as {@link ExternalAccess} classifies
+     * it, and is read from there: {@link SourceFactory} would otherwise take it for a path on the file
+     * system. A file is named with a {@code file:} URI.
+     */
+    private static String inDatabaseIfWithoutScheme(final String location) {
+        try {
+            if (new URI(location.trim()).getScheme() == null) {
+                final String path = location.trim();
+                return XmldbURI.EMBEDDED_SERVER_URI_PREFIX + (path.startsWith("/") ? path : "/" + path);
+            }
+        } catch (final URISyntaxException e) {
+            // not a URI: the gate has classified it as a path on the file system
+        }
+        return location;
     }
 
     private void addHeader(final Element headerElem) {

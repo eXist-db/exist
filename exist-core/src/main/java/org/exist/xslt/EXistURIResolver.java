@@ -37,7 +37,6 @@ import org.exist.dom.persistent.DocumentImpl;
 import org.exist.security.Permission;
 import org.exist.security.PermissionDeniedException;
 import org.exist.source.UrlConnections;
-import org.exist.source.UrlConnections.Timeouts;
 import org.exist.storage.BrokerPool;
 import org.exist.storage.DBBroker;
 import org.exist.storage.txn.TransactionException;
@@ -167,9 +166,10 @@ public class EXistURIResolver implements URIResolver {
 
   private Source urlSource(final String path) throws TransformerException {
     try {
+      // fetched on behalf of the user who runs the stylesheet
       final URL url = new URL(path);
-      return new StreamSource(UrlConnections.openStream(url, Timeouts.from(db.getConfiguration())));
-    } catch (final IOException e) {
+      return new StreamSource(UrlConnections.openStream(db.getActiveBroker(), url));
+    } catch (final IOException | PermissionDeniedException e) {
       throw new TransformerException(e.getMessage(), e);
     }
   }

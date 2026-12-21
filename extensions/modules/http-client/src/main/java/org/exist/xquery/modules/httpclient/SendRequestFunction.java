@@ -52,7 +52,9 @@ public class SendRequestFunction extends BasicFunction {
     private static final String FS_SEND_REQUEST_DESCRIPTION =
             "Sends an HTTP request to a server and returns the response. " +
             "The response is a sequence where the first item is an http:response element " +
-            "with status, message, and header information, followed by the response body content.";
+            "with status, message, and header information, followed by the response body content. " +
+            "Whatever the method, the database has to allow the calling user to access the network. An http:body/@src outside the database " +
+            "is read with the same rights as fn:doc: the file system is for a dba only.";
 
     /** The function signature for http:send-request. */
     public static final FunctionSignature[] FS_SEND_REQUEST = functionSignatures(
@@ -97,6 +99,8 @@ public class SendRequestFunction extends BasicFunction {
         // Parse request element
         final RequestBuilder requestBuilder = new RequestBuilder();
         requestBuilder.parse(requestNode, hrefParam, bodiesParam);
+        // the request leaves the database on behalf of the calling user
+        requestBuilder.checkAccess(context.getBroker());
         // Resolve an http:body/@src resource (if any) to the body bytes; needs the broker
         requestBuilder.resolveBodySource(context);
         final HttpRequest httpRequest = requestBuilder.build();

@@ -64,9 +64,11 @@ public final class SaxonConfiguration {
     // resource resolver -- governs doc()/document() inside XSLT, and anything xmldb:exist:-aware
     // resolvers (wired separately per-call in fn:transform/transform:transform) don't claim (#350).
     final Resolver catalogResolver = resolveCatalogResolver(brokerPool.getConfiguration());
-    if (catalogResolver != null) {
-      configuration.setResourceResolver(new CatalogResourceResolver(catalogResolver));
-    }
+
+    // fn:transform runs stylesheets with this configuration: what the catalog does not resolve,
+    // and what a stylesheet writes or reads otherwise, is checked for the user who runs it
+    org.exist.xslt.SaxonExternalAccess.install(configuration, brokerPool,
+        catalogResolver == null ? null : new CatalogResourceResolver(catalogResolver));
   }
 
   /**

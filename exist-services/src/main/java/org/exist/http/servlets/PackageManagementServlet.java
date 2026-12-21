@@ -30,6 +30,8 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.exist.EXistException;
 import org.exist.repo.PackageService;
+import org.exist.security.ExternalAccess;
+import org.exist.security.PermissionDeniedException;
 import org.exist.security.Subject;
 import org.exist.storage.DBBroker;
 import org.exist.storage.txn.Txn;
@@ -140,7 +142,7 @@ public class PackageManagementServlet extends AbstractExistHttpServlet {
             if ("/install".equals(pathInfo)) {
                 handleInstall(request, response, user);
             } else if ("/update-check".equals(pathInfo)) {
-                handleUpdateCheck(request, response);
+                handleUpdateCheck(request, response, user);
             } else {
                 writeError(response, HttpServletResponse.SC_BAD_REQUEST,
                         "BAD_REQUEST", "Unknown POST endpoint: " + pathInfo);
@@ -370,7 +372,8 @@ public class PackageManagementServlet extends AbstractExistHttpServlet {
     }
 
     private void handleUpdateCheck(final HttpServletRequest request,
-                                    final HttpServletResponse response)
+                                    final HttpServletResponse response,
+                                    final Subject user)
             throws IOException, PackageException {
         // Parse optional JSON body for registry URL
         String registryUrl = "https://exist-db.org/exist/apps/public-repo";
@@ -384,6 +387,13 @@ public class PackageManagementServlet extends AbstractExistHttpServlet {
             if (url != null && !url.isEmpty()) {
                 registryUrl = url;
             }
+        }
+
+        try {
+            ExternalAccess.check(user, ExternalAccess.NetworkAccessGroup.from(getPool().getConfiguration()), registryUrl, ExternalAccess.Mode.READ);
+        } catch (final PermissionDeniedException e) {
+            writeError(response, HttpServletResponse.SC_FORBIDDEN, "FORBIDDEN", e.getMessage());
+            return;
         }
 
         final List<Map<String, Object>> updates = packageService.checkUpdates(getPool(), registryUrl);

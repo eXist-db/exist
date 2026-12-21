@@ -32,6 +32,8 @@ import org.exist.dom.QName;
 import org.exist.dom.memtree.*;
 import org.exist.dom.persistent.LockedDocument;
 import org.exist.security.*;
+import org.exist.security.internal.AccountImpl;
+import org.exist.security.internal.RealmImpl;
 import org.exist.security.internal.aider.GroupAider;
 import org.exist.security.internal.aider.UserAider;
 import org.exist.source.FileSource;
@@ -63,6 +65,7 @@ import java.io.InputStream;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.SecureRandom;
 import java.util.*;
 import java.util.jar.JarEntry;
 import java.util.jar.JarInputStream;
@@ -77,6 +80,8 @@ public class Deployment {
     public final static String PROPERTY_APP_ROOT = "repo.root-collection";
     public final static String PROCESSOR_NAME = "http://exist-db.org";
     private final static Logger LOG = LogManager.getLogger(Deployment.class);
+
+    private final static SecureRandom SECURE_RANDOM = new SecureRandom();
     private final static String REPO_NAMESPACE = "http://exist-db.org/xquery/repo";
     private final static String PKG_NAMESPACE = "http://expath.org/ns/pkg";
 
@@ -437,7 +442,7 @@ public class Deployment {
             // create the user specified in the permissions element if needed; assign it to the specified group
             // TODO: if the user already exists, check and ensure the user is assigned to the specified group
             if (requestedPerms.isPresent()) {
-                checkUserSettings(broker, requestedPerms.get());
+                checkUserSettings(broker, pkgName, requestedPerms.get());
             }
 
             final InMemoryNodeSet resources = findElements(repoXML, RESOURCES_ELEMENT);
@@ -758,7 +763,7 @@ public class Deployment {
         }
     }
 
-    private void checkUserSettings(final DBBroker broker, final RequestedPerms requestedPerms) throws PackageException {
+    private void checkUserSettings(final DBBroker broker, final String pkgName, final RequestedPerms requestedPerms) throws PackageException {
         final org.exist.security.SecurityManager secman = broker.getBrokerPool().getSecurityManager();
         try {
             if (requestedPerms.group.filter(g -> !secman.hasGroup(g)).isPresent()) {
@@ -767,13 +772,118 @@ public class Deployment {
 
             if (!secman.hasAccount(requestedPerms.user)) {
                 final UserAider aider = new UserAider(requestedPerms.user);
-                aider.setPassword(requestedPerms.password);
+                final String requestedPassword = requestedPerms.password;
+                if (requestedPassword != null && !requestedPassword.isEmpty()) {
+                    // The package shipped a password: it asks for an account someone can log in to.
+                    // Honour it, but make the choice visible - an account that only owns the package's
+                    // resources should not be able to log in, and most packages want the latter.
+                    aider.setPassword(requestedPassword);
+                    LOG.warn("Package '{}' creates a login-capable account '{}' from a password in its " +
+                            "repo.xml. If the account only owns the application's resources, omit the " +
+                            "password attribute so a non-login account is created instead.",
+                            pkgName, requestedPerms.user);
+                } else {
+                    // No password requested: create an account that owns the package's resources but
+                    // cannot be logged in to. It is disabled for authentication and given a random
+                    // password that is never recorded. Resource ownership, group membership, setuid
+                    // execution and scheduled jobs do not use the password and keep working; only
+                    // password (and any other) authentication is refused.
+                    aider.setPassword(generateUnusablePassword());
+                    aider.setEnabled(false);
+                    LOG.info("Created non-login application account '{}' for package '{}' " +
+                            "(disabled for authentication).", requestedPerms.user, pkgName);
+                }
                 requestedPerms.group.ifPresent(aider::addGroup);
                 secman.addAccount(broker, aider);
+            } else if (requestedPerms.password == null || requestedPerms.password.isEmpty()) {
+                retireShippedPassword(broker, secman, pkgName, requestedPerms.user);
             }
         } catch (final PermissionDeniedException | EXistException e) {
             throw new PackageException("Failed to create user: " + requestedPerms.user, e);
         }
+    }
+
+    /**
+     * The account a package asks for exists already, but this version of the package ships no
+     * password: it wants an account nobody logs in to. An earlier version, or the same package before
+     * eXist-db created such accounts, may have created the account with a password that everybody can
+     * read in the package. If the account still has that password, it is given a random one and
+     * disabled for login, as if it had been created now. A password an administrator has set since is
+     * left alone.
+     *
+     * Only an account of this database's own realm is looked at, and never a dba, admin or guest. The
+     * passwords tried are the empty one, which earlier versions of eXist-db gave the account of a
+     * package without a password, the account's name, which every package bundled with eXist-db used,
+     * and the password in the repo.xml of any other installed version of the package; they are
+     * compared with the stored credential, not by logging in. An account with one of them is
+     * disabled whoever set it: it owns the package's resources, which other code trusts, so a
+     * password anybody can guess must not open it.
+     */
+    private void retireShippedPassword(final DBBroker broker, final org.exist.security.SecurityManager secman,
+            final String pkgName, final String user) throws PermissionDeniedException, EXistException {
+        final Account account = secman.getAccount(user);
+        if (!(account instanceof AccountImpl accountImpl) || !account.isEnabled() || account.hasDbaRole()
+                || account.getId() == RealmImpl.ADMIN_ACCOUNT_ID || account.getId() == RealmImpl.GUEST_ACCOUNT_ID
+                || account.getId() == RealmImpl.SYSTEM_ACCOUNT_ID) {
+            return;
+        }
+
+        final Set<String> shipped = new LinkedHashSet<>();
+        shipped.add("");
+        shipped.add(user);
+        shipped.addAll(passwordsOfInstalledVersions(broker, pkgName));
+
+        if (shipped.stream().noneMatch(accountImpl::checkCredentials)) {
+            LOG.warn("Package '{}' no longer needs a login for its account '{}', but the account has a password " +
+                    "that was set after it was created and is left as it is. Disable the account if nobody " +
+                    "logs in to it.", pkgName, user);
+            return;
+        }
+
+        account.setPassword(generateUnusablePassword());
+        account.setEnabled(false);
+        secman.updateAccount(account);
+        LOG.warn("Account '{}' of package '{}' had an empty password, its own name as password, or the password " +
+                "the package used to ship, which anybody can guess or look up. It has been given a random password " +
+                "and disabled for login; the package does not need to log in to it. To log in as '{}', set a new " +
+                "password and enable the account.",
+                user, pkgName, user);
+    }
+
+    private Set<String> passwordsOfInstalledVersions(final DBBroker broker, final String pkgName) {
+        final Set<String> passwords = new LinkedHashSet<>();
+        final Optional<ExistRepository> repo = broker.getBrokerPool().getExpathRepo();
+        final Packages packages = repo.map(r -> r.getParentRepo().getPackages(pkgName)).orElse(null);
+        if (packages == null) {
+            return passwords;
+        }
+        for (final Package pkg : packages.packages()) {
+            try {
+                final DocumentImpl repoXML = getRepoXML(broker, getPackageDir(pkg));
+                if (repoXML != null) {
+                    findRequestedPerms(repoXML).map(perms -> perms.password)
+                            .filter(password -> !password.isEmpty())
+                            .ifPresent(passwords::add);
+                }
+            } catch (final PackageException | XPathException e) {
+                LOG.debug("Could not read the repo.xml of {} {}: {}", pkgName, pkg.getVersion(), e.getMessage());
+            }
+        }
+        return passwords;
+    }
+
+    /**
+     * Produce a password that nobody holds, for an account that is not meant to be logged in to.
+     * The value is drawn from a cryptographically strong source and never recorded anywhere, so it
+     * cannot be guessed offline even if the stored digest were to leak; the account is also disabled
+     * for authentication, which is what actually refuses a login.
+     *
+     * @return a fresh, high-entropy password
+     */
+    private static String generateUnusablePassword() {
+        final byte[] bytes = new byte[32];
+        SECURE_RANDOM.nextBytes(bytes);
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
     private Sequence runQuery(final DBBroker broker, final XmldbURI targetCollection, final Path tempDir,
