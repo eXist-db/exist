@@ -33,6 +33,7 @@ import org.exist.test.ExistWebServer;
 import org.junit.Rule;
 import org.junit.Test;
 
+import javax.annotation.Nullable;
 import java.io.IOException;
 
 import static com.evolvedbinary.j8fu.tuple.Tuple.Tuple;
@@ -93,6 +94,69 @@ public class ControllerTest extends AbstractHttpTest {
         assertEquals(CONTROLLER_XQUERY, responseCodeAndBody._2);
     }
 
+    /**
+     * What a controller asked to cache is stored for the path of the request. The Host header is
+     * chosen by the client and must not make a new entry for each of its values.
+     */
+    @Test
+    public void cachedResultDoesNotDependOnTheHostHeader() throws IOException {
+        final String testCollectionName = "test-cache-host-header";
+
+        // a controller which forwards to the document named like the first label of the Host header
+        store(testCollectionName, "application/xquery", XQUERY_CONTROLLER_FILENAME,
+                "import module namespace request='http://exist-db.org/xquery/request';\n" +
+                "<dispatch xmlns='http://exist.sourceforge.net/NS/exist'>\n" +
+                "    <forward url=\"{$exist:controller}/{substring-before(request:get-header('Host'), '.')}.xml\"/>\n" +
+                "    <cache-control cache='yes'/>\n" +
+                "</dispatch>");
+        store(testCollectionName, "application/xml", "a.xml", "<a/>");
+        store(testCollectionName, "application/xml", "b.xml", "<b/>");
+
+        // the controller runs and its result is cached
+        Tuple2<Integer, String> responseCodeAndBody = get(testCollectionName, "cached", "a.example");
+        assertEquals(HttpStatus.SC_OK, (int)responseCodeAndBody._1);
+        assertEquals("<a/>", responseCodeAndBody._2.trim());
+
+        // the same path with another Host header: the cached result, the controller does not run
+        responseCodeAndBody = get(testCollectionName, "cached", "b.example");
+        assertEquals(HttpStatus.SC_OK, (int)responseCodeAndBody._1);
+        assertEquals("<a/>", responseCodeAndBody._2.trim());
+
+        // another path: the controller runs
+        responseCodeAndBody = get(testCollectionName, "other", "b.example");
+        assertEquals(HttpStatus.SC_OK, (int)responseCodeAndBody._1);
+        assertEquals("<b/>", responseCodeAndBody._2.trim());
+    }
+
+    /**
+     * The query string is part of the key: a result which was cached for one query string is not
+     * used for another one.
+     */
+    @Test
+    public void cachedResultIsForItsQueryString() throws IOException {
+        final String testCollectionName = "test-cache-query-string";
+
+        // a controller which forwards to the document named by a parameter
+        store(testCollectionName, "application/xquery", XQUERY_CONTROLLER_FILENAME,
+                "import module namespace request='http://exist-db.org/xquery/request';\n" +
+                "<dispatch xmlns='http://exist.sourceforge.net/NS/exist'>\n" +
+                "    <forward url=\"{$exist:controller}/{request:get-parameter('doc', 'a')}.xml\"/>\n" +
+                "    <cache-control cache='yes'/>\n" +
+                "</dispatch>");
+        store(testCollectionName, "application/xml", "a.xml", "<a/>");
+        store(testCollectionName, "application/xml", "b.xml", "<b/>");
+
+        for (int i = 0; i < 2; i++) {
+            Tuple2<Integer, String> responseCodeAndBody = get(testCollectionName, "cached", null);
+            assertEquals(HttpStatus.SC_OK, (int)responseCodeAndBody._1);
+            assertEquals("<a/>", responseCodeAndBody._2.trim());
+
+            responseCodeAndBody = get(testCollectionName, "cached?doc=b", null);
+            assertEquals(HttpStatus.SC_OK, (int)responseCodeAndBody._1);
+            assertEquals("<b/>", responseCodeAndBody._2.trim());
+        }
+    }
+
     private void store(final String testCollectionName, final String documentMediaType, final String documentName, final String documentContent) throws IOException {
         final Request request = Request
                 .Put(getRestUri(existWebServer) + "/db/apps/" + testCollectionName + "/" + documentName)
@@ -104,8 +168,15 @@ public class ControllerTest extends AbstractHttpTest {
     }
 
     private Tuple2<Integer, String> get(final String testCollectionName, final String documentName) throws IOException {
+        return get(testCollectionName, documentName, null);
+    }
+
+    private Tuple2<Integer, String> get(final String testCollectionName, final String documentName, @Nullable final String host) throws IOException {
         final Request request = Request
                 .Get(getAppsUri(existWebServer) + "/" + testCollectionName + "/" + documentName);
+        if (host != null) {
+            request.setHeader("Host", host);
+        }
         final Tuple2<Integer, String> responseCodeAndBody = withHttpExecutor(existWebServer, executor -> {
             final HttpResponse response = executor.execute(request).returnResponse();
             final int sc = response.getStatusLine().getStatusCode();

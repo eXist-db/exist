@@ -24,15 +24,22 @@ package org.exist.http.urlrewrite;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.github.benmanes.caffeine.cache.Cache;
 import com.googlecode.junittoolbox.ParallelRunner;
 import org.easymock.EasyMock;
 import javax.servlet.http.HttpServletRequest;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
 import org.exist.http.urlrewrite.XQueryURLRewrite.RequestWrapper;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.w3c.dom.Element;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 import static org.easymock.EasyMock.expect;
 import static org.easymock.EasyMock.replay;
 import static org.easymock.EasyMock.verify;
@@ -143,5 +150,88 @@ public class XQueryURLRewriteTest
         for(String paramName : newTestParameterMap.keySet()) {
             assertArrayEquals(newTestParameterMap.get(paramName), wrapper.getParameterMap().get(paramName));
         }
+    }
+
+    private static ControllerForward root(final String serverName) throws ParserConfigurationException {
+        final Element config = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument().createElement("root");
+        config.setAttribute("pattern", "/apps");
+        config.setAttribute("path", "xmldb:exist:///db/apps");
+        final ControllerForward root = new ControllerForward(config, "/apps/test/index.html");
+        root.setServerName(serverName);
+        return root;
+    }
+
+    @Test
+    public void urlCacheKey_isMethodPathAndQueryString() throws ParserConfigurationException {
+        assertEquals("GET /apps/test/index.html", XQueryURLRewrite.urlCacheKey(null, "GET", "/apps/test/index.html", null));
+        assertEquals("GET /apps/test/index.html", XQueryURLRewrite.urlCacheKey(root(null), "GET", "/apps/test/index.html", null));
+        assertEquals("HEAD /apps/test/index.html", XQueryURLRewrite.urlCacheKey(null, "HEAD", "/apps/test/index.html", null));
+        assertEquals("GET /apps/test/index.html?a=1&b=2", XQueryURLRewrite.urlCacheKey(null, "GET", "/apps/test/index.html", "a=1&b=2"));
+        assertEquals("GET /apps/test/index.html?", XQueryURLRewrite.urlCacheKey(null, "GET", "/apps/test/index.html", ""));
+    }
+
+    @Test
+    public void urlCacheKey_hasTheServerNameOfTheRoot() throws ParserConfigurationException {
+        // the name which controller-config.xml binds the root to, not the Host header of the request
+        final ControllerForward root = root("Example1.COM");
+        assertEquals("GET example1.com/apps/test/index.html", XQueryURLRewrite.urlCacheKey(root, "GET", "/apps/test/index.html", null));
+        assertEquals("GET example1.com/apps/test/index.html?a=1", XQueryURLRewrite.urlCacheKey(root.copy(), "GET", "/apps/test/index.html", "a=1"));
+    }
+
+    @Test
+    public void urlCache_isUsedForRequestsWhichReadOnly() {
+        assertTrue(XQueryURLRewrite.usesUrlCache("GET"));
+        assertTrue(XQueryURLRewrite.usesUrlCache("HEAD"));
+        for (final String method : new String[] { "POST", "PUT", "DELETE", "PATCH", "OPTIONS", "PROPFIND" }) {
+            assertFalse(method, XQueryURLRewrite.usesUrlCache(method));
+        }
+    }
+
+    @Test
+    public void urlCache_isBoundedForManyUrls() {
+        final Cache<String, Object> cache = XQueryURLRewrite.newUrlCache();
+        final Object value = new Object();
+        final long fits = XQueryURLRewrite.URL_CACHE_MAX_WEIGHT / XQueryURLRewrite.URL_CACHE_ENTRY_WEIGHT;
+
+        for (long i = 0; i < 2 * fits; i++) {
+            cache.put("/apps/test/" + i, value);
+        }
+        cache.cleanUp();
+
+        assertTrue("entries: " + cache.estimatedSize(), cache.estimatedSize() <= fits);
+        assertTrue("entries: " + cache.estimatedSize(), cache.estimatedSize() > 0);
+    }
+
+    @Test
+    public void urlCache_isBoundedForLongUrls() {
+        final Cache<String, Object> cache = XQueryURLRewrite.newUrlCache();
+        final Object value = new Object();
+        final StringBuilder longPath = new StringBuilder("/apps/test/");
+        while (longPath.length() < 8000) {
+            longPath.append('a');
+        }
+        final long fits = XQueryURLRewrite.URL_CACHE_MAX_WEIGHT / longPath.length();
+
+        for (long i = 0; i < 2 * fits; i++) {
+            cache.put(longPath.toString() + i, value);
+        }
+        cache.cleanUp();
+
+        long cached = 0;
+        for (final String key : cache.asMap().keySet()) {
+            cached += key.length();
+        }
+        assertTrue("characters: " + cached, cached <= XQueryURLRewrite.URL_CACHE_MAX_WEIGHT);
+    }
+
+    @Test
+    public void urlCache_returnsWhatWasPut() {
+        final Cache<String, Object> cache = XQueryURLRewrite.newUrlCache();
+        final Object value = new Object();
+        cache.put("/apps/test/index.html", value);
+
+        assertNotNull(cache.getIfPresent("/apps/test/index.html"));
+        cache.invalidateAll();
+        assertEquals(0, cache.asMap().size());
     }
 }
