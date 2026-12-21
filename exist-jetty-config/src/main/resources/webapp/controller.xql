@@ -22,8 +22,6 @@ declare function local:get-dashboard() {
             ()
 };
 
-let $query := request:get-parameter("q", ())
-return
 	(: redirect webapp root to index.xml :)
     if ($exist:path eq '') then
 	   <dispatch xmlns="http://exist.sourceforge.net/NS/exist">
@@ -44,6 +42,4 @@ return
 			}
 			</dispatch>
 	else
-		<ignore xmlns="http://exist.sourceforge.net/NS/exist">
-            <cache-control cache="yes"/>
-		</ignore>
+		<ignore xmlns="http://exist.sourceforge.net/NS/exist"/>
