@@ -23,7 +23,8 @@ xquery version "3.1";
 
 (:~
  : A predicate whose expression is a simple map selects the context nodes for which the map returns nodes, never the
- : nodes the map returns, on a stored document as on a constructed one.
+ : nodes the map returns, on a stored document as on a constructed one. A named self step in a nested predicate keeps
+ : its context too.
  : See https://github.com/eXist-db/exist/issues/7187
  :)
 module namespace smpp = "http://exist-db.org/xquery/test/simple-map-predicate-persistent";
@@ -32,13 +33,20 @@ declare namespace test = "http://exist-db.org/xquery/xqsuite";
 
 declare variable $smpp:COLLECTION := "/db/test-simple-map-predicate-persistent";
 
-declare variable $smpp:DATA := <wrap><item n="1"><t>hit</t></item><other n="2"><t>hit</t></other><none n="3"/></wrap>;
+declare variable $smpp:DATA :=
+    <wrap><item n="1"><t k="v">hit</t></item><other n="2"><t>hit</t></other><none n="3"/></wrap>;
+
+declare variable $smpp:TWO-CHILDREN := <wrap><pair><t>hit</t><t/></pair><none/></wrap>;
+
+declare variable $smpp:NESTED := <root><a n="1"><b><c>1</c></b></a><a n="2"><b><c>2</c></b></a></root>;
 
 declare
     %test:setUp
 function smpp:setup() {
     xmldb:create-collection("/db", substring-after($smpp:COLLECTION, "/db/")),
-    xmldb:store($smpp:COLLECTION, "test.xml", $smpp:DATA)
+    xmldb:store($smpp:COLLECTION, "test.xml", $smpp:DATA),
+    xmldb:store($smpp:COLLECTION, "two-children.xml", $smpp:TWO-CHILDREN),
+    xmldb:store($smpp:COLLECTION, "nested.xml", $smpp:NESTED)
 };
 
 declare
@@ -48,7 +56,11 @@ function smpp:tearDown() {
 };
 
 declare %private function smpp:doc() as document-node() {
-    doc($smpp:COLLECTION || "/test.xml")
+    smpp:doc("test.xml")
+};
+
+declare %private function smpp:doc($name as xs:string) as document-node() {
+    doc($smpp:COLLECTION || "/" || $name)
 };
 
 declare
@@ -91,6 +103,20 @@ declare
     %test:assertEquals("item", "other")
 function smpp:self-step-on-right-side() {
     smpp:doc()/wrap/*[t ! self::t] ! name()
+};
+
+declare
+    %test:assertEquals("item")
+function smpp:predicate-on-right-side() {
+    smpp:doc()/wrap/*[t ! .[@k = "v"]] ! name()
+};
+
+declare
+    %test:assertEquals("item", "other")
+function smpp:where-clause() {
+    for $e in smpp:doc()/wrap/*
+    where $e/t ! .[. = "hit"]
+    return name($e)
 };
 
 declare
@@ -147,4 +173,24 @@ declare
     %test:assertEquals("item", "other")
 function smpp:general-comparison-parent-step-on-right-side() {
     smpp:doc()/wrap/*[(t ! ..) = "hit"] ! name()
+};
+
+declare
+    %test:assertEquals("pair")
+function smpp:general-comparison-same-parent-twice() {
+    smpp:doc("two-children.xml")/wrap/*[(t ! ..) = "hit"] ! name()
+};
+
+declare
+    %test:assertEquals("pair")
+function smpp:where-clause-same-parent-twice() {
+    for $e in smpp:doc("two-children.xml")/wrap/*
+    where ($e/t ! ..) = "hit"
+    return name($e)
+};
+
+declare
+    %test:assertEquals("1")
+function smpp:self-step-in-nested-predicate() {
+    smpp:doc("nested.xml")//a[b/self::b[c = 1]] ! @n/string()
 };
