@@ -118,3 +118,33 @@ declare
 function smpp:wildcard-step-in-memory() {
     document { $smpp:DATA }/wrap/*[t ! .] ! name()
 };
+
+declare
+    %test:assertEquals("item", "other")
+function smpp:general-comparison() {
+    smpp:doc()/wrap/*[(t ! .) = "hit"] ! name()
+};
+
+declare
+    %test:assertEquals("item", "other")
+function smpp:general-comparison-reversed() {
+    smpp:doc()/wrap/*["hit" = (t ! .)] ! name()
+};
+
+declare
+    %test:assertEquals("item", "other")
+function smpp:value-comparison() {
+    smpp:doc()/wrap/*[(t ! .) eq "hit"] ! name()
+};
+
+declare
+    %test:assertEquals("item", "other")
+function smpp:general-comparison-atomic-on-right-side() {
+    smpp:doc()/wrap/*[(t ! string()) = "hit"] ! name()
+};
+
+declare
+    %test:assertEquals("item", "other")
+function smpp:general-comparison-parent-step-on-right-side() {
+    smpp:doc()/wrap/*[(t ! ..) = "hit"] ! name()
+};

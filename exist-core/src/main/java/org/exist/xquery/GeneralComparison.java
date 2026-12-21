@@ -836,7 +836,7 @@ public class GeneralComparison extends BinaryOp implements Optimizable, IndexUse
             return( genericCompare( leftSeq, contextSequence, null ) );
         }
 
-        final NodeSet nodes = leftSeq.isEmpty() ? NodeSet.EMPTY_SET : ( NodeSet )leftSeq;
+        final NodeSet nodes = leftSeq.isEmpty() ? NodeSet.EMPTY_SET : leftSeq.toNodeSet();
 
         //nothing on the left, so nothing to do
         if( !( nodes instanceof VirtualNodeSet ) && nodes.isEmpty() ) {
