@@ -21,6 +21,9 @@
  */
 package org.exist.xquery.functions.validation;
 
+import org.exist.util.XMLReaderObjectFactory;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.apache.xerces.xni.XMLResourceIdentifier;
 import org.apache.xerces.xni.XNIException;
 import org.apache.xerces.xni.parser.XMLEntityResolver;
@@ -58,8 +61,15 @@ import java.util.function.Supplier;
  *
  * Set on every parser and schema processor of the validation functions, with or without a catalog:
  * without a resolver the parser fetches whatever it is pointed to.
+ *
+ * The functions which follow the parser features of conf.xml also refuse external entities here, whoever asks,
+ * see {@link #refused}. The parser cannot do that: with a feature off it skips the entities of that kind
+ * without asking a resolver, so it would not say that a part of the document is missing, and it would skip what
+ * the DTDs of the distribution consist of, such as the named entities of XHTML.
  */
 final class CheckedResolver implements XMLEntityResolver, LSResourceResolver {
+
+    private static final Logger LOG = LogManager.getLogger(CheckedResolver.class);
 
     private final Subject subject;
     private final ExternalAccess.NetworkAccessGroup networkAccessGroup;
@@ -67,6 +77,9 @@ final class CheckedResolver implements XMLEntityResolver, LSResourceResolver {
     private final @Nullable Resolver resolver;
     private final @Nullable CatalogManager catalog;
     private final boolean trusted;
+    private final boolean generalEntities;
+    private final boolean parameterEntities;
+    private final @Nullable Resolver systemResolver;
 
     /**
      * @param broker the broker of the query, its current user is the one who validates
@@ -74,6 +87,22 @@ final class CheckedResolver implements XMLEntityResolver, LSResourceResolver {
      * @param trusted true if the delegate is the system catalog
      */
     CheckedResolver(final DBBroker broker, @Nullable final XMLEntityResolver delegate, final boolean trusted) {
+        this(broker, delegate, trusted, true, true);
+    }
+
+    /**
+     * @param broker the broker of the query, its current user is the one who validates
+     * @param delegate a catalog, a search of the database, or null
+     * @param trusted true if the delegate is the system catalog
+     * @param generalEntities false to refuse external general entities
+     * @param parameterEntities false to refuse external parameter entities, except for those the system
+     *     catalog maps and those in the database
+     */
+    CheckedResolver(final DBBroker broker, @Nullable final XMLEntityResolver delegate, final boolean trusted,
+            final boolean generalEntities, final boolean parameterEntities) {
+        this.generalEntities = generalEntities;
+        this.parameterEntities = parameterEntities;
+        this.systemResolver = (Resolver) broker.getConfiguration().getProperty(XMLReaderObjectFactory.CATALOG_RESOLVER);
         this.subject = broker.getCurrentSubject();
         this.networkAccessGroup = ExternalAccess.NetworkAccessGroup.from(broker.getConfiguration());
         this.trusted = trusted;
@@ -89,14 +118,6 @@ final class CheckedResolver implements XMLEntityResolver, LSResourceResolver {
 
     @Override
     public @Nullable XMLInputSource resolveEntity(final XMLResourceIdentifier identifier) throws XNIException, IOException {
-        if (catalog == null && entityResolver != null) {
-            // a search of the database: what it finds is in the database
-            final XMLInputSource found = entityResolver.resolveEntity(identifier);
-            if (found != null) {
-                return found;
-            }
-        }
-
         final String name;
         if (identifier instanceof XMLEntityDescriptionImpl) {
             name = ((XMLEntityDescriptionImpl) identifier).getEntityName();
@@ -105,10 +126,39 @@ final class CheckedResolver implements XMLEntityResolver, LSResourceResolver {
         } else {
             name = null;
         }
+        final boolean entity = identifier instanceof XMLEntityDescriptionImpl;
+        final boolean parameterEntity = entity && name != null && name.startsWith("%");
+        final boolean disabled = entity && !(parameterEntity ? parameterEntities : generalEntities);
+        if (disabled && parameterEntity && systemCatalogMaps(name, identifier.getPublicId(), identifier.getExpandedSystemId())) {
+            final XMLInputSource found = new XercesXmlResolverAdapter(systemResolver).resolveEntity(identifier);
+            if (found != null) {
+                return found;
+            }
+        }
+
+        if (catalog == null && entityResolver != null) {
+            // a search of the database: what it finds is in the database
+            final XMLInputSource found = entityResolver.resolveEntity(identifier);
+            if (found != null) {
+                if (disabled && !parameterEntity) {
+                    throw refused(name);
+                }
+                return found;
+            }
+        }
+
         authorize(name, identifier.getPublicId(), identifier.getExpandedSystemId(), identifier.getNamespace());
+        // after the check: who may not read it is told so, as for anything else
+        if (disabled && !(parameterEntity && isInDatabase(name, identifier.getPublicId(), identifier.getExpandedSystemId()))) {
+            throw refused(name);
+        }
 
         // null: the parser fetches it, as it may
-        return catalog != null ? entityResolver.resolveEntity(identifier) : null;
+        final XMLInputSource mapped = catalog != null ? entityResolver.resolveEntity(identifier) : null;
+        if (mapped == null) {
+            checkFallback(identifier.getExpandedSystemId());
+        }
+        return mapped;
     }
 
     @Override
@@ -121,7 +171,39 @@ final class CheckedResolver implements XMLEntityResolver, LSResourceResolver {
         }
         // the resolver consults its catalog only with a system id: let a namespace stand in for it
         final String effectiveSystemId = systemId != null ? systemId : namespaceURI;
-        return resolver.resolveResource(type, namespaceURI, publicId, effectiveSystemId, baseURI);
+        final LSInput mapped = resolver.resolveResource(type, namespaceURI, publicId, effectiveSystemId, baseURI);
+        if (mapped == null) {
+            checkFallback(absolute(systemId, baseURI));
+        }
+        return mapped;
+    }
+
+    /**
+     * Ends the validation at an external entity whose kind is disabled. Leaving it out instead would call a
+     * document valid which was not read as a whole. The setting is for the log only.
+     */
+    private static XNIException refused(@Nullable final String name) {
+        LOG.warn("External entity '{}' is not allowed: the parser features in conf.xml disable external entities of its kind", name);
+        return new XNIException("External entity '" + name + "' is not allowed");
+    }
+
+    /**
+     * @return true if whatever the entity is read from is in the database: where the catalog maps it to, and
+     *     its system id unless the catalog replaces it
+     */
+    private boolean isInDatabase(@Nullable final String name, @Nullable final String publicId, @Nullable final String systemId) {
+        for (final URI target : lookup(catalog, name, publicId, systemId, null)) {
+            if (ExternalAccess.classify(target) != ExternalAccess.Location.DATABASE) {
+                return false;
+            }
+        }
+        return replacesSystemId(publicId, systemId)
+                || (systemId != null && ExternalAccess.classify(systemId) == ExternalAccess.Location.DATABASE);
+    }
+
+    private boolean systemCatalogMaps(@Nullable final String name, @Nullable final String publicId, @Nullable final String systemId) {
+        return systemResolver != null && !lookup(systemResolver.getConfiguration().getFeature(ResolverFeature.CATALOG_MANAGER),
+                name, publicId, systemId, null).isEmpty();
     }
 
     private static @Nullable String absolute(@Nullable final String systemId, @Nullable final String baseURI) {
@@ -146,13 +228,25 @@ final class CheckedResolver implements XMLEntityResolver, LSResourceResolver {
             @Nullable final String namespace) throws XNIException {
         try {
             if (!trusted) {
-                for (final URI target : lookup(name, publicId, systemId, namespace)) {
+                for (final URI target : lookup(catalog, name, publicId, systemId, namespace)) {
                     check(target.toString());
                 }
             }
             if (!replacesSystemId(publicId, systemId)) {
                 check(systemId);
             }
+        } catch (final PermissionDeniedException e) {
+            throw new XNIException(e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Checks the system id when the catalog did not deliver: it may map to a file which does not exist, and then
+     * the parser fetches the system id after all.
+     */
+    private void checkFallback(@Nullable final String systemId) throws XNIException {
+        try {
+            check(systemId);
         } catch (final PermissionDeniedException e) {
             throw new XNIException(e.getMessage(), e);
         }
@@ -186,13 +280,12 @@ final class CheckedResolver implements XMLEntityResolver, LSResourceResolver {
      * Where the catalog maps to, without fetching it. All the ways the catalog can be asked are
      * tried, as which of them the resolver uses depends on what is resolved.
      */
-    private List<URI> lookup(@Nullable final String name, @Nullable final String publicId, @Nullable final String systemId,
-            @Nullable final String namespace) {
+    private static List<URI> lookup(@Nullable final CatalogManager manager, @Nullable final String name,
+            @Nullable final String publicId, @Nullable final String systemId, @Nullable final String namespace) {
         final List<URI> mapped = new ArrayList<>();
-        if (catalog == null) {
+        if (manager == null) {
             return mapped;
         }
-        final CatalogManager manager = catalog;
         if (systemId != null) {
             add(mapped, () -> manager.lookupSystem(systemId));
             add(mapped, () -> manager.lookupURI(systemId));

@@ -32,8 +32,11 @@ import javax.xml.transform.dom.DOMSource;
 
 import org.exist.EXistException;
 import org.exist.storage.BrokerPool;
+import org.exist.security.ExternalAccess;
+import org.exist.security.PermissionDeniedException;
 import org.exist.storage.DBBroker;
 import org.exist.util.EXistURISchemeURIResolver;
+import org.exist.xquery.ErrorCodes;
 import org.exist.xquery.Expression;
 import org.exist.xquery.XPathException;
 import org.exist.xquery.value.NodeValue;
@@ -85,6 +88,13 @@ public class RenderXXepProcessorAdapter implements ProcessorAdapter {
 
         if (processorConfig == null) {
             throw new XPathException((Expression) null, "XEP requires a configuration file");
+        }
+
+        // XEP opens by itself whatever the document refers to, and cannot be made to ask for each of them
+        try {
+            ExternalAccess.checkNetwork(broker);
+        } catch (final PermissionDeniedException e) {
+            throw new XPathException((Expression) null, ErrorCodes.EXXQDY0009, e.getMessage());
         }
 
         try {

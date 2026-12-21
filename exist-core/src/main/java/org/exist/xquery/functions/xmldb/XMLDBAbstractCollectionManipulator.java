@@ -34,6 +34,7 @@ import org.exist.xquery.Expression;
 import org.exist.xquery.FunctionSignature;
 import org.exist.xquery.XPathException;
 import org.exist.xquery.XQueryContext;
+import org.exist.xquery.modules.ModuleUtils;
 import org.exist.xquery.value.AnyURIValue;
 import org.exist.xquery.value.Item;
 import org.exist.xquery.value.NodeValue;
@@ -76,7 +77,7 @@ public abstract class XMLDBAbstractCollectionManipulator extends BasicFunction {
         }
     }
 
-    public static Collection getCollection(final Expression callingExpression, final XQueryContext context, final String collectionUri, final Optional<String> username, final Optional<String> password) throws XMLDBException {
+    public static Collection getCollection(final Expression callingExpression, final XQueryContext context, final String collectionUri, final Optional<String> username, final Optional<String> password) throws XMLDBException, XPathException {
         final Collection collection;
         if (!collectionUri.startsWith("xmldb:")) {
             // Must be a LOCAL collection
@@ -99,6 +100,8 @@ public abstract class XMLDBAbstractCollectionManipulator extends BasicFunction {
             collection = getLocalCollection(callingExpression, context, collectionUri.replaceFirst("xmldb:exist://127.0.0.1", ""));
 
         } else {
+            // the database API connects to another server
+            ModuleUtils.checkNetworkAccess(callingExpression, context);
             // Right now, the collection is retrieved as GUEST. Need to figure out how to
             // get user information into the URL?
             if (username.isPresent() && password.isPresent()) {

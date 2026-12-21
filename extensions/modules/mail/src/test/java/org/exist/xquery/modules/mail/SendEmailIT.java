@@ -588,7 +588,7 @@ public class SendEmailIT {
         // send the email from XQuery via SMTP
         final BrokerPool pool = existEmbeddedServer.getBrokerPool();
         final Source source = new StringSource(query);
-        try (final DBBroker broker = pool.getBroker();
+        try (final DBBroker broker = pool.get(Optional.of(pool.getSecurityManager().getSystemSubject()));
              final Txn transaction = pool.getTransactionManager().beginTransaction()) {
 
             // execute query
@@ -670,7 +670,7 @@ public class SendEmailIT {
         // send the email from XQuery via SMTP
         final BrokerPool pool = existEmbeddedServer.getBrokerPool();
         final Source source = new StringSource(query);
-        try (final DBBroker broker = pool.getBroker();
+        try (final DBBroker broker = pool.get(Optional.of(pool.getSecurityManager().getSystemSubject()));
              final Txn transaction = pool.getTransactionManager().beginTransaction()) {
 
             // execute query

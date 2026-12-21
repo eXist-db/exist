@@ -21,6 +21,8 @@
  */
 package org.exist.http.urlrewrite;
 
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import org.apache.commons.io.input.UnsynchronizedByteArrayInputStream;
 import org.apache.commons.io.output.UnsynchronizedByteArrayOutputStream;
 import org.apache.logging.log4j.LogManager;
@@ -118,8 +120,16 @@ public class XQueryURLRewrite extends HttpServlet {
     public static final String RQ_ATTR_RESULT = "org.exist.forward.result";
     public static final String RQ_ATTR_ERROR = "org.exist.forward.error";
 
+    /**
+     * The upper limit of the url cache. An entry counts with the length of its key plus
+     * {@link #URL_CACHE_ENTRY_WEIGHT}, so that neither many short URLs nor a few long ones
+     * make the cache grow beyond it.
+     */
+    static final long URL_CACHE_MAX_WEIGHT = 8L * 1024 * 1024;
+    static final int URL_CACHE_ENTRY_WEIGHT = 512;
+
     private ServletConfig config;
-    private final Map<String, ModelAndView> urlCache = Collections.synchronizedMap(new TreeMap<>());
+    private final Cache<String, ModelAndView> urlCache = newUrlCache();
     private Subject defaultUser = null;
     private BrokerPool pool;
     // path to the query
@@ -213,9 +223,11 @@ public class XQueryURLRewrite extends HttpServlet {
                 }
 
                 // check if the request URI is already in the url cache
-                ModelAndView modelView = getFromCache(
-                        request.getHeader("Host") + request.getRequestURI(),
-                        user);
+                // a request which may carry a body always runs the controller
+                final String urlCacheKey = usesUrlCache(request.getMethod())
+                        ? urlCacheKey(staticRewrite, request.getMethod(), request.getRequestURI(), request.getQueryString())
+                        : null;
+                ModelAndView modelView = urlCacheKey != null ? getFromCache(urlCacheKey, user) : null;
 
                 if (LOG.isDebugEnabled()) {
                     LOG.debug("Checked cache for URI: {} original: {}", modifiedRequest.getRequestURI(), request.getRequestURI());
@@ -309,9 +321,9 @@ public class XQueryURLRewrite extends HttpServlet {
                             return;
                         }
 
-                        if (modelView.useCache()) {
+                        if (modelView.useCache() && urlCacheKey != null) {
                             LOG.debug("Caching request to {}", request.getRequestURI());
-                            urlCache.put(modifiedRequest.getHeader("Host") + request.getRequestURI(), modelView);
+                            urlCache.put(urlCacheKey, modelView);
                         }
                     }
 
@@ -466,7 +478,7 @@ public class XQueryURLRewrite extends HttpServlet {
         /* Make sure we have a broker *before* we synchronize on urlCache or we may run
          * into a deadlock situation (with method checkCache)
          */
-        final ModelAndView model = urlCache.get(url);
+        final ModelAndView model = urlCache.getIfPresent(url);
         if (model == null) {
             return null;
         }
@@ -478,7 +490,7 @@ public class XQueryURLRewrite extends HttpServlet {
             }
 
             if (model.getSourceInfo().source.isValid(broker) != Source.Validity.VALID) {
-                urlCache.remove(url);
+                urlCache.invalidate(url);
                 return null;
             }
 
@@ -490,7 +502,64 @@ public class XQueryURLRewrite extends HttpServlet {
     }
 
     void clearCaches() {
-        urlCache.clear();
+        urlCache.invalidateAll();
+    }
+
+    /**
+     * The cache for what a controller returned for a URL, if it asked for that with
+     * cache-control. The cache is bounded by {@link #URL_CACHE_MAX_WEIGHT}: when it is full, the
+     * entries which are least likely to be used again are dropped, and the controller runs again
+     * for them.
+     *
+     * @param <V> the type of the cached values
+     *
+     * @return an empty cache
+     */
+    static <V> Cache<String, V> newUrlCache() {
+        return Caffeine.newBuilder()
+                .maximumWeight(URL_CACHE_MAX_WEIGHT)
+                .weigher((final String key, final V value) -> URL_CACHE_ENTRY_WEIGHT + key.length())
+                .build();
+    }
+
+    /**
+     * Whether the url cache is used for a request: only for one which reads. What a controller
+     * returns for any other request may depend on its body, which is not part of the key, so
+     * the controller runs for each of them.
+     *
+     * @param method the HTTP method of the request
+     *
+     * @return true for GET and HEAD
+     */
+    static boolean usesUrlCache(final String method) {
+        return "GET".equals(method) || "HEAD".equals(method);
+    }
+
+    /**
+     * The key of a request in the url cache: its method, its path and its query string and, if
+     * the root which matched it in controller-config.xml is bound to a server name, that name.
+     * The Host header of the request is not part of the key: the client chooses it.
+     *
+     * @param staticRewrite what matched the request in controller-config.xml, if anything
+     * @param method the HTTP method of the request
+     * @param requestURI the path of the request
+     * @param queryString the query string of the request, if it has one
+     *
+     * @return the key
+     */
+    static String urlCacheKey(@Nullable final URLRewrite staticRewrite, final String method, final String requestURI,
+            @Nullable final String queryString) {
+        final String serverName = staticRewrite instanceof ControllerForward
+                ? ((ControllerForward) staticRewrite).getServerName() : null;
+        final StringBuilder key = new StringBuilder(method).append(' ');
+        if (serverName != null) {
+            key.append(serverName.toLowerCase(Locale.ROOT));
+        }
+        key.append(requestURI);
+        if (queryString != null) {
+            key.append('?').append(queryString);
+        }
+        return key.toString();
     }
 
     /**

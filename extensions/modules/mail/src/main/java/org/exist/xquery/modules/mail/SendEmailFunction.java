@@ -29,6 +29,7 @@ import org.exist.Version;
 import org.exist.dom.QName;
 import org.exist.util.MimeTable;
 import org.exist.xquery.*;
+import org.exist.xquery.modules.ModuleUtils;
 import org.exist.xquery.value.*;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -108,6 +109,8 @@ public class SendEmailFunction extends BasicFunction {
 
     @Override
     public Sequence eval(final Sequence[] args, final Sequence contextSequence) throws XPathException {
+        ModuleUtils.checkNetworkAccess(this, context);
+
         if (args.length == 3) {
             return deprecatedSendEmail(args, contextSequence);
         } else {

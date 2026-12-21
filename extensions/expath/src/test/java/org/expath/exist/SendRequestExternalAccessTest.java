@@ -54,6 +54,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import static org.exist.security.ExternalAccess.NETWORK_ACCESS_DENIED;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -206,9 +207,9 @@ public class SendRequestExternalAccessTest {
 
     @Test
     public void guestSendsNothingByDefault() throws Exception {
-        assertDenied(guest(), get(), "not allowed to read from a remote URL");
-        assertDenied(guest(), post("<http:body media-type='text/plain'>hello</http:body>"), "not allowed to write to a remote URL");
-        assertDenied(guest(), "http:send-request(<http:request method='GET'/>, '" + url + "')", "not allowed to read from a remote URL");
+        assertDenied(guest(), get(), NETWORK_ACCESS_DENIED);
+        assertDenied(guest(), post("<http:body media-type='text/plain'>hello</http:body>"), NETWORK_ACCESS_DENIED);
+        assertDenied(guest(), "http:send-request(<http:request method='GET'/>, '" + url + "')", NETWORK_ACCESS_DENIED);
         assertTrue(received.isEmpty());
     }
 
@@ -226,16 +227,16 @@ public class SendRequestExternalAccessTest {
 
     @Test
     public void userWhoIsNoMemberSendsNothing() throws Exception {
-        assertDenied(user(), get(), "not allowed to read from a remote URL");
-        assertDenied(user(), post("<http:body media-type='text/plain'>hello</http:body>"), "not allowed to write to a remote URL");
+        assertDenied(user(), get(), NETWORK_ACCESS_DENIED);
+        assertDenied(user(), post("<http:body media-type='text/plain'>hello</http:body>"), NETWORK_ACCESS_DENIED);
         assertTrue(received.isEmpty());
     }
 
     @Test
     public void memberSendsNothingWhenNetworkAccessGroupIsDba() throws Exception {
         setNetworkAccessGroup(ExternalAccess.NetworkAccessGroup.parse("dba"));
-        assertDenied(member(), get(), "not allowed to read from a remote URL");
-        assertDenied(member(), post("<http:body media-type='text/plain'>hello</http:body>"), "not allowed to write to a remote URL");
+        assertDenied(member(), get(), NETWORK_ACCESS_DENIED);
+        assertDenied(member(), post("<http:body media-type='text/plain'>hello</http:body>"), NETWORK_ACCESS_DENIED);
         assertTrue(received.isEmpty());
     }
 

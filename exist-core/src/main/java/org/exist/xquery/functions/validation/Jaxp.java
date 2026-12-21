@@ -27,6 +27,8 @@ import java.io.StringWriter;
 import java.net.MalformedURLException;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Map;
 import java.util.List;
 import java.util.Optional;
 import java.util.Properties;
@@ -61,6 +63,7 @@ import org.exist.storage.serializers.Serializer;
 import org.exist.util.Configuration;
 import org.exist.util.ExistSAXParserFactory;
 import org.exist.util.XMLReaderObjectFactory;
+import org.exist.util.XMLReaderPool;
 import org.exist.util.io.TemporaryFileManager;
 import org.exist.util.serializer.SAXSerializer;
 import org.exist.util.serializer.SerializerPool;
@@ -284,7 +287,8 @@ public class Jaxp extends BasicFunction {
 
             }
             XercesXmlResolverAdapter.setXmlReaderEntityResolver(xmlReader,
-                    (XMLEntityResolver) new CheckedResolver(context.getBroker(), catalogResolver, systemCatalog));
+                    (XMLEntityResolver) new CheckedResolver(context.getBroker(), catalogResolver, systemCatalog,
+                    isFeatureEnabled(Namespaces.SAX_EXTERNAL_GENERAL_ENTITIES), isFeatureEnabled(Namespaces.SAX_EXTERNAL_PARAMETER_ENTITIES)));
 
             // Use grammarpool
             final boolean useCache = ((BooleanValue) args[1].itemAt(0)).getValue();
@@ -374,6 +378,16 @@ public class Jaxp extends BasicFunction {
 
         xmlReader.setFeature(FEATURE_SECURE_PROCESSING, true);
 
+        // the parser features of conf.xml apply here as well
+        final Map<String, Boolean> features = parserFeatures();
+        for (final Map.Entry<String, Boolean> feature : features.entrySet()) {
+            setXmlReaderFeature(xmlReader, feature.getKey(), feature.getValue());
+        }
+        // the CheckedResolver refuses them if they are disabled: the parser would skip them without a word,
+        // and would not even ask for those the system catalog maps
+        setXmlReaderFeature(xmlReader, Namespaces.SAX_EXTERNAL_GENERAL_ENTITIES, true);
+        setXmlReaderFeature(xmlReader, Namespaces.SAX_EXTERNAL_PARAMETER_ENTITIES, true);
+
         setXmlReaderFeature(xmlReader, Namespaces.SAX_VALIDATION, true);
         setXmlReaderFeature(xmlReader, Namespaces.SAX_VALIDATION_DYNAMIC, false);
         setXmlReaderFeature(xmlReader, XMLReaderObjectFactory.APACHE_FEATURES_VALIDATION_SCHEMA, true);
@@ -381,6 +395,17 @@ public class Jaxp extends BasicFunction {
         setXmlReaderFeature(xmlReader, Namespaces.SAX_NAMESPACES_PREFIXES, true);
 
         return xmlReader;
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, Boolean> parserFeatures() {
+        final Map<String, Boolean> features = (Map<String, Boolean>) brokerPool.getConfiguration()
+                .getProperty(XMLReaderPool.XmlParser.XML_PARSER_FEATURES_PROPERTY);
+        return features != null ? features : Collections.emptyMap();
+    }
+
+    private boolean isFeatureEnabled(final String feature) {
+        return parserFeatures().getOrDefault(feature, true);
     }
 
     private void setXmlReaderFeature(XMLReader xmlReader, String featureName, boolean value){

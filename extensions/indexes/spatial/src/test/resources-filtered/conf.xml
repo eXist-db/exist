@@ -882,7 +882,7 @@
     <xquery enable-java-binding="no" disable-deprecated-functions="no" 
             enable-query-rewriting="yes" backwardCompatible="no" 
             enforce-index-use="always"
-            raise-error-on-failed-retrieval="no">
+            raise-error-on-failed-retrieval="no" submission="enabled">
         
         <builtin-modules>
             <module uri="http://exist-db.org/xquery/spatial" class="org.exist.xquery.modules.spatial.SpatialModule" />
@@ -908,6 +908,6 @@
             containing valid nodes.
         
     -->
-    <xupdate allowed-fragmentation="50000" enable-consistency-checks="no"/>
+    <xupdate allowed-fragmentation="50000" enable-consistency-checks="no" submission="enabled"/>
 
 </exist>

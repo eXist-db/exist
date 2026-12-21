@@ -48,6 +48,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.exist.security.ExternalAccess.NETWORK_ACCESS_DENIED;
 
 /**
  * A stylesheet which is run by the transform module must not reach the file system of the server
@@ -301,10 +302,10 @@ public class XsltExternalAccessTest {
         // nothing listens on that port: a refused connection would say so, not "not allowed"
         final String text = "unparsed-text('http://127.0.0.1:1/x.txt')";
         assertThatThrownBy(() -> query(guest(), transform(select(text))))
-                .hasMessageContaining("not allowed to read from a remote URL");
+                .hasMessageContaining(NETWORK_ACCESS_DENIED);
         assertThatThrownBy(() -> query(guest(), fnTransform(select(text))))
-                .hasMessageContaining("not allowed to read from a remote URL");
+                .hasMessageContaining(NETWORK_ACCESS_DENIED);
         assertThatThrownBy(() -> query(guest(), transform(importing("http://127.0.0.1:1/x.xsl"))))
-                .hasMessageContaining("not allowed to read from a remote URL");
+                .hasMessageContaining(NETWORK_ACCESS_DENIED);
     }
 }

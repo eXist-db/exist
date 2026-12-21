@@ -49,14 +49,15 @@ import javax.annotation.Nullable;
 public enum Submission {
     /** Nobody may. */
     DISABLED("disabled"),
-    /** Everybody may, including guest. The default on 6.x, as it was before this setting. */
+    /** Everybody may, including guest. */
     ENABLED("enabled"),
     /** Any user who is logged in; not guest. */
     AUTHENTICATED("authenticated");
 
     private static final Logger LOG = LogManager.getLogger(Submission.class);
 
-    public static final Submission DEFAULT = ENABLED;
+    /** What applies when nothing is configured. */
+    public static final Submission DEFAULT = AUTHENTICATED;
 
     /**
      * What applies when the setting has a value which is not known, such as a misspelt one: not

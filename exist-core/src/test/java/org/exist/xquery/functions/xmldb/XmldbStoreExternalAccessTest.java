@@ -43,6 +43,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.exist.security.ExternalAccess.NETWORK_ACCESS_DENIED;
 
 /**
  * xmldb:store and xmldb:store-files-from-pattern copy a file or a URL from outside the database
@@ -156,7 +157,7 @@ public class XmldbStoreExternalAccessTest {
         // nothing listens on that port: a refused connection would say so, not "not allowed"
         assertThatThrownBy(() -> query(guest(), store("guest-remote.xml", "xs:anyURI('http://127.0.0.1:1/x.xml')")))
                 .isInstanceOf(XPathException.class)
-                .hasMessageContaining("not allowed to read from a remote URL");
+                .hasMessageContaining(NETWORK_ACCESS_DENIED);
     }
 
     @Test

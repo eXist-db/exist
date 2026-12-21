@@ -87,7 +87,7 @@ public class ConnectionIT {
 
         final BrokerPool pool = existEmbeddedServer.getBrokerPool();
         final Source mainQuerySource = new StringSource(mainQuery);
-        try (final DBBroker broker = pool.getBroker();
+        try (final DBBroker broker = pool.get(Optional.of(pool.getSecurityManager().getSystemSubject()));
              final Txn transaction = pool.getTransactionManager().beginTransaction()) {
 
             final XQueryContext escapedMainQueryContext = withCompiledQuery(broker, mainQuerySource, mainCompiledQuery -> {
@@ -188,7 +188,7 @@ public class ConnectionIT {
 
         final BrokerPool pool = existEmbeddedServer.getBrokerPool();
         final Source source = new StringSource(query);
-        try (final DBBroker broker = pool.getBroker();
+        try (final DBBroker broker = pool.get(Optional.of(pool.getSecurityManager().getSystemSubject()));
              final Txn transaction = pool.getTransactionManager().beginTransaction()) {
 
             // execute query

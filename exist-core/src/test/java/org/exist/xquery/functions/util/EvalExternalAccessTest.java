@@ -41,6 +41,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.exist.security.ExternalAccess.NETWORK_ACCESS_DENIED;
 
 /**
  * util:eval with a URI loads the query from that URI: it must not load it from outside the
@@ -124,7 +125,7 @@ public class EvalExternalAccessTest {
         // nothing listens on that port: a refused connection would say so, not "not allowed"
         assertThatThrownBy(() -> query(guest(), eval("http://127.0.0.1:1/query.xq")))
                 .isInstanceOf(XPathException.class)
-                .hasMessageContaining("not allowed to read from a remote URL");
+                .hasMessageContaining(NETWORK_ACCESS_DENIED);
     }
 
     @Test
@@ -170,7 +171,7 @@ public class EvalExternalAccessTest {
                 .hasMessageContaining("not allowed to read from the file system");
         assertThatThrownBy(() -> query(guest(), evalWithVariableFrom("http://127.0.0.1:1/v.xml")))
                 .isInstanceOf(XPathException.class)
-                .hasMessageContaining("not allowed to read from a remote URL");
+                .hasMessageContaining(NETWORK_ACCESS_DENIED);
         assertThat(query(dba(), evalWithVariableFrom(xml))).isEqualTo(SECRET);
     }
 }

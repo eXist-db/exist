@@ -122,7 +122,7 @@ public class SourceFactory {
         Source source = null;
 
         // may what is on the file system be looked at? If not, it is not even tested for existence
-        final boolean fileSystem = trusted || mayReadFileSystem(broker);
+        final boolean fileSystem = trusted || isAllowedToReadFileSystem(broker);
 
         /* resource: */
         if (location.startsWith(ClassLoaderSource.PROTOCOL)
@@ -203,7 +203,7 @@ public class SourceFactory {
         return source;
     }
 
-    private static boolean mayReadFileSystem(@Nullable final DBBroker broker) {
+    private static boolean isAllowedToReadFileSystem(@Nullable final DBBroker broker) {
         return broker != null && ExternalAccess.isAllowed(broker.getCurrentSubject(), ExternalAccess.NetworkAccessGroup.DEFAULT,
                 ExternalAccess.Location.FILE_SYSTEM, ExternalAccess.Mode.READ);
     }

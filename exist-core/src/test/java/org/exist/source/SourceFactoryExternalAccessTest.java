@@ -47,6 +47,7 @@ import java.util.jar.JarOutputStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.exist.security.ExternalAccess.NETWORK_ACCESS_DENIED;
 
 /**
  * {@link SourceFactory#getSource} asks {@link ExternalAccess}
@@ -149,7 +150,7 @@ public class SourceFactoryExternalAccessTest {
     public void guestIsRefusedRemoteUrlBeforeAnythingConnects() {
         assertThatThrownBy(() -> SourceFactoryExternalAccessTest.<Source>as(guest(), broker -> SourceFactory.getSource(broker, null, URL, false)))
                 .isInstanceOf(PermissionDeniedException.class)
-                .hasMessageContaining("not allowed to read from a remote URL");
+                .hasMessageContaining(NETWORK_ACCESS_DENIED);
     }
 
     @Test

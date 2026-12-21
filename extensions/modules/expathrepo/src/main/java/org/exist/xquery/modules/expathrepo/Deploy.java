@@ -39,6 +39,7 @@ import org.exist.dom.memtree.MemTreeBuilder;
 import org.exist.dom.persistent.LockedDocument;
 import org.exist.repo.Deployment;
 import org.exist.repo.PackageLoader;
+import org.exist.security.ExternalAccess;
 import org.exist.security.PermissionDeniedException;
 import org.exist.storage.lock.Lock.LockMode;
 import org.exist.storage.txn.TransactionException;
@@ -201,6 +202,7 @@ public class Deploy extends BasicFunction {
     }
 
     private Optional<String> installAndDeploy(final Txn transaction, final String pkgName, final String version, final String repoURI) throws XPathException {
+        checkRepositoryAccess(repoURI);
         try {
             final RepoPackageLoader loader = new RepoPackageLoader(repoURI);
             final Deployment deployment = new Deployment();
@@ -214,6 +216,14 @@ public class Deploy extends BasicFunction {
         } catch (final PackageException | IOException e) {
             LOG.error(e.getMessage(), e);
             throw new XPathException(this, EXPathErrorCode.EXPDY007, e.getMessage());
+        }
+    }
+
+    private void checkRepositoryAccess(final String repoURI) throws XPathException {
+        try {
+            ExternalAccess.check(context.getBroker(), repoURI, ExternalAccess.Mode.READ);
+        } catch (final PermissionDeniedException e) {
+            throw new XPathException(this, EXPathErrorCode.EXPDY003, e.getMessage());
         }
     }
 
@@ -231,6 +241,7 @@ public class Deploy extends BasicFunction {
 
             RepoPackageLoader loader = null;
             if (repoURI != null) {
+                checkRepositoryAccess(repoURI);
                 loader = new RepoPackageLoader(repoURI);
             }
 
