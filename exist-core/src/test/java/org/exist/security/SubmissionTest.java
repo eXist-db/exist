@@ -97,10 +97,10 @@ public class SubmissionTest {
     }
 
     @Test
-    public void asBeforeWithoutConfiguration() {
-        assertThat(Submission.xquery(null)).isEqualTo(Submission.ENABLED);
-        assertThat(Submission.xupdate(null)).isEqualTo(Submission.ENABLED);
-        assertThat(Submission.xsl(null)).isEqualTo(Submission.ENABLED);
+    public void restrictedWithoutConfiguration() {
+        assertThat(Submission.xquery(null)).isEqualTo(Submission.AUTHENTICATED);
+        assertThat(Submission.xupdate(null)).isEqualTo(Submission.AUTHENTICATED);
+        assertThat(Submission.xsl(null)).isEqualTo(Submission.AUTHENTICATED);
     }
 
     @Test
@@ -166,29 +166,29 @@ public class SubmissionTest {
     }
 
     @Test
-    public void asBeforeUnlessConfigured() throws Exception {
+    public void restrictedUnlessConfigured() throws Exception {
         final Configuration configuration = configuration("", "");
 
-        assertThat(Submission.xquery(configuration)).isEqualTo(Submission.ENABLED);
-        assertThat(Submission.xupdate(configuration)).isEqualTo(Submission.ENABLED);
-        assertThat(Submission.xsl(configuration)).isEqualTo(Submission.ENABLED);
+        assertThat(Submission.xquery(configuration)).isEqualTo(Submission.AUTHENTICATED);
+        assertThat(Submission.xupdate(configuration)).isEqualTo(Submission.AUTHENTICATED);
+        assertThat(Submission.xsl(configuration)).isEqualTo(Submission.AUTHENTICATED);
     }
 
     @Test
     public void configuredForEachOnItsOwn() throws Exception {
-        final Configuration configuration = configuration("submission=\"authenticated\"", "submission=\"disabled\"");
+        final Configuration configuration = configuration("submission=\"enabled\"", "submission=\"disabled\"");
 
-        assertThat(Submission.xquery(configuration)).isEqualTo(Submission.AUTHENTICATED);
+        assertThat(Submission.xquery(configuration)).isEqualTo(Submission.ENABLED);
         assertThat(Submission.xupdate(configuration)).isEqualTo(Submission.DISABLED);
-        assertThat(Submission.xsl(configuration)).isEqualTo(Submission.ENABLED);
+        assertThat(Submission.xsl(configuration)).isEqualTo(Submission.AUTHENTICATED);
     }
 
     @Test
     public void stylesheetConfiguredOnItsOwn() throws Exception {
-        final Configuration configuration = configuration("", "", "submission=\"authenticated\"");
+        final Configuration configuration = configuration("", "", "submission=\"enabled\"");
 
-        assertThat(Submission.xsl(configuration)).isEqualTo(Submission.AUTHENTICATED);
-        assertThat(Submission.xquery(configuration)).isEqualTo(Submission.ENABLED);
+        assertThat(Submission.xsl(configuration)).isEqualTo(Submission.ENABLED);
+        assertThat(Submission.xquery(configuration)).isEqualTo(Submission.AUTHENTICATED);
     }
 
     @Test

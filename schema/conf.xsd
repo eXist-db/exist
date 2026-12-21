@@ -326,7 +326,7 @@
                         <xs:attribute name="class" type="xs:string"
                             default="org.apache.xalan.processor.TransformerFactoryImpl"/>
                         <xs:attribute name="caching" type="xs:string"/>
-                        <xs:attribute name="submission" default="enabled">
+                        <xs:attribute name="submission" default="authenticated">
                             <xs:annotation>
                                 <xs:documentation>
                                     Who may name a stylesheet with a request for a document and have the
@@ -427,7 +427,7 @@
                                 </xs:documentation>
                             </xs:annotation>
                         </xs:attribute>
-                        <xs:attribute name="submission" default="enabled">
+                        <xs:attribute name="submission" default="authenticated">
                             <xs:annotation>
                                 <xs:documentation>
                                     Who may submit an XQuery and have it executed: the text of a query which
@@ -457,7 +457,7 @@
                         <xs:attribute name="allowed-fragmentation" type="xs:integer" default="5"/>
                         <xs:attribute name="enable-consistency-checks" type="yes_no" default="no"/>
                         <xs:attribute name="growth-factor" type="xs:integer" default="20"/>
-                        <xs:attribute name="submission" default="enabled">
+                        <xs:attribute name="submission" default="authenticated">
                             <xs:annotation>
                                 <xs:documentation>
                                     Who may submit an XUpdate and have it executed: "disabled", "enabled" or

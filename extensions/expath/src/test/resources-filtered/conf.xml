@@ -740,7 +740,7 @@
             enable-query-rewriting="yes" backwardCompatible="no" 
             enforce-index-use="always"
             raise-error-on-failed-retrieval="no"
-            network-access-group="system-network">
+            network-access-group="system-network" submission="enabled">
 
         <builtin-modules>
 
@@ -777,6 +777,6 @@
             containing valid nodes.
         
     -->
-    <xupdate allowed-fragmentation="50000" enable-consistency-checks="no"/>
+    <xupdate allowed-fragmentation="50000" enable-consistency-checks="no" submission="enabled"/>
 
 </exist>
