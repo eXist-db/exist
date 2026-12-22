@@ -1508,7 +1508,11 @@ public class XQueryContext implements BinaryValueManager, Context {
         }
 
         final QuadFunctionE<DBBroker, Txn, String, Charset, Reader, XPathException> textResourceSupplier
-                = dynamicTextResources.get(Tuple(uri, charset));
+                = dynamicTextResources.getOrDefault(Tuple(uri, charset), dynamicTextResources.entrySet().stream()
+                        .filter(entry -> entry.getKey()._1.equals(uri))
+                        .map(Map.Entry::getValue)
+                        .findAny()
+                        .orElse(null));
         if (textResourceSupplier == null) {
             return null;
         }

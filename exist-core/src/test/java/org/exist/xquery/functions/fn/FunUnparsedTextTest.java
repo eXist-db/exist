@@ -37,8 +37,18 @@ import org.exist.xquery.value.AnyURIValue;
 import org.exist.xquery.value.Sequence;
 import org.exist.xquery.value.Type;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import com.sun.net.httpserver.HttpServer;
+import org.exist.xquery.ErrorCodes;
 
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.io.InputStreamReader;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -168,5 +178,114 @@ public class FunUnparsedTextTest {
                 final Sequence result = xqueryService.execute(broker, compiled, null);
             }
         });
+    }
+
+    @Test
+    void emptySequenceEncodingIsATypeError() {
+        for (final String function : new String[] {"unparsed-text", "unparsed-text-lines", "unparsed-text-available"}) {
+            final XPathException e = assertThrows(XPathException.class, () ->
+                    evaluate("fn:" + function + "('http://from-dynamic-context/doc1', ())", null, null, null));
+            assertEquals(ErrorCodes.XPTY0004, e.getErrorCode());
+        }
+    }
+
+    @Test
+    void emptyHrefReadsDynamicResourceAtBaseUri() throws Exception {
+        final String baseUri = "http://from-dynamic-context/dir/doc1.txt";
+
+        assertEquals("abc", evaluate("fn:unparsed-text('')", baseUri, baseUri, "abc"));
+        assertEquals("abc", evaluate("fn:unparsed-text-lines('')", baseUri, baseUri, "abc"));
+        assertEquals("true", evaluate("fn:unparsed-text-available('')", baseUri, baseUri, "abc"));
+    }
+
+    @Test
+    void emptyHrefReadsFileAtBaseUri(@TempDir final Path directory) throws Exception {
+        final Path file = Files.writeString(directory.resolve("doc1.txt"), "abc", UTF_8);
+        final String baseUri = file.toUri().toString();
+
+        assertEquals("abc", evaluate("fn:unparsed-text('')", baseUri, null, null));
+        assertEquals("abc", evaluate("fn:unparsed-text-lines('')", baseUri, null, null));
+        assertEquals("true", evaluate("fn:unparsed-text-available('')", baseUri, null, null));
+    }
+
+    @Test
+    void dynamicResourceIsDecodedWithRequestedEncoding() throws Exception {
+        final String uri = "http://from-dynamic-context/doc1";
+        final String text = "\u00C3\u00A9";
+
+        assertEquals(text, evaluate("fn:unparsed-text('" + uri + "', 'iso-8859-1')", null, uri, "\u00E9"));
+        assertEquals(text, evaluate("fn:unparsed-text-lines('" + uri + "', 'iso-8859-1')", null, uri, "\u00E9"));
+        assertEquals("true", evaluate("fn:unparsed-text-available('" + uri + "', 'iso-8859-1')", null, uri, "\u00E9"));
+    }
+
+    @Test
+    void dynamicResourceWithNonXmlCharacterIsRejected() throws Exception {
+        final String uri = "http://from-dynamic-context/doc1";
+
+        for (final String arguments : new String[] {"'" + uri + "'", "'" + uri + "', 'utf-8'"}) {
+            for (final String function : new String[] {"unparsed-text", "unparsed-text-lines"}) {
+                final XPathException e = assertThrows(XPathException.class, () ->
+                        evaluate("fn:" + function + "(" + arguments + ")", null, uri, "a\u0000b"));
+                assertEquals(ErrorCodes.FOUT1190, e.getErrorCode());
+            }
+            assertEquals("false", evaluate("fn:unparsed-text-available(" + arguments + ")", null, uri, "a\u0000b"));
+        }
+    }
+
+    @Test
+    void linesOfFileWithNonXmlCharacterAreRejected(@TempDir final Path directory) throws Exception {
+        final Path file = Files.writeString(directory.resolve("doc1.txt"), "a\u0000b", UTF_8);
+
+        final XPathException e = assertThrows(XPathException.class, () ->
+                evaluate("fn:unparsed-text-lines('" + file.toUri() + "')", null, null, null));
+        assertEquals(ErrorCodes.FOUT1190, e.getErrorCode());
+    }
+
+    @Test
+    void redirectToAnotherProtocolIsNotReadAsText() throws Exception {
+        final HttpServer server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        server.createContext("/", exchange -> {
+            final byte[] body = "<html>Moved Permanently</html>".getBytes(UTF_8);
+            exchange.getResponseHeaders().add("Location", "https://localhost/moved.txt");
+            exchange.getResponseHeaders().add("Content-Type", "text/html; charset=utf-8");
+            exchange.sendResponseHeaders(301, body.length);
+            try (final OutputStream os = exchange.getResponseBody()) {
+                os.write(body);
+            }
+        });
+        server.start();
+        try {
+            final String uri = "http://" + server.getAddress().getHostString() + ":" + server.getAddress().getPort() + "/doc1.txt";
+
+            for (final String arguments : new String[] {"'" + uri + "'", "'" + uri + "', 'utf-8'"}) {
+                for (final String function : new String[] {"unparsed-text", "unparsed-text-lines"}) {
+                    final XPathException e = assertThrows(XPathException.class, () ->
+                            evaluate("fn:" + function + "(" + arguments + ")", null, null, null));
+                    assertEquals(ErrorCodes.FOUT1170, e.getErrorCode());
+                }
+                assertEquals("false", evaluate("fn:unparsed-text-available(" + arguments + ")", null, null, null));
+            }
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    private static String evaluate(final String query, final String baseUri, final String resourceUri, final String resource)
+            throws EXistException, PermissionDeniedException, XPathException, URISyntaxException, IOException {
+        final BrokerPool pool = BrokerPool.getInstance();
+        try (final DBBroker broker = pool.get(Optional.of(pool.getSecurityManager().getSystemSubject()))) {
+            final XQueryContext context = new XQueryContext(pool);
+            if (baseUri != null) {
+                context.setBaseURI(new AnyURIValue(new URI(baseUri)));
+            }
+            if (resourceUri != null) {
+                context.addDynamicallyAvailableTextResource(resourceUri, UTF_8, (broker2, transaction, uri, charset) ->
+                        new InputStreamReader(new ByteArrayInputStream(resource.getBytes(StandardCharsets.UTF_8)), charset));
+            }
+
+            final XQuery xqueryService = pool.getXQueryService();
+            final CompiledXQuery compiled = xqueryService.compile(context, query);
+            return xqueryService.execute(broker, compiled, null).getStringValue();
+        }
     }
 }
