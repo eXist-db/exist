@@ -78,6 +78,7 @@ import java.net.MalformedURLException;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
@@ -495,7 +496,7 @@ public class JMXtoXML {
                 }
                 final Object value = property.getReadMethod().invoke(bean);
                 final String propertyName = property.getName();
-                final String xmlName = propertyName.substring(0, 1).toUpperCase() + propertyName.substring(1);
+                final String xmlName = propertyName.substring(0, 1).toUpperCase(Locale.ROOT) + propertyName.substring(1);
                 final QName qname = new QName(xmlName, JMX_NAMESPACE, JMX_PREFIX);
                 builder.startElement(qname, null);
                 serializeObject(builder, value, omit);
