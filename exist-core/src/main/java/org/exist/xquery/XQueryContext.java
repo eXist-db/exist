@@ -255,6 +255,7 @@ public class XQueryContext implements BinaryValueManager, Context {
 
     // Expressions holding state that a function call populated, see CallScopedState
     private final List<CallScopedState> callScopedStates = new ArrayList<>();
+    private final Set<CallScopedState> callScopedStateSet = Collections.newSetFromMap(new IdentityHashMap<>());
 
     // List of options declared for this query at compile time - i.e. declare option
     private List<Option> staticOptions = null;
@@ -2839,10 +2840,13 @@ public class XQueryContext implements BinaryValueManager, Context {
     /**
      * Registers an expression that populated state the current function call has to release.
      *
-     * @param state the expression; it registers once until it is released
+     * @param state the expression; registering it again before it is released does nothing
      */
     public void registerCallScopedState(final CallScopedState state) {
-        getRootContext().callScopedStates.add(state);
+        final XQueryContext root = getRootContext();
+        if (root.callScopedStateSet.add(state)) {
+            root.callScopedStates.add(state);
+        }
     }
 
     /**
@@ -2851,9 +2855,12 @@ public class XQueryContext implements BinaryValueManager, Context {
      * @param mark a mark from {@link #markCallScopedState()}
      */
     public void releaseCallScopedState(final int mark) {
-        final List<CallScopedState> states = getRootContext().callScopedStates;
+        final XQueryContext root = getRootContext();
+        final List<CallScopedState> states = root.callScopedStates;
         for (int i = states.size() - 1; i >= mark; i--) {
-            states.remove(i).releaseCallState();
+            final CallScopedState state = states.remove(i);
+            root.callScopedStateSet.remove(state);
+            state.releaseCallState();
         }
     }
 

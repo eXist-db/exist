@@ -86,7 +86,6 @@ public class LocationStep extends Step implements CallScopedState {
     //private int parentDeps = Dependency.UNKNOWN_DEPENDENCY;
     private boolean preloadedData = false;
     protected boolean optimized = false;
-    private boolean callStateRegistered = false;
 //    private boolean inUpdate = false;
     private boolean useDirectChildSelect = false;
     private boolean applyPredicate = true;
@@ -214,10 +213,7 @@ public class LocationStep extends Step implements CallScopedState {
         this.currentDocs = docs;
         this.currentSet = nodes;
         this.optimized = true;
-        if (!callStateRegistered) {
-            callStateRegistered = true;
-            context.registerCallScopedState(this);
-        }
+        context.registerCallScopedState(this);
     }
 
     /**
@@ -1483,7 +1479,6 @@ public class LocationStep extends Step implements CallScopedState {
 
     @Override
     public void releaseCallState() {
-        callStateRegistered = false;
         currentSet = null;
         currentDocs = null;
         optimized = false;

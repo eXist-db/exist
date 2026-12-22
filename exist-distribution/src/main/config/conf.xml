@@ -58,7 +58,7 @@
         - http://exist-db.org/exist/apps/doc/documentation.xml
 
 -->
-<exist xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../schema/conf.xsd" schemaVersion="2.16.0">
+<exist xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../schema/conf.xsd" schemaVersion="2.16.1">
 
     <!-- 
         Configures the database backend.
@@ -510,18 +510,17 @@
                 Default. Temporary binary streams are cached to a temporary file on disk.
             
             - org.exist.util.io.MemoryMappedFileFilterInputStreamCache
-                Temporary binary streams are cached to a temporary file on disk which
-                has been mapped into memory. Faster than FileFilterInputStreamCache.
-                Not reliable on Windows platforms.
+                Deprecated. It used to map the temporary file into memory, which left the file
+                behind on Windows platforms. It now behaves as FileFilterInputStreamCache.
                 
             - org.exist.util.io.MemoryFilterInputStreamCache
                 Temporary binary streams are cached in memory.
                 This is the fastest approach. However it can result in out of memory
                 errors under heavy load or if using large binary files. 
             
-           Where temporary files are used, they will be deleted after use.
-           However, due to a bug in the JVM on Windows platforms, temporary files cannot be deleted, so instead
-           they are re-cycled and re-used and deleted if the database is restarted.
+           Where temporary files are used, they are deleted after use. On Windows platforms a file
+           that cannot be deleted stays in the temporary folder of the database until the database
+           is shut down or started again.
     -->
     <binary-manager>
         <cache class="org.exist.util.io.FileFilterInputStreamCache"/>

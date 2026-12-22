@@ -39,7 +39,6 @@ public abstract class UserSwitchingBasicFunction extends BasicFunction implement
      * pop the same number of subjects when the expression is reset, see {@link UserSwitchingBasicFunction#resetState(boolean)}
      */
     private int pushedSubjects = 0;
-    private boolean callStateRegistered = false;
 
     public UserSwitchingBasicFunction(final XQueryContext context, final FunctionSignature signature) {
         super(context, signature);
@@ -53,7 +52,7 @@ public abstract class UserSwitchingBasicFunction extends BasicFunction implement
     protected void switchUser(final Subject user) {
         context.getBroker().pushSubject(user);
         pushedSubjects++;
-        registerCallState();
+        context.registerCallScopedState(this);
     }
 
     /**
@@ -66,16 +65,8 @@ public abstract class UserSwitchingBasicFunction extends BasicFunction implement
         super.resetState(postOptimization);
     }
 
-    private void registerCallState() {
-        if (!callStateRegistered) {
-            callStateRegistered = true;
-            context.registerCallScopedState(this);
-        }
-    }
-
     @Override
     public void releaseCallState() {
-        callStateRegistered = false;
         popSubjects();
     }
 

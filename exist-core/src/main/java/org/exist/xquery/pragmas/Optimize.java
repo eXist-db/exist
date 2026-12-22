@@ -57,7 +57,6 @@ public class Optimize extends AbstractPragma implements CallScopedState {
     private NodeSet cachedContext = null;
     private int cachedTimestamp;
     private boolean cachedOptimize;
-    private boolean callStateRegistered = false;
 
     public Optimize(@Nullable final Expression expression, final XQueryContext context, final QName pragmaName, @Nullable final String contents, final boolean explicit) throws XPathException {
         super(expression, pragmaName, contents);
@@ -195,7 +194,7 @@ public class Optimize extends AbstractPragma implements CallScopedState {
     private Sequence evalPreSelected(final Sequence initialContext, final NodeSet originalContext) throws XPathException {
         Sequence contextSequence = initialContext;
         cachedContext = originalContext;
-        registerCallState();
+        context.registerCallScopedState(this);
         cachedTimestamp = originalContext == null ? 0 : originalContext.getState();
         cachedOptimize = true;
         NodeSet result = null;
@@ -355,16 +354,8 @@ public class Optimize extends AbstractPragma implements CallScopedState {
         cachedContext = null;
     }
 
-    private void registerCallState() {
-        if (!callStateRegistered) {
-            callStateRegistered = true;
-            context.registerCallScopedState(this);
-        }
-    }
-
     @Override
     public void releaseCallState() {
-        callStateRegistered = false;
         cachedContext = null;
     }
 

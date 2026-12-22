@@ -47,10 +47,9 @@ public class UserDefinedFunction extends Function implements Cloneable, CallScop
     private FunctionCall call;
     private boolean hasBeenReset = false;
     private List<ClosureVariable> closureVariables = null;
-    private boolean callStateRegistered = false;
-    // false for the copy a deferred call runs, whose arguments are dropped with the deferred call. Not
-    // redundant with callStateRegistered: clone() clears that flag, so without this every copy would
-    // register on its first setArguments, one entry per deferred run, kept until the context is reset
+    // false for the copy a deferred call runs, whose arguments are dropped with the deferred call: without
+    // this every copy would register on its first setArguments, one entry per deferred run, kept until the
+    // context is reset
     private boolean registersCallState = true;
 
     // When true, propagate the caller's focus (context sequence + item) to the
@@ -97,8 +96,7 @@ public class UserDefinedFunction extends Function implements Cloneable, CallScop
     public void setArguments(Sequence[] args, DocumentSet[] contextDocs) throws XPathException {
         this.currentArguments = args;
         this.contextDocs = contextDocs;
-        if (registersCallState && !callStateRegistered) {
-            callStateRegistered = true;
+        if (registersCallState) {
             context.registerCallScopedState(this);
         }
     }
@@ -117,7 +115,6 @@ public class UserDefinedFunction extends Function implements Cloneable, CallScop
      */
     @Override
     public void releaseCallState() {
-        callStateRegistered = false;
         currentArguments = null;
         contextDocs = null;
     }
@@ -303,7 +300,6 @@ public class UserDefinedFunction extends Function implements Cloneable, CallScop
 
             clone.currentArguments = null;
             clone.contextDocs = null;
-            clone.callStateRegistered = false;
 
             clone.body = this.body; // so body will be analyzed and optimized for all calls of such functions in recursion.
 

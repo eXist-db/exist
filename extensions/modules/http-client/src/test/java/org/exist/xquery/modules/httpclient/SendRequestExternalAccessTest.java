@@ -39,6 +39,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.io.File;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
@@ -52,6 +53,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.exist.security.ExternalAccess.NETWORK_ACCESS_DENIED;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * http:send-request leaves the database on behalf of the calling user: it sends a request only for a
@@ -251,6 +253,33 @@ class SendRequestExternalAccessTest {
         assertThatThrownBy(() -> query(dba(), post(bodyFrom(barePath))))
                 .isInstanceOf(XPathException.class)
                 .hasMessageContaining("Could not resolve");
+        assertThat(received).isEmpty();
+    }
+
+    @Test
+    void pathThatIsNotAUriIsNotTheFileSystem() throws IOException {
+        // a Windows path (C:\dir\file) is not a URI either, because of its backslashes; where a backslash is a
+        // legal character in a file name, the same shape can be made and tested on any such system; on Windows
+        // pathWithoutSchemeIsNotTheFileSystem above has the real thing
+        assumeTrue(File.separatorChar == '/');
+        final Path backslashed = directory.resolve("back\\slash.txt");
+        Files.writeString(backslashed, SECRET, StandardCharsets.UTF_8);
+        assertThatThrownBy(() -> query(dba(), post(bodyFrom(backslashed.toAbsolutePath().toString()))))
+                .isInstanceOf(XPathException.class)
+                .hasMessageContaining("Could not resolve")
+                .hasMessageNotContaining(SECRET);
+        assertThat(received).isEmpty();
+    }
+
+    @Test
+    void pathWithSpaceIsNotTheFileSystem() throws IOException {
+        // a space makes the string no URI, which must not make it a file for the request builder either
+        final Path spaced = directory.resolve("with space.txt");
+        Files.writeString(spaced, SECRET, StandardCharsets.UTF_8);
+        assertThatThrownBy(() -> query(dba(), post(bodyFrom(spaced.toAbsolutePath().toString()))))
+                .isInstanceOf(XPathException.class)
+                .hasMessageContaining("Could not resolve")
+                .hasMessageNotContaining(SECRET);
         assertThat(received).isEmpty();
     }
 }

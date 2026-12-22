@@ -31,8 +31,8 @@ package org.exist.xquery;
  * and the caller releases only what was registered during the call, see
  * {@link XQueryContext#releaseCallScopedState(int)}.</p>
  *
- * <p>An implementation registers at most once until it is released, so it keeps a flag telling
- * whether it is registered; {@link #releaseCallState()} clears it.</p>
+ * <p>The context keeps each registered expression once until it is released, so an implementation
+ * registers on every evaluation that populates state and keeps no flag of its own.</p>
  */
 public interface CallScopedState {
 

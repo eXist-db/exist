@@ -832,8 +832,6 @@
                                 -->
                                 <exclude>src/main/java/org/exist/util/CodePointString.java</exclude>
                                 <exclude>src/test/java/org/exist/util/CodePointStringTest.java</exclude>
-                                <exclude>src/main/java/org/exist/util/io/ByteBufferAccessor.java</exclude>
-                                <exclude>src/main/java/org/exist/util/io/ByteBufferInputStream.java</exclude>
                                 <exclude>src/main/java/org/exist/util/io/CachingFilterInputStream.java</exclude>
                                 <exclude>src/main/java/org/exist/util/io/FileFilterInputStreamCache.java</exclude>
                                 <exclude>src/main/java/org/exist/util/io/FilterInputStreamCache.java</exclude>
@@ -875,8 +873,6 @@ The original license statement is also included below.]]></preamble>
                             <includes>
 
                                 <!-- TODO(AR) Consider upstreaming to Apache Commons IO project -->
-                                <include>src/main/java/org/exist/util/io/ByteBufferAccessor.java</include>
-                                <include>src/main/java/org/exist/util/io/ByteBufferInputStream.java</include>
                                 <include>src/main/java/org/exist/util/io/CachingFilterInputStream.java</include>
                                 <include>src/main/java/org/exist/util/io/FileFilterInputStreamCache.java</include>
                                 <include>src/main/java/org/exist/util/io/FilterInputStreamCache.java</include>

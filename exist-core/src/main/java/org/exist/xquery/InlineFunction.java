@@ -45,7 +45,6 @@ public class InlineFunction extends AbstractExpression implements CallScopedStat
 	private ArrayDeque<FunctionCall> calls = new ArrayDeque<>();
 	
     private AnalyzeContextInfo cachedContextInfo;
-    private boolean callStateRegistered = false;
 
     public InlineFunction(XQueryContext context, UserDefinedFunction function) {
 		super(context);
@@ -84,7 +83,7 @@ public class InlineFunction extends AbstractExpression implements CallScopedStat
 		// push the created function call to the stack so we can clear
         // it after execution
 		calls.push(call);
-		registerCallState();
+		context.registerCallScopedState(this);
 
 		return new FunctionReference(this, call);
 	}
@@ -107,16 +106,8 @@ public class InlineFunction extends AbstractExpression implements CallScopedStat
         function.resetState(postOptimization);
     }
 
-    private void registerCallState() {
-        if (!callStateRegistered) {
-            callStateRegistered = true;
-            context.registerCallScopedState(this);
-        }
-    }
-
     @Override
     public void releaseCallState() {
-        callStateRegistered = false;
         calls.clear();
     }
 }

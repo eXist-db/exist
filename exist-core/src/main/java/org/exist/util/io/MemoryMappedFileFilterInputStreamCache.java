@@ -26,163 +26,44 @@
  */
 package org.exist.util.io;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.RandomAccessFile;
-import java.nio.MappedByteBuffer;
-import java.nio.channels.FileChannel;
 import java.nio.file.Path;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Cache implementation for CachingFilterInputStream Backed by a Memory Mapped
- * File
+ * Cache implementation for CachingFilterInputStream that used to be backed by a Memory Mapped File.
  *
- * @version 1.1
+ * <p>It is now the same as {@link FileFilterInputStreamCache}. A mapping outlives
+ * {@link #invalidate()} until the garbage collector has reclaimed the buffer, and Windows does not delete a
+ * mapped file, so the temporary file of every instance stayed behind, at least 64 MB each (#7163). The class
+ * stays so that a configuration that names it keeps working.</p>
+ *
+ * @version 1.2
  *
  * @author <a href="mailto:adam.retter@googlemail.com">Adam Retter</a>
  * @author <a href="tobi.krebsATgmail.com">Tobi Krebs</a>
+ *
+ * @deprecated use {@link FileFilterInputStreamCache}, which is what this is
  */
-public class MemoryMappedFileFilterInputStreamCache extends AbstractFilterInputStreamCache {
+@Deprecated(since = "7.0.0")
+public class MemoryMappedFileFilterInputStreamCache extends FileFilterInputStreamCache {
 
-    private final static long DEFAULT_MEMORY_MAP_SIZE = 64 * 1024 * 1024; //64MB
-
-    private final RandomAccessFile raf;
-    private final FileChannel channel;
-    private MappedByteBuffer buf;
-    private Path tempFile = null;
-    private final long memoryMapSize = DEFAULT_MEMORY_MAP_SIZE;
-
-    private boolean externalFile = true;
+    private static final Logger LOG = LogManager.getLogger(MemoryMappedFileFilterInputStreamCache.class);
+    private static final AtomicBoolean WARNED = new AtomicBoolean(false);
 
     public MemoryMappedFileFilterInputStreamCache(final InputStream src) throws IOException {
         this(src, null);
     }
 
     public MemoryMappedFileFilterInputStreamCache(final InputStream src, final Path f) throws IOException {
-        super(src);
-
-        if(f == null) {
-            tempFile = TemporaryFileManager.getInstance().getTemporaryFile();
-            externalFile = false;
-        } else {
-            tempFile = f;
-            externalFile = true;
+        super(src, f);
+        if (WARNED.compareAndSet(false, true)) {
+            LOG.warn("MemoryMappedFileFilterInputStreamCache is deprecated and no longer maps the file, it behaves as"
+                    + " FileFilterInputStreamCache; use FileFilterInputStreamCache in the binary-manager of conf.xml");
         }
-
-        /**
-         * Check the applicability of these bugs to this code:
-         * http://bugs.sun.com/bugdatabase/view_bug.do?bug_id=4724038
-         * http://bugs.sun.com/bugdatabase/view_bug.do?bug_id=6417205 (fixed in
-         * 1.6)
-         */
-
-        this.raf = new RandomAccessFile(tempFile.toFile(), "rw");   //TODO(AR) consider moving to Files.newByteChannel(tempFile)
-        this.channel = raf.getChannel();
-        this.buf = channel.map(FileChannel.MapMode.READ_WRITE, 0, getMemoryMapSize());
-    }
-
-    private long getMemoryMapSize() {
-        return memoryMapSize;
-    }
-
-    private void increaseSize(final long bytes) throws IOException {
-
-        long factor = (bytes / getMemoryMapSize());
-        if (factor == 0 || bytes % getMemoryMapSize() > 0) {
-            factor++;
-        }
-
-        buf.force();
-
-        //TODO revisit this based on the comment below, I now believe setting position in map does work, but you have to have the correct offset added in as well! Adam
-        final int position = buf.position();
-        buf = channel.map(FileChannel.MapMode.READ_WRITE, 0, buf.capacity() + (getMemoryMapSize() * factor));
-        buf.position(position); //setting the position in the map() call above does not seem to work!
-        //bufAccessor.refresh();
-    }
-
-    @Override
-    public void write(final byte[] b, final int off, final int len) throws IOException {
-
-        if (buf.remaining() < len) {
-            //we need to remap the file
-            increaseSize(len - buf.remaining());
-        }
-
-        buf.put(b, off, len);
-    }
-
-    @Override
-    public void write(final int i) throws IOException {
-
-        if (buf.remaining() < 1) {
-            //we need to remap the file
-            increaseSize(1);
-        }
-
-        buf.put((byte) i);
-    }
-
-    @Override
-    public byte get(final int off) throws IOException {
-
-        if (off > buf.capacity()) {
-            //we need to remap the file
-            increaseSize(off - buf.capacity());
-        }
-
-        return buf.get(off);
-    }
-
-    @Override
-    public int getLength() {
-        return buf.capacity() - buf.remaining();
-    }
-
-    @Override
-    public void copyTo(final int cacheOffset, final byte[] b, final int off, final int len) throws IOException {
-
-        if (off + len > buf.capacity()) {
-            //we need to remap the file
-            increaseSize(off + len - buf.capacity());
-        }
-
-        //get the current position
-        final int position = buf.position();
-
-        try {
-            //move to the offset
-            buf.position(cacheOffset);
-
-            //read the data;
-            final byte[] data = new byte[len];
-            buf.get(data, 0, len);
-
-            System.arraycopy(data, 0, b, off, len);
-        } finally {
-            //reset the position
-            buf.position(position);
-        }
-    }
-
-    @Override
-    public void invalidate() throws IOException {
-        buf.force();
-        channel.close();
-        raf.close();
-        //System.gc();
-
-        if (tempFile != null && (!externalFile)) {
-            TemporaryFileManager.getInstance().returnTemporaryFile(tempFile);
-        }
-    }
-
-    /**
-     * Get the path of the file backing the cache.
-     *
-     * @return the path of the file backing the cache.
-     */
-    public Path getFilePath() {
-        return tempFile;
     }
 }
