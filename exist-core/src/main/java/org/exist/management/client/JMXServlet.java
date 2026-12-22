@@ -112,6 +112,9 @@ public class JMXServlet extends HttpServlet {
     /** What a request with the token and without a category gets. */
     private static final String[] ALL_CATEGORIES = {"all"};
 
+    /** What the report on an answered ping holds. */
+    private static final String[] PING_CATEGORIES = {"sanity"};
+
     /** What the report on a ping without an answer holds. */
     private static final String[] PING_TIMEOUT_CATEGORIES = {"sanity", "locking", "processes", "instances", "memory"};
 
@@ -218,7 +221,7 @@ public class JMXServlet extends HttpServlet {
                 root = client.generateXMLReport("no response on ping after %sms".formatted(timeout),
                         PING_TIMEOUT_CATEGORIES, omit);
             } else {
-                root = client.generateXMLReport(null, new String[]{"sanity"}, omit);
+                root = client.generateXMLReport(null, PING_CATEGORIES, omit);
             }
         } else if (operation != null && !operation.isEmpty()) {
             final String mbean = request.getParameter(MBEAN_KEY);
