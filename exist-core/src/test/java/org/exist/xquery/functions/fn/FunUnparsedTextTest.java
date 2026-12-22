@@ -46,7 +46,6 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.io.InputStreamReader;
@@ -280,7 +279,7 @@ public class FunUnparsedTextTest {
             }
             if (resourceUri != null) {
                 context.addDynamicallyAvailableTextResource(resourceUri, UTF_8, (broker2, transaction, uri, charset) ->
-                        new InputStreamReader(new ByteArrayInputStream(resource.getBytes(StandardCharsets.UTF_8)), charset));
+                        new InputStreamReader(new ByteArrayInputStream(resource.getBytes(UTF_8)), charset));
             }
 
             final XQuery xqueryService = pool.getXQueryService();
