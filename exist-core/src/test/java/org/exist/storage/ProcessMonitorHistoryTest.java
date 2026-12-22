@@ -27,6 +27,8 @@ import java.util.Arrays;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static org.exist.storage.ProcessMonitor.MAX_HISTORY_ENTRIES;
+import static org.exist.storage.ProcessMonitor.MAX_HISTORY_TIMESPAN;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -35,12 +37,12 @@ class ProcessMonitorHistoryTest {
     @Test
     void historyTimespanIsAtMostOneHour() {
         final ProcessMonitor monitor = new ProcessMonitor();
-        monitor.setHistoryTimespan(ProcessMonitor.MAX_HISTORY_TIMESPAN + 1);
-        assertEquals(ProcessMonitor.MAX_HISTORY_TIMESPAN, monitor.getHistoryTimespan());
+        monitor.setHistoryTimespan(MAX_HISTORY_TIMESPAN + 1);
+        assertEquals(MAX_HISTORY_TIMESPAN, monitor.getHistoryTimespan());
         monitor.setHistoryTimespan(Long.MAX_VALUE);
-        assertEquals(ProcessMonitor.MAX_HISTORY_TIMESPAN, monitor.getHistoryTimespan());
-        monitor.setHistoryTimespan(ProcessMonitor.MAX_HISTORY_TIMESPAN);
-        assertEquals(ProcessMonitor.MAX_HISTORY_TIMESPAN, monitor.getHistoryTimespan());
+        assertEquals(MAX_HISTORY_TIMESPAN, monitor.getHistoryTimespan());
+        monitor.setHistoryTimespan(MAX_HISTORY_TIMESPAN);
+        assertEquals(MAX_HISTORY_TIMESPAN, monitor.getHistoryTimespan());
         monitor.setHistoryTimespan(5 * 60 * 1000);
         assertEquals(5 * 60 * 1000, monitor.getHistoryTimespan());
     }
@@ -59,13 +61,13 @@ class ProcessMonitorHistoryTest {
     @Test
     void historyHoldsAtMostTheMaximumNumberOfEntries() {
         final ProcessMonitor monitor = new ProcessMonitor();
-        final int added = ProcessMonitor.MAX_HISTORY_ENTRIES + 100;
+        final int added = MAX_HISTORY_ENTRIES + 100;
         for (int i = 0; i < added; i++) {
             // later entries expire later, so the first ones are those dropped
             monitor.addToHistory(new ProcessMonitor.QueryHistory("query-" + i, 60_000 + i * 10L));
         }
         final ProcessMonitor.QueryHistory[] history = monitor.getRecentQueryHistory();
-        assertEquals(ProcessMonitor.MAX_HISTORY_ENTRIES, history.length);
+        assertEquals(MAX_HISTORY_ENTRIES, history.length);
         final Set<String> kept = Arrays.stream(history).map(ProcessMonitor.QueryHistory::getSource).collect(Collectors.toSet());
         assertTrue(kept.contains("query-" + (added - 1)));
         assertTrue(kept.contains("query-100"));

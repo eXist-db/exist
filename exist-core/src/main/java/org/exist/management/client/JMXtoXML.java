@@ -75,7 +75,6 @@ import java.io.IOException;
 import java.io.StringWriter;
 import java.lang.management.ManagementFactory;
 import java.net.MalformedURLException;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -300,7 +299,7 @@ public class JMXtoXML {
      * @return xml report
      */
     public Element generateXMLReport(final String errcode, final String[] categories) {
-        return generateXMLReport(errcode, categories, Collections.emptySet());
+        return generateXMLReport(errcode, categories, Set.of());
     }
 
     /**
@@ -397,7 +396,7 @@ public class JMXtoXML {
 
                     builder.startElement(JMX_RESULT, null);
                     builder.addAttribute(JMX_RESULT_TYPE_ATTR, op.getReturnType());
-                    serializeObject(builder, result, Collections.emptySet());
+                    serializeObject(builder, result, Set.of());
                     builder.endElement();
 
                     builder.endElement();

@@ -34,30 +34,30 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class JMXServletTest {
 
     @ParameterizedTest
-    @CsvSource({
-            "java.lang:type=Memory, gc",
-            "org.exist.management.exist:type=ProcessReport, killQuery",
-            "org.exist.management.exist:type=ProcessReport, configure",
-            "org.exist.management.other:type=ProcessReport, killQuery"
-    })
+    @CsvSource(textBlock = """
+            java.lang:type=Memory,                         gc
+            org.exist.management.exist:type=ProcessReport, killQuery
+            org.exist.management.exist:type=ProcessReport, configure
+            org.exist.management.other:type=ProcessReport, killQuery
+            """)
     void invocable(final String mbean, final String operation) {
         assertTrue(JMXServlet.isInvocable(mbean, operation), mbean + " " + operation);
     }
 
     @ParameterizedTest
-    @CsvSource(nullValues = "NULL", value = {
-            // an allowed MBean does not allow everything on it
-            "java.lang:type=Memory, killQuery",
-            "java.lang:type=Memory, setVerbose",
-            "java.lang:type=Memory, GC",
-            "java.lang:type=Memory, NULL",
-            "java.lang:type=Memory, ''",
-            "org.exist.management.exist:type=ProcessReport, gc",
-            "org.exist.management.exist:type=ProcessReport, ping",
-            "org.exist.management.exist:type=ProcessReport, setTrackRequestURI",
-            "org.exist.management.exist:type=ProcessReport, killquery",
-            "org.exist.management.exist:type=ProcessReport, NULL"
-    })
+    @CsvSource(nullValues = "NULL", textBlock = """
+            # an allowed MBean does not allow everything on it
+            java.lang:type=Memory,                         killQuery
+            java.lang:type=Memory,                         setVerbose
+            java.lang:type=Memory,                         GC
+            java.lang:type=Memory,                         NULL
+            java.lang:type=Memory,                         ''
+            org.exist.management.exist:type=ProcessReport, gc
+            org.exist.management.exist:type=ProcessReport, ping
+            org.exist.management.exist:type=ProcessReport, setTrackRequestURI
+            org.exist.management.exist:type=ProcessReport, killquery
+            org.exist.management.exist:type=ProcessReport, NULL
+            """)
     void operationNotInvocable(final String mbean, final String operation) {
         assertFalse(JMXServlet.isInvocable(mbean, operation), mbean + " " + operation);
     }
@@ -80,38 +80,38 @@ class JMXServletTest {
 
     @ParameterizedTest
     @NullAndEmptySource
-    @ValueSource(strings = {
-            // what the advisory shows
-            "org.exist.management.exist:type=Database",
-            "com.sun.management:type=HotSpotDiagnostic",
-            // other MBeans
-            "java.lang:type=Runtime",
-            "java.lang:type=Threading",
-            "JMImplementation:type=MBeanServerDelegate",
-            "org.exist.management.exist:type=CacheManager",
-            "org.exist.management.exist.tasks:type=SanityReport",
-            // patterns
-            "java.lang:*",
-            "java.lang:type=Memory,*",
-            "*:type=Memory",
-            "org.exist.management.*:type=ProcessReport",
-            "org.exist.management.exist:type=ProcessReport,*",
-            "java.lang:type=Memor?",
-            // further keys, quoted values, other spellings
-            "java.lang:type=Memory,name=x",
-            "org.exist.management.exist:type=ProcessReport,name=x",
-            "java.lang:type=\"Memory\"",
-            "java.lang:type=memory",
-            "java.lang:name=Memory",
-            "JAVA.LANG:type=Memory",
-            // instance names
-            "org.exist.management.:type=ProcessReport",
-            "org.exist.management.a.b:type=ProcessReport",
-            "org.exist.management:type=ProcessReport",
-            // not an object name
-            "java.lang",
-            "not an object name"
-    })
+    @CsvSource(textBlock = """
+            # what the advisory shows
+            org.exist.management.exist:type=Database
+            com.sun.management:type=HotSpotDiagnostic
+            # other MBeans
+            java.lang:type=Runtime
+            java.lang:type=Threading
+            JMImplementation:type=MBeanServerDelegate
+            org.exist.management.exist:type=CacheManager
+            org.exist.management.exist.tasks:type=SanityReport
+            # patterns
+            java.lang:*
+            'java.lang:type=Memory,*'
+            *:type=Memory
+            org.exist.management.*:type=ProcessReport
+            'org.exist.management.exist:type=ProcessReport,*'
+            java.lang:type=Memor?
+            # further keys, quoted values, other spellings
+            'java.lang:type=Memory,name=x'
+            'org.exist.management.exist:type=ProcessReport,name=x'
+            'java.lang:type="Memory"'
+            java.lang:type=memory
+            java.lang:name=Memory
+            JAVA.LANG:type=Memory
+            # instance names
+            org.exist.management.:type=ProcessReport
+            org.exist.management.a.b:type=ProcessReport
+            org.exist.management:type=ProcessReport
+            # not an object name
+            java.lang
+            not an object name
+            """)
     void notInvocable(final String mbean) {
         for (final String operation : new String[]{"gc", "killQuery", "configure"}) {
             assertFalse(JMXServlet.isInvocable(mbean, operation), mbean + " " + operation);
