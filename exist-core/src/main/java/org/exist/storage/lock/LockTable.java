@@ -43,8 +43,8 @@ import org.exist.storage.lock.Lock.LockType;
 import org.exist.storage.txn.Txn;
 import org.exist.util.Configuration;
 
-import javax.annotation.Nullable;
-import javax.annotation.concurrent.GuardedBy;
+import org.jspecify.annotations.Nullable;
+import net.jcip.annotations.GuardedBy;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.locks.StampedLock;

@@ -21,7 +21,7 @@
  */
 package org.exist.xmlrpc;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import com.evolvedbinary.j8fu.lazy.AtomicLazyValE;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;

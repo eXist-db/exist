@@ -27,7 +27,8 @@ import org.exist.source.UrlConnections;
 import org.exist.source.UrlConnections.Timeouts;
 import org.exist.util.ConfigurationHelper;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -61,7 +62,7 @@ public final class ModelPathResolver {
    *
    * @return the base directory path
    */
-  @Nonnull
+  @NonNull
   static Path getVectorBase() {
     final Optional<Path> home = ConfigurationHelper.getExistHome();
     return home.orElse(Path.of(System.getProperty("user.dir", "."))).normalize().toAbsolutePath();
@@ -74,8 +75,8 @@ public final class ModelPathResolver {
    * @param pathOrUrl local path (relative to exist.home) or HuggingFace base URL
    * @return path to directory with model files, or null if resolution fails
    */
-  @javax.annotation.Nullable
-  public static Path resolve(@Nonnull final String modelId, @Nonnull final String pathOrUrl) {
+  @Nullable
+  public static Path resolve(@NonNull final String modelId, @NonNull final String pathOrUrl) {
     final String trimmed = pathOrUrl.trim();
     if (trimmed.isEmpty()) {
       return null;

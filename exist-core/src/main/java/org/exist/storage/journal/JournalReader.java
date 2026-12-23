@@ -28,7 +28,7 @@ import org.apache.logging.log4j.Logger;
 import org.exist.storage.DBBroker;
 import org.exist.util.ByteConversion;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.channels.SeekableByteChannel;

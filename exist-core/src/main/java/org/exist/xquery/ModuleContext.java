@@ -35,7 +35,7 @@ import org.exist.xquery.value.AnyURIValue;
 import org.exist.xquery.value.BinaryValue;
 import org.exist.xquery.value.Sequence;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import javax.xml.datatype.XMLGregorianCalendar;
 
 import java.net.URISyntaxException;

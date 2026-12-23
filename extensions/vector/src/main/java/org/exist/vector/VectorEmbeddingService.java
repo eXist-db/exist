@@ -24,8 +24,8 @@ package org.exist.vector;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import java.nio.file.Path;
 import java.util.Collections;
 import java.util.Map;
@@ -53,7 +53,7 @@ public final class VectorEmbeddingService {
    *
    * @return the singleton instance
    */
-  @Nonnull
+  @NonNull
   public static VectorEmbeddingService getInstance() {
     VectorEmbeddingService s = instance;
     if (s == null) {
@@ -77,7 +77,7 @@ public final class VectorEmbeddingService {
    * @return provider, or null if the model could not be loaded
    */
   @Nullable
-  public VectorEmbeddingProvider getProvider(@Nonnull final String modelId,
+  public VectorEmbeddingProvider getProvider(@NonNull final String modelId,
       @Nullable final String pathOrUrl,
       final int dimension) {
     return getProvider(modelId, pathOrUrl, dimension, null);
@@ -97,7 +97,7 @@ public final class VectorEmbeddingService {
    * @return provider, or null if the model could not be loaded
    */
   @Nullable
-  public VectorEmbeddingProvider getProvider(@Nonnull final String modelId,
+  public VectorEmbeddingProvider getProvider(@NonNull final String modelId,
       @Nullable final String pathOrUrl,
       final int dimension,
       @Nullable final String apiKey) {
@@ -145,8 +145,8 @@ public final class VectorEmbeddingService {
    * @return provider, or null if the model could not be loaded
    */
   @Nullable
-  public VectorEmbeddingProvider getProviderByPath(@Nonnull final String modelId,
-      @Nonnull final Path modelPath,
+  public VectorEmbeddingProvider getProviderByPath(@NonNull final String modelId,
+      @NonNull final Path modelPath,
       final int dimension) {
     final String cacheKey = modelId + ":" + modelPath.toAbsolutePath();
     final VectorEmbeddingProvider cached = cache.get(cacheKey);
@@ -173,8 +173,8 @@ public final class VectorEmbeddingService {
     });
   }
 
-  @Nonnull
-  private static String httpCacheKey(@Nonnull final String modelId, @Nonnull final String path) {
+  @NonNull
+  private static String httpCacheKey(@NonNull final String modelId, @NonNull final String path) {
     return "http:" + modelId + ":" + path;
   }
 
@@ -184,7 +184,7 @@ public final class VectorEmbeddingService {
    * @param modelId   model identifier
    * @param modelPath path used when the provider was created
    */
-  public void evict(@Nonnull final String modelId, @Nonnull final Path modelPath) {
+  public void evict(@NonNull final String modelId, @NonNull final Path modelPath) {
     final String cacheKey = modelId + ":" + modelPath.toAbsolutePath();
     final VectorEmbeddingProvider removed = cache.remove(cacheKey);
     if (removed != null) {

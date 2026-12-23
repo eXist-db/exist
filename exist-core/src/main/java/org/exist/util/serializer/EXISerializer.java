@@ -41,7 +41,7 @@ import com.siemens.ct.exi.core.helpers.DefaultEXIFactory;
 import com.siemens.ct.exi.grammars.GrammarFactory;
 import com.siemens.ct.exi.main.api.sax.SAXEncoder;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class EXISerializer implements ContentHandler, Receiver {
 	

@@ -27,7 +27,7 @@ import java.util.List;
 import org.exist.dom.QName;
 import org.exist.xquery.value.Sequence;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Defines an XQuery library module. A module consists of function definitions

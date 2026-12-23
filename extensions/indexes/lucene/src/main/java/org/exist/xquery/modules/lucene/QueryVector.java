@@ -29,7 +29,7 @@ import org.exist.indexing.lucene.LuceneIndexWorker;
 import org.exist.xquery.*;
 import org.exist.xquery.value.*;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;

@@ -28,7 +28,7 @@ import org.exist.storage.DBBroker;
 import org.exist.util.Configuration;
 import org.exist.xmldb.XmldbURI;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;

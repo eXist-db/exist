@@ -24,7 +24,7 @@ package org.exist.util.serializer;
 
 import org.exist.dom.QName;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import javax.xml.transform.TransformerException;
 import java.io.Writer;
 import java.util.Properties;

@@ -52,7 +52,7 @@ import org.expath.pkg.repo.XarSource;
 import org.expath.pkg.repo.XarUriSource;
 import org.w3c.dom.Document;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import javax.xml.transform.Source;
 import javax.xml.transform.stream.StreamSource;
 import java.io.IOException;
@@ -511,7 +511,7 @@ public class ExistRepository extends Observable implements BrokerPoolService {
      *
      * @return the database source for the xquery, or null.
      */
-    public @Nullable org.exist.source.Source resolveStoredXQueryModuleFromDb(final DBBroker broker, final Path xqueryPath) throws PermissionDeniedException {
+    public org.exist.source.@Nullable Source resolveStoredXQueryModuleFromDb(final DBBroker broker, final Path xqueryPath) throws PermissionDeniedException {
         if (!xqueryPath.startsWith(expathDir)) {
             return null;
         }

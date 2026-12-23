@@ -58,7 +58,7 @@ import static org.quartz.impl.StdSchedulerFactory.*;
 import org.quartz.impl.StdSchedulerFactory;
 import org.quartz.impl.matchers.GroupMatcher;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A Scheduler to trigger Startup, System and User defined jobs.

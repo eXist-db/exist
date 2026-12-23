@@ -36,8 +36,8 @@ import org.exist.xquery.XQuery;
 import org.exist.xquery.value.*;
 import org.w3c.dom.Element;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import javax.xml.datatype.XMLGregorianCalendar;
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -114,7 +114,7 @@ public class LuceneFieldConfig extends AbstractFieldConfig {
         this.binary = Configuration.parseBooleanAttribute(configElement, ATTR_BINARY, false);
     }
 
-    @Nonnull
+    @NonNull
     public String getName() {
         return fieldName;
     }

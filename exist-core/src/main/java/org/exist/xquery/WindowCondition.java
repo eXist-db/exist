@@ -24,7 +24,7 @@ package org.exist.xquery;
 import com.ibm.icu.text.Collator;
 import org.exist.dom.QName;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * @author <a href="adam@evolvedbinary.com">Adam Retter</a>

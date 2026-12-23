@@ -36,7 +36,7 @@ import org.exist.xquery.value.SequenceType;
 import org.exist.xquery.value.StringValue;
 import org.exist.xquery.value.Type;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -84,7 +84,7 @@ public class NegotiateContentType extends StrictRequestFunction {
     }
 
     @Override
-    public Sequence eval(final Sequence[] args, @Nonnull final RequestWrapper request) throws XPathException {
+    public Sequence eval(final Sequence[] args, @NonNull final RequestWrapper request) throws XPathException {
         final List<String> available = new ArrayList<>(args[0].getItemCount());
         for (final SequenceIterator i = args[0].iterate(); i.hasNext(); ) {
             available.add(i.nextItem().getStringValue());

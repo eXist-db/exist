@@ -36,7 +36,7 @@ import org.exist.xquery.value.Type;
 import org.opentest4j.AssertionFailedError;
 import org.xml.sax.SAXException;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import javax.xml.transform.OutputKeys;
 import java.io.IOException;
 import java.io.StringWriter;

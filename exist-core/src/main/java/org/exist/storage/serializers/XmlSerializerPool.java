@@ -26,7 +26,7 @@ import org.apache.commons.pool2.impl.GenericObjectPoolConfig;
 import org.exist.storage.DBBroker;
 import org.exist.util.Configuration;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class XmlSerializerPool extends GenericObjectPool<Serializer> {
     public XmlSerializerPool(final DBBroker broker, final Configuration config, final int maxIdle) {

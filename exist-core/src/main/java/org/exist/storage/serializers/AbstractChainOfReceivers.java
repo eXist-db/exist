@@ -28,7 +28,7 @@ import org.exist.util.serializer.Receiver;
 import org.w3c.dom.Document;
 import org.xml.sax.SAXException;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Utility implementation of interface {@link ChainOfReceivers} which forwards all

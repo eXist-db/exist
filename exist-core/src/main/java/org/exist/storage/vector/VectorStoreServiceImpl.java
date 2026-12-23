@@ -34,7 +34,7 @@ import org.exist.storage.txn.Txn;
 import org.exist.util.Configuration;
 import org.exist.util.DatabaseConfigurationException;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ServiceLoader;
@@ -127,8 +127,7 @@ public class VectorStoreServiceImpl implements VectorStoreService, BrokerPoolSer
     }
 
     @Override
-    @Nullable
-    public org.exist.storage.vector.VectorStore getVectorStore() {
+    public org.exist.storage.vector.@Nullable VectorStore getVectorStore() {
         return vectorStore;
     }
 }

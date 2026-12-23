@@ -26,7 +26,7 @@ import org.exist.storage.serializers.EXistOutputKeys;
 import org.exist.util.serializer.json.JSONWriter;
 import org.exist.xquery.util.SerializerUtils;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import javax.xml.transform.OutputKeys;
 import java.io.Writer;
 import java.util.Objects;

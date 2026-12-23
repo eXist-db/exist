@@ -23,7 +23,7 @@ package org.exist.xmldb;
 
 import java.util.function.Consumer;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import org.xmldb.api.base.Collection;
 import org.xmldb.api.base.XMLDBException;

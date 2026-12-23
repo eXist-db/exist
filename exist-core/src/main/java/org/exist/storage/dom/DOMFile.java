@@ -21,7 +21,7 @@
  */
 package org.exist.storage.dom;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;

@@ -21,7 +21,7 @@
  */
 package org.exist.vector;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Diagnostic row for a configured or built-in vector embedding model.

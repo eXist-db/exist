@@ -32,7 +32,7 @@ import org.exist.xquery.value.FunctionReturnSequenceType;
 import org.exist.xquery.value.Sequence;
 import org.exist.xquery.value.Type;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 /**
  * @author <a href="mailto:wolfgang@exist-db.org">Wolfgang Meier</a>
@@ -62,7 +62,7 @@ public class GetURI extends StrictRequestFunction {
 	}
 
 	@Override
-	public Sequence eval(final Sequence[] args, @Nonnull final RequestWrapper request)
+	public Sequence eval(final Sequence[] args, @NonNull final RequestWrapper request)
 			throws XPathException {
 		final Object attr = request.getAttribute(XQueryURLRewrite.RQ_ATTR_REQUEST_URI);
 		if (attr == null || isCalledAs("get-effective-uri")) {

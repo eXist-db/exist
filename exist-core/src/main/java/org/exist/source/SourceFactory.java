@@ -48,7 +48,7 @@ import org.exist.util.MimeType;
 import org.exist.xmldb.XmldbURI;
 import org.xml.sax.SAXException;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Factory to create a {@link org.exist.source.Source} object for a given

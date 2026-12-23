@@ -29,7 +29,7 @@ import org.exist.xquery.value.Sequence;
 import org.exist.xquery.value.SequenceType;
 import org.exist.xquery.value.Type;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 /**
  * @author <a href="mailto:adam@evolvedbinary.com">Adam Retter</a>
@@ -51,7 +51,7 @@ public class RemoveAttribute extends StrictSessionFunction {
     }
 
     @Override
-    public Sequence eval(final Sequence[] args, @Nonnull final SessionWrapper session) throws XPathException {
+    public Sequence eval(final Sequence[] args, @NonNull final SessionWrapper session) throws XPathException {
 
         final String name = args[0].getStringValue();
 

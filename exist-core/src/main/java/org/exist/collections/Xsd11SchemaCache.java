@@ -24,7 +24,7 @@ package org.exist.collections;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import javax.xml.validation.Schema;
 import java.util.Optional;
 

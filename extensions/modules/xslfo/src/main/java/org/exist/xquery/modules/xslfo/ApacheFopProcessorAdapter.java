@@ -57,7 +57,7 @@ import org.xml.sax.SAXException;
 
 import javax.xml.transform.TransformerException;
 import javax.xml.transform.URIResolver;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 
 /**
@@ -317,8 +317,7 @@ public class ApacheFopProcessorAdapter implements ProcessorAdapter {
             }
 
             @Override
-            public @Nullable
-            org.apache.fop.configuration.Configuration getChild(final String child, boolean createNew) {
+            public org.apache.fop.configuration.@Nullable Configuration getChild(final String child, boolean createNew) {
                 final Configuration childConfig = avalonConfiguration.getChild(child, createNew);
                 if (childConfig == null) {
                     return null;
@@ -327,8 +326,7 @@ public class ApacheFopProcessorAdapter implements ProcessorAdapter {
             }
 
             @Override
-            public @Nullable
-            org.apache.fop.configuration.Configuration[] getChildren(final String name) {
+            public org.apache.fop.configuration.Configuration @Nullable [] getChildren(final String name) {
                 final Configuration[] children = avalonConfiguration.getChildren(name);
                 if (children == null) {
                     return null;

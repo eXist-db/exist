@@ -46,7 +46,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.net.URISyntaxException;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 /**
  * {@code response:stream-binary-resource($binary-resource-path, $content-type, $filename?)} streams a
@@ -91,7 +91,7 @@ public class StreamBinaryResource extends StrictResponseFunction {
     }
 
     @Override
-    public Sequence eval(final Sequence[] args, @Nonnull final ResponseWrapper response) throws XPathException {
+    public Sequence eval(final Sequence[] args, @NonNull final ResponseWrapper response) throws XPathException {
         if (args[0].isEmpty() || args[1].isEmpty()) {
             return Sequence.EMPTY_SEQUENCE;
         }

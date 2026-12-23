@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import org.exist.storage.blob.BlobId;
 import org.exist.util.EXistInputSource;
@@ -164,6 +164,6 @@ public class RemoteBinaryResource
     }
 
     @Override
-    @Nullable public void setProperties(final Properties properties) {
+    public void setProperties(final Properties properties) {
     }
 }

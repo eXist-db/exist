@@ -34,7 +34,7 @@ import org.exist.xquery.value.StringValue;
 import org.exist.xquery.value.Type;
 import org.exist.xquery.value.ValueSequence;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 /**
  * @author <a href="mailto:alain.m.pannetier@gmail.com">Alain Pannetier</a>
@@ -60,7 +60,7 @@ public class GetHeaderNames extends StrictRequestFunction {
     }
 
     @Override
-    public Sequence eval(final Sequence[] args, @Nonnull final RequestWrapper request)
+    public Sequence eval(final Sequence[] args, @NonNull final RequestWrapper request)
             throws XPathException {
         final Enumeration<String> headerNames = request.getHeaderNames();
         if (!headerNames.hasMoreElements()) {

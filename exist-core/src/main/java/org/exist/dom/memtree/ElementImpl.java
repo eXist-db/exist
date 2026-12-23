@@ -37,7 +37,7 @@ import org.exist.xquery.value.ValueSequence;
 import org.w3c.dom.*;
 
 import javax.xml.XMLConstants;
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -78,7 +78,7 @@ public class ElementImpl extends NodeImpl implements Element {
     }
 
     @Override
-    @Nonnull
+    @NonNull
     public NodeList getChildNodes() {
         final NodeListImpl nl = new NodeListImpl(1);  // nil elements are rare, so we use 1 here
         int nextNode = document.getFirstChildFor(nodeNumber);
@@ -102,7 +102,7 @@ public class ElementImpl extends NodeImpl implements Element {
     }
 
     @Override
-    @Nonnull
+    @NonNull
     public String getAttribute(final String name) {
         int attr = document.alpha[nodeNumber];
         if(-1 < attr) {
@@ -352,7 +352,7 @@ public class ElementImpl extends NodeImpl implements Element {
     }
 
     @Override
-    @Nonnull
+    @NonNull
     public NodeList getElementsByTagName(final String name) {
         if(name != null && name.equals(QName.WILDCARD)) {
             return getElementsByTagName(new QName.WildcardLocalPartQName(XMLConstants.DEFAULT_NS_PREFIX));
@@ -372,7 +372,7 @@ public class ElementImpl extends NodeImpl implements Element {
     }
 
     @Override
-    @Nonnull
+    @NonNull
     public NodeList getElementsByTagNameNS(final String namespaceURI, final String localName) {
         final boolean wildcardNS = namespaceURI != null && namespaceURI.equals(QName.WILDCARD);
         final boolean wildcardLocalPart = localName != null && localName.equals(QName.WILDCARD);
@@ -414,7 +414,7 @@ public class ElementImpl extends NodeImpl implements Element {
     }
 
     @Override
-    @Nonnull
+    @NonNull
     public String getAttributeNS(final String namespaceURI, final String localName) {
         int attr = document.alpha[nodeNumber];
         if(-1 < attr) {

@@ -30,8 +30,8 @@ import ai.onnxruntime.OrtSession.Result;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import ai.onnxruntime.OnnxValue;
 
 import java.io.IOException;
@@ -262,7 +262,7 @@ public final class OnnxVectorProvider implements VectorEmbeddingProvider {
    * @return provider or null if loading fails
    */
   @Nullable
-  public static OnnxVectorProvider create(@Nonnull final Path modelPath, final int dimension) {
+  public static OnnxVectorProvider create(@NonNull final Path modelPath, final int dimension) {
     final Path modelFile = modelPath.resolve(MODEL_FILE);
     final Path tokenizerFile = modelPath.resolve(TOKENIZER_FILE);
     if (!Files.isRegularFile(modelFile) || !Files.isRegularFile(tokenizerFile)) {

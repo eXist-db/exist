@@ -54,7 +54,7 @@ import org.w3c.dom.*;
 import javax.xml.XMLConstants;
 import javax.xml.stream.XMLStreamConstants;
 import javax.xml.stream.XMLStreamException;
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
@@ -796,14 +796,14 @@ public class ElementImpl extends NamedNode<ElementImpl> implements Element {
     }
 
     @Override
-    @Nonnull
+    @NonNull
     public String getAttribute(final String name) {
         final Attr attr = findAttribute(name);
         return attr != null ? attr.getValue() : "";
     }
 
     @Override
-    @Nonnull
+    @NonNull
     public String getAttributeNS(final String namespaceURI, final String localName) {
         final Attr attr = findAttribute(new QName(localName, namespaceURI));
         return attr != null ? attr.getValue() : "";
@@ -963,7 +963,7 @@ public class ElementImpl extends NamedNode<ElementImpl> implements Element {
     }
 
     @Override
-    @Nonnull
+    @NonNull
     public NodeList getChildNodes() {
         final int childNodesLen = children - attributes;
         final org.exist.dom.NodeListImpl childList = new org.exist.dom.NodeListImpl(childNodesLen);
@@ -1021,7 +1021,7 @@ public class ElementImpl extends NamedNode<ElementImpl> implements Element {
     }
 
     @Override
-    @Nonnull
+    @NonNull
     public NodeList getElementsByTagName(final String name) {
         if(name != null && name.equals(QName.WILDCARD)) {
             return getElementsByTagName(new QName.WildcardLocalPartQName(XMLConstants.DEFAULT_NS_PREFIX));
@@ -1035,7 +1035,7 @@ public class ElementImpl extends NamedNode<ElementImpl> implements Element {
     }
 
     @Override
-    @Nonnull
+    @NonNull
     public NodeList getElementsByTagNameNS(final String namespaceURI, final String localName) {
         final boolean wildcardNS = namespaceURI != null && namespaceURI.equals(QName.WILDCARD);
         final boolean wildcardLocalPart = localName != null && localName.equals(QName.WILDCARD);

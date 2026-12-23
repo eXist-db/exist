@@ -31,7 +31,7 @@ import org.exist.xquery.value.Sequence;
 import org.exist.xquery.value.StringValue;
 import org.exist.xquery.value.Type;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 /**
  * @author <a href="mailto:wolfgang@exist-db.org">Wolfgang Meier</a>
@@ -52,7 +52,7 @@ public class GetServerName extends StrictRequestFunction {
 	}
 
 	@Override
-	public Sequence eval(final Sequence[] args, @Nonnull final RequestWrapper request)
+	public Sequence eval(final Sequence[] args, @NonNull final RequestWrapper request)
 			throws XPathException {
 		return new StringValue(this, request.getServerName());
 	}

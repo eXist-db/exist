@@ -21,7 +21,7 @@
  */
 package org.exist.xquery;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Removes the wrapper expressions the parser puts around an expression. Used by the optimizer and the

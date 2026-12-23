@@ -24,7 +24,7 @@ package org.exist.management.impl;
 import org.exist.storage.BrokerPool;
 import org.exist.storage.vector.VectorStoreImpl;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import javax.management.MalformedObjectNameException;
 import javax.management.ObjectName;
 import java.io.IOException;

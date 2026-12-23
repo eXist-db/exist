@@ -36,7 +36,7 @@ import org.apache.logging.log4j.Logger;
 import org.exist.storage.BrokerPool;
 import org.exist.xmldb.DatabaseImpl;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class ConfigurationHelper {
     private final static Logger LOG = LogManager.getLogger(ConfigurationHelper.class); //Logger

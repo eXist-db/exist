@@ -31,7 +31,7 @@ import org.exist.xquery.XPathException;
 import org.exist.xquery.XQueryContext;
 import org.exist.xquery.value.Sequence;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 
 /**
@@ -92,7 +92,7 @@ final class VectorSearchSupport {
 
     static PerformanceStats.IndexOptimizationLevel optimizationLevelForQNames(final BasicFunction fn,
             @Nullable final LuceneIndexWorker index, final DocumentSet docs,
-            @Nullable final java.util.List<org.exist.dom.QName> qnames) throws XPathException {
+            final java.util.@Nullable List<org.exist.dom.QName> qnames) throws XPathException {
         if (index == null) {
             return PerformanceStats.IndexOptimizationLevel.NONE;
         }

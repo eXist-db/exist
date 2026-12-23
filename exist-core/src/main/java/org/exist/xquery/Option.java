@@ -28,7 +28,7 @@ import java.util.regex.Pattern;
 import org.exist.Namespaces;
 import org.exist.dom.QName;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Represents an XQuery option declared via "declare option".

@@ -24,7 +24,7 @@ package org.exist.util.serializer;
 import java.io.IOException;
 import java.io.Writer;
 import java.util.*;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import javax.xml.transform.OutputKeys;
 import javax.xml.transform.TransformerException;
 
@@ -92,7 +92,7 @@ public class XMLWriter implements SerializerWriter {
     private boolean xdmSerialization = false;
     private boolean preserveCdata = true;
     private boolean xml11 = false;
-    @Nullable private java.text.Normalizer.Form normalizationForm = null;
+    private java.text.Normalizer.@Nullable Form normalizationForm = null;
 
     private final Deque<QName> elementName = new ArrayDeque<>();
 
@@ -993,8 +993,7 @@ public class XMLWriter implements SerializerWriter {
         writer.write(charref, 0, o);
     }
 
-    @Nullable
-    private static java.text.Normalizer.Form parseNormalizationForm(final String value) {
+    private static java.text.Normalizer.@Nullable Form parseNormalizationForm(final String value) {
         if (value == null) return null;
         return switch (value.trim().toUpperCase(Locale.ROOT)) {
             case "NFC" -> java.text.Normalizer.Form.NFC;

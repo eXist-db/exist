@@ -73,7 +73,7 @@ import org.xml.sax.helpers.AttributesImpl;
 
 //import org.apache.lucene.search.FieldValueQuery;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import javax.xml.XMLConstants;
 import java.io.IOException;
 import java.lang.ref.Cleaner;

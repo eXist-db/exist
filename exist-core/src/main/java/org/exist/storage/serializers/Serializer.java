@@ -28,7 +28,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.*;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import javax.xml.transform.OutputKeys;
 import javax.xml.transform.Source;
 import javax.xml.transform.Templates;
@@ -188,7 +188,7 @@ public abstract class Serializer implements XMLReader {
     private @Nullable Int2ObjectMap<String> useCharacterMaps = null;
     private @Nullable Subject user = null;
 
-    protected @Nullable XQueryContext.HttpContext httpContext = null;
+    protected XQueryContext.@Nullable HttpContext httpContext = null;
 
     protected boolean documentStarted = false;
 

@@ -21,7 +21,7 @@
  */
 package org.exist.client;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Simple Label and Boolean value

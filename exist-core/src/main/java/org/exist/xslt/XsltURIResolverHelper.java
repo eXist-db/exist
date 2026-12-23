@@ -27,7 +27,7 @@ import org.exist.util.SaxonConfiguration;
 import org.exist.util.URIResolverHierarchy;
 import org.xmlresolver.Resolver;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import javax.xml.transform.URIResolver;
 import java.util.ArrayList;
 import java.util.List;

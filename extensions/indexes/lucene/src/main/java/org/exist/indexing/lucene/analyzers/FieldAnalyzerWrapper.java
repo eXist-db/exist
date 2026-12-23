@@ -24,8 +24,8 @@ package org.exist.indexing.lucene.analyzers;
 import org.apache.lucene.analysis.Analyzer;
 import org.apache.lucene.analysis.DelegatingAnalyzerWrapper;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -54,7 +54,7 @@ public class FieldAnalyzerWrapper extends DelegatingAnalyzerWrapper {
         void run() throws IOException;
     }
 
-    public FieldAnalyzerWrapper(@Nonnull final Analyzer defaultAnalyzer) {
+    public FieldAnalyzerWrapper(@NonNull final Analyzer defaultAnalyzer) {
         super(PER_FIELD_REUSE_STRATEGY);
         this.defaultAnalyzer = defaultAnalyzer;
     }
@@ -65,7 +65,7 @@ public class FieldAnalyzerWrapper extends DelegatingAnalyzerWrapper {
      * @param fieldName the name of the field
      * @param analyzer the analyzer
      */
-    public void addAnalyzer(@Nonnull final String fieldName, @Nonnull final Analyzer analyzer) {
+    public void addAnalyzer(@NonNull final String fieldName, @NonNull final Analyzer analyzer) {
         sharedAnalyzers.put(fieldName, analyzer);
     }
 
@@ -77,7 +77,7 @@ public class FieldAnalyzerWrapper extends DelegatingAnalyzerWrapper {
      *
      * @throws IOException if the action does
      */
-    public void withAnalyzers(@Nonnull final Map<String, Analyzer> analyzers, @Nonnull final AddAction action) throws IOException {
+    public void withAnalyzers(@NonNull final Map<String, Analyzer> analyzers, @NonNull final AddAction action) throws IOException {
         final Map<String, Analyzer> previous = threadAnalyzers.get();
         threadAnalyzers.set(analyzers);
         try {

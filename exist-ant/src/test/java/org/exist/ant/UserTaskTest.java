@@ -25,7 +25,7 @@ import org.apache.tools.ant.Project;
 import org.exist.TestUtils;
 import org.junit.jupiter.api.Test;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.net.URL;
 
 import static org.hamcrest.CoreMatchers.containsString;

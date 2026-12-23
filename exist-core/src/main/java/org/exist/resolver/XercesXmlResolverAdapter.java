@@ -49,7 +49,7 @@ import org.w3c.dom.ls.LSResourceResolver;
 import org.xml.sax.*;
 import org.xmlresolver.Resolver;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.io.StringReader;
 
@@ -197,7 +197,7 @@ public class XercesXmlResolverAdapter implements XMLEntityResolver {
      * @throws SAXNotSupportedException if the property is not supported by the XMLReader
      * @throws SAXNotRecognizedException if the property is not recognised by the XMLReader
      */
-    public static void setXmlReaderEntityResolver(final XMLReader xmlReader, @Nullable final org.w3c.dom.ls.LSResourceResolver resolver) throws SAXNotSupportedException, SAXNotRecognizedException {
+    public static void setXmlReaderEntityResolver(final XMLReader xmlReader, final org.w3c.dom.ls.@Nullable LSResourceResolver resolver) throws SAXNotSupportedException, SAXNotRecognizedException {
         switch (resolver) {
             case null -> setXmlReaderEntityResolver(xmlReader, (XMLEntityResolver) null);
             case Resolver xmlResolver -> setXmlReaderEntityResolver(xmlReader, xmlResolver);

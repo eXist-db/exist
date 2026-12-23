@@ -28,7 +28,7 @@ import org.exist.xquery.XPathException;
 import org.exist.xquery.XQueryContext;
 import org.exist.xquery.value.Sequence;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.Optional;
 
 /**
@@ -64,5 +64,5 @@ public abstract class StrictResponseFunction extends ResponseFunction {
      *
      * @throws XPathException an XPath Exception
      */
-    protected abstract Sequence eval(final Sequence[] args, @Nonnull final ResponseWrapper response) throws XPathException;
+    protected abstract Sequence eval(final Sequence[] args, @NonNull final ResponseWrapper response) throws XPathException;
 }

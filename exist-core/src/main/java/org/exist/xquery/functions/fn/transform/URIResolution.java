@@ -37,7 +37,7 @@ import org.exist.xquery.value.Type;
 import org.w3c.dom.Node;
 import org.xmlresolver.Resolver;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import javax.xml.transform.Source;
 import javax.xml.transform.TransformerException;
 import javax.xml.transform.URIResolver;

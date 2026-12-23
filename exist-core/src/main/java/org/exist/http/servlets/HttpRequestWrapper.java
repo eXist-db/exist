@@ -34,7 +34,7 @@ import jakarta.servlet.http.HttpSession;
 import org.exist.util.FileUtils;
 import org.exist.util.io.InputStreamUtil;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UnsupportedEncodingException;

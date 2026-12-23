@@ -38,7 +38,7 @@ import org.exist.xquery.value.SequenceType;
 import org.exist.xquery.value.Type;
 import org.exist.xquery.value.ValueSequence;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 /**
  * @author <a href="mailto:adam.retter@exist-db.org">Adam Retter</a>
@@ -64,7 +64,7 @@ public class GetUploadedFileSize extends StrictRequestFunction {
 	}
 	
 	@Override
-	public Sequence eval(final Sequence[] args, @Nonnull final RequestWrapper request)
+	public Sequence eval(final Sequence[] args, @NonNull final RequestWrapper request)
 			throws XPathException {
 		final String uploadParamName = args[0].getStringValue();
 		final List<Path> files = request.getFileUploadParam(uploadParamName);

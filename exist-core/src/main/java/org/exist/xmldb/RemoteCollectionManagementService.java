@@ -31,7 +31,7 @@ import org.xmldb.api.base.Collection;
 import org.xmldb.api.base.ErrorCodes;
 import org.xmldb.api.base.XMLDBException;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 
 public class RemoteCollectionManagementService extends AbstractRemoteService implements EXistCollectionManagementService {

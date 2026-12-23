@@ -26,8 +26,8 @@ import org.apache.logging.log4j.Logger;
 import org.exist.util.Configuration;
 import org.exist.util.ConfigurationHelper;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collections;
@@ -105,7 +105,7 @@ public final class ModelRegistry {
     }
   }
 
-  @Nonnull
+  @NonNull
   public static ModelRegistry getInstance() {
     ModelRegistry r = instance;
     if (r == null) {
@@ -186,7 +186,7 @@ public final class ModelRegistry {
    * @return the registry entry, or null if not found
    */
   @Nullable
-  public ModelEntry get(@Nonnull final String modelId) {
+  public ModelEntry get(@NonNull final String modelId) {
     return entries.get(modelId.trim());
   }
 
@@ -195,7 +195,7 @@ public final class ModelRegistry {
    *
    * @return set of registered model IDs
    */
-  @Nonnull
+  @NonNull
   public Set<String> getModelIds() {
     return Collections.unmodifiableSet(entries.keySet());
   }
@@ -210,7 +210,7 @@ public final class ModelRegistry {
    * @param defaultDimension fallback dimension when registry has no entry
    * @return resolved path and dimension
    */
-  public Resolved resolve(@Nonnull final String modelId, @Nullable final String pathOrUrl, final int defaultDimension) {
+  public Resolved resolve(@NonNull final String modelId, @Nullable final String pathOrUrl, final int defaultDimension) {
     final boolean useDefaultPath = pathOrUrl == null || pathOrUrl.isEmpty();
     final ModelEntry reg = useDefaultPath ? get(modelId) : null;
     if (reg != null) {

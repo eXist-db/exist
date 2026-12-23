@@ -24,7 +24,7 @@ package org.exist.util;
 
 import net.jcip.annotations.NotThreadSafe;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.function.Supplier;
 
 /**

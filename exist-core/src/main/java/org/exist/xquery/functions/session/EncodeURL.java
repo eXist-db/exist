@@ -32,7 +32,7 @@ import org.exist.xquery.value.Sequence;
 import org.exist.xquery.value.SequenceType;
 import org.exist.xquery.value.Type;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 /**
  * @author Wolfgang Meier
@@ -54,7 +54,7 @@ public class EncodeURL extends StrictResponseFunction {
     }
 
     @Override
-    protected Sequence eval(final Sequence[] args, @Nonnull final ResponseWrapper response) throws XPathException {
+    protected Sequence eval(final Sequence[] args, @NonNull final ResponseWrapper response) throws XPathException {
         final String url = args[0].getStringValue();
         return new AnyURIValue(this, response.encodeURL(url));
     }

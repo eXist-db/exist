@@ -35,7 +35,7 @@ import org.exist.xquery.value.SequenceIterator;
 import org.exist.xquery.value.Type;
 import org.w3c.dom.Element;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -67,7 +67,7 @@ public class LuceneFacetConfig extends AbstractFieldConfig {
         config.facetsConfig.setMultiValued(dimension, true);
     }
 
-    @Nonnull
+    @NonNull
     public String getDimension() {
         return dimension;
     }

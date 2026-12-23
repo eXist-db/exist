@@ -58,7 +58,7 @@ import org.xmlunit.builder.DiffBuilder;
 import org.xmlunit.builder.Input;
 import org.xmlunit.diff.Diff;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.util.Optional;
 import java.util.Properties;
@@ -105,7 +105,7 @@ public class ImportModuleTest {
      *
      * @return the error code from executing the query, or null if there was no error.
      */
-    private @Nullable ErrorCodes.ErrorCode prefixNot(final String prefix) throws EXistException, IOException, PermissionDeniedException, LockException, SAXException {
+    private ErrorCodes.@Nullable ErrorCode prefixNot(final String prefix) throws EXistException, IOException, PermissionDeniedException, LockException, SAXException {
         final String module =
                 """
                 xquery version "1.0";
