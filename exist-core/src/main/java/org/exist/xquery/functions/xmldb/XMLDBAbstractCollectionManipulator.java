@@ -24,7 +24,7 @@ package org.exist.xquery.functions.xmldb;
 import java.util.Optional;
 import java.util.StringTokenizer;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;

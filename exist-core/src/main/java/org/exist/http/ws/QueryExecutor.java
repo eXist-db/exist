@@ -24,6 +24,7 @@ package org.exist.http.ws;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.exist.EXistException;
+import org.exist.http.ws.EvalProtocol.Timing;
 import org.exist.security.PermissionDeniedException;
 import org.exist.security.Subject;
 import org.exist.source.StringSource;
@@ -39,7 +40,7 @@ import org.exist.xmldb.XmldbURI;
 import org.xml.sax.SAXException;
 
 import jakarta.websocket.Session;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.util.Map;
@@ -445,7 +446,7 @@ public final class QueryExecutor {
 
     private void sendResult(final Session session, final String id, final int chunk,
                              final String data, final boolean more,
-                             @Nullable final EvalProtocol.Timing timing, final long items) {
+                             @Nullable final Timing timing, final long items) {
         try {
             session.getBasicRemote().sendText(
                     EvalProtocol.resultMessage(id, chunk, data, more, timing, items));
@@ -456,7 +457,7 @@ public final class QueryExecutor {
 
     private void sendError(final Session session, final String id,
                             @Nullable final XPathException xpe,
-                            @Nullable final EvalProtocol.Timing timing) {
+                            @Nullable final Timing timing) {
         final String code = xpe != null && xpe.getErrorCode() != null
                 ? xpe.getErrorCode().toString() : null;
         final String message = xpe != null ? xpe.getDetailMessage() : "Unknown error";
@@ -468,7 +469,7 @@ public final class QueryExecutor {
     private void sendError(final Session session, final String id,
                             @Nullable final String code, final String message,
                             final int line, final int column,
-                            @Nullable final EvalProtocol.Timing timing) {
+                            @Nullable final Timing timing) {
         try {
             session.getBasicRemote().sendText(
                     EvalProtocol.errorMessage(id, code, message, line, column, timing));
@@ -479,7 +480,7 @@ public final class QueryExecutor {
 
     private void sendCancelled(final Session session, final String id,
                                 final long items,
-                                @Nullable final EvalProtocol.Timing timing) {
+                                @Nullable final Timing timing) {
         try {
             session.getBasicRemote().sendText(
                     EvalProtocol.cancelledMessage(id, items, timing));

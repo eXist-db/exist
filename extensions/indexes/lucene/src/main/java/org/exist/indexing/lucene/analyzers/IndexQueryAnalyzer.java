@@ -24,7 +24,7 @@ package org.exist.indexing.lucene.analyzers;
 import org.apache.lucene.analysis.Analyzer;
 import org.apache.lucene.analysis.DelegatingAnalyzerWrapper;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An analyzer with one chain for indexing and another for queries, such as a word delimiter filter that needs

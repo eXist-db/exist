@@ -36,7 +36,7 @@ import org.exist.xquery.value.Type;
 
 import java.util.Date;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import javax.xml.datatype.Duration;
 
 
@@ -79,7 +79,7 @@ public class SetCookie extends StrictResponseFunction {
     }
 
     @Override
-    public Sequence eval(final Sequence[] args, @Nonnull final ResponseWrapper response)
+    public Sequence eval(final Sequence[] args, @NonNull final ResponseWrapper response)
             throws XPathException {
 
         //get parameters

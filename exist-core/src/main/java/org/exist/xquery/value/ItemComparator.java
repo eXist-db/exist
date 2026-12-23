@@ -37,7 +37,7 @@ import net.jcip.annotations.NotThreadSafe;
 import org.exist.dom.memtree.NodeImpl;
 import org.exist.xquery.Constants;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.Comparator;
 
 /**

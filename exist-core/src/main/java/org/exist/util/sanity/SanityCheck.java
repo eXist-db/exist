@@ -24,7 +24,7 @@ package org.exist.util.sanity;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Utility class for sanity checks. Provides static methods which can be used in the

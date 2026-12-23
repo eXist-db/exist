@@ -23,7 +23,7 @@ package org.exist.backup;
 
 import org.exist.xmldb.AbstractRestoreServiceTaskListener;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import javax.swing.*;
 
 /**

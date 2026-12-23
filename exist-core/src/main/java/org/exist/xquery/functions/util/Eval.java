@@ -43,7 +43,7 @@ import java.util.Date;
 import java.util.Properties;
 import java.util.SimpleTimeZone;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import javax.xml.datatype.Duration;
 
 import org.exist.Namespaces;

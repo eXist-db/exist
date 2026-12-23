@@ -27,7 +27,7 @@ import org.exist.test.ExistEmbeddedServer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;

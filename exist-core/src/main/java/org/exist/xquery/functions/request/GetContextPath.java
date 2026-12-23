@@ -28,7 +28,7 @@ import org.exist.http.servlets.RequestWrapper;
 import org.exist.xquery.*;
 import org.exist.xquery.value.*;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 /**
  * @author <a href="mailto:wolfgang@exist-db.org">Wolfgang Meier</a>
@@ -59,7 +59,7 @@ public class GetContextPath extends StrictRequestFunction {
 	}
 
 	@Override
-	public Sequence eval(final Sequence[] args, @Nonnull final RequestWrapper request)
+	public Sequence eval(final Sequence[] args, @NonNull final RequestWrapper request)
 			throws XPathException {
 		if (isCalledAs("get-context-path")) {
 			return new StringValue(this, request.getContextPath());

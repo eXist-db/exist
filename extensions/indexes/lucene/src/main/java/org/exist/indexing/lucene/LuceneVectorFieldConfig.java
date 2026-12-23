@@ -43,8 +43,8 @@ import org.exist.vector.HttpVectorProvider;
 import org.exist.vector.VectorEmbeddingProvider;
 import org.exist.vector.VectorEmbeddingService;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -219,7 +219,7 @@ public class LuceneVectorFieldConfig extends AbstractFieldConfig {
      *
      * @return the field name
      */
-    @Nonnull
+    @NonNull
     public String getName() {
         return fieldName;
     }

@@ -29,7 +29,7 @@ import org.exist.xquery.*;
 import org.exist.xquery.Constants.Comparison;
 import org.exist.xquery.value.Sequence;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 // static imports for Dependency.* intentionally removed: no longer used
 import java.util.ArrayList;

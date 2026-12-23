@@ -27,7 +27,7 @@ import org.exist.storage.ElementValue;
 import org.exist.util.DatabaseConfigurationException;
 import org.exist.util.XMLNames;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import javax.xml.XMLConstants;
 
 /**

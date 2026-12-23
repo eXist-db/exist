@@ -25,7 +25,7 @@ package org.exist.xmldb;
 import org.xmldb.api.base.Service;
 import org.xmldb.api.base.XMLDBException;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * XML:DB API Backup Restore Service

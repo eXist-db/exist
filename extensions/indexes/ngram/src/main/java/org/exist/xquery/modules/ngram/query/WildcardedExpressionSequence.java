@@ -41,7 +41,7 @@ import org.exist.xquery.XPathException;
 import org.exist.xquery.modules.ngram.utils.NodeProxies;
 import org.exist.xquery.modules.ngram.utils.NodeSets;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class WildcardedExpressionSequence implements EvaluatableExpression {
 

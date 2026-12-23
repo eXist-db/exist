@@ -26,6 +26,7 @@ import org.apache.logging.log4j.Logger;
 import org.exist.dom.persistent.BinaryDocument;
 import org.exist.security.PermissionDeniedException;
 import org.exist.source.DBSource;
+import org.exist.source.Source;
 import org.exist.storage.BrokerPool;
 import org.exist.storage.BrokerPoolService;
 import org.exist.storage.BrokerPoolServiceException;
@@ -52,8 +53,7 @@ import org.expath.pkg.repo.XarSource;
 import org.expath.pkg.repo.XarUriSource;
 import org.w3c.dom.Document;
 
-import javax.annotation.Nullable;
-import javax.xml.transform.Source;
+import org.jspecify.annotations.Nullable;
 import javax.xml.transform.stream.StreamSource;
 import java.io.IOException;
 import java.io.InputStream;
@@ -475,7 +475,7 @@ public class ExistRepository extends Observable implements BrokerPoolService {
                 }
             }
             String sysid = null; // declared here to be used in catch
-            Source src = null;
+            javax.xml.transform.Source src = null;
             try {
                 src = pkg.resolve(namespace, URISpace.XQUERY);
                 if (src != null) {
@@ -511,7 +511,7 @@ public class ExistRepository extends Observable implements BrokerPoolService {
      *
      * @return the database source for the xquery, or null.
      */
-    public @Nullable org.exist.source.Source resolveStoredXQueryModuleFromDb(final DBBroker broker, final Path xqueryPath) throws PermissionDeniedException {
+    public @Nullable Source resolveStoredXQueryModuleFromDb(final DBBroker broker, final Path xqueryPath) throws PermissionDeniedException {
         if (!xqueryPath.startsWith(expathDir)) {
             return null;
         }
@@ -535,10 +535,10 @@ public class ExistRepository extends Observable implements BrokerPoolService {
         return null;
     }
 
-    public Source resolveXSLTModule(final String namespace) throws PackageException {
+    public javax.xml.transform.Source resolveXSLTModule(final String namespace) throws PackageException {
         for (final Packages pp : listPackages()) {
             final Package pkg = pp.latest();
-            final Source src = pkg.resolve(namespace, URISpace.XSLT);
+            final javax.xml.transform.Source src = pkg.resolve(namespace, URISpace.XSLT);
             if (src != null) {
                 return src;
             }

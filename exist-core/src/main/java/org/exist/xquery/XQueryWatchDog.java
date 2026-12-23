@@ -34,7 +34,7 @@ import org.exist.dom.memtree.MemTreeBuilder;
 import org.exist.util.Configuration;
 import org.exist.xquery.util.ExpressionDumper;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 
 /**

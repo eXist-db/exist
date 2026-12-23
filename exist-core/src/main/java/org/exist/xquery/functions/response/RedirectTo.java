@@ -32,7 +32,7 @@ import org.exist.xquery.value.Sequence;
 import org.exist.xquery.value.SequenceType;
 import org.exist.xquery.value.Type;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.io.IOException;
 
 
@@ -57,7 +57,7 @@ public class RedirectTo extends StrictResponseFunction {
     }
 
     @Override
-    public Sequence eval(final Sequence[] args, @Nonnull final ResponseWrapper response) throws XPathException {
+    public Sequence eval(final Sequence[] args, @NonNull final ResponseWrapper response) throws XPathException {
         try {
             final String redirectURI = args[0].getStringValue();
             response.sendRedirect(redirectURI);

@@ -31,7 +31,7 @@ import org.exist.dom.persistent.DocumentSet;
 import org.exist.storage.DBBroker;
 import org.exist.storage.IndexSpec;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collections;

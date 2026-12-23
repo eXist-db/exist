@@ -34,7 +34,7 @@ import org.exist.xquery.value.FunctionReference;
 import org.exist.xquery.value.Sequence;
 import org.exist.xquery.value.Type;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import static org.exist.xquery.FunctionDSL.param;
 import static org.exist.xquery.FunctionDSL.returns;

@@ -31,7 +31,7 @@ import org.exist.xquery.value.Sequence;
 import org.exist.xquery.value.SequenceType;
 import org.exist.xquery.value.Type;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 /**
  * @author wolf
@@ -57,7 +57,7 @@ public class SetAttribute extends StrictRequestFunction {
 	}
 	
 	@Override
-	public Sequence eval(final Sequence[] args, @Nonnull final RequestWrapper request) throws XPathException {
+	public Sequence eval(final Sequence[] args, @NonNull final RequestWrapper request) throws XPathException {
 		final String attribName = args[0].getStringValue();
 		final Sequence attribValue = args[1];
 

@@ -28,7 +28,7 @@ import org.exist.indexing.lucene.LuceneIndexWorker;
 import org.exist.xquery.*;
 import org.exist.xquery.value.*;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import static org.exist.xquery.FunctionDSL.optParam;
 import static org.exist.xquery.FunctionDSL.param;

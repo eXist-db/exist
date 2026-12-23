@@ -37,7 +37,7 @@ import org.exist.xquery.value.StringValue;
 import org.exist.xquery.value.Type;
 import org.exist.xquery.value.ValueSequence;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.Map;
 
 /**
@@ -67,7 +67,7 @@ public class ParseAcceptHeader extends StrictRequestFunction {
     }
 
     @Override
-    public Sequence eval(final Sequence[] args, @Nonnull final RequestWrapper request) throws XPathException {
+    public Sequence eval(final Sequence[] args, @NonNull final RequestWrapper request) throws XPathException {
         final String accept = request.getHeader("Accept");
         if (accept == null || accept.isBlank()) {
             return Sequence.EMPTY_SEQUENCE;

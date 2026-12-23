@@ -27,7 +27,7 @@ import org.exist.dom.QName;
 import org.w3c.dom.Document;
 import org.xml.sax.SAXException;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A receiver is similar to the SAX content handler and lexical handler interfaces, but

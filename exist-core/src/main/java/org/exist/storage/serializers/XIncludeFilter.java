@@ -57,7 +57,7 @@ import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 import org.xml.sax.XMLReader;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import javax.xml.XMLConstants;
 import javax.xml.parsers.ParserConfigurationException;
 import java.io.IOException;
@@ -127,7 +127,7 @@ public class XIncludeFilter implements Receiver {
     private static class IncludeResolution {
         @Nullable XmldbURI docUri;
         @Nullable DocumentImpl doc;
-        @Nullable org.exist.dom.memtree.DocumentImpl memtreeDoc;
+        org.exist.dom.memtree.@Nullable DocumentImpl memtreeDoc;
         @Nullable Map<String, String> params;
         boolean xqueryDoc;
         @Nullable ResourceError error;
@@ -1022,7 +1022,7 @@ public class XIncludeFilter implements Receiver {
      * added as a future enhancement.</p>
      */
     private @Nullable String readResourceAsText(@Nullable final DocumentImpl doc,
-                                                 @Nullable final org.exist.dom.memtree.DocumentImpl memtreeDoc,
+                                                 final org.exist.dom.memtree.@Nullable DocumentImpl memtreeDoc,
                                                  @Nullable final XmldbURI docUri,
                                                  final String href,
                                                  @Nullable final String encoding) {

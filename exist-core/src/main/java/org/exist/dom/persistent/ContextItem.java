@@ -23,7 +23,7 @@ package org.exist.dom.persistent;
 
 import org.exist.xquery.Expression;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * One item of a node's predicate context: the node it was selected from in the predicate {@code contextId}, and the

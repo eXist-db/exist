@@ -29,7 +29,7 @@ import org.exist.storage.txn.Txn;
 import org.xml.sax.Attributes;
 import org.xml.sax.SAXException;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.Set;
 
 /**

@@ -23,7 +23,7 @@ package org.exist.collections.triggers;
 
 import org.exist.xmldb.XmldbURI;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Iterator;

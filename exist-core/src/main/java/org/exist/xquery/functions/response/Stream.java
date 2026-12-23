@@ -43,7 +43,7 @@ import org.exist.xquery.value.SequenceType;
 import org.exist.xquery.value.Type;
 import org.xml.sax.SAXException;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
@@ -67,7 +67,7 @@ public class Stream extends StrictResponseFunction {
     }
 
     @Override
-    public Sequence eval(final Sequence[] args, @Nonnull final ResponseWrapper response) throws XPathException {
+    public Sequence eval(final Sequence[] args, @NonNull final ResponseWrapper response) throws XPathException {
         if (args[0].isEmpty()) {
             return Sequence.EMPTY_SEQUENCE;
         }

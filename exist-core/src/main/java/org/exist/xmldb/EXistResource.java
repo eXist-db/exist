@@ -30,7 +30,7 @@ import org.xml.sax.ext.LexicalHandler;
 import org.xmldb.api.base.Resource;
 import org.xmldb.api.base.XMLDBException;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Defines additional methods implemented by XML and binary

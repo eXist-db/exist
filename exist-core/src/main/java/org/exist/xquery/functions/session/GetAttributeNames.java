@@ -33,7 +33,7 @@ import org.exist.xquery.value.StringValue;
 import org.exist.xquery.value.Type;
 import org.exist.xquery.value.ValueSequence;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 /**
  * @author <a href="mailto:wolfgang@exist-db.org">Wolfgang Meier</a>
@@ -54,7 +54,7 @@ public class GetAttributeNames extends StrictSessionFunction {
     }
 
     @Override
-    public Sequence eval(final Sequence[] args, @Nonnull final SessionWrapper session) throws XPathException {
+    public Sequence eval(final Sequence[] args, @NonNull final SessionWrapper session) throws XPathException {
 
         final Optional<Enumeration<String>> maybeAttributeNames = withValidSession(session, SessionWrapper::getAttributeNames);
         if (maybeAttributeNames.isEmpty()) {

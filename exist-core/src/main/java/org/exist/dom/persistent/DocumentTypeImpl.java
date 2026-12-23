@@ -28,7 +28,7 @@ import org.exist.xquery.Expression;
 import org.w3c.dom.DocumentType;
 import org.w3c.dom.NamedNodeMap;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 
 @ThreadSafe

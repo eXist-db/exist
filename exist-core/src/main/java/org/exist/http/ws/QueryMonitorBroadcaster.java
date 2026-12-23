@@ -30,7 +30,7 @@ import org.exist.storage.ProcessMonitor;
 import org.exist.xquery.XQueryWatchDog;
 import org.exist.xquery.functions.websocket.WebSocketEndpoint;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.io.StringWriter;
 

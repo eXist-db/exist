@@ -28,7 +28,7 @@ import org.exist.security.Subject;
 import org.exist.source.DBSource;
 import org.exist.source.Source;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.UUID;
 
 /**

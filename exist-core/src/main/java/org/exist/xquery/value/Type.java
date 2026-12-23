@@ -32,7 +32,7 @@ import org.exist.xquery.Expression;
 import org.exist.xquery.XPathException;
 import org.w3c.dom.Node;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Defines all built-in types and their relations.

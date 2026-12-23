@@ -35,7 +35,7 @@ import org.exist.xquery.value.NumericValue;
 import org.exist.xquery.value.TimeValue;
 import org.exist.xquery.value.Type;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.List;
 
 /**

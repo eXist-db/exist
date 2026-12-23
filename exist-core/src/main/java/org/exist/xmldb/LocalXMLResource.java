@@ -37,7 +37,7 @@ import java.util.Optional;
 import java.util.Properties;
 import java.util.stream.Stream;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import javax.xml.transform.TransformerException;
 
 import net.bytebuddy.ByteBuddy;

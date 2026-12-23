@@ -24,8 +24,8 @@ package org.exist.indexing.lucene.analyzers;
 import org.apache.lucene.analysis.Analyzer;
 import org.apache.lucene.analysis.DelegatingAnalyzerWrapper;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -40,14 +40,14 @@ public class MetaAnalyzer extends DelegatingAnalyzerWrapper {
     private final Map<String, Analyzer> perFieldAnalyzers;
     private volatile @Nullable Analyzer queryAnalyzer;
 
-    public MetaAnalyzer(@Nonnull Analyzer defaultAnalyzer) {
+    public MetaAnalyzer(@NonNull Analyzer defaultAnalyzer) {
         super(PER_FIELD_REUSE_STRATEGY);
 
         this.defaultAnalyzer = defaultAnalyzer;
         perFieldAnalyzers = new HashMap<>();
     }
 
-    public void addAnalyzer(@Nonnull String fieldName, @Nonnull Analyzer analyzer) {
+    public void addAnalyzer(@NonNull String fieldName, @NonNull Analyzer analyzer) {
         perFieldAnalyzers.put(fieldName, analyzer);
         queryAnalyzer = null;
     }

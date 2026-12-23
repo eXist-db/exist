@@ -41,7 +41,7 @@ import org.xmlresolver.CatalogManager;
 import org.xmlresolver.Resolver;
 import org.xmlresolver.ResolverFeature;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.net.URI;
 import java.util.ArrayList;

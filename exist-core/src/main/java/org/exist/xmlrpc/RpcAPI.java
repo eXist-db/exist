@@ -34,7 +34,7 @@ import org.exist.util.LockException;
 import org.exist.xquery.XPathException;
 import org.xml.sax.SAXException;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Defines the methods callable through the XMLRPC interface.

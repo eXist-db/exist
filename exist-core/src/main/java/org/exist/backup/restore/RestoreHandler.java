@@ -26,7 +26,7 @@ import org.exist.backup.restore.listener.RestoreListener;
 import org.exist.storage.DBBroker;
 import org.exist.storage.txn.Txn;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.*;
 
 /**

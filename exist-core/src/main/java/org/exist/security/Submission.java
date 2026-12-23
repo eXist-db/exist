@@ -26,7 +26,7 @@ import org.apache.logging.log4j.Logger;
 import org.exist.security.internal.RealmImpl;
 import org.exist.util.Configuration;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Who may submit code to the database and have it executed: the text of an XQuery or of an

@@ -21,7 +21,7 @@
  */
 package org.exist.client.tristatecheckbox;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * See <a href="http://www.javaspecialists.eu/archive/Issue145.html">TristateCheckBox Revisited</a>

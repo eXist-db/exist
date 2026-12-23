@@ -60,7 +60,6 @@
         <dependency>
             <groupId>com.evolvedbinary.j8fu</groupId>
             <artifactId>j8fu</artifactId>
-            <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>com.evolvedbinary.multilock</groupId>
@@ -215,10 +214,14 @@
 
                                 <!-- needed for running tests that use JAXB -->
                                 <ignoredUnusedDeclaredDependency>com.sun.xml.bind:jaxb-impl:jar:${jaxb.impl.version}</ignoredUnusedDeclaredDependency>
+
+                                <ignoredUnusedDeclaredDependency>com.google.code.findbugs:jsr305</ignoredUnusedDeclaredDependency>
+
                             </ignoredUnusedDeclaredDependencies>
 
                             <ignoredNonTestScopedDependencies>
                                 <ignoredNonTestScopedDependency>net.sf.xmldb-org:xmldb-api:jar</ignoredNonTestScopedDependency>
+                                <ignoredNonTestScopedDependency>com.evolvedbinary.j8fu:j8fu</ignoredNonTestScopedDependency>
                             </ignoredNonTestScopedDependencies>
                         </configuration>
                     </execution>

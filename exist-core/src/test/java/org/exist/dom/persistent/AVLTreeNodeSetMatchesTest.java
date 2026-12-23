@@ -26,7 +26,7 @@ import org.exist.numbering.NodeId;
 import org.junit.jupiter.api.Test;
 import org.w3c.dom.Node;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import static org.easymock.EasyMock.createNiceMock;
 import static org.easymock.EasyMock.expect;

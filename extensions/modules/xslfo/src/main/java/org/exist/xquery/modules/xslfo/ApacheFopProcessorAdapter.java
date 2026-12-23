@@ -31,10 +31,10 @@ import java.util.Objects;
 import java.util.Properties;
 import java.util.Set;
 
-import org.apache.avalon.framework.configuration.Configuration;
 import org.apache.avalon.framework.configuration.SAXConfigurationHandler;
 import org.apache.fop.apps.*;
 import org.apache.fop.apps.io.ResourceResolverFactory;
+import org.apache.fop.configuration.Configuration;
 import org.apache.fop.configuration.ConfigurationException;
 import org.apache.fop.events.Event;
 import org.apache.fop.events.EventFormatter;
@@ -57,7 +57,7 @@ import org.xml.sax.SAXException;
 
 import javax.xml.transform.TransformerException;
 import javax.xml.transform.URIResolver;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 
 /**
@@ -79,7 +79,7 @@ public class ApacheFopProcessorAdapter implements ProcessorAdapter {
         try {
             if (processorConfig != null) {
                 final FopConfigurationBuilder cfgBuilder = new FopConfigurationBuilder(broker);
-                final Configuration cfg = cfgBuilder.buildFromNode(processorConfig);
+                final org.apache.avalon.framework.configuration.Configuration cfg = cfgBuilder.buildFromNode(processorConfig);
                 final URI defaultBaseURI;
                 if (processorConfig instanceof org.exist.dom.memtree.NodeImpl) {
                     //in-memory documents don't have a BaseURI
@@ -291,7 +291,7 @@ public class ApacheFopProcessorAdapter implements ProcessorAdapter {
             this.broker = broker;
         }
 
-        public Configuration buildFromNode(final NodeValue configFile) throws SAXException {
+        public org.apache.avalon.framework.configuration.Configuration buildFromNode(final NodeValue configFile) throws SAXException {
             final SAXConfigurationHandler handler = getHandler();
             handler.clear();
             configFile.toSAX(broker, handler, new Properties());
@@ -306,20 +306,19 @@ public class ApacheFopProcessorAdapter implements ProcessorAdapter {
          * This was needed after the Fop API changed from version 2.3 to 2.4.
          */
         private record FopAvalonConfigurationAdapter(
-            Configuration avalonConfiguration) implements org.apache.fop.configuration.Configuration {
-            private FopAvalonConfigurationAdapter(final Configuration avalonConfiguration) {
+            org.apache.avalon.framework.configuration.Configuration avalonConfiguration) implements Configuration {
+            private FopAvalonConfigurationAdapter(final org.apache.avalon.framework.configuration.Configuration avalonConfiguration) {
                 this.avalonConfiguration = Objects.requireNonNull(avalonConfiguration, "Avalon Configuration must not be null");
             }
 
             @Override
-            public org.apache.fop.configuration.Configuration getChild(final String child) {
+            public Configuration getChild(final String child) {
                 return new FopAvalonConfigurationAdapter(avalonConfiguration.getChild(child));
             }
 
             @Override
-            public @Nullable
-            org.apache.fop.configuration.Configuration getChild(final String child, boolean createNew) {
-                final Configuration childConfig = avalonConfiguration.getChild(child, createNew);
+            public @Nullable Configuration getChild(final String child, boolean createNew) {
+                final org.apache.avalon.framework.configuration.Configuration childConfig = avalonConfiguration.getChild(child, createNew);
                 if (childConfig == null) {
                     return null;
                 }
@@ -327,14 +326,13 @@ public class ApacheFopProcessorAdapter implements ProcessorAdapter {
             }
 
             @Override
-            public @Nullable
-            org.apache.fop.configuration.Configuration[] getChildren(final String name) {
-                final Configuration[] children = avalonConfiguration.getChildren(name);
+            public Configuration @Nullable [] getChildren(final String name) {
+                final org.apache.avalon.framework.configuration.Configuration[] children = avalonConfiguration.getChildren(name);
                 if (children == null) {
                     return null;
                 }
 
-                final org.apache.fop.configuration.Configuration[] newChildren = new org.apache.fop.configuration.Configuration[children.length];
+                final Configuration[] newChildren = new Configuration[children.length];
                 for (int i = 0; i < children.length; i++) {
                     newChildren[i] = new FopAvalonConfigurationAdapter(children[i]);
                 }

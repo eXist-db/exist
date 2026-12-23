@@ -35,7 +35,7 @@ import org.exist.xquery.ErrorCodes;
 import org.exist.xquery.XPathException;
 import org.w3c.dom.Element;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.io.Reader;
 import java.lang.invoke.LambdaMetafactory;
 import java.lang.invoke.MethodHandle;

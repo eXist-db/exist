@@ -35,7 +35,7 @@ package org.exist.xquery;
 import org.exist.xquery.value.Item;
 import org.exist.xquery.value.Sequence;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Marks an expression as being Materializable as per the

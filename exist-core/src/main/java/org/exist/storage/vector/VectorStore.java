@@ -24,7 +24,7 @@ package org.exist.storage.vector;
 import org.exist.backup.RawDataBackup;
 import org.exist.storage.txn.Txn;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.io.Closeable;
 import java.io.IOException;
 

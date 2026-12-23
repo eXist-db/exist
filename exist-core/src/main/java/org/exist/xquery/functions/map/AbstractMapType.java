@@ -31,7 +31,7 @@ import org.exist.xquery.functions.fn.FunCodepointEqual;
 import org.exist.xquery.functions.fn.FunDeepEqual;
 import org.exist.xquery.value.*;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.List;
 import java.util.function.BinaryOperator;
 

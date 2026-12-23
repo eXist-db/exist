@@ -33,7 +33,7 @@ import org.exist.xquery.value.Sequence;
 import org.exist.xquery.value.SequenceType;
 import org.exist.xquery.value.Type;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 
 /**
@@ -59,7 +59,7 @@ public class SetDateHeader extends StrictResponseFunction {
     }
 
     @Override
-    public Sequence eval(final Sequence[] args, @Nonnull final ResponseWrapper response)
+    public Sequence eval(final Sequence[] args, @NonNull final ResponseWrapper response)
             throws XPathException {
         final String name = args[0].getStringValue();
         final long value = new DateTimeValue(this, args[1].getStringValue()).getDate().getTime();

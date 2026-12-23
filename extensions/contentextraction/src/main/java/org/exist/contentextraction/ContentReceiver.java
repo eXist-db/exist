@@ -40,7 +40,7 @@ import org.exist.xquery.value.ValueSequence;
 import org.w3c.dom.Document;
 import org.xml.sax.SAXException;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * @author <a href="mailto:dulip.withanage@gmail.com">Dulip Withanage</a>

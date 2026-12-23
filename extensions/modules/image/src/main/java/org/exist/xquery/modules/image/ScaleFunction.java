@@ -29,7 +29,7 @@ import java.awt.image.BufferedImage;
 import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import javax.imageio.ImageIO;
 
 import org.apache.commons.io.output.UnsynchronizedByteArrayOutputStream;

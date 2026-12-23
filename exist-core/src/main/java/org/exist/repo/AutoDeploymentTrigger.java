@@ -30,7 +30,7 @@ import org.exist.util.FileUtils;
 import org.expath.pkg.repo.PackageException;
 import org.expath.pkg.repo.XarFileSource;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;

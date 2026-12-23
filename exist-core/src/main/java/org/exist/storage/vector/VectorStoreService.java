@@ -21,7 +21,7 @@
  */
 package org.exist.storage.vector;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Broker Pool Service for the Vector Store.

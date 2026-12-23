@@ -36,7 +36,7 @@ import io.lacuna.bifurcan.IMap;
 import io.lacuna.bifurcan.LinearMap;
 import org.junit.jupiter.api.Test;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import static org.exist.xquery.functions.map.MapType.newLinearMap;
 import static org.junit.jupiter.api.Assertions.*;

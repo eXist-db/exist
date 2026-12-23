@@ -86,7 +86,7 @@ import org.exist.xquery.*;
 import org.exist.xquery.functions.map.MapType;
 import org.exist.xquery.value.*;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.lang.String;
 import java.math.BigDecimal;
 import java.math.MathContext;

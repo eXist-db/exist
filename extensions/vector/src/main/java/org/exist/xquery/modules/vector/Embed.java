@@ -38,7 +38,7 @@ import org.exist.vector.VectorEmbeddingService;
 import org.exist.vector.VectorModelConstants;
 import org.exist.storage.vector.VectorOperationMetrics;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 

@@ -25,7 +25,7 @@ import org.expath.pkg.repo.PackageException;
 import org.expath.pkg.repo.XarSource;
 import org.expath.pkg.repo.deps.DependencyVersion;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 
 /**

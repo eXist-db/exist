@@ -28,7 +28,7 @@ import org.exist.xquery.XPathException;
 import org.exist.xquery.XQueryContext;
 import org.exist.xquery.value.Sequence;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.Optional;
 
 /**
@@ -64,5 +64,5 @@ public abstract class StrictSessionFunction extends SessionFunction {
      *
      * @throws XPathException an XPath Exception
      */
-    protected abstract Sequence eval(final Sequence[] args, @Nonnull final SessionWrapper session) throws XPathException;
+    protected abstract Sequence eval(final Sequence[] args, @NonNull final SessionWrapper session) throws XPathException;
 }

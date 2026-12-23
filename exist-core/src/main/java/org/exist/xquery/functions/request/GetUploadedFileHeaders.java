@@ -39,7 +39,7 @@ import org.exist.xquery.value.StringValue;
 import org.exist.xquery.value.Type;
 import org.exist.xquery.value.ValueSequence;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 /**
  * Retrieve the part headers of each uploaded file in a multi-part request.
@@ -64,7 +64,7 @@ public class GetUploadedFileHeaders extends StrictRequestFunction {
     }
 
     @Override
-    public Sequence eval(final Sequence[] args, @Nonnull final RequestWrapper request)
+    public Sequence eval(final Sequence[] args, @NonNull final RequestWrapper request)
             throws XPathException {
         final String uploadParamName = args[0].getStringValue();
         final List<Map<String, String>> fileHeaders = request.getUploadedFileHeaders(uploadParamName);

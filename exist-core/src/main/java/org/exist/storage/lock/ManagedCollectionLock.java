@@ -34,7 +34,7 @@ package org.exist.storage.lock;
 
 import org.exist.xmldb.XmldbURI;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * @author <a href="mailto:adam@evolvedbinary.com">Adam Retter</a>

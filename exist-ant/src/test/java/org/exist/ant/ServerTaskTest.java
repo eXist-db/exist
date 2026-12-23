@@ -27,7 +27,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.xmldb.api.base.Resource;
 import org.xmldb.api.base.XMLDBException;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.net.URISyntaxException;

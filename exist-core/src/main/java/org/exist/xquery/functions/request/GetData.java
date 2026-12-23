@@ -47,7 +47,7 @@ import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 import org.xml.sax.XMLReader;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
@@ -75,7 +75,7 @@ public class GetData extends StrictRequestFunction {
     }
 
     @Override
-    public Sequence eval(final Sequence[] args, @Nonnull final RequestWrapper request)
+    public Sequence eval(final Sequence[] args, @NonNull final RequestWrapper request)
             throws XPathException {
 
         // if the content length is unknown or 0, and this is not chunked transfer encoding, return

@@ -26,7 +26,7 @@ import java.util.*;
 import org.exist.dom.QName;
 import org.exist.xquery.value.Sequence;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Abstract base class for an {@link org.exist.xquery.InternalModule}.

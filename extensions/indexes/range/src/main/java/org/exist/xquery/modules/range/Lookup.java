@@ -43,7 +43,7 @@ import org.exist.xquery.value.*;
 
 import org.apache.lucene.util.automaton.RegExp;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;

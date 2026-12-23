@@ -43,7 +43,7 @@ import org.xmlunit.diff.Diff;
 import org.exist.xquery.*;
 import org.exist.xquery.value.*;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import javax.xml.transform.Source;
 
 import static org.exist.xquery.FunctionDSL.*;

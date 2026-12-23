@@ -32,7 +32,7 @@
  */
 package org.exist.storage.blob;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Blob Store Service interface.

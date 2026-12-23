@@ -43,8 +43,8 @@ import org.exist.xquery.value.*;
 import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import javax.xml.transform.ErrorListener;
 import javax.xml.transform.Source;
 import javax.xml.transform.TransformerException;
@@ -261,7 +261,7 @@ public class Transform {
      * @param defaultErrorCode use this code and its description to fill in blanks in what we finally throw
      * @return XPathException the eventual eXist exception which the caller is expected to throw
      */
-    private XPathException originalXPathException(final String prefix, @Nonnull final Throwable e, final ErrorCodes.ErrorCode defaultErrorCode) {
+    private XPathException originalXPathException(final String prefix, @NonNull final Throwable e, final ErrorCodes.ErrorCode defaultErrorCode) {
         Throwable cause = e;
         while (cause != null) {
             if (cause instanceof XPathException exception) {

@@ -113,8 +113,8 @@ import java.util.concurrent.*;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.zip.DeflaterOutputStream;
-import javax.annotation.Nullable;
-import javax.annotation.concurrent.GuardedBy;
+import org.jspecify.annotations.Nullable;
+import net.jcip.annotations.GuardedBy;
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.transform.OutputKeys;
 
@@ -3024,7 +3024,7 @@ public class RpcConnection implements RpcAPI {
     }
 
     private Map<String, Object> summaryToMap(final long queryTime, @Nullable final Sequence results,
-            @Nullable final java.util.Collection<NodeCount> nodeCounts, @Nullable final java.util.Collection<DoctypeCount> doctypeCounts) {
+            final java.util.@Nullable Collection<NodeCount> nodeCounts, final java.util.@Nullable Collection<DoctypeCount> doctypeCounts) {
         final Map<String, Object> result = new HashMap<>();
 
         result.put("queryTime", queryTime);

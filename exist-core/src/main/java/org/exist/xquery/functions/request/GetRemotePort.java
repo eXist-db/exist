@@ -31,7 +31,7 @@ import org.exist.xquery.value.IntegerValue;
 import org.exist.xquery.value.Sequence;
 import org.exist.xquery.value.Type;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 /**
  * @author José María Fernández (jmfg@users.sourceforge.net)
@@ -52,7 +52,7 @@ public class GetRemotePort extends StrictRequestFunction {
 	}
 
 	@Override
-	public Sequence eval(final Sequence[] args, @Nonnull final RequestWrapper request)
+	public Sequence eval(final Sequence[] args, @NonNull final RequestWrapper request)
 			throws XPathException {
 		return new IntegerValue(this, request.getRemotePort());
 	}

@@ -34,7 +34,7 @@ import org.exist.util.FileUtils;
 import org.exist.util.FixedByteArray;
 import org.exist.xquery.TerminatedException;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Path;

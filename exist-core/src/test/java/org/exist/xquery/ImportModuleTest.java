@@ -50,6 +50,7 @@ import org.exist.util.LockException;
 import org.exist.util.MimeType;
 import org.exist.util.StringInputSource;
 import org.exist.xmldb.XmldbURI;
+import org.exist.xquery.ErrorCodes.ErrorCode;
 import org.exist.xquery.value.Sequence;
 import org.junit.jupiter.api.Test;
 import org.w3c.dom.Element;
@@ -58,7 +59,7 @@ import org.xmlunit.builder.DiffBuilder;
 import org.xmlunit.builder.Input;
 import org.xmlunit.diff.Diff;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.util.Optional;
 import java.util.Properties;
@@ -85,7 +86,7 @@ public class ImportModuleTest {
      */
     @Test
     void prefixXml() throws SAXException, PermissionDeniedException, IOException, LockException, EXistException {
-        final ErrorCodes.ErrorCode errorCode = prefixNot("xml");
+        final ErrorCode errorCode = prefixNot("xml");
         assertEquals(ErrorCodes.XQST0070, errorCode);
     }
 
@@ -94,7 +95,7 @@ public class ImportModuleTest {
      */
     @Test
     void prefixXmlNs() throws SAXException, PermissionDeniedException, IOException, LockException, EXistException {
-        final ErrorCodes.ErrorCode errorCode = prefixNot("xmlns");
+        final ErrorCode errorCode = prefixNot("xmlns");
         assertEquals(ErrorCodes.XQST0070, errorCode);
     }
 
@@ -105,7 +106,7 @@ public class ImportModuleTest {
      *
      * @return the error code from executing the query, or null if there was no error.
      */
-    private @Nullable ErrorCodes.ErrorCode prefixNot(final String prefix) throws EXistException, IOException, PermissionDeniedException, LockException, SAXException {
+    private @Nullable ErrorCode prefixNot(final String prefix) throws EXistException, IOException, PermissionDeniedException, LockException, SAXException {
         final String module =
                 """
                 xquery version "1.0";

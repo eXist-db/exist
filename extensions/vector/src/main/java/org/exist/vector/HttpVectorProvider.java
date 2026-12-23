@@ -28,8 +28,8 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -244,7 +244,7 @@ public final class HttpVectorProvider implements VectorEmbeddingProvider {
    * @return provider or null if URL is not a supported API or key is missing
    */
   @Nullable
-  public static HttpVectorProvider create(@Nonnull final String modelId, @Nonnull final String baseUrl,
+  public static HttpVectorProvider create(@NonNull final String modelId, @NonNull final String baseUrl,
       @Nullable final String apiKey, final int dimension) {
     final ApiType type = detectApiType(baseUrl);
     if (type == null) return null;

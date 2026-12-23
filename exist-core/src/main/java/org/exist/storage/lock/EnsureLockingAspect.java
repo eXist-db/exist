@@ -47,7 +47,7 @@ import org.exist.util.Stacktrace;
 import org.exist.xmldb.XmldbURI;
 import org.w3c.dom.Document;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Method;
 import java.lang.reflect.Parameter;

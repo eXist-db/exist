@@ -33,7 +33,7 @@ import org.exist.xquery.value.FunctionReturnSequenceType;
 import org.exist.xquery.value.Sequence;
 import org.exist.xquery.value.Type;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 /**
  * @author <a href="mailto:dannes@exist-db.org">Dannes Wessels</a>
@@ -54,7 +54,7 @@ public class IsMultiPartContent extends StrictRequestFunction {
     }
 
     @Override
-    public Sequence eval(final Sequence[] args, @Nonnull final RequestWrapper request)
+    public Sequence eval(final Sequence[] args, @NonNull final RequestWrapper request)
             throws XPathException {
         return new BooleanValue(this, request.isMultipartContent());
     }

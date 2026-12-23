@@ -32,7 +32,7 @@ import org.exist.xquery.*;
 import org.exist.xquery.functions.array.ArrayType;
 import org.exist.xquery.value.*;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Shared machinery for {@link QueryVector} (ft:query-vector) and {@link QueryFieldVector}

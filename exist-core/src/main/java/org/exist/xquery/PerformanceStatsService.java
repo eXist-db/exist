@@ -31,7 +31,7 @@ import org.exist.storage.lock.Lock;
 import org.exist.storage.lock.ManagedLock;
 import org.exist.util.Configuration;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 

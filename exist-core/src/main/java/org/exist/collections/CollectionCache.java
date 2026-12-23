@@ -38,7 +38,7 @@ import org.exist.storage.*;
 import org.exist.util.Configuration;
 import org.exist.xmldb.XmldbURI;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Global cache for {@link org.exist.collections.Collection} objects.

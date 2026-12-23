@@ -26,7 +26,7 @@ import org.apache.lucene.search.Query;
 import org.exist.Namespaces;
 import org.exist.dom.memtree.MemTreeBuilder;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.util.List;
 import java.util.Set;

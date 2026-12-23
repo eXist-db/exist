@@ -28,7 +28,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.*;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import javax.xml.transform.OutputKeys;
 import javax.xml.transform.Source;
 import javax.xml.transform.Templates;
@@ -73,6 +73,7 @@ import org.exist.xmldb.XmldbURI;
 import org.exist.xquery.Constants;
 import org.exist.xquery.XPathException;
 import org.exist.xquery.XQueryContext;
+import org.exist.xquery.XQueryContext.HttpContext;
 import org.exist.xquery.value.Item;
 import org.exist.xquery.value.NodeValue;
 import org.exist.xquery.value.Sequence;
@@ -188,7 +189,7 @@ public abstract class Serializer implements XMLReader {
     private @Nullable Int2ObjectMap<String> useCharacterMaps = null;
     private @Nullable Subject user = null;
 
-    protected @Nullable XQueryContext.HttpContext httpContext = null;
+    protected @Nullable HttpContext httpContext = null;
 
     protected boolean documentStarted = false;
 

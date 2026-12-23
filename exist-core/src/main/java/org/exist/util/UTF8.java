@@ -19,7 +19,7 @@
  */
 package org.exist.util;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 //TODO(AR) For eXist-db 6.0.0, this should be replaced with String.getBytes(UTF_8) and new String(bytes, UTF_8)
 

@@ -25,7 +25,7 @@ import org.exist.http.servlets.RequestWrapper;
 import org.exist.xquery.*;
 import org.exist.xquery.value.Sequence;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.util.Optional;
 
 /**
@@ -61,5 +61,5 @@ public abstract class StrictRequestFunction extends RequestFunction {
      *
      * @throws XPathException an XPath Exception
      */
-    protected abstract Sequence eval(final Sequence[] args, @Nonnull final RequestWrapper request) throws XPathException;
+    protected abstract Sequence eval(final Sequence[] args, @NonNull final RequestWrapper request) throws XPathException;
 }
