@@ -26,6 +26,7 @@ import net.jcip.annotations.NotThreadSafe;
 import org.exist.EXistException;
 import org.exist.Resource;
 import org.exist.collections.Collection;
+import org.exist.collections.Collection.CollectionEntry;
 import org.exist.collections.LockedCollection;
 import org.exist.dom.QName;
 import org.exist.dom.QName.IllegalQNameException;
@@ -652,7 +653,7 @@ public class DocumentImpl extends NodeImpl<DocumentImpl> implements Resource, Do
      *     we will copy the mode, ACL, and birth time from the existing document.
      * @throws PermissionDeniedException in case user has not sufficient privileges
      */
-    public void copyOf(final DBBroker broker, final DocumentImpl other, final Collection.@Nullable CollectionEntry prev) throws PermissionDeniedException {
+    public void copyOf(final DBBroker broker, final DocumentImpl other, @Nullable final CollectionEntry prev) throws PermissionDeniedException {
         copyOf(broker, other, prev == null ? null : new Tuple2<>(prev.getPermissions(), prev.getCreated()));
     }
 

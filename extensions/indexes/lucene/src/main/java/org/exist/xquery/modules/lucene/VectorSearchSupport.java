@@ -33,6 +33,7 @@ import org.exist.xquery.value.Sequence;
 
 import org.jspecify.annotations.Nullable;
 import java.io.IOException;
+import java.util.List;
 
 /**
  * Shared profiler and metrics handling for vector KNN query functions.
@@ -92,7 +93,7 @@ final class VectorSearchSupport {
 
     static PerformanceStats.IndexOptimizationLevel optimizationLevelForQNames(final BasicFunction fn,
             @Nullable final LuceneIndexWorker index, final DocumentSet docs,
-            final java.util.@Nullable List<org.exist.dom.QName> qnames) throws XPathException {
+            @Nullable final List<org.exist.dom.QName> qnames) throws XPathException {
         if (index == null) {
             return PerformanceStats.IndexOptimizationLevel.NONE;
         }
