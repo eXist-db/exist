@@ -43,11 +43,7 @@ public class SelfSelector implements NodeSelector {
         final NodeProxy p = new NodeProxy(null, doc, nodeId);
         final NodeProxy contextNode = context.get(doc, nodeId);
         if (contextNode != null) {
-            if (Expression.NO_CONTEXT_ID != contextId) {
-                p.deepCopyContext(contextNode, contextId);
-            } else {
-            	p.addContextNode(contextId, p);
-            }
+            NodeProxy.propagatePredicateContextFrom(p, contextNode, contextId);
             p.addMatches(contextNode);
             return p;
         } else {
