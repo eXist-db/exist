@@ -54,7 +54,7 @@ public class JMXTokenProvider {
     private static final Logger LOG = LogManager.getLogger(JMXTokenProvider.class);
 
     private static final String TOKEN_KEY = "token";
-    private static final String TOKEN_FILE = "jmxservlet.token";
+    static final String TOKEN_FILE = "jmxservlet.token";
     private static final String TOKEN_FILE_COMMENT = """
             JMXservlet token
             Use: /exist/status?token=<token>
