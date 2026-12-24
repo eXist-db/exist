@@ -166,7 +166,7 @@ public class FloatValue extends NumericValue {
         } else if (other instanceof DoubleValue dv) {
             comparison = () -> BigDecimal.valueOf(value).compareTo(BigDecimal.valueOf(dv.value));
         } else if (other instanceof FloatValue fv) {
-            comparison = () -> Float.compare(value, fv.value);
+            comparison = () -> compareFloatingPoint(value, fv.value);
         } else {
             return null;
         }
@@ -515,7 +515,7 @@ public class FloatValue extends NumericValue {
     public int compareTo(Object o) {
         final AtomicValue other = (AtomicValue) o;
         if (Type.subTypeOf(other.getType(), Type.FLOAT)) {
-            return Float.compare(value, ((FloatValue) other).value);
+            return compareFloatingPoint(value, ((FloatValue) other).value);
         } else {
             return getType() < other.getType() ? Constants.INFERIOR : Constants.SUPERIOR;
         }

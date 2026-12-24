@@ -149,6 +149,19 @@ public abstract class NumericValue extends ComputableValue {
      */
     protected abstract @Nullable IntSupplier createComparisonWith(final NumericValue other);
 
+    /**
+     * Compares two floating point numbers as XPath does: negative zero and positive zero are one value,
+     * where {@link Double#compare(double, double)} puts {@code -0} below {@code 0}. Any other pair, NaN
+     * included, is ordered as {@code Double.compare} orders it. A float widened to a double compares the same.
+     *
+     * @param a the first number
+     * @param b the second number
+     * @return {@link Constants#INFERIOR}, {@link Constants#EQUAL} or {@link Constants#SUPERIOR}
+     */
+    protected static int compareFloatingPoint(final double a, final double b) {
+        return a == b ? Constants.EQUAL : Double.compare(a, b);
+    }
+
     @Override
     public final int compareTo(final Collator collator, final AtomicValue other) throws XPathException {
         if (other.isEmpty()) {
