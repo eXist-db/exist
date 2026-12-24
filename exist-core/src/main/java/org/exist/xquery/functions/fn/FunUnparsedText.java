@@ -278,7 +278,7 @@ public class FunUnparsedText extends BasicFunction {
     private InputStream openStream(final Source source) throws IOException, XPathException {
         final InputStream inputStream = source.getInputStream();
         if (inputStream == null
-                || (source instanceof URLSource urlSource && urlSource.getResponseCode() >= HttpURLConnection.HTTP_MULT_CHOICE)) {
+                || (source instanceof URLSource urlSource && urlSource.getResponseCode() != HttpURLConnection.HTTP_OK)) {
             if (inputStream != null) {
                 inputStream.close();
             }

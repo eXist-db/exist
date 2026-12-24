@@ -38,6 +38,8 @@ import org.exist.xquery.value.Sequence;
 import org.exist.xquery.value.Type;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import com.sun.net.httpserver.HttpServer;
 import org.exist.xquery.ErrorCodes;
 
@@ -240,14 +242,15 @@ public class FunUnparsedTextTest {
         assertEquals(ErrorCodes.FOUT1190, e.getErrorCode());
     }
 
-    @Test
-    void redirectToAnotherProtocolIsNotReadAsText() throws Exception {
+    @ParameterizedTest
+    @ValueSource(ints = {202, 206, 301})
+    void responseOtherThanOkIsNotReadAsText(final int status) throws Exception {
         final HttpServer server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
         server.createContext("/", exchange -> {
             final byte[] body = "<html>Moved Permanently</html>".getBytes(UTF_8);
             exchange.getResponseHeaders().add("Location", "https://localhost/moved.txt");
             exchange.getResponseHeaders().add("Content-Type", "text/html; charset=utf-8");
-            exchange.sendResponseHeaders(301, body.length);
+            exchange.sendResponseHeaders(status, body.length);
             try (final OutputStream os = exchange.getResponseBody()) {
                 os.write(body);
             }
