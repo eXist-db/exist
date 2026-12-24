@@ -42,11 +42,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**
- * fn:matches and fn:analyze-string raise XPST0017 with a "not yet implemented"
- * message when an XPath 4.0 lookaround construct (e.g. (*positive_lookahead:...))
- * appears in the pattern. Previously the XQ4 dispatch branch was silently
- * inactive on the XQ 3.1 runtime, so such patterns fell through to Saxon and
- * produced opaque regex errors.
+ * All four regular-expression functions raise FORX0002 when an XPath 4.0 lookaround construct
+ * (e.g. (*positive_lookahead:...)) appears in the pattern, saying that it is XPath 4.0 syntax that
+ * is not supported yet. fn:matches and fn:analyze-string used to raise XPST0017 for it, and
+ * fn:replace and fn:tokenize FORX0002.
  */
 public class RegexXPath4NotImplementedTest {
 
@@ -54,13 +53,23 @@ public class RegexXPath4NotImplementedTest {
     public static final ExistEmbeddedServer existEmbeddedServer = new ExistEmbeddedServer(true, true);
 
     @Test
-    void matchesLookaroundRaisesNotImplemented() {
-        assertNotImplemented("fn:matches('foobar', '(*positive_lookahead:foo)bar')");
+    void matchesLookaroundIsAnInvalidPattern() {
+        assertInvalidPattern("fn:matches('foobar', '(*positive_lookahead:foo)bar')");
     }
 
     @Test
-    void analyzeStringLookaroundRaisesNotImplemented() {
-        assertNotImplemented("fn:analyze-string('foobar', '(*positive_lookahead:foo)bar')");
+    void analyzeStringLookaroundIsAnInvalidPattern() {
+        assertInvalidPattern("fn:analyze-string('foobar', '(*positive_lookahead:foo)bar')");
+    }
+
+    @Test
+    void replaceLookaroundIsAnInvalidPattern() {
+        assertInvalidPattern("fn:replace('foobar', '(*positive_lookahead:foo)bar', 'x')");
+    }
+
+    @Test
+    void tokenizeLookaroundIsAnInvalidPattern() {
+        assertInvalidPattern("fn:tokenize('foobar', '(*positive_lookahead:foo)bar')");
     }
 
     @Test
@@ -68,16 +77,16 @@ public class RegexXPath4NotImplementedTest {
         assertEquals("true", executeStringValue("fn:matches('foobar', 'foo')"));
     }
 
-    private void assertNotImplemented(final String query) {
+    private void assertInvalidPattern(final String query) {
         try {
             executeStringValue(query);
-            fail("Expected XPST0017 for XPath 4.0 lookaround");
+            fail("Expected FORX0002 for XPath 4.0 lookaround");
         } catch (final Exception e) {
             final XPathException xpe = unwrap(e);
             assertNotNull(xpe, "Expected an XPathException, got: " + e);
-            assertEquals(ErrorCodes.XPST0017, xpe.getErrorCode());
-            assertTrue(xpe.getMessage().contains("not yet implemented"),
-                    "Expected 'not yet implemented' message, got: " + xpe.getMessage());
+            assertEquals(ErrorCodes.FORX0002, xpe.getErrorCode());
+            assertTrue(xpe.getMessage().contains("XPath 4.0 regular-expression syntax and not supported yet"),
+                    "Expected a message naming the XPath 4.0 construct, got: " + xpe.getMessage());
         }
     }
 
