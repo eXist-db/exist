@@ -17,11 +17,15 @@ $ mvn -DskipTests package
 
 From here, you now have a compiled version of eXist-db in the `exist-distribution/target` folder that you may use just as you would an installed version of eXist-db. An installer is also build and present in `exist-installer/target` for easy installation elsewhere.
 
-Useful build switches:
-- `-Ddocker=true` : builds the docker image
-- `-DskipTests` : skips running all tests
-- `-DskipUnitTests=true` : run only integration tests
-- `-Ddependency-check.skip=true` : skips validating dependencies
+Useful build switches (`true` is default value for `-D` when left out):
+- `-Ddependency-check.skip` : do not run OWASP vulnerability scan
+- `-Ddocker` : builds the docker image
+- `-DskipITs` : do not run integration tests
+- `-DskipTests` : do not run unit tests
+- `-DskipUnitTests` : run only integration tests (deprecated, use `-DskipTests`)
+- `-Pskip-build-dist-archives` : do not build distribution archives
+
+Quick build example: `mvn -T1.5C clean install -no-transfer-progress -DskipTests -DskipITs -Ddependency-check.skip=true -Ddocker=false -Pskip-build-dist-archives`
 
 ### Maven repositories
 
