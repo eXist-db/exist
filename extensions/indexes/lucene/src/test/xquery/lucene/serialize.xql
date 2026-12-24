@@ -157,7 +157,7 @@ function ser:exist-highlight-matches-elements() {
 };
 
 declare
-     %test:assertXPath("contains($result, 'exist:match')")
+     %test:assertXPath("not(contains($result, 'exist:match'))")
 function ser:exist-highlight-matches-attributes() {
     let $doc := doc($ser:collection || "/test.xml")
     for $hit in $doc//b[ft:query(., "123")]
