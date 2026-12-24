@@ -39,7 +39,7 @@ jobs:
         # Static analysis only, no test run: ci-test.yml already runs the full suite on
         # every push, so re-running it here just duplicates the work and lets flaky tests
         # abort this build before sonar:sonar ever executes.
-        # -DskipTests covers modules using the standard skip property (incl. failsafe ITs);
+        # -DskipTests covers modules using the standard skip property;
         # exist-core's surefire execution is bound to -DskipUnitTests instead, so both are
         # needed. This build no longer reports coverage to SonarCloud; coverage is already
         # tracked via Coveralls from ci-test.yml's ubuntu/unit leg.
