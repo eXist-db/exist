@@ -148,6 +148,26 @@ public class OptimizerTest {
     }
 
     /**
+     * A module variable must not see the context item of the query that refers to it, see
+     * https://github.com/eXist-db/exist/issues/7001.
+     */
+    @Test
+    void moduleVariableIgnoresCallerContextIssue7001() throws XMLDBException {
+        final XQueryService service = testCollection.getService(XQueryService.class);
+        service.query("xmldb:store('/db/test', 'issue-7001.xqm', 'module namespace m = \"urn:probe:relvar\"; "
+                + "declare variable $m:step := item; declare variable $m:filtered := item[1]; "
+                + "declare variable $m:literal := 2;', 'application/xquery')");
+        final String prolog = "import module namespace m = 'urn:probe:relvar' at 'xmldb:exist:///db/test/issue-7001.xqm'; "
+                + "let $d := document { <list><item/><item/></list> } return $d/list ! ";
+
+        for (final String optimize : new String[]{NO_OPTIMIZE, OPTIMIZE}) {
+            final ResourceSet result = service.query(optimize + prolog
+                    + "string-join((count($m:step), count($m:filtered), $m:literal + 1), ' ')");
+            assertEquals("0 0 3", result.getResource(0).getContent().toString());
+        }
+    }
+
+    /**
      * Regression test for https://github.com/eXist-db/exist/issues/4958.
      *
      * A {@code GeneralComparison} nested inside a function-call argument is
