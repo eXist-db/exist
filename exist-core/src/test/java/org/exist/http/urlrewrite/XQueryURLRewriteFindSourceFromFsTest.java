@@ -24,11 +24,19 @@ package org.exist.http.urlrewrite;
 import jakarta.servlet.ServletConfig;
 import jakarta.servlet.ServletContext;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 import static org.easymock.EasyMock.anyString;
 import static org.easymock.EasyMock.createNiceMock;
 import static org.easymock.EasyMock.expect;
 import static org.easymock.EasyMock.replay;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
@@ -44,8 +52,30 @@ class XQueryURLRewriteFindSourceFromFsTest {
 
     @Test
     void nullRealPathReturnsNullInsteadOfNPE() {
+        final XQueryURLRewrite rewrite = createRewrite(null);
+
+        // Before the fix: Path.of(null) throws NullPointerException.
+        final Object sourceInfo = rewrite.findSourceFromFs("/", new String[]{"apps", "optimize.xql"});
+        assertNull(sourceInfo, "no filesystem controller can be found when the container has no real path");
+    }
+
+    /**
+     * A root controller with the legacy name is found for every path that has no controller of its own.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {"", "resources", "robots.txt", "nothing-here.x", "nothing/here"})
+    void legacyRootControllerIsFound(final String path, @TempDir final Path baseDir) throws IOException {
+        Files.createFile(baseDir.resolve(XQueryURLRewrite.LEGACY_XQUERY_CONTROLLER_FILENAME));
+        Files.createFile(baseDir.resolve("robots.txt"));
+        Files.createDirectory(baseDir.resolve("resources"));
+
+        final Object sourceInfo = createRewrite(baseDir.toString()).findSourceFromFs("/", path.split("/"));
+        assertNotNull(sourceInfo, "the root controller.xql should be found for /" + path);
+    }
+
+    private static XQueryURLRewrite createRewrite(final String realPath) {
         final ServletContext mockContext = createNiceMock(ServletContext.class);
-        expect(mockContext.getRealPath(anyString())).andReturn(null).anyTimes();
+        expect(mockContext.getRealPath(anyString())).andReturn(realPath).anyTimes();
         replay(mockContext);
 
         final ServletConfig mockConfig = createNiceMock(ServletConfig.class);
@@ -54,9 +84,6 @@ class XQueryURLRewriteFindSourceFromFsTest {
 
         final XQueryURLRewrite rewrite = new XQueryURLRewrite();
         rewrite.init(mockConfig);
-
-        // Before the fix: Path.of(null) throws NullPointerException.
-        final Object sourceInfo = rewrite.findSourceFromFs("/", new String[]{"apps", "optimize.xql"});
-        assertNull(sourceInfo, "no filesystem controller can be found when the container has no real path");
+        return rewrite;
     }
 }

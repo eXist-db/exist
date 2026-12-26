@@ -966,7 +966,7 @@ public class XQueryURLRewrite extends HttpServlet {
             Path cf = baseDir.resolve(XQUERY_CONTROLLER_FILENAME);
 
             if (!Files.isReadable(cf)) {
-                cf = subDir.resolve(LEGACY_XQUERY_CONTROLLER_FILENAME);
+                cf = baseDir.resolve(LEGACY_XQUERY_CONTROLLER_FILENAME);
             }
 
             if (Files.isReadable(cf)) {
