@@ -28,6 +28,7 @@ import org.exist.security.PermissionDeniedException;
 import org.exist.source.FileSource;
 import org.exist.source.Source;
 import org.exist.source.SourceFactory;
+import org.exist.source.URLSource;
 import org.exist.storage.DBBroker;
 import org.exist.xmldb.XmldbURI;
 import org.exist.xquery.*;
@@ -35,6 +36,7 @@ import org.exist.xquery.value.*;
 
 import org.jspecify.annotations.Nullable;
 import java.io.*;
+import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.charset.Charset;
@@ -49,7 +51,7 @@ import static org.exist.xquery.FunctionDSL.*;
 public class FunUnparsedText extends BasicFunction {
 
     private final static FunctionParameterSequenceType PARAM_HREF = optParam("href", Type.STRING, "the URI to load text from");
-    private final static FunctionParameterSequenceType PARAM_ENCODING = optParam("encoding", Type.STRING, "character encoding of the resource");
+    private final static FunctionParameterSequenceType PARAM_ENCODING = param("encoding", Type.STRING, "character encoding of the resource");
 
     static final FunctionSignature [] FS_UNPARSED_TEXT = functionSignatures(
         new QName("unparsed-text", Function.BUILTIN_FUNCTION_NS),
@@ -84,7 +86,7 @@ public class FunUnparsedText extends BasicFunction {
 
     @Override
     public Sequence eval(Sequence[] args, Sequence contextSequence) throws XPathException {
-        @Nullable final String encoding = (args.length == 2 && !args[1].isEmpty()) ? args[1].getStringValue() : null;
+        @Nullable final String encoding = args.length == 2 ? args[1].getStringValue() : null;
         if (args[0].isEmpty()) {
             // Per spec: if $href is empty, unparsed-text-available returns false,
             // unparsed-text and unparsed-text-lines return empty sequence
@@ -105,37 +107,9 @@ public class FunUnparsedText extends BasicFunction {
 
     private boolean contentAvailable(final String uri, final String encoding) {
         try {
-            final String resolvedUri = toUri(uri).toString();
-
-            if (encoding != null) {
-                final Charset charset;
-                try {
-                    charset = resolveCharset(encoding);
-                } catch (final IllegalArgumentException e) {
-                    return false;
-                }
-                try (final Reader dynamicTextResource = context.getDynamicallyAvailableTextResource(resolvedUri, charset)) {
-                    if (dynamicTextResource != null) {
-                        return true;
-                    }
-                }
-            } else {
-                // No encoding — try URI-only lookup
-                try (final Reader dynamicTextResource = context.getDynamicallyAvailableTextResourceByUri(resolvedUri)) {
-                    if (dynamicTextResource != null) {
-                        return true;
-                    }
-                }
-                try (final Reader dynamicTextResource = context.getDynamicallyAvailableTextResource(resolvedUri, UTF_8)) {
-                    if (dynamicTextResource != null) {
-                        return true;
-                    }
-                }
-            }
-
-            readContent(getSource(uri), encoding);
+            readContent(uri, encoding);
             return true;
-        } catch (final XPathException | IOException e) {
+        } catch (final XPathException e) {
             return false;
         }
     }
@@ -182,14 +156,12 @@ public class FunUnparsedText extends BasicFunction {
         return readContent(getSource(uri), encoding);
     }
 
-    private String readAll(final Reader reader) throws IOException {
-        final StringBuilder builder = new StringBuilder();
-        final char[] buf = new char[4096];
-        int read = -1;
-        while ((read = reader.read(buf)) > 0) {
-            builder.append(buf, 0, read);
-        }
-        return builder.toString();
+    private String readAll(final Reader reader) throws IOException, XPathException {
+        final StringWriter writer = new StringWriter();
+        reader.transferTo(writer);
+        final String text = writer.toString();
+        validateXmlCharacters(text);
+        return text;
     }
 
     /**
@@ -225,14 +197,13 @@ public class FunUnparsedText extends BasicFunction {
         try {
             final Charset charset = getCharset(encoding, source);
             final StringWriter output = new StringWriter();
-            try (final InputStream is = source.getInputStream()) {
-                // InputStream can have value NULL for data retrieved from URL
+            try (final InputStream is = openStream(source)) {
                 IOUtils.copy(is, output, charset);
             }
             final String result = output.toString();
             validateXmlCharacters(result);
             return result;
-        } catch (final IOException | NullPointerException e) {
+        } catch (final IOException e) {
             throw new XPathException(this, ErrorCodes.FOUT1170, e.getMessage());
         }
     }
@@ -274,28 +245,12 @@ public class FunUnparsedText extends BasicFunction {
 
         // Fall back to source resolution
         try {
-            final Sequence result = new ValueSequence();
             final Source source = getSource(uriParam);
             final Charset sourceCharset = getCharset(encoding, source);
 
-            try (final InputStream inputStream = source.getInputStream()) {
-                if (inputStream == null) {
-                    throw new XPathException(this, ErrorCodes.FOUT1170, "Unable to retrieve bytestream from " + uriParam);
-                }
-
-                try (final BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream, sourceCharset))) {
-                    String line;
-                    boolean firstLine = true;
-                    while ((line = reader.readLine()) != null) {
-                        if (firstLine) {
-                            line = stripBOM(line);
-                            firstLine = false;
-                        }
-                        result.add(new StringValue(this, line));
-                    }
-                }
+            try (final BufferedReader reader = new BufferedReader(new InputStreamReader(openStream(source), sourceCharset))) {
+                return readLinesFromReader(reader);
             }
-            return result;
         } catch (final IOException e) {
             throw new XPathException(this, ErrorCodes.FOUT1170, e.getMessage());
         }
@@ -310,9 +265,22 @@ public class FunUnparsedText extends BasicFunction {
                 line = stripBOM(line);
                 firstLine = false;
             }
+            validateXmlCharacters(line);
             result.add(new StringValue(this, line));
         }
         return result;
+    }
+
+    private InputStream openStream(final Source source) throws IOException, XPathException {
+        final InputStream inputStream = source.getInputStream();
+        if (inputStream == null
+                || (source instanceof URLSource urlSource && urlSource.getResponseCode() != HttpURLConnection.HTTP_OK)) {
+            if (inputStream != null) {
+                inputStream.close();
+            }
+            throw new XPathException(this, ErrorCodes.FOUT1170, "Unable to retrieve bytestream from " + source.path());
+        }
+        return inputStream;
     }
 
     private Charset getCharset(final String encoding, final Source source) throws XPathException {
@@ -426,7 +394,7 @@ public class FunUnparsedText extends BasicFunction {
         if (baseUri.isOpaque()) {
             return uri;
         }
-        return baseUri.resolve(uri);
+        return uri.toString().isEmpty() ? baseUri : baseUri.resolve(uri);
     }
 
     /**
@@ -460,6 +428,9 @@ public class FunUnparsedText extends BasicFunction {
                 final AnyURIValue baseXdmUri = context.getBaseURI();
                 if (baseXdmUri != null && !baseXdmUri.equals(AnyURIValue.EMPTY_URI)) {
                     URI baseUri = baseXdmUri.toURI();
+                    if (uriStr.isEmpty()) {
+                        return baseUri;
+                    }
                     if (!baseUri.toString().endsWith("/")) {
                         baseUri = new URI(baseUri.toString() + '/');
                     }
