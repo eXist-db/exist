@@ -157,13 +157,9 @@ public class FunUnparsedText extends BasicFunction {
     }
 
     private String readAll(final Reader reader) throws IOException, XPathException {
-        final StringBuilder builder = new StringBuilder();
-        final char[] buf = new char[4096];
-        int read = -1;
-        while ((read = reader.read(buf)) > 0) {
-            builder.append(buf, 0, read);
-        }
-        final String text = builder.toString();
+        final StringWriter writer = new StringWriter();
+        reader.transferTo(writer);
+        final String text = writer.toString();
         validateXmlCharacters(text);
         return text;
     }
