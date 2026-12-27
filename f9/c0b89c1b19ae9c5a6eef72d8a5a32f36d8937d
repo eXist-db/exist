@@ -1,0 +1,23 @@
+exist-core/src/main/java/org/exist/storage/XQueryPool.java
+  s_50da2ac3c890d8::t_c9f85b600f21a7 236-237,239,241-244,251-265
+exist-core/src/main/java/org/exist/xquery/XQueryContext.java
+  s_50da2ac3c890d8::t_47fc1ccd08f594 511-517,914-915,1922-1924,1936-1942,1946-1952
+exist-core/src/test/java/org/exist/xquery/functions/util/EvalCachedQueryPermissionTest.java
+  s_50da2ac3c890d8::t_07db1fdde175d4 60,65-67,97-100,143-198
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f9c0b89c1b19ae9c5a6eef72d8a5a32f36d8937d",
+  "prompts": {},
+  "sessions": {
+    "s_50da2ac3c890d8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4e6a77d2-ddc2-4d12-b793-d5f90c312840",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
