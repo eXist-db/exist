@@ -1119,6 +1119,16 @@ public class LuceneIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
                 // no configuration defines the field: nothing to find, as ft:query-field finds nothing in an unknown field
                 return resultSet;
             }
+            final List<LuceneVectorFieldConfig> searchedFields = new ArrayList<>();
+            for (final LuceneConfigs.Group group : defining) {
+                for (final LuceneIndexConfig idxConf : group.config().getIndexConfigurations()) {
+                    final LuceneVectorFieldConfig vecConf = findVectorField(idxConf, field);
+                    if (vecConf != null && vecConf.getDimension() == vector.length) {
+                        searchedFields.add(vecConf);
+                    }
+                }
+            }
+            checkOneModel(field, searchedFields);
             logSkippedSpaces(spaces, Set.of(luceneField), vector.length);
             final Query typedFilter = buildVectorFilterQuery(options, defining);
             final Query filterQuery = inContext(typedFilter, luceneField, docs, within);
@@ -1193,6 +1203,7 @@ public class LuceneIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
                         "The query vector has " + vector.length + " dimensions, the vector fields of the elements searched are "
                                 + namesOf(others.keySet()) + " with " + dimensionsOf(others.keySet()) + " dimensions");
             }
+            checkOneModelAcrossElements(searched, spaces, vector.length);
             logSkippedSpaces(others, spaces, vector.length);
             // with known candidates, one ranking over all of them, whatever the names of the elements that hold the entries
             final List<VectorExactSearch.Probe> probes = new ArrayList<>();
@@ -1294,6 +1305,47 @@ public class LuceneIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
             }
         }
         return spaces;
+    }
+
+    /**
+     * The documents searched may have the vectors of one field name and dimension configured from different models,
+     * by different collections or by different elements of one, and those vectors are not comparable. The query
+     * vector carries no model, so the call is refused. Fields without a model, whose vectors are stored as they are,
+     * are not checked: nothing says which model made them.
+     *
+     * @param field the configured name of the vector field
+     * @param searched the configurations of the field with the query vector's dimension that are searched
+     * @throws XPathException EXXQDYFT0008 if the configurations name more than one model
+     */
+    private static void checkOneModel(final String field, final List<LuceneVectorFieldConfig> searched)
+            throws XPathException {
+        final Set<String> models = new TreeSet<>();
+        for (final LuceneVectorFieldConfig vecConf : searched) {
+            if (vecConf.getModelId() != null) {
+                models.add("'" + vecConf.getModelId() + "'");
+            }
+        }
+        if (models.size() > 1) {
+            throw new XPathException((Expression) null, LuceneModule.EXXQDYFT0008,
+                    "The vector field '" + field + "' is configured with the models " + models
+                            + " among the documents searched, and their vectors cannot be compared: search the elements"
+                            + " or collections of one model at a time");
+        }
+    }
+
+    /**
+     * {@link #checkOneModel} over all the elements searched, whose hits are ranked together.
+     *
+     * @param spaces the Lucene field searched, if any: more than one has been refused already
+     */
+    private static void checkOneModelAcrossElements(final Map<QName, Map<String, List<LuceneConfigs.Group>>> searched,
+            final Set<String> spaces, final int dimension) throws XPathException {
+        final List<LuceneVectorFieldConfig> searchedFields = new ArrayList<>();
+        searched.forEach((qname, fields) -> fields.values().forEach(groups -> groups.forEach(group -> searchedFields
+                .addAll(getVectorFieldConfigs(group.config().getIndexConfigForQName(qname), d -> d == dimension)))));
+        for (final String space : spaces) {
+            checkOneModel(LuceneFieldNames.vectorFieldName(space), searchedFields);
+        }
     }
 
     /** The dimensions of the vector fields, sorted, for an error message. */
