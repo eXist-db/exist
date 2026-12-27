@@ -1,0 +1,33 @@
+exist-core/src/main/java/org/exist/storage/XQueryPool.java
+  s_50da2ac3c890d8::t_c9f85b600f21a7 235-236,238-242,244-251,253
+exist-core/src/test/java/org/exist/xquery/functions/util/EvalCachedQueryPermissionTest.java
+  s_50da2ac3c890d8::t_b8b48910727153 57
+  s_50da2ac3c890d8::t_07db1fdde175d4 63,68-70,100-103,126-142,144-175,179-192,196-213,217-242
+  s_50da2ac3c890d8::t_35a21782a43175 54-55
+exist-core/src/main/java/org/exist/xquery/XQueryContext.java
+  s_50da2ac3c890d8::t_c9764c26c5fa37 1963-1965,1970-1972
+  s_50da2ac3c890d8::t_31ba4c3d8c841a 1957-1959
+  s_50da2ac3c890d8::t_47fc1ccd08f594 511-517,1960,1962,1973,1975
+  s_50da2ac3c890d8::t_ae8945b96913c2 1974
+  s_50da2ac3c890d8::t_a5bc4aaf2bfbc2 1976-1977
+  s_50da2ac3c890d8::t_a3281c0991e888 1942-1943,1947-1956,1966-1969
+  s_50da2ac3c890d8::t_084d596f6ba14a 1961
+exist-core/src/main/java/org/exist/xquery/XQuery.java
+  s_50da2ac3c890d8::t_8198d37c17ed5d 270
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6c7af1b331c9f3bac56876f98b8856862bfd0774",
+  "prompts": {},
+  "sessions": {
+    "s_50da2ac3c890d8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4e6a77d2-ddc2-4d12-b793-d5f90c312840",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
