@@ -55,6 +55,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.charset.Charset;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static java.nio.charset.StandardCharsets.ISO_8859_1;
@@ -244,11 +245,101 @@ public class FunUnparsedTextTest {
         assertEquals(ErrorCodes.FOUT1190, e.getErrorCode());
     }
 
+    @Test
+    void undecodableFileIsRejected(@TempDir final Path directory) throws Exception {
+        final Path file = Files.write(directory.resolve("latin1.txt"), new byte[] {'a', (byte) 0xE9, 'b'});
+
+        assertUndecodable("'" + file.toUri() + "'", ErrorCodes.FOUT1200);
+        assertUndecodable("'" + file.toUri() + "', 'utf-8'", ErrorCodes.FOUT1190);
+        assertUndecodable("'" + file.toUri() + "', 'us-ascii'", ErrorCodes.FOUT1190);
+        assertEquals("a\u00E9b", evaluate("fn:unparsed-text('" + file.toUri() + "', 'iso-8859-1')", null, null, null));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"text/plain; charset=utf-8", "application/octet-stream"})
+    void undecodableResponseIsRejected(final String contentType) throws Exception {
+        final HttpServer server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        final AtomicInteger requests = new AtomicInteger();
+        server.createContext("/", exchange -> {
+            requests.incrementAndGet();
+            final byte[] body = {'a', (byte) 0xE9, 'b'};
+            exchange.getResponseHeaders().add("Content-Type", contentType);
+            exchange.sendResponseHeaders(200, body.length);
+            try (final OutputStream os = exchange.getResponseBody()) {
+                os.write(body);
+            }
+        });
+        server.start();
+        try {
+            final String uri = "http://" + server.getAddress().getHostString() + ":" + server.getAddress().getPort() + "/doc1.txt";
+
+            assertUndecodable("'" + uri + "'",
+                    contentType.startsWith("text/") ? ErrorCodes.FOUT1190 : ErrorCodes.FOUT1200,
+                    () -> assertOneRequest(requests));
+            assertUndecodable("'" + uri + "', 'utf-8'", ErrorCodes.FOUT1190, () -> assertOneRequest(requests));
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"error page", "closed connection"})
+    void errorCodeDoesNotDependOnASecondRequest(final String laterAnswer) throws Exception {
+        final HttpServer server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        final AtomicInteger requests = new AtomicInteger();
+        server.createContext("/", exchange -> {
+            final boolean first = requests.incrementAndGet() == 1;
+            if (!first && "closed connection".equals(laterAnswer)) {
+                exchange.close();
+                return;
+            }
+            final byte[] body = first ? new byte[] {'a', (byte) 0xE9, 'b'} : "<html/>".getBytes(UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", first ? "application/octet-stream" : "text/html");
+            exchange.sendResponseHeaders(first ? 200 : 500, body.length);
+            try (final OutputStream os = exchange.getResponseBody()) {
+                os.write(body);
+            }
+        });
+        server.start();
+        try {
+            final String uri = "http://" + server.getAddress().getHostString() + ":" + server.getAddress().getPort() + "/doc1.txt";
+
+            assertUndecodable("'" + uri + "'", ErrorCodes.FOUT1200, () -> assertOneRequest(requests));
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    private static void assertOneRequest(final AtomicInteger requests) {
+        assertEquals(1, requests.getAndSet(0));
+    }
+
+    private static void assertUndecodable(final String arguments, final ErrorCodes.ErrorCode expected)
+            throws EXistException, PermissionDeniedException, XPathException, URISyntaxException, IOException {
+        assertUndecodable(arguments, expected, () -> {
+        });
+    }
+
+    private static void assertUndecodable(final String arguments, final ErrorCodes.ErrorCode expected,
+            final Runnable afterEachCall)
+            throws EXistException, PermissionDeniedException, XPathException, URISyntaxException, IOException {
+        for (final String function : new String[] {"unparsed-text", "unparsed-text-lines"}) {
+            final XPathException e = assertThrows(XPathException.class, () ->
+                    evaluate("fn:" + function + "(" + arguments + ")", null, null, null));
+            assertEquals(expected, e.getErrorCode());
+            afterEachCall.run();
+        }
+        assertEquals("false", evaluate("fn:unparsed-text-available(" + arguments + ")", null, null, null));
+        afterEachCall.run();
+    }
+
     @ParameterizedTest
     @ValueSource(ints = {202, 206, 301})
     void responseOtherThanOkIsNotReadAsText(final int status) throws Exception {
         final HttpServer server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        final AtomicInteger requests = new AtomicInteger();
         server.createContext("/", exchange -> {
+            requests.incrementAndGet();
             final byte[] body = "<html>Moved Permanently</html>".getBytes(UTF_8);
             exchange.getResponseHeaders().add("Location", "https://localhost/moved.txt");
             exchange.getResponseHeaders().add("Content-Type", "text/html; charset=utf-8");
@@ -266,8 +357,10 @@ public class FunUnparsedTextTest {
                     final XPathException e = assertThrows(XPathException.class, () ->
                             evaluate("fn:" + function + "(" + arguments + ")", null, null, null));
                     assertEquals(ErrorCodes.FOUT1170, e.getErrorCode());
+                    assertOneRequest(requests);
                 }
                 assertEquals("false", evaluate("fn:unparsed-text-available(" + arguments + ")", null, null, null));
+                assertOneRequest(requests);
             }
         } finally {
             server.stop(0);
@@ -277,7 +370,9 @@ public class FunUnparsedTextTest {
     @Test
     void responseOkIsReadAsText() throws Exception {
         final HttpServer server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        final AtomicInteger requests = new AtomicInteger();
         server.createContext("/", exchange -> {
+            requests.incrementAndGet();
             final byte[] body = "hello".getBytes(UTF_8);
             exchange.getResponseHeaders().add("Content-Type", "text/plain; charset=utf-8");
             exchange.sendResponseHeaders(200, body.length);
@@ -292,8 +387,10 @@ public class FunUnparsedTextTest {
             for (final String arguments : new String[] {"'" + uri + "'", "'" + uri + "', 'utf-8'"}) {
                 for (final String function : new String[] {"unparsed-text", "unparsed-text-lines"}) {
                     assertEquals("hello", evaluate("fn:" + function + "(" + arguments + ")", null, null, null));
+                    assertOneRequest(requests);
                 }
                 assertEquals("true", evaluate("fn:unparsed-text-available(" + arguments + ")", null, null, null));
+                assertOneRequest(requests);
             }
         } finally {
             server.stop(0);

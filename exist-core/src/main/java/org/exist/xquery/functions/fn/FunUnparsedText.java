@@ -21,7 +21,6 @@
  */
 package org.exist.xquery.functions.fn;
 
-import org.apache.commons.io.IOUtils;
 import org.exist.dom.QName;
 import org.exist.security.ExternalAccess;
 import org.exist.security.PermissionDeniedException;
@@ -39,6 +38,7 @@ import java.io.*;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.nio.charset.CharacterCodingException;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.charset.UnsupportedCharsetException;
@@ -187,13 +187,12 @@ public class FunUnparsedText extends BasicFunction {
     private String readContent(final Source source, final String encoding) throws XPathException {
         try {
             final Charset charset = getCharset(encoding, source);
-            final StringWriter output = new StringWriter();
-            try (final InputStream is = openStream(source)) {
-                IOUtils.copy(is, output, charset);
+            final ErrorCodes.ErrorCode undecodable = undecodableErrorCode(encoding, source);
+            try (final Reader reader = new InputStreamReader(openStream(source), charset.newDecoder())) {
+                return readAll(reader);
+            } catch (final CharacterCodingException e) {
+                throw decodingError(undecodable, charset);
             }
-            final String result = output.toString();
-            validateXmlCharacters(result);
-            return result;
         } catch (final IOException e) {
             throw new XPathException(this, ErrorCodes.FOUT1170, e.getMessage());
         }
@@ -231,9 +230,12 @@ public class FunUnparsedText extends BasicFunction {
         try {
             final Source source = getSource(uriParam);
             final Charset sourceCharset = getCharset(encoding, source);
+            final ErrorCodes.ErrorCode undecodable = undecodableErrorCode(encoding, source);
 
-            try (final BufferedReader reader = new BufferedReader(new InputStreamReader(openStream(source), sourceCharset))) {
+            try (final BufferedReader reader = new BufferedReader(new InputStreamReader(openStream(source), sourceCharset.newDecoder()))) {
                 return readLinesFromReader(reader);
+            } catch (final CharacterCodingException e) {
+                throw decodingError(undecodable, sourceCharset);
             }
         } catch (final IOException e) {
             throw new XPathException(this, ErrorCodes.FOUT1170, e.getMessage());
@@ -265,6 +267,16 @@ public class FunUnparsedText extends BasicFunction {
             throw new XPathException(this, ErrorCodes.FOUT1170, "Unable to retrieve bytestream from " + source.path());
         }
         return inputStream;
+    }
+
+    private static ErrorCodes.ErrorCode undecodableErrorCode(@Nullable final String encoding, final Source source)
+            throws IOException {
+        final boolean assumedUtf8 = encoding == null && (source instanceof FileSource || source.getEncoding() == null);
+        return assumedUtf8 ? ErrorCodes.FOUT1200 : ErrorCodes.FOUT1190;
+    }
+
+    private XPathException decodingError(final ErrorCodes.ErrorCode errorCode, final Charset charset) {
+        return new XPathException(this, errorCode, "Text resource cannot be decoded as " + charset.name());
     }
 
     private Charset getCharset(final String encoding, final Source source) throws XPathException {
