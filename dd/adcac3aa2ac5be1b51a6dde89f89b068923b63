@@ -1,0 +1,23 @@
+extensions/indexes/lucene/src/test/xquery/unoptimized-known-failures.lst
+  s_c91debee727524::t_409bedb128a1a2 6
+extensions/indexes/ngram/src/test/xquery/unoptimized-known-failures.lst
+  s_c91debee727524::t_6159dc5f883559 6
+extensions/indexes/range/src/test/xquery/unoptimized-known-failures.lst
+  s_c91debee727524::t_8a9979299c10fc 56
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "ddadcac3aa2ac5be1b51a6dde89f89b068923b63",
+  "prompts": {},
+  "sessions": {
+    "s_c91debee727524": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0acd6546-a33b-4a57-b552-5d846a8e23f3",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
