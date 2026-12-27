@@ -21,6 +21,7 @@
  */
 package org.exist.indexing;
 
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -33,8 +34,8 @@ import org.jspecify.annotations.Nullable;
  * @param conflictsWith the definition that applies instead or that is repeated, or null
  * @param effect what the index does
  */
-public record IndexConfigurationProblem(Severity severity, String index, String definition,
-        @Nullable String conflictsWith, String effect) {
+public record IndexConfigurationProblem(@NonNull Severity severity, @NonNull String index,
+        @NonNull String definition, @Nullable String conflictsWith, @NonNull String effect) {
 
     /** How serious a problem is. */
     public enum Severity {
