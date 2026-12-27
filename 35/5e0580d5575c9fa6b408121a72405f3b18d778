@@ -1,0 +1,56 @@
+exist-docker/pom.xml
+  s_9866b72b2e3ec2::t_009ef19c7aea90 130
+  s_9866b72b2e3ec2::t_f9e37549008f37 130
+  s_9866b72b2e3ec2::t_30f8f21b34838f 130
+exist-docker/src/assembly/dist-assembly-docker.xml
+  s_9866b72b2e3ec2::t_1d7737c5025a17 39
+  s_9866b72b2e3ec2::t_c9187250e4aa83 39
+  s_9866b72b2e3ec2::t_0a24fa4e2d327a 39
+exist-docker/src/main/resources-filtered/Dockerfile
+  s_9866b72b2e3ec2::t_14a0d3f3d69884 55
+  s_9866b72b2e3ec2::t_e107b77bee8b8b 55
+  s_9866b72b2e3ec2::t_0a24fa4e2d327a 55
+exist-docker/src/main/resources-filtered/Dockerfile-DEBUG
+  s_9866b72b2e3ec2::t_34dbf8e03c5a5a 57
+  s_9866b72b2e3ec2::t_ec2282aac69ed1 57
+  s_9866b72b2e3ec2::t_0a24fa4e2d327a 57
+.github/workflows/ci-container.yml
+  s_9866b72b2e3ec2::t_c7059f7d91b9e8 26
+exist-docker/src/main/resources-filtered/README.md
+  s_9866b72b2e3ec2::t_ca5c0ad5e0294d 33,96,99,101,106-107,109,111-112,114
+  s_9866b72b2e3ec2::t_45863b18bff34e 96,99,101,106-107,109,111-112,114
+  s_9866b72b2e3ec2::t_c6901e50b191aa 33
+  s_9866b72b2e3ec2::t_448aac5c2fc308 93,95
+  s_9866b72b2e3ec2::t_433c9fa00fba22 93,95
+  s_9866b72b2e3ec2::t_b1c8218fbbe5b7 281-284,286-288,291-295,298-299,302-305,308-310
+  s_c8e85ad05ec8b9::t_a9c575f3097717 281-284,286-288,291-295,298-299,302-305,308-310
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "355e0580d5575c9fa6b408121a72405f3b18d778",
+  "prompts": {},
+  "humans": {
+    "h_ff0005bef58c9d": {
+      "author": "duncdrum <d.paterson@me.com>"
+    }
+  },
+  "sessions": {
+    "s_9866b72b2e3ec2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "05da5129-28f1-4c80-89f2-3dee02981a42",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_c8e85ad05ec8b9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ace2b30b-e17d-4a46-8865-15dbc8d395a8",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
