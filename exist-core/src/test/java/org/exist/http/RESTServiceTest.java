@@ -1943,6 +1943,8 @@ try {
         final HttpURLConnection connect = getConnection(uri);
         try {
             connect.setRequestMethod("GET");
+            // asking for a stylesheet to be applied is for authenticated users by default
+            connect.setRequestProperty("Authorization", "Basic " + credentials);
             connect.connect();
 
             assertEquals(HttpStatus.OK_200, connect.getResponseCode());
