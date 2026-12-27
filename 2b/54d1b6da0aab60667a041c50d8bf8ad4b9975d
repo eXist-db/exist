@@ -1,0 +1,25 @@
+extensions/indexes/lucene/src/test/xquery/lucene/xml-near-stop-word-terms.xqm
+  s_50da2ac3c890d8::t_2ed455175b8d88 51-53,63-65,75-139
+extensions/indexes/lucene/src/test/xquery/lucene/xml-phrase-positions.xqm
+  s_50da2ac3c890d8::t_31e0ea15f07e11 51-53,63-65,75-127
+extensions/indexes/lucene/src/test/xquery/lucene/xml-span-first.xqm
+  s_50da2ac3c890d8::t_66825c7e1fff87 50-52,62-64,74-108
+extensions/indexes/ngram/src/test/xquery/ngram/reference-ngram.xqm
+  s_50da2ac3c890d8::t_5eb1afb65320a6 52-55,57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2b54d1b6da0aab60667a041c50d8bf8ad4b9975d",
+  "prompts": {},
+  "sessions": {
+    "s_50da2ac3c890d8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4e6a77d2-ddc2-4d12-b793-d5f90c312840",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
