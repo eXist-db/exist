@@ -21,9 +21,11 @@
  */
 package org.exist.xquery;
 
+import org.exist.dom.QName;
 import org.exist.storage.BrokerPool;
 import org.exist.storage.DBBroker;
 import org.exist.test.ExistEmbeddedServer;
+import org.exist.xquery.value.IntegerValue;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -31,6 +33,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -277,6 +280,34 @@ public class DependencyFocusTest {
             }
         }
         assertTrue(wrong.isEmpty(), "clauses that report the item wrongly:\n" + String.join("\n", wrong));
+    }
+
+    /**
+     * A clause asks its return expression once. Asked twice, the last expression of a chain of n clauses is asked 2^n times,
+     * and a query with some thirty {@code let} clauses in a row does not finish.
+     */
+    @Test
+    public void aChainOfClausesAsksItsReturnExpressionOnce() throws Exception {
+        final XQueryContext context = new XQueryContext(existEmbeddedServer.getBrokerPool());
+        final int[] asked = {0};
+        Expression chain = new LiteralValue(context, new IntegerValue(1)) {
+            @Override
+            public int getDependencies() {
+                asked[0]++;
+                return Dependency.CONTEXT_ITEM | Dependency.CONTEXT_POSITION;
+            }
+        };
+        for (int i = 0; i < 16; i++) {
+            final BindingExpression clause = i % 2 == 0 ? new LetExpr(context) : new ForExpr(context, false);
+            clause.setVariable(new QName("v" + i));
+            clause.setInputSequence(new LiteralValue(context, new IntegerValue(i)));
+            clause.setReturnExpression(chain);
+            chain = clause;
+        }
+        final int dependencies = chain.getDependencies();
+        assertEquals(1, asked[0], "times the last return expression was asked");
+        assertTrue(Dependency.dependsOn(dependencies, Dependency.CONTEXT_ITEM), "the chain reports the item");
+        assertTrue(Dependency.dependsOn(dependencies, Dependency.CONTEXT_POSITION), "the chain reports the position");
     }
 
     /** The report of the key of the comparison in {@code collection('/db/none')/wrap/item[@a = KEY]}. */

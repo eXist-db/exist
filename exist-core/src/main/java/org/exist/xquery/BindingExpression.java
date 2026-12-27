@@ -94,6 +94,16 @@ public abstract class BindingExpression extends AbstractFLWORClause implements R
 		return docs;
 	}
 
+	/**
+	 * The return expression is one of the operands ({@link #forEachOperand(Consumer)}), and a clause hands on all bits of an
+	 * operand, so it is not asked here as well: each clause of a chain would ask the rest of the chain twice, which doubles
+	 * the work with every clause.
+	 */
+	@Override
+	protected int ownDependencies() {
+		return Dependency.NO_DEPENDENCY;
+	}
+
 	@Override
 	public void forEachOperand(final Consumer<Expression> action) {
 		Operands.each(action, inputSequence, returnExpr);
