@@ -1,0 +1,21 @@
+extensions/indexes/range/src/test/xquery/range/typed-values-types.xqm
+  s_e4e8079d60c64d::t_af1f502d8c977a 1-185
+extensions/indexes/range/src/test/java/org/exist/indexing/range/KeyDomainTest.java
+  s_e4e8079d60c64d::t_3af9cc9f1221bd 33-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "386101a7153cebe35c73270aa0dedfc2db46b1f4",
+  "prompts": {},
+  "sessions": {
+    "s_e4e8079d60c64d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7ed6ac80-f7ee-4e94-b0c2-8a472d369155",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
