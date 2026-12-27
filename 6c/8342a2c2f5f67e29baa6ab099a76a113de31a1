@@ -1,0 +1,46 @@
+exist-core/src/main/java/org/exist/indexing/IndexConfigurationProblem.java
+  s_e4e8079d60c64d::t_9c75d0422e7930 27-28,41,43
+  s_c91debee727524::t_9fbbb746eab075 24
+extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/AbstractFieldConfig.java
+  s_e4e8079d60c64d::t_56c15970efa576 32,50-51,208-227,233-251,253-257
+extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/AnalyzerConfig.java
+  s_e4e8079d60c64d::t_f5e02dfe208c29 25,54,118-131,145,157,164,177,197,521-532,535
+extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/LuceneConfig.java
+  s_e4e8079d60c64d::t_0d186966b6d146 27,34,36-39,52,97-104,112,134-254,670-674,734
+extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/LuceneFieldConfig.java
+  s_e4e8079d60c64d::t_42d644d483f9c4 28,118-124
+extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/LuceneIndexConfig.java
+  s_e4e8079d60c64d::t_acbe057cc06bd2 343-347
+extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/LuceneIndexWorker.java
+  s_e4e8079d60c64d::t_7838b747e2d600 182
+extensions/indexes/lucene/src/test/xquery/lucene/index-problems.xqm
+  s_e4e8079d60c64d::t_ec2949c99534cd 1-243
+exist-core/src/main/java/org/exist/xquery/functions/system/GetIndexProblems.java
+  s_c91debee727524::t_da9fc27bcd371c 50
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexConfigField.java
+  s_c91debee727524::t_a725675f3d5fc7 34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6c8342a2c2f5f67e29baa6ab099a76a113de31a1",
+  "prompts": {},
+  "sessions": {
+    "s_c91debee727524": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0acd6546-a33b-4a57-b552-5d846a8e23f3",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_e4e8079d60c64d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7ed6ac80-f7ee-4e94-b0c2-8a472d369155",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
