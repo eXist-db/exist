@@ -1,0 +1,19 @@
+exist-core/src/test/java/org/exist/http/RESTServiceTest.java
+  s_c91debee727524::t_c092a6c41c9933 1946-1947
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0c77d4fd3cd9edc2a7c4288c77c09d6874c856ae",
+  "prompts": {},
+  "sessions": {
+    "s_c91debee727524": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0acd6546-a33b-4a57-b552-5d846a8e23f3",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
