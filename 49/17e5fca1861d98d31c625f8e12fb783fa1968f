@@ -1,0 +1,37 @@
+exist-core/src/main/java/org/exist/dom/persistent/AbstractArrayNodeSet.java
+  s_f8a57beda944ea::t_fca2ddfe6d52fc 24,270-306
+exist-core/src/main/java/org/exist/xquery/LocationStep.java
+  s_f8a57beda944ea::t_8e44327ca1179d 570-625,636,648,652-659,661-662,683-684,686,689
+exist-core/src/main/java/org/exist/xquery/functions/fn/FunNot.java
+  s_f8a57beda944ea::t_f9d9a2155bcd9e 165-166
+  s_f8a57beda944ea::t_c7c03b0e2ac1bb 121,129-131,142,144-145,164,164-176,167-170
+  s_f8a57beda944ea::t_c669dde78480a9 171-173
+  s_f8a57beda944ea::t_105675a0ed6075 174-176
+exist-architecture-tests/src/test/resources/archunit_store/afd30334-9891-48d2-973d-bbe6dcb36611
+  s_f8a57beda944ea::t_1a39b6c26fd0bf 17,20,55,58
+exist-core/src/main/java/org/exist/dom/persistent/ExtArrayNodeSet.java
+  s_f8a57beda944ea::t_3ef6e73e773680 870-871,905-906
+  s_f8a57beda944ea::t_9956d80a71acaf 870-871,905-906
+exist-core/src/main/java/org/exist/dom/persistent/NewArrayNodeSet.java
+  s_f8a57beda944ea::t_85484fb1f28d0d 311-312,347-348
+  s_f8a57beda944ea::t_2d55aacd7609be 311-312,347-348
+  s_f8a57beda944ea::t_51bb26a5384964 218
+exist-core/src/main/java/org/exist/dom/persistent/NodeProxy.java
+  s_f8a57beda944ea::t_d6323e85af2adb 348,357
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4917e5fca1861d98d31c625f8e12fb783fa1968f",
+  "prompts": {},
+  "sessions": {
+    "s_f8a57beda944ea": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2b17e407-b6af-4190-83ac-6568f5950baf",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}

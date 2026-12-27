@@ -1,0 +1,19 @@
+exist-core/src/main/java/org/exist/xquery/Predicate.java
+  s_448865bd7da779::t_6ea6ef8c3450f9 171,179-243,285
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2161446e56faf1d9a903119c7611e3ef7deb9801",
+  "prompts": {},
+  "sessions": {
+    "s_448865bd7da779": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "05115887-3f06-46a3-9c9f-5234265b05cf",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
