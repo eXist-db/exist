@@ -1,0 +1,23 @@
+exist-core/src/main/java/org/exist/indexing/IndexConfigurationProblem.java
+  s_c91debee727524::t_9fbbb746eab075 24
+exist-core/src/main/java/org/exist/xquery/functions/system/GetIndexProblems.java
+  s_c91debee727524::t_da9fc27bcd371c 50
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexConfigField.java
+  s_c91debee727524::t_a725675f3d5fc7 34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a8413d4cf72cb7640e36e35f036c926b17ba1dae",
+  "prompts": {},
+  "sessions": {
+    "s_c91debee727524": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0acd6546-a33b-4a57-b552-5d846a8e23f3",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
