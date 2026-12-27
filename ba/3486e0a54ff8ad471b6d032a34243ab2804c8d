@@ -1,0 +1,27 @@
+extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/LuceneIndexWorker.java
+  s_50da2ac3c890d8::t_eb972a6b965e15 1122-1123,1127,1130-1131,1206,1311-1314,1317,1320-1321,1323-1325,1331-1332,1336-1347
+extensions/indexes/lucene/src/main/java/org/exist/xquery/modules/lucene/LuceneModule.java
+  s_50da2ac3c890d8::t_e499d13ffc9568 62
+extensions/indexes/lucene/src/main/java/org/exist/xquery/modules/lucene/QueryFieldVector.java
+  s_50da2ac3c890d8::t_7dbb8d9efe4ae7 64
+extensions/indexes/lucene/src/main/java/org/exist/xquery/modules/lucene/QueryVector.java
+  s_50da2ac3c890d8::t_0e0a73f00411c9 76-77
+extensions/indexes/lucene/src/test/xquery/lucene/vector-models.xqm
+  s_50da2ac3c890d8::t_2ccafeb3b3f898 27,39,43,56,59-80,87,89-93,98-99,106-107,146-182
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "ba3486e0a54ff8ad471b6d032a34243ab2804c8d",
+  "prompts": {},
+  "sessions": {
+    "s_50da2ac3c890d8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4e6a77d2-ddc2-4d12-b793-d5f90c312840",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
