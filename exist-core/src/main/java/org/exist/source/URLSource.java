@@ -136,6 +136,9 @@ public class URLSource extends AbstractSource {
         if (connection == null) {
             connection = openConnection();
             lastModified = connection.getLastModified();
+            if (connection instanceof HttpURLConnection lConnection) {
+                responseCode = lConnection.getResponseCode();
+            }
         }
         final String contentType = connection.getContentType();
         if (contentType != null) {
