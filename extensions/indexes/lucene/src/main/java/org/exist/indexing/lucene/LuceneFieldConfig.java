@@ -40,10 +40,10 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import javax.xml.datatype.XMLGregorianCalendar;
 import java.math.BigInteger;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Supplier;
 
@@ -168,16 +168,20 @@ public class LuceneFieldConfig extends AbstractFieldConfig {
                 return null;
             });
         }
-        final List<String> values = new ArrayList<>();
-        for (final IndexableField field : LuceneFieldNames.fieldNames(fieldName).stream()
-                .flatMap(name -> Arrays.stream(document.getFields(name))).toList()) {
-            if (field.stringValue() != null) {
-                values.add(field.stringValue());
-            } else if (field.numericValue() != null) {
-                values.add(field.numericValue().toString());
-            }
+        return LuceneFieldNames.fieldNames(fieldName).stream()
+                .flatMap(name -> Arrays.stream(document.getFields(name)))
+                .map(LuceneFieldConfig::valueOf)
+                .filter(Objects::nonNull)
+                .toList();
+    }
+
+    private static @Nullable String valueOf(final IndexableField field) {
+        final String string = field.stringValue();
+        if (string != null) {
+            return string;
         }
-        return values;
+        final Number number = field.numericValue();
+        return number == null ? null : number.toString();
     }
 
     /** Whether the field is configured as a binary field. */
