@@ -1,0 +1,25 @@
+exist-docker/src/test/bats/01-connect-spec.bats
+  s_c91debee727524::t_fb8a769784e730 15
+exist-docker/src/test/bats/05-healthcheck-spec.bats
+  s_c91debee727524::t_0c5959ff7f1841 1-35
+exist-docker/src/main/resources-filtered/Dockerfile
+  s_c91debee727524::t_e1bface80d4d65 75-82
+exist-docker/src/main/resources-filtered/Dockerfile-DEBUG
+  s_c91debee727524::t_af808974432d91 81-88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e070104bee33e5e6a37bb2a7de27dbb5572fae49",
+  "prompts": {},
+  "sessions": {
+    "s_c91debee727524": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0acd6546-a33b-4a57-b552-5d846a8e23f3",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
