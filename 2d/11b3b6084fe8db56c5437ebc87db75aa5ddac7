@@ -1,0 +1,27 @@
+exist-core/src/test/java/org/exist/xmlrpc/ResultEncodingTest.java
+  s_c8e85ad05ec8b9::t_c4a188cad269d4 1-241
+exist-core/src/test/resources/org/exist/xmlrpc/result-encoding.txt
+  s_c8e85ad05ec8b9::t_7e73d496e8c2ea 1-218
+exist-core/src/main/java/org/exist/xmldb/LocalXMLResource.java
+  s_c8e85ad05ec8b9::t_5013bc10e88474 600
+exist-core/src/main/java/org/exist/xmldb/LocalXPathQueryService.java
+  s_c8e85ad05ec8b9::t_9c31c939a0f908 127,138,145,150,155-156,161,168,178,183,188,304,316,324,353,472
+exist-core/src/main/java/org/exist/xmlrpc/RpcConnection.java
+  s_c8e85ad05ec8b9::t_035514517d6927 367,426,1567,1571,1579,1581,1614,1677,1698,1779,1896,2013,2032,2571,2584,2593,2606,2608,2615-2627,2637,2639,2641-2646,2944,3832
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2d11b3b6084fe8db56c5437ebc87db75aa5ddac7",
+  "prompts": {},
+  "sessions": {
+    "s_c8e85ad05ec8b9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ace2b30b-e17d-4a46-8865-15dbc8d395a8",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}

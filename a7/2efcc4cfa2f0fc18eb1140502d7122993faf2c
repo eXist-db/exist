@@ -1,0 +1,41 @@
+exist-core/src/main/java/org/exist/util/serializer/FunctionItemSerializer.java
+  s_c8e85ad05ec8b9::t_5aa03a70b051bf 1-117
+exist-core/src/main/java/org/exist/xmldb/LocalResourceSet.java
+  s_c8e85ad05ec8b9::t_5410b1f3a97755 30,37,153,164
+exist-core/src/main/java/org/exist/xmldb/LocalXMLResource.java
+  s_c8e85ad05ec8b9::t_81932aa313c2d5 60,253-261,504-508
+exist-core/src/main/java/org/exist/xmldb/RemoteXPathQueryService.java
+  s_c8e85ad05ec8b9::t_303bcf3e2e34cd 29,134,138-147,203-205
+exist-core/src/main/java/org/exist/xmlrpc/QueryResult.java
+  s_c8e85ad05ec8b9::t_8ecc354a5af2b5 47-48
+exist-core/src/test/java/org/exist/xmldb/FunctionItemResultTest.java
+  s_c8e85ad05ec8b9::t_df45d70aa4f803 1-187
+exist-core/src/test/java/org/exist/xmldb/LocalFunctionItemResultTest.java
+  s_c8e85ad05ec8b9::t_00e94b3e0e17c4 1-33,35-39,41-56,58-59
+exist-core/src/main/java/org/exist/xmlrpc/RpcConnection.java
+  s_c8e85ad05ec8b9::t_217116bcb87547 78,1629,1631,1653,1658,1677,1722,1794,1802-1803,1812,1815-1817,1922,1930-1931,1940,1943-1945,1979,1984,2001,2020,2313,2335,2338,2355,2366,2998-3022
+  s_c8e85ad05ec8b9::t_673b5854b3a9ff 1685
+exist-core/src/test/java/org/exist/xmlrpc/FunctionItemRpcResultTest.java
+  s_c8e85ad05ec8b9::t_494ee7ac18bb33 1-38,40-43,45-46,48-55,65-74,84-88,90-95,97-102,104-110,112-129
+  s_c8e85ad05ec8b9::t_2bb1661d3d6749 59-63,65-66,78-82,84-85
+  s_c8e85ad05ec8b9::t_6cc1b90c6fb890 39,44,47,56,64,75,83,89,96,103,111
+exist-core/src/test/resources/org/exist/xmlrpc/result-encoding.txt
+  s_c8e85ad05ec8b9::t_b922259d944ae2 74-80,82-88,145-148,150-153,203-206,208-211
+  s_c8e85ad05ec8b9::t_9d481830a16748 42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a72efcc4cfa2f0fc18eb1140502d7122993faf2c",
+  "prompts": {},
+  "sessions": {
+    "s_c8e85ad05ec8b9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ace2b30b-e17d-4a46-8865-15dbc8d395a8",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}

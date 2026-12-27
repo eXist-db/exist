@@ -1,0 +1,23 @@
+exist-core/src/test/java/org/exist/xmldb/LocalXMLResourceDOMTest.java
+  s_c8e85ad05ec8b9::t_1ddba56b92ec8a 43,121-143
+exist-core/src/test/java/org/exist/xmldb/RemoteCollectionResourceTest.java
+  s_c8e85ad05ec8b9::t_43403a39230c48 1-29,31-94,96-140
+exist-core/src/test/java/org/exist/xmldb/RemoteCollectionUploadTest.java
+  s_c8e85ad05ec8b9::t_687a2336de2b9c 24,29,35-36,38,41,43,45,47,50,57-58,64-68,72,75-116,119-153,155-156,161,163-164,167-177,179
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fd1782e571734726e70bfe9e749e4721c1619cfb",
+  "prompts": {},
+  "sessions": {
+    "s_c8e85ad05ec8b9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ace2b30b-e17d-4a46-8865-15dbc8d395a8",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}

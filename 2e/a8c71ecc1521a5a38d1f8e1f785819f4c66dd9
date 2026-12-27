@@ -1,0 +1,21 @@
+exist-core/src/main/java/org/exist/xmldb/LocalXPathQueryService.java
+  s_c8e85ad05ec8b9::t_9262362f946c81 244,249,258
+exist-core/src/main/java/org/exist/xmlrpc/RpcConnection.java
+  s_c8e85ad05ec8b9::t_83c4ec9f4a5032 188,483,1156,1369,1462,1541,3419-3420
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2ea8c71ecc1521a5a38d1f8e1f785819f4c66dd9",
+  "prompts": {},
+  "sessions": {
+    "s_c8e85ad05ec8b9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ace2b30b-e17d-4a46-8865-15dbc8d395a8",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
