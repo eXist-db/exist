@@ -1,0 +1,26 @@
+exist-core/src/main/java/org/exist/dom/persistent/NodeProxy.java
+  s_c91debee727524::t_91d22da407998f 712-733
+exist-core/src/main/java/org/exist/xquery/SelfSelector.java
+  s_c91debee727524::t_fe0bce05bd1ec1 44-45,47-49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "71f31fc0012b9d93662c76d58e8c9d3709be082b",
+  "prompts": {},
+  "humans": {
+    "h_ff0005bef58c9d": {
+      "author": "duncdrum <d.paterson@me.com>"
+    }
+  },
+  "sessions": {
+    "s_c91debee727524": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0acd6546-a33b-4a57-b552-5d846a8e23f3",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
