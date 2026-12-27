@@ -1,0 +1,25 @@
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a0722030dc81f7419429ac2e569e82dbaaa96d2c",
+  "prompts": {},
+  "sessions": {
+    "s_3ff2745be7c95b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fc692cae-4a67-4711-8ecf-a81fab2915f5",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_c60092ea2f1956": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "10e3d3d6-62a5-4cfe-ab8b-32ba0a15b58c",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
