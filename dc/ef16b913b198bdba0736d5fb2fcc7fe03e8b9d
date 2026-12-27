@@ -1,0 +1,25 @@
+exist-core/src/main/java/org/exist/storage/IndexSpec.java
+  s_50da2ac3c890d8::t_e73a8ab3eae0ff 55,126
+exist-core/src/main/java/org/exist/xquery/functions/system/GetIndexProblems.java
+  s_50da2ac3c890d8::t_cd7155145f98f4 148-149
+extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/LuceneIndex.java
+  s_50da2ac3c890d8::t_fc22f97be9e1bf 84-94
+extensions/indexes/range/src/main/java/org/exist/indexing/range/ComplexRangeIndexConfigElement.java
+  s_50da2ac3c890d8::t_1a1c857e53c489 33,95-100,194
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "dcef16b913b198bdba0736d5fb2fcc7fe03e8b9d",
+  "prompts": {},
+  "sessions": {
+    "s_50da2ac3c890d8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4e6a77d2-ddc2-4d12-b793-d5f90c312840",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
