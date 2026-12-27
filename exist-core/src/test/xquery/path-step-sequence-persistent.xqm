@@ -95,3 +95,21 @@ declare
 function pssp:function-call-step() {
     doc($pssp:COLLECTION || "/b.xml")/r/pssp:children-in-reverse(.) ! name()
 };
+
+declare
+    %test:assertEquals("b", "c")
+function pssp:map-for-each-step() {
+    doc($pssp:COLLECTION || "/b.xml")/r/map:for-each(map { 1: . }, function($k, $v) { $v/c, $v/b }) ! name()
+};
+
+declare
+    %test:assertEquals("b", "c", "d")
+function pssp:order-by-step() {
+    doc($pssp:COLLECTION || "/b.xml")/r/(for $n in * order by name($n) descending return $n) ! name()
+};
+
+declare
+    %test:assertEquals("c", "d")
+function pssp:subsequence-step() {
+    doc($pssp:COLLECTION || "/b.xml")/r/subsequence((d, c, b), 1, 2) ! name()
+};
