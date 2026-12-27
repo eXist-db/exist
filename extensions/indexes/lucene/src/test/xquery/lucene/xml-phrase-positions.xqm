@@ -48,7 +48,9 @@ declare variable $pp:XML :=
         <xpp id="d">cat sat on a mat</xpp>
     </t>;
 
-declare %test:setUp function pp:setup() {
+declare
+    %test:setUp
+function pp:setup() {
     xmldb:create-collection("/db/system", "config"),
     xmldb:create-collection("/db/system/config", "db"),
     xmldb:create-collection("/db", "xml-phrase-positions"),
@@ -58,7 +60,9 @@ declare %test:setUp function pp:setup() {
     xmldb:reindex("/db/xml-phrase-positions")
 };
 
-declare %test:tearDown function pp:tearDown() {
+declare
+    %test:tearDown
+function pp:tearDown() {
     xmldb:remove("/db/xml-phrase-positions"),
     xmldb:remove("/db/system/config/db/xml-phrase-positions")
 };
@@ -68,12 +72,56 @@ declare function pp:ids($query as item()) as xs:string {
     return if ($r = "") then "(none)" else $r
 };
 
-declare %test:assertEquals("a") function pp:xml-phrase-with-stop-words() { pp:ids(<query><phrase>cat and the hat</phrase></query>) };
-declare %test:assertEquals("a") function pp:string-phrase-with-stop-words() { pp:ids('"cat and the hat"') };
-declare %test:assertEquals("b") function pp:xml-phrase-adjacent() { pp:ids(<query><phrase>cat hat</phrase></query>) };
-declare %test:assertEquals("b") function pp:string-phrase-adjacent() { pp:ids('"cat hat"') };
-declare %test:assertEquals("a,b") function pp:xml-phrase-with-slop() { pp:ids(<query><phrase slop="2">cat hat</phrase></query>) };
-declare %test:assertEquals("(none)") function pp:xml-phrase-of-stop-words-only() { pp:ids(<query><phrase>the and</phrase></query>) };
-declare %test:assertEquals("a") function pp:xml-near-with-stop-words() { pp:ids(<query><near slop="0">cat and the hat</near></query>) };
-declare %test:assertEquals("b") function pp:xml-near-adjacent() { pp:ids(<query><near slop="0">cat hat</near></query>) };
-declare %test:assertEquals("a,b") function pp:xml-near-with-slop() { pp:ids(<query><near slop="2">cat hat</near></query>) };
+declare
+    %test:assertEquals("a")
+function pp:xml-phrase-with-stop-words() {
+    pp:ids(<query><phrase>cat and the hat</phrase></query>)
+};
+
+declare
+    %test:assertEquals("a")
+function pp:string-phrase-with-stop-words() {
+    pp:ids('"cat and the hat"')
+};
+
+declare
+    %test:assertEquals("b")
+function pp:xml-phrase-adjacent() {
+    pp:ids(<query><phrase>cat hat</phrase></query>)
+};
+
+declare
+    %test:assertEquals("b")
+function pp:string-phrase-adjacent() {
+    pp:ids('"cat hat"')
+};
+
+declare
+    %test:assertEquals("a,b")
+function pp:xml-phrase-with-slop() {
+    pp:ids(<query><phrase slop="2">cat hat</phrase></query>)
+};
+
+declare
+    %test:assertEquals("(none)")
+function pp:xml-phrase-of-stop-words-only() {
+    pp:ids(<query><phrase>the and</phrase></query>)
+};
+
+declare
+    %test:assertEquals("a")
+function pp:xml-near-with-stop-words() {
+    pp:ids(<query><near slop="0">cat and the hat</near></query>)
+};
+
+declare
+    %test:assertEquals("b")
+function pp:xml-near-adjacent() {
+    pp:ids(<query><near slop="0">cat hat</near></query>)
+};
+
+declare
+    %test:assertEquals("a,b")
+function pp:xml-near-with-slop() {
+    pp:ids(<query><near slop="2">cat hat</near></query>)
+};

@@ -47,7 +47,9 @@ declare variable $sf:XML :=
         <xsf id="d">cat sat on a mat</xsf>
     </t>;
 
-declare %test:setUp function sf:setup() {
+declare
+    %test:setUp
+function sf:setup() {
     xmldb:create-collection("/db/system", "config"),
     xmldb:create-collection("/db/system/config", "db"),
     xmldb:create-collection("/db", "xml-span-first"),
@@ -57,7 +59,9 @@ declare %test:setUp function sf:setup() {
     xmldb:reindex("/db/xml-span-first")
 };
 
-declare %test:tearDown function sf:tearDown() {
+declare
+    %test:tearDown
+function sf:tearDown() {
     xmldb:remove("/db/xml-span-first"),
     xmldb:remove("/db/system/config/db/xml-span-first")
 };
@@ -67,9 +71,38 @@ declare function sf:ids($query as item()) as xs:string {
     return if ($r = "") then "(none)" else $r
 };
 
-declare %test:assertEquals("a,b,c,d") function sf:first-of-text() { sf:ids(<query><first end="2">cat</first></query>) };
-declare %test:assertEquals("b,c,d") function sf:first-of-text-end-one() { sf:ids(<query><first end="1">cat</first></query>) };
-declare %test:assertEquals("a,b,c,d") function sf:first-of-one-term() { sf:ids(<query><first end="2"><term>cat</term></first></query>) };
-declare %test:assertEquals("b") function sf:first-of-one-near() { sf:ids(<query><first end="3"><near slop="0"><term>cat</term><term>hat</term></near></first></query>) };
-declare %test:assertEquals("b") function sf:first-of-two-terms() { sf:ids(<query><first end="3"><term>cat</term><term>hat</term></first></query>) };
-declare %test:assertEquals("(none)") function sf:first-of-a-stop-word-term() { sf:ids(<query><first end="2"><term>the</term></first></query>) };
+declare
+    %test:assertEquals("a,b,c,d")
+function sf:first-of-text() {
+    sf:ids(<query><first end="2">cat</first></query>)
+};
+
+declare
+    %test:assertEquals("b,c,d")
+function sf:first-of-text-end-one() {
+    sf:ids(<query><first end="1">cat</first></query>)
+};
+
+declare
+    %test:assertEquals("a,b,c,d")
+function sf:first-of-one-term() {
+    sf:ids(<query><first end="2"><term>cat</term></first></query>)
+};
+
+declare
+    %test:assertEquals("b")
+function sf:first-of-one-near() {
+    sf:ids(<query><first end="3"><near slop="0"><term>cat</term><term>hat</term></near></first></query>)
+};
+
+declare
+    %test:assertEquals("b")
+function sf:first-of-two-terms() {
+    sf:ids(<query><first end="3"><term>cat</term><term>hat</term></first></query>)
+};
+
+declare
+    %test:assertEquals("(none)")
+function sf:first-of-a-stop-word-term() {
+    sf:ids(<query><first end="2"><term>the</term></first></query>)
+};
