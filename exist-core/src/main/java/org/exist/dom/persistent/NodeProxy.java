@@ -711,6 +711,29 @@ public class NodeProxy implements NodeSet, NodeValue, NodeHandle, DocumentSet, C
     }
 
     /**
+     * A node a selector found in a context set, with the context {@link #propagatePredicateContextFrom} would give it.
+     * The node is new, so nobody else holds it yet and its context can be set as it is built, without a copy.
+     *
+     * @param doc the document of the node
+     * @param nodeId the id of the node
+     * @param source the node of the context set whose context is taken
+     * @param contextId the predicate's context id, or {@link Expression#NO_CONTEXT_ID}
+     * @return the new node
+     */
+    public static NodeProxy selected(final DocumentImpl doc, final NodeId nodeId, final NodeProxy source,
+            final int contextId) {
+        final NodeProxy node = new NodeProxy(null, doc, nodeId);
+        if (Expression.NO_CONTEXT_ID == contextId) {
+            node.context = source.context;
+        } else {
+            node.context = (source.context == null)
+                    ? new ContextItem(contextId, source)
+                    : source.context.append(contextId, source);
+        }
+        return node;
+    }
+
+    /**
      * This node with the context propagated from a source, as {@link #propagatePredicateContextFrom} does it, but on
      * a copy.
      *

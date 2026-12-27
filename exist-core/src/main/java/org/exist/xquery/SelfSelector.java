@@ -40,14 +40,12 @@ public class SelfSelector implements NodeSelector {
     }
 
     public NodeProxy match(DocumentImpl doc, NodeId nodeId) {
-        final NodeProxy p = new NodeProxy(null, doc, nodeId);
         final NodeProxy contextNode = context.get(doc, nodeId);
-        if (contextNode != null) {
-            NodeProxy.propagatePredicateContextFrom(p, contextNode, contextId);
-            p.addMatches(contextNode);
-            return p;
-        } else {
-        	return null;
+        if (contextNode == null) {
+            return null;
         }
+        final NodeProxy p = NodeProxy.selected(doc, nodeId, contextNode, contextId);
+        p.addMatches(contextNode);
+        return p;
     }
 }
