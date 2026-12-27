@@ -46,7 +46,6 @@ import java.util.Deque;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
-import java.util.TreeMap;
 
 /**
  * Processes all location path steps (like descendant::*, ancestor::XXX).
@@ -1245,7 +1244,7 @@ public class LocationStep extends Step implements CallScopedState {
             final Map<Integer, Map<NodeId, NodeProxy>> found = new HashMap<>();
             for (final NodeProxy current : contextSet) {
                 final Map<NodeId, NodeProxy> foundInDocument =
-                        found.computeIfAbsent(current.getOwnerDocument().getDocId(), docId -> new TreeMap<>());
+                        found.computeIfAbsent(current.getOwnerDocument().getDocId(), docId -> new HashMap<>());
                 NodeProxy ancestor;
                 if (axis == Constants.ANCESTOR_SELF_AXIS && test.matches(current)) {
                     ancestor = new NodeProxy(this, current);
@@ -1261,7 +1260,9 @@ public class LocationStep extends Step implements CallScopedState {
                         result.add(ancestor);
                         foundInDocument.put(ancestor.getNodeId(), ancestor);
                     } else {
-                        t.addContextNode(contextId, current);
+                        if (Expression.NO_CONTEXT_ID != contextId) {
+                            t.addContextNode(contextId, current);
+                        }
                         t.addMatches(current);
                     }
                 }
@@ -1283,7 +1284,9 @@ public class LocationStep extends Step implements CallScopedState {
                                 result.add(ancestor);
                                 foundInDocument.put(ancestor.getNodeId(), ancestor);
                             } else {
-                                t.addContextNode(contextId, current);
+                                if (Expression.NO_CONTEXT_ID != contextId) {
+                                    t.addContextNode(contextId, current);
+                                }
                                 t.addMatches(current);
                             }
                         }

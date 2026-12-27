@@ -200,6 +200,21 @@ class LocationStepTest {
 
     @Test
     void wildcardAncestorOrSelfMergesSharedAncestorsPerDocument() throws XPathException {
+        assertEquals(List.of(
+                        "1:1=3", "1:1.1=2", "1:1.1.1=1", "1:1.2=1", "1:1.2.1=1",
+                        "2:1=3", "2:1.1=2", "2:1.1.1=1", "2:1.2=1", "2:1.2.1=1"),
+                contextNodeCountsOfAncestorsOrSelf(1));
+    }
+
+    @Test
+    void wildcardAncestorOrSelfTracksNoContextWithoutContextId() throws XPathException {
+        assertEquals(List.of(
+                        "1:1=0", "1:1.1=0", "1:1.1.1=0", "1:1.2=0", "1:1.2.1=0",
+                        "2:1=0", "2:1.1=0", "2:1.1.1=0", "2:1.2=0", "2:1.2.1=0"),
+                contextNodeCountsOfAncestorsOrSelf(Expression.NO_CONTEXT_ID));
+    }
+
+    private static List<String> contextNodeCountsOfAncestorsOrSelf(final int contextId) throws XPathException {
         final DocumentImpl first = document(1);
         final DocumentImpl second = document(2);
         final NewArrayNodeSet contextNodes = new NewArrayNodeSet();
@@ -211,18 +226,15 @@ class LocationStepTest {
             }
         }
 
-        final List<String> actual = new ArrayList<>();
-        for (final NodeProxy node : ancestors(Constants.ANCESTOR_SELF_AXIS, contextNodes).toNodeSet()) {
+        final List<String> counts = new ArrayList<>();
+        for (final NodeProxy node : ancestors(Constants.ANCESTOR_SELF_AXIS, contextNodes, contextId).toNodeSet()) {
             int contextNodeCount = 0;
             for (ContextItem item = node.getContext(); item != null; item = item.getNextDirect()) {
                 contextNodeCount++;
             }
-            actual.add(node.getOwnerDocument().getDocId() + ":" + node.getNodeId() + "=" + contextNodeCount);
+            counts.add(node.getOwnerDocument().getDocId() + ":" + node.getNodeId() + "=" + contextNodeCount);
         }
-
-        assertEquals(List.of(
-                "1:1=2", "1:1.1=1", "1:1.1.1=0", "1:1.2=0", "1:1.2.1=0",
-                "2:1=2", "2:1.1=1", "2:1.1.1=0", "2:1.2=0", "2:1.2.1=0"), actual);
+        return counts;
     }
 
     private static long countAncestorComparisons(final int sections) throws XPathException {
@@ -235,14 +247,18 @@ class LocationStepTest {
         contextNodes.getLength();
         comparisons.set(0);
 
-        assertEquals(sections + 1, ancestors(Constants.ANCESTOR_AXIS, contextNodes).getItemCount());
+        assertEquals(sections + 1,
+                ancestors(Constants.ANCESTOR_AXIS, contextNodes, Expression.NO_CONTEXT_ID).getItemCount());
         return comparisons.get();
     }
 
-    private static Sequence ancestors(final int axis, final NewArrayNodeSet contextNodes) throws XPathException {
+    private static Sequence ancestors(final int axis, final NewArrayNodeSet contextNodes, final int contextId)
+            throws XPathException {
         final XQueryContext mockContext = createNiceMock(XQueryContext.class);
         replay(mockContext);
-        return new LocationStep(mockContext, axis, new TypeTest(Type.ELEMENT)).getAncestors(mockContext, contextNodes);
+        final LocationStep step = new LocationStep(mockContext, axis, new TypeTest(Type.ELEMENT));
+        step.setContextId(contextId);
+        return step.getAncestors(mockContext, contextNodes);
     }
 
     private static DocumentImpl document(final int docId) {
