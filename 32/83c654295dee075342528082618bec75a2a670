@@ -1,0 +1,25 @@
+exist-core/src/main/java/org/exist/xquery/GeneralComparison.java
+  s_c91debee727524::t_fb15f5e04bfd77 556-560,598
+exist-core/src/main/java/org/exist/xquery/LocationStep.java
+  s_c91debee727524::t_7c889076b6294d 236-241
+exist-core/src/main/java/org/exist/xquery/functions/fn/FunMatches.java
+  s_c91debee727524::t_f44e6f4d8b0223 436-440,466
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/Lookup.java
+  s_c91debee727524::t_2f19b9cd468333 411-415,432
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3283c654295dee075342528082618bec75a2a670",
+  "prompts": {},
+  "sessions": {
+    "s_c91debee727524": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0acd6546-a33b-4a57-b552-5d846a8e23f3",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
