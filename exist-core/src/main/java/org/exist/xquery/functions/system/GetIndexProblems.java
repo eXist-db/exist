@@ -145,8 +145,8 @@ public class GetIndexProblems extends BasicFunction {
         }
     }
 
-    private static void text(final MemTreeBuilder builder, final String name, final String content) {
-        builder.startElement("", name, name, null);
+    private static void text(final MemTreeBuilder builder, final String elementName, final String content) {
+        builder.startElement("", elementName, elementName, null);
         builder.characters(content);
         builder.endElement();
     }

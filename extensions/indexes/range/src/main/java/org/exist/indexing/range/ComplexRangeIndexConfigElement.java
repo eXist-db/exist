@@ -30,6 +30,7 @@ import org.exist.storage.NodePath;
 import org.exist.util.DatabaseConfigurationException;
 import org.exist.xquery.Predicate;
 import org.exist.xquery.value.Type;
+import org.jspecify.annotations.Nullable;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
@@ -91,10 +92,12 @@ public class ComplexRangeIndexConfigElement extends RangeIndexConfigElement {
                     definition, definitions.get(sameName.getName()), "ignored: the first definition of the name applies"));
             return;
         }
-        fields.values().stream().filter(field::repeats).findFirst().ifPresent(other ->
-                problems.add(new IndexConfigurationProblem(IndexConfigurationProblem.Severity.WARNING,
-                        RangeIndex.PROBLEM_INDEX, definition, definitions.get(other.getName()),
-                        "both fields hold the same values")));
+        fields.values().stream()
+                .filter(field::repeats)
+                .findFirst()
+                .ifPresent(other -> problems.add(new IndexConfigurationProblem(
+                        IndexConfigurationProblem.Severity.WARNING, RangeIndex.PROBLEM_INDEX,
+                        definition, definitions.get(other.getName()), "both fields hold the same values")));
         fields.put(field.getName(), field);
         definitions.put(field.getName(), definition);
         if (field.getMissingConverter() != null) {
@@ -188,7 +191,7 @@ public class ComplexRangeIndexConfigElement extends RangeIndexConfigElement {
     }
 
     @Override
-    KeyDomain getDomain(final String fieldName) {
+    @Nullable KeyDomain getDomain(final String fieldName) {
         final RangeIndexConfigField field = fields.get(fieldName);
         return field == null ? null : field.getDomain();
     }

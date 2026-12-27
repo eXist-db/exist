@@ -52,7 +52,7 @@ import java.util.*;
  * @author wolf
  */
 @SuppressWarnings("ForLoopReplaceableByForEach")
-public class IndexSpec {
+public class IndexSpec implements ReportsConfigurationProblems {
 
     private static final String TYPE_ATTRIB = "type";
     private static final String PATH_ATTRIB = "path";
@@ -123,6 +123,7 @@ public class IndexSpec {
     /**
      * @return the problems that the indexes found in their parts of the configuration
      */
+    @Override
     public List<IndexConfigurationProblem> getConfigurationProblems() {
         if (customIndexSpecs == null) {
             return List.of();

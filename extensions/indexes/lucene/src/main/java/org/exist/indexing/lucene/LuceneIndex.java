@@ -81,11 +81,17 @@ public class LuceneIndex extends AbstractIndex implements RawBackupSupport {
     /**
      * The format of the index on disk. An index with entries whose last commit carries another format, or none, is
      * rebuilt from the documents at startup. Change it with any change to what the index writes that this version
-     * cannot read. 2: the index's own field names have a colon, see {@link LuceneFieldNames}. 3: a vector field's
-     * vectors are in the field {@link LuceneFieldNames#vectorField}, by name and dimension. 4: a typed range index reads
-     * values as XPath casts them, holds integers and floats as double points and the types derived from {@code xs:string} as strings,
-     * and marks the years of an {@code xs:dateTime} outside 0000 to 9999. 5: a field that holds
-     * other than text is named after the kind of its content too, see {@link LuceneFieldNames#fieldName} (#7124). 6: every range field that matches a node gets its value, and a field its whole text (#6992).
+     * cannot read.
+     * <ol start="2">
+     * <li>The index's own field names have a colon, see {@link LuceneFieldNames}.</li>
+     * <li>A vector field's vectors are in the field {@link LuceneFieldNames#vectorField}, by name and dimension.</li>
+     * <li>A typed range index reads values as XPath casts them, holds integers and floats as double points and the
+     * types derived from {@code xs:string} as strings, and marks the years of an {@code xs:dateTime} outside 0000
+     * to 9999.</li>
+     * <li>A field that holds other than text is named after the kind of its content too, see
+     * {@link LuceneFieldNames#fieldName} (#7124).</li>
+     * <li>Every range field that matches a node gets its value, and a field its whole text (#6992).</li>
+     * </ol>
      */
     public static final String FORMAT = "6";
 
