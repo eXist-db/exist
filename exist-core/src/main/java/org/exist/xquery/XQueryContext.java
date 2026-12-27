@@ -1507,12 +1507,15 @@ public class XQueryContext implements BinaryValueManager, Context {
             return null;
         }
 
-        final QuadFunctionE<DBBroker, Txn, String, Charset, Reader, XPathException> textResourceSupplier
-                = dynamicTextResources.getOrDefault(Tuple(uri, charset), dynamicTextResources.entrySet().stream()
-                        .filter(entry -> entry.getKey()._1.equals(uri))
-                        .map(Map.Entry::getValue)
-                        .findAny()
-                        .orElse(null));
+        QuadFunctionE<DBBroker, Txn, String, Charset, Reader, XPathException> textResourceSupplier
+                = dynamicTextResources.get(Tuple(uri, charset));
+        if (textResourceSupplier == null) {
+            textResourceSupplier = dynamicTextResources.entrySet().stream()
+                    .filter(entry -> entry.getKey()._1.equals(uri))
+                    .map(Map.Entry::getValue)
+                    .findAny()
+                    .orElse(null);
+        }
         if (textResourceSupplier == null) {
             return null;
         }

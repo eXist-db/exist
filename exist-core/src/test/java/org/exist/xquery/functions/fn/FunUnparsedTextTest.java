@@ -53,9 +53,11 @@ import java.nio.file.Path;
 import java.io.InputStreamReader;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.nio.charset.Charset;
 import java.util.Optional;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
+import static java.nio.charset.StandardCharsets.ISO_8859_1;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -272,7 +274,47 @@ public class FunUnparsedTextTest {
         }
     }
 
+    @Test
+    void responseOkIsReadAsText() throws Exception {
+        final HttpServer server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        server.createContext("/", exchange -> {
+            final byte[] body = "hello".getBytes(UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "text/plain; charset=utf-8");
+            exchange.sendResponseHeaders(200, body.length);
+            try (final OutputStream os = exchange.getResponseBody()) {
+                os.write(body);
+            }
+        });
+        server.start();
+        try {
+            final String uri = "http://" + server.getAddress().getHostString() + ":" + server.getAddress().getPort() + "/doc1.txt";
+
+            for (final String arguments : new String[] {"'" + uri + "'", "'" + uri + "', 'utf-8'"}) {
+                for (final String function : new String[] {"unparsed-text", "unparsed-text-lines"}) {
+                    assertEquals("hello", evaluate("fn:" + function + "(" + arguments + ")", null, null, null));
+                }
+                assertEquals("true", evaluate("fn:unparsed-text-available(" + arguments + ")", null, null, null));
+            }
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void jsonDocDecodesDynamicResourceWithRegisteredEncoding() throws Exception {
+        final String uri = "http://from-dynamic-context/doc1.json";
+        final String text = "\u00E9";
+
+        assertEquals(text, evaluate("fn:json-doc('" + uri + "')", null, uri, "\"" + text + "\"", ISO_8859_1));
+    }
+
     private static String evaluate(final String query, final String baseUri, final String resourceUri, final String resource)
+            throws EXistException, PermissionDeniedException, XPathException, URISyntaxException, IOException {
+        return evaluate(query, baseUri, resourceUri, resource, UTF_8);
+    }
+
+    private static String evaluate(final String query, final String baseUri, final String resourceUri, final String resource,
+            final Charset encoding)
             throws EXistException, PermissionDeniedException, XPathException, URISyntaxException, IOException {
         final BrokerPool pool = BrokerPool.getInstance();
         try (final DBBroker broker = pool.get(Optional.of(pool.getSecurityManager().getSystemSubject()))) {
@@ -281,8 +323,8 @@ public class FunUnparsedTextTest {
                 context.setBaseURI(new AnyURIValue(new URI(baseUri)));
             }
             if (resourceUri != null) {
-                context.addDynamicallyAvailableTextResource(resourceUri, UTF_8, (broker2, transaction, uri, charset) ->
-                        new InputStreamReader(new ByteArrayInputStream(resource.getBytes(UTF_8)), charset));
+                context.addDynamicallyAvailableTextResource(resourceUri, encoding, (broker2, transaction, uri, charset) ->
+                        new InputStreamReader(new ByteArrayInputStream(resource.getBytes(encoding)), charset));
             }
 
             final XQuery xqueryService = pool.getXQueryService();

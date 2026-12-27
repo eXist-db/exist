@@ -142,15 +142,6 @@ public class FunUnparsedText extends BasicFunction {
             } catch (final IOException e) {
                 throw new XPathException(this, ErrorCodes.FOUT1170, "Cannot read text resource");
             }
-
-            // Also try with UTF-8 (in case registered with exact UTF-8 key)
-            try (final Reader dynamicTextResource = context.getDynamicallyAvailableTextResource(resolvedUri, UTF_8)) {
-                if (dynamicTextResource != null) {
-                    return readAll(dynamicTextResource);
-                }
-            } catch (final IOException e) {
-                throw new XPathException(this, ErrorCodes.FOUT1170, "Cannot read text resource");
-            }
         }
 
         return readContent(getSource(uri), encoding);
@@ -228,13 +219,6 @@ public class FunUnparsedText extends BasicFunction {
             }
         } else {
             try (final Reader dynamicTextResource = context.getDynamicallyAvailableTextResourceByUri(resolvedUri)) {
-                if (dynamicTextResource != null) {
-                    return readLinesFromReader(new BufferedReader(dynamicTextResource));
-                }
-            } catch (final IOException | RuntimeException e) {
-                throw new XPathException(this, ErrorCodes.FOUT1170, "Cannot read text resource");
-            }
-            try (final Reader dynamicTextResource = context.getDynamicallyAvailableTextResource(resolvedUri, UTF_8)) {
                 if (dynamicTextResource != null) {
                     return readLinesFromReader(new BufferedReader(dynamicTextResource));
                 }
