@@ -1,0 +1,19 @@
+exist-core/src/main/java/org/exist/xmlrpc/RpcConnection.java
+  s_c3254cdb7add08::t_4ae596ed7d53b6 3232-3233
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c789e0aec71bf24d2d3563efb79bd8c2f89a799d",
+  "prompts": {},
+  "sessions": {
+    "s_c3254cdb7add08": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a69e29c0-989d-4daa-920f-42b6d4397449",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
