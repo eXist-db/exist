@@ -1,0 +1,23 @@
+exist-core/src/test/java/org/exist/xmldb/LocalAdministrationTest.java
+  s_c3254cdb7add08::t_3d7b4c9ca78955 1-83
+exist-core/src/test/java/org/exist/xmlrpc/XmlRpcAdministrationTest.java
+  s_c3254cdb7add08::t_b196794a3628b6 1-154
+exist-core/src/test/xquery/system/trigger-system-task.xqm
+  s_c3254cdb7add08::t_277c2ef5a69e0c 1-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3e61fd8196afadccb69716b35d54d5778059e586",
+  "prompts": {},
+  "sessions": {
+    "s_c3254cdb7add08": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a69e29c0-989d-4daa-920f-42b6d4397449",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
