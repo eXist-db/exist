@@ -95,6 +95,9 @@ public class DependencyFocusTest {
         focus("not(@n)"),
         neither("sum((1, 2))"),
         position("round(last() div 2)"),
+        neither("deep-equal('x', 'y')"),
+        position("deep-equal(last(), 1)"),
+        focus("deep-equal(@n, 1)"),
         neither("true()"),
         focus("string()"),
         focus("name()"),
@@ -135,6 +138,7 @@ public class DependencyFocusTest {
         neither("($v ! string(.))"),
         position("(last() ! string(.))"),
         position("(last() => string())"),
+        position("(last() => deep-equal(1))"),
         neither("($v => string())"),
         // constructors
         position("[last()]"),
