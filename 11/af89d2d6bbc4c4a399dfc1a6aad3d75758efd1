@@ -1,0 +1,25 @@
+extensions/modules/expathrepo/src/main/java/org/exist/xquery/modules/expathrepo/Deploy.java
+  s_c3254cdb7add08::t_8c02b66d310882 142
+extensions/modules/expathrepo/src/main/java/org/exist/xquery/modules/expathrepo/ExpathPackageModule.java
+  s_c3254cdb7add08::t_366716132e6c26 94-107
+extensions/modules/expathrepo/src/main/java/org/exist/xquery/modules/expathrepo/InstallFunction.java
+  s_c3254cdb7add08::t_c2b214b28d5c98 90-91
+extensions/modules/expathrepo/src/main/java/org/exist/xquery/modules/expathrepo/RemoveFunction.java
+  s_c3254cdb7add08::t_b4a7f1215e91e1 64-65
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "11af89d2d6bbc4c4a399dfc1a6aad3d75758efd1",
+  "prompts": {},
+  "sessions": {
+    "s_c3254cdb7add08": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a69e29c0-989d-4daa-920f-42b6d4397449",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
