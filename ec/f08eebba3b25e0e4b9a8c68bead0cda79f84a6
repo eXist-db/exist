@@ -1,0 +1,16 @@
+exist-core/src/test/java/org/exist/xmlrpc/XmlRpcAdministrationTest.java
+  h_ff0005bef58c9d 28-30,34-36,52-54,61-70,90-95,121-125,162-170
+exist-core/src/test/java/org/exist/xmlrpc/XmlRpcParseLocalTest.java
+  h_ff0005bef58c9d 1-84
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "ecf08eebba3b25e0e4b9a8c68bead0cda79f84a6",
+  "prompts": {},
+  "humans": {
+    "h_ff0005bef58c9d": {
+      "author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
