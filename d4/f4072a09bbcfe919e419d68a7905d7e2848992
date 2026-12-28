@@ -1,0 +1,22 @@
+exist-core/src/main/java/org/exist/xmlrpc/RpcConnection.java
+  s_c3254cdb7add08::t_5c2ff3e447b0a1 943-946
+  s_c3254cdb7add08::t_2808eb15f059bb 3657-3659
+exist-core/src/main/java/org/exist/backup/Restore.java
+  s_c3254cdb7add08::t_de79b9d5af5ab1 200-205
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d4f4072a09bbcfe919e419d68a7905d7e2848992",
+  "prompts": {},
+  "sessions": {
+    "s_c3254cdb7add08": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a69e29c0-989d-4daa-920f-42b6d4397449",
+        "model": "claude-sonnet-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
