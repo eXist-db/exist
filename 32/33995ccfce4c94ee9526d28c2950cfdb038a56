@@ -1,0 +1,21 @@
+exist-core/src/main/java/org/exist/xmlrpc/RpcAPI.java
+  s_c3254cdb7add08::t_3750c73ebbb1a5 619
+exist-core/src/main/java/org/exist/xmlrpc/RpcConnection.java
+  s_c3254cdb7add08::t_0abbd3f27627d1 1471-1472,1474,1476-1477,1479-1480,1482-1485,1487,1490-1493,1495
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3233995ccfce4c94ee9526d28c2950cfdb038a56",
+  "prompts": {},
+  "sessions": {
+    "s_c3254cdb7add08": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a69e29c0-989d-4daa-920f-42b6d4397449",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
