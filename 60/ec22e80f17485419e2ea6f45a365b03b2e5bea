@@ -1,0 +1,19 @@
+exist-core/src/test/java/org/exist/xmlrpc/XmlRpcHandleOwnerTest.java
+  s_c3254cdb7add08::t_525ffa4ddadb86 1-197
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "60ec22e80f17485419e2ea6f45a365b03b2e5bea",
+  "prompts": {},
+  "sessions": {
+    "s_c3254cdb7add08": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a69e29c0-989d-4daa-920f-42b6d4397449",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
