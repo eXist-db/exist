@@ -941,36 +941,19 @@ public class XQueryURLRewrite extends HttpServlet {
             return null;
         }
 
-        Path controllerFile = null;
+        Path controllerFile = readableController(baseDir);
         Path subDir = baseDir;
         for (final String component : components) {
             if (!component.isEmpty()) {
                 subDir = subDir.resolve(component);
                 if (Files.isDirectory(subDir)) {
-                    Path cf = subDir.resolve(XQUERY_CONTROLLER_FILENAME);
-
-                    if (!Files.isReadable(cf)) {
-                        cf = subDir.resolve(LEGACY_XQUERY_CONTROLLER_FILENAME);
-                    }
-
-                    if (Files.isReadable(cf)) {
-                        controllerFile = cf;
+                    final Path nearerController = readableController(subDir);
+                    if (nearerController != null) {
+                        controllerFile = nearerController;
                     }
                 } else {
                     break;
                 }
-            }
-        }
-
-        if (controllerFile == null) {
-            Path cf = baseDir.resolve(XQUERY_CONTROLLER_FILENAME);
-
-            if (!Files.isReadable(cf)) {
-                cf = baseDir.resolve(LEGACY_XQUERY_CONTROLLER_FILENAME);
-            }
-
-            if (Files.isReadable(cf)) {
-                controllerFile = cf;
             }
         }
 
@@ -988,6 +971,15 @@ public class XQueryURLRewrite extends HttpServlet {
         // replace windows path separators
         controllerPath = controllerPath.replace('\\', '/');
         return new SourceInfo(new FileSource(controllerFile, true), parentPath, controllerPath);
+    }
+
+    private static @Nullable Path readableController(final Path directory) {
+        final Path controller = directory.resolve(XQUERY_CONTROLLER_FILENAME);
+        if (Files.isReadable(controller)) {
+            return controller;
+        }
+        final Path legacyController = directory.resolve(LEGACY_XQUERY_CONTROLLER_FILENAME);
+        return Files.isReadable(legacyController) ? legacyController : null;
     }
 
     private SourceInfo getSource(final DBBroker broker, final String moduleLoadPath) throws ServletException {
@@ -1125,7 +1117,8 @@ public class XQueryURLRewrite extends HttpServlet {
         }
     }
 
-    private static class SourceInfo {
+    // package-private rather than private so that tests can check which controller was found
+    static class SourceInfo {
         final Source source;
         final String moduleLoadPath;
         final String controllerPath;
