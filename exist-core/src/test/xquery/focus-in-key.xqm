@@ -124,6 +124,34 @@ function fk:key-position-in-function() {
     fk:all("ROOT/wrap/item[@n = string(position())]")
 };
 
+(: position() inside deep-equal(): true for the second item of a wrap :)
+declare
+    %test:assertEquals("1 10 11 12 13 14 15 16 17 18 19 2 20 3 4 5 6 7 8 9|1 10 11 12 13 14 15 16 17 18 19 2 20 3 4 5 6 7 8 9|1 10 11 12 13 14 15 16 17 18 19 2 20 3 4 5 6 7 8 9|1 10 11 12 13 14 15 16 17 18 19 2 20 3 4 5 6 7 8 9")
+function fk:key-position-in-deep-equal() {
+    fk:all("ROOT/wrap/item[@a = (if (deep-equal(position(), 2)) then 'miss' else 'hit')]")
+};
+
+(: the same as an arrow, which reports what the call reports :)
+declare
+    %test:assertEquals("1 10 11 12 13 14 15 16 17 18 19 2 20 3 4 5 6 7 8 9|1 10 11 12 13 14 15 16 17 18 19 2 20 3 4 5 6 7 8 9|1 10 11 12 13 14 15 16 17 18 19 2 20 3 4 5 6 7 8 9|1 10 11 12 13 14 15 16 17 18 19 2 20 3 4 5 6 7 8 9")
+function fk:key-position-arrow-deep-equal() {
+    fk:all("ROOT/wrap/item[@a = (if (position() => deep-equal(2)) then 'miss' else 'hit')]")
+};
+
+(: last() inside deep-equal() :)
+declare
+    %test:assertEquals("1 10 2 3 4 5 6 7 8 9|1 10 2 3 4 5 6 7 8 9|1 10 2 3 4 5 6 7 8 9|1 10 2 3 4 5 6 7 8 9")
+function fk:key-last-in-deep-equal() {
+    fk:all("ROOT/wrap/item[@a = (if (deep-equal(last(), 2)) then 'hit' else 'miss')]")
+};
+
+(: the same as an arrow :)
+declare
+    %test:assertEquals("1 10 2 3 4 5 6 7 8 9|1 10 2 3 4 5 6 7 8 9|1 10 2 3 4 5 6 7 8 9|1 10 2 3 4 5 6 7 8 9")
+function fk:key-last-arrow-deep-equal() {
+    fk:all("ROOT/wrap/item[@a = (if (last() => deep-equal(2)) then 'hit' else 'miss')]")
+};
+
 (: the filtered sequence has 20 items, so last() is 20 :)
 declare
     %test:assertEquals("20|20|20|20")

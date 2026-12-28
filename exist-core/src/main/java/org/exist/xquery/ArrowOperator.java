@@ -201,7 +201,13 @@ public class ArrowOperator extends AbstractExpression implements Operands {
 
     @Override
     public void forEachOperand(final Consumer<Expression> action) {
-        Operands.each(action, leftExpr, namedCall, funcSpec);
+        if (namedCall != null) {
+            // namedCall owns leftExpr and parameters as its arguments: listed next to it, they would be asked twice, and
+            // the time would double with every arrow of a chain.
+            Operands.each(action, namedCall);
+            return;
+        }
+        Operands.each(action, leftExpr, funcSpec);
         Operands.each(action, parameters);
     }
 

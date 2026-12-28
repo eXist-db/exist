@@ -108,7 +108,7 @@ public class FunDeepEqual extends CollatingFunction {
     }
 
     public int getDependencies() {
-        return Dependency.CONTEXT_SET | Dependency.CONTEXT_ITEM;
+        return Dependency.CONTEXT_SET | Dependency.CONTEXT_ITEM | focusDependencies();
     }
 
     public Sequence eval(Sequence contextSequence, Item contextItem)
