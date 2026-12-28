@@ -36,6 +36,7 @@ import static org.easymock.EasyMock.anyString;
 import static org.easymock.EasyMock.createNiceMock;
 import static org.easymock.EasyMock.expect;
 import static org.easymock.EasyMock.replay;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
@@ -47,6 +48,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  * method sits on the controller.xql lookup path exercised by every filesystem-routed request through
  * {@code XQueryURLRewrite} -- would throw an unhandled {@link NullPointerException} on effectively
  * every request. Same defect shape as eXist-db/exist#6615.
+ * <p>
+ * The other tests cover which controller is found: the one in the base directory when no directory on the
+ * request path has its own, and a nearer one before that.
  */
 class XQueryURLRewriteFindSourceFromFsTest {
 
@@ -69,8 +73,22 @@ class XQueryURLRewriteFindSourceFromFsTest {
         Files.createFile(baseDir.resolve("robots.txt"));
         Files.createDirectory(baseDir.resolve("resources"));
 
-        final Object sourceInfo = createRewrite(baseDir.toString()).findSourceFromFs("/", path.split("/"));
+        final XQueryURLRewrite.SourceInfo sourceInfo = createRewrite(baseDir.toString()).findSourceFromFs("/", path.split("/"));
         assertNotNull(sourceInfo, "the root controller.xql should be found for /" + path);
+        assertEquals("", sourceInfo.controllerPath);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"resources", "resources/nothing-here.x", "resources/css"})
+    void nearerControllerWinsOverRootController(final String path, @TempDir final Path baseDir) throws IOException {
+        Files.createFile(baseDir.resolve(XQueryURLRewrite.XQUERY_CONTROLLER_FILENAME));
+        final Path resources = Files.createDirectory(baseDir.resolve("resources"));
+        Files.createFile(resources.resolve(XQueryURLRewrite.LEGACY_XQUERY_CONTROLLER_FILENAME));
+        Files.createDirectory(resources.resolve("css"));
+
+        final XQueryURLRewrite.SourceInfo sourceInfo = createRewrite(baseDir.toString()).findSourceFromFs("/", path.split("/"));
+        assertNotNull(sourceInfo, "a controller should be found for /" + path);
+        assertEquals("/resources", sourceInfo.controllerPath);
     }
 
     private static XQueryURLRewrite createRewrite(final String realPath) {
