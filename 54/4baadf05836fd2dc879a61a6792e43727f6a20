@@ -1,0 +1,25 @@
+extensions/indexes/range/src/test/xquery/range/path-shapes-noindex.index-use.golden
+  s_448865bd7da779::t_450a9c9e123d95 19-54,116-118,241-258,302-304,337-534
+extensions/indexes/range/src/test/xquery/range/path-shapes.index-use.golden
+  s_448865bd7da779::t_c7dfd790f8a0f5 44,101-103,132,150,161-179,181-201,204-207,210,212,215-219,222-225,228,230,233-237,240-243,246,248,251-255,264,266,268-270,314-316,392-401
+extensions/indexes/lucene/src/test/xquery/lucene/path-shapes.index-use.golden
+  s_448865bd7da779::t_1f8962d24045f8 84-86,144-146,204-206,332-334
+extensions/indexes/ngram/src/test/xquery/ngram/path-shapes.index-use.golden
+  s_448865bd7da779::t_948b67d2c0e52e 54-56
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "544baadf05836fd2dc879a61a6792e43727f6a20",
+  "prompts": {},
+  "sessions": {
+    "s_448865bd7da779": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "05115887-3f06-46a3-9c9f-5234265b05cf",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
