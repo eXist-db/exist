@@ -10,11 +10,11 @@ comments,Classes have Javadoc documentation,AntBuildFileExtension,,project-wide
 naming,Abstract prefix for abstract classes,AbstractTaskTest,,project-wide
 imports,Static imports from java.nio.charset,java.nio.charset.StandardCharsets.UTF_8,,project-wide
 imports,Static imports from org.hamcrest.core,org.hamcrest.core.AllOf.allOf,,project-wide
+comments,Methods have Javadoc documentation,checkDenied,,project-wide
 naming,camelCase for constants,logger,,project-wide
 naming,Factory suffix for classes,Factory,,project-wide
 imports,Static imports from org.exist.xquery,org.exist.xquery.FunctionDSL.*,,project-wide
 imports,Static imports from org.exist.xquery.modules.xslfo,org.exist.xquery.modules.xslfo.XSLFOModule.functionSignatures,,project-wide
-comments,Methods have Javadoc documentation,setupFOUserAgent,,project-wide
 naming,Builder suffix for classes,FopConfigurationBuilder,,project-wide
 naming,build* method naming pattern,buildFromNode,,project-wide
 naming,process* method naming pattern,processEvent,,project-wide
@@ -23,6 +23,7 @@ naming,create* method naming pattern,createMail,,project-wide
 naming,is* method naming pattern,isBoundaryStart,,project-wide
 imports,Static imports from org.exist.xquery.modules.mail,org.exist.xquery.modules.mail.Util.executeQuery,,project-wide
 naming,set* method naming pattern,setSmtpAuth,,project-wide
+imports,Static imports from org.exist.security,org.exist.security.ExternalAccess.NETWORK_ACCESS_DENIED,,project-wide
 naming,Util suffix for classes,Util,,project-wide
 naming,Config suffix for classes,CacheConfig,,project-wide
 naming,parse* method naming pattern,parseParameters,,project-wide
@@ -54,7 +55,7 @@ imports,Static imports from org.exist.start,org.exist.start.Main.ERROR_CODE_INCO
 naming,format* method naming pattern,formatDate,,project-wide
 naming,handle* method naming pattern,handleMultipart,,project-wide
 imports,Static imports from org.exist,org.exist.Namespaces.XHTML_NS,,project-wide
-imports,Static imports from org.assertj.core.api,org.assertj.core.api.Assertions.assertThatExceptionOfType,,project-wide
+imports,Static imports from org.assertj.core.api,org.assertj.core.api.Assertions.assertThat,,project-wide
 imports,Static imports from com.github.tomakehurst.wiremock.client,com.github.tomakehurst.wiremock.client.WireMock.*,,project-wide
 imports,Static imports from com.github.tomakehurst.wiremock.core,com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig,,project-wide
 naming,Manager suffix for classes,RestXqServiceRegistryManager,,project-wide
@@ -66,7 +67,6 @@ imports,Static imports from org.xmldb.api.base,org.xmldb.api.base.ResourceType.X
 imports,Static imports from se.softhouse.jargo,se.softhouse.jargo.Arguments.*,,project-wide
 naming,validate* method naming pattern,validateWithXsd11Schema,,project-wide
 imports,Static imports from org.exist.storage.lock.Lock,org.exist.storage.lock.Lock.LockMode.*,,project-wide
-imports,Static imports from org.exist.security,org.exist.security.SecurityManager.DBA_GROUP,,project-wide
 imports,Static imports from com.evolvedbinary.j8fu,com.evolvedbinary.j8fu.OptionalUtil.or,,project-wide
 naming,I prefix for interfaces,IEmbeddedXMLStreamReader,,project-wide
 naming,Controller suffix for classes,IndexController,,project-wide
@@ -111,11 +111,12 @@ imports,Static imports from com.ibm.icu.text,com.ibm.icu.text.UnicodeMatcher.U_M
 imports,Static imports from org.exist.xquery.functions.util,org.exist.xquery.functions.util.UtilModule.functionSignature,,project-wide
 imports,Static imports from org.exist.xquery.functions.inspect,org.exist.xquery.functions.inspect.InspectionModule.functionSignature,,project-wide
 imports,Static imports from org.exist.xquery.functions.fn,org.exist.xquery.functions.fn.FnModule.functionSignature,,project-wide
-imports,Static imports from org.exist.xquery.regex,org.exist.xquery.regex.RegexUtil.*,,project-wide
+imports,Static imports from org.exist.xquery.regex,org.exist.xquery.regex.SaxonRegex.*,,project-wide
 imports,Static imports from org.exist.xquery.functions.fn.transform.Options,org.exist.xquery.functions.fn.transform.Options.Option.*,,project-wide
 imports,Static imports from org.exist.xquery.Cardinality,org.exist.xquery.Cardinality.InternalValue.*,,project-wide
 imports,Static imports from org.exist.storage.lock,org.exist.storage.lock.ManagedLock.acquire,,project-wide
 imports,Static imports from java.lang.management,java.lang.management.ManagementFactory.CLASS_LOADING_MXBEAN_NAME,,project-wide
+imports,Static imports from jakarta.servlet.http,jakarta.servlet.http.HttpServletResponse.SC_FORBIDDEN,,project-wide
 imports,Static imports from org.exist.xquery.modules.sql,org.exist.xquery.modules.sql.SQLModule.NAMESPACE_URI,,project-wide
 imports,Static imports from org.exist.test,org.exist.test.TestConstants.TEST_COLLECTION_URI,,project-wide
 imports,Static imports from org.exist.xquery.modules.file,org.exist.xquery.modules.file.FileErrorCode.DIRECTORY_NOT_FOUND,,project-wide
