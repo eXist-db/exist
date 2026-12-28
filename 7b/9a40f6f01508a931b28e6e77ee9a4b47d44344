@@ -1,0 +1,89 @@
+exist-core/src/main/java/org/exist/xquery/LogicalOp.java
+  s_448865bd7da779::t_a0501e76c57ba8 117-121
+exist-core/src/main/java/org/exist/xquery/functions/fn/FunUnordered.java
+  s_448865bd7da779::t_4021b93eab64cb 25,105-110
+exist-core/src/main/java/org/exist/xquery/ArrowOperator.java
+  s_448865bd7da779::t_558dbf3ce428a4 254-260
+exist-core/src/main/java/org/exist/xquery/RangeExpression.java
+  s_448865bd7da779::t_48e85c443c1b16 148-153
+exist-core/src/main/java/org/exist/xquery/FilteredExpression.java
+  s_448865bd7da779::t_772d323aa19732 271-275
+exist-core/src/main/java/org/exist/xquery/UntypedValueCheck.java
+  s_448865bd7da779::t_e1cccbedd7dd61 208-211
+exist-core/src/main/java/org/exist/xquery/Lookup.java
+  s_448865bd7da779::t_5f88e0dfd7cdeb 182-191
+exist-core/src/main/java/org/exist/xquery/functions/array/ArrayConstructor.java
+  s_448865bd7da779::t_c4f1b7c5ff53f3 24,114-119
+exist-core/src/main/java/org/exist/xquery/Except.java
+  s_448865bd7da779::t_7472e6dedb7c16 82-87
+exist-core/src/main/java/org/exist/xquery/UnaryExpr.java
+  s_448865bd7da779::t_a738870d00e49b 108-113
+exist-core/src/main/java/org/exist/xquery/DebuggableExpression.java
+  s_448865bd7da779::t_d1a2a24495c1dc 198-202
+exist-core/src/main/java/org/exist/xquery/CombiningExpression.java
+  s_448865bd7da779::t_0a969d92650da6 161-165
+exist-core/src/test/java/org/exist/xquery/ContextOriginTest.java
+  s_448865bd7da779::t_cbead2a7c0940f 1-108
+exist-core/src/main/java/org/exist/xquery/Function.java
+  s_448865bd7da779::t_00f9fd70757844 756-776
+exist-core/src/main/java/org/exist/xquery/OpSimpleMap.java
+  s_448865bd7da779::t_bd1aa9d2ec0060 132-139
+exist-core/src/main/java/org/exist/xquery/BinaryOp.java
+  s_448865bd7da779::t_1482c3ca776c5e 88-93
+exist-core/src/main/java/org/exist/xquery/LocationStep.java
+  s_448865bd7da779::t_5c30ae2713f892 1697-1700
+exist-core/src/main/java/org/exist/xquery/functions/fn/FunNot.java
+  s_448865bd7da779::t_6b8bce12a5c5c1 30,80,85-92,132,190-194
+exist-core/src/main/java/org/exist/xquery/ExtensionExpression.java
+  s_448865bd7da779::t_39611bc133d4c5 202-206
+exist-core/src/main/java/org/exist/xquery/Predicate.java
+  s_448865bd7da779::t_5b80544c654985 63-65,114-115,190,234-242,244-247,249,289,297,800-804
+exist-core/src/main/java/org/exist/xquery/functions/map/MapExpr.java
+  s_448865bd7da779::t_4e547da1f297d4 25,165-171
+exist-core/src/main/java/org/exist/xquery/PathExpr.java
+  s_448865bd7da779::t_788a4c3be3d73f 688-705
+exist-core/src/main/java/org/exist/xquery/DynamicTypeCheck.java
+  s_448865bd7da779::t_a1c7bc1db5ad92 223-227
+exist-core/src/main/java/org/exist/xquery/SequenceConstructor.java
+  s_448865bd7da779::t_30d6e0fa31393c 163-167
+exist-core/src/main/java/org/exist/xquery/ContextOrigin.java
+  s_448865bd7da779::t_a75922ac143fb4 1-75
+exist-core/src/main/java/org/exist/xquery/InternalFunctionCall.java
+  s_448865bd7da779::t_7367403fa58e02 278-283
+exist-core/src/main/java/org/exist/xquery/GeneralComparison.java
+  s_448865bd7da779::t_6106af7e05c239 252-263,419,613,1607-1612
+exist-core/src/main/java/org/exist/xquery/Expression.java
+  s_448865bd7da779::t_b137580fb88f8d 216-223
+exist-core/src/main/java/org/exist/xquery/Atomize.java
+  s_448865bd7da779::t_df36a4ba547877 158-162
+exist-core/src/main/java/org/exist/xquery/LiteralValue.java
+  s_448865bd7da779::t_0a938a93c178c1 118-122
+exist-core/src/main/java/org/exist/xquery/functions/fn/FunMatches.java
+  s_448865bd7da779::t_a74f23406f13a6 745-750
+exist-core/src/main/java/org/exist/xquery/ConcatExpr.java
+  s_448865bd7da779::t_6e38836b7a001c 95-100
+exist-core/src/main/java/org/exist/xquery/functions/fn/FunReverse.java
+  s_448865bd7da779::t_00679eeef90af1 25,116-120
+exist-core/src/main/java/org/exist/xquery/VariableReference.java
+  s_448865bd7da779::t_bc2aaab6d88817 192-196
+exist-core/src/main/java/org/exist/xquery/DynamicCardinalityCheck.java
+  s_448865bd7da779::t_74c84df393dd2a 140-143
+exist-core/src/test/xquery/predicate-context.xqm
+  s_448865bd7da779::t_b882485c6f5dbb 173-187
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7b9a40f6f01508a931b28e6e77ee9a4b47d44344",
+  "prompts": {},
+  "sessions": {
+    "s_448865bd7da779": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "05115887-3f06-46a3-9c9f-5234265b05cf",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
