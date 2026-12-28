@@ -86,6 +86,9 @@ public class RESTServiceTest {
     @RegisterExtension
     public static final ExistWebServer existWebServer = new ExistWebServer(true, false, true, true);
 
+    @RegisterExtension
+    public static final ExistEmbeddedServer existEmbeddedServer = new ExistEmbeddedServer(true, true);
+
     private static final String XML_DATA = "<test>"
             + "<para>\u00E4\u00E4\u00FC\u00FC\u00F6\u00F6\u00C4\u00C4\u00D6\u00D6\u00DC\u00DC</para>"
             + "</test>";
@@ -342,11 +345,8 @@ public class RESTServiceTest {
         return getServerUri() + XmldbURI.ROOT_COLLECTION + "/test//../test/A-Za-z0-9_~!$&'()*+,;=@%20%23%25%27%2F%3F%5B%5Däöü.xml";
     }
 
-    @RegisterExtension
-    public static final ExistEmbeddedServer existEmbeddedServer = new ExistEmbeddedServer(true, true);
-
     @BeforeAll
-    static void setup() throws PermissionDeniedException, IOException, TriggerException {
+    static void setup() throws EXistException, PermissionDeniedException, IOException, SAXException, LockException, TriggerException {
         credentials = Base64.encodeBase64String("admin:".getBytes(UTF_8));
         badCredentials = Base64.encodeBase64String("johndoe:this pw should fail".getBytes(UTF_8));
 
@@ -392,8 +392,6 @@ public class RESTServiceTest {
             }
 
             transaction.commit();
-        } catch (EXistException | SAXException | LockException e) {
-            throw new RuntimeException(e);
         }
     }
 
@@ -1943,6 +1941,8 @@ try {
         final HttpURLConnection connect = getConnection(uri);
         try {
             connect.setRequestMethod("GET");
+            // asking for a stylesheet to be applied is for authenticated users by default
+            connect.setRequestProperty("Authorization", "Basic " + credentials);
             connect.connect();
 
             assertEquals(HttpStatus.OK_200, connect.getResponseCode());
