@@ -89,6 +89,15 @@ class ContextOriginTest {
             "matches($x, $k); INDEPENDENT",
             "matches($x, @n); MIXED",
             "map { 1: $x }?1; INDEPENDENT",
+            "let $v := 1 return c; CONTEXT",
+            "let $v := 'y' return c = $v; CONTEXT",
+            "let $a := 1, $b := 'y' return c = $b; CONTEXT",
+            "let $v := $x return c[. = $v]; CONTEXT",
+            "let $v := @n return c[. = $v]; MIXED",
+            "let $v := . return c; MIXED",
+            "let $v := position() return c[$v]; MIXED",
+            "let $v := 1 return $x; MIXED",
+            "let $v := c return $v; MIXED",
     })
     void origin(final String predicate, final ContextOrigin expected)
             throws EXistException, XPathException, PermissionDeniedException {

@@ -248,4 +248,16 @@ public class LetExpr extends BindingExpression {
 
         return variables;
     }
+
+    /**
+     * A let clause adds no nodes of its own: they are those of its return expression. Evaluated set-wise, the variable is
+     * bound once for all items, so the binding must read nothing from the context.
+     */
+    @Override
+    public ContextOrigin contextOrigin() {
+        return (inputSequence.contextOrigin() == ContextOrigin.INDEPENDENT
+                && returnExpr.contextOrigin() == ContextOrigin.CONTEXT)
+                ? ContextOrigin.CONTEXT
+                : ContextOrigin.MIXED;
+    }
 }

@@ -1172,3 +1172,173 @@ declare %test:assertEquals("1 2 #2") function ps:let-variable--for() { ps:answer
 
 (: Documents as candidates :)
 declare %test:assertEquals("#0") function ps:let-variable--doc-filter() { ps:answer(collection($ps:COLLECTION || "/flat")[let $v := t[. = "hit"] return $v]) };
+
+(: === A let binding a key from the item === :)
+
+(: Named steps :)
+declare %test:assertEquals("#0") function ps:let-item-key--desc() { ps:answer(collection($ps:COLLECTION || "/flat")//item[let $k := @a return t != $k]) };
+declare %test:assertEquals("#0") function ps:let-item-key--child() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap/item[let $k := @a return t != $k]) };
+declare %test:assertEquals("#0") function ps:let-item-key--desc-after-child() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap//item[let $k := @a return t != $k]) };
+declare %test:assertEquals("#0") function ps:let-item-key--self() { ps:answer(collection($ps:COLLECTION || "/flat")//item/self::item[let $k := @a return t != $k]) };
+
+(: Wildcard and kind tests on the step :)
+declare %test:assertEquals("#0") function ps:let-item-key--wildcard() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap/*[let $k := @a return t != $k]) };
+declare %test:assertEquals("#0") function ps:let-item-key--wildcard-desc() { ps:answer(collection($ps:COLLECTION || "/flat")//*[let $k := @a return t != $k]) };
+
+(: Unions, parentheses and variables :)
+declare %test:assertEquals("#0") function ps:let-item-key--union() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap/(item|other)[let $k := @a return t != $k]) };
+declare %test:assertEquals("#0") function ps:let-item-key--variable() { ps:answer((let $i := collection($ps:COLLECTION || "/flat")/wrap/item return $i[let $k := @a return t != $k])) };
+declare %test:assertEquals("#0") function ps:let-item-key--two-filters() { ps:answer((let $i := collection($ps:COLLECTION || "/flat")/wrap/item return $i[@n > 1][let $k := @a return t != $k])) };
+declare %test:assertEquals("#0") function ps:let-item-key--typed-argument() { ps:answer(ps:typed(collection($ps:COLLECTION || "/flat")/wrap/item[let $k := @a return t != $k])) };
+
+(: Reverse and sibling axes :)
+declare %test:assertEquals("#0") function ps:let-item-key--parent() { ps:answer(collection($ps:COLLECTION || "/flat")//t/parent::item[let $k := @a return t != $k]) };
+declare %test:assertEquals("#0") function ps:let-item-key--following-sibling() { ps:answer(collection($ps:COLLECTION || "/flat")//item/following-sibling::other[let $k := @a return t != $k]) };
+
+(: Nested elements of one name :)
+declare %test:assertEquals("#0") function ps:let-item-key--nested-child() { ps:answer(collection($ps:COLLECTION || "/nest")/root/sec[let $k := @a return t != $k]) };
+declare %test:assertEquals("#0") function ps:let-item-key--nested-desc() { ps:answer(collection($ps:COLLECTION || "/nest")/root//sec[let $k := @a return t != $k]) };
+
+(: Other predicates and narrower input :)
+declare %test:assertEquals("#0") function ps:let-item-key--pred-before() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap/item[@n > 1][let $k := @a return t != $k]) };
+declare %test:assertEquals("#0") function ps:let-item-key--narrowed() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap[item/xs:integer(@n) > 2]/item[let $k := @a return t != $k]) };
+declare %test:assertEquals("#0") function ps:let-item-key--for() { ps:answer((for $w in collection($ps:COLLECTION || "/flat")/wrap[item/xs:integer(@n) <= 2] return $w/item[let $k := @a return t != $k])) };
+
+(: Documents as candidates :)
+declare %test:assertEquals("#0") function ps:let-item-key--doc-filter() { ps:answer(collection($ps:COLLECTION || "/flat")[let $k := @a return t != $k]) };
+
+(: === A let binding the item === :)
+
+(: Named steps :)
+declare %test:assertEquals("1 2 3 #3") function ps:let-from-item--desc() { ps:answer(collection($ps:COLLECTION || "/flat")//item[let $v := . return $v/t[. = "hit"]]) };
+declare %test:assertEquals("1 2 3 #3") function ps:let-from-item--child() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap/item[let $v := . return $v/t[. = "hit"]]) };
+declare %test:assertEquals("1 2 3 #3") function ps:let-from-item--desc-after-child() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap//item[let $v := . return $v/t[. = "hit"]]) };
+declare %test:assertEquals("1 2 3 #3") function ps:let-from-item--self() { ps:answer(collection($ps:COLLECTION || "/flat")//item/self::item[let $v := . return $v/t[. = "hit"]]) };
+
+(: Wildcard and kind tests on the step :)
+declare %test:assertEquals("1 2 3 o1 o2 o3 #6") function ps:let-from-item--wildcard() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap/*[let $v := . return $v/t[. = "hit"]]) };
+declare %test:assertEquals("1 2 3 o1 o2 o3 #6") function ps:let-from-item--wildcard-desc() { ps:answer(collection($ps:COLLECTION || "/flat")//*[let $v := . return $v/t[. = "hit"]]) };
+
+(: Unions, parentheses and variables :)
+declare %test:assertEquals("1 2 3 o1 o2 o3 #6") function ps:let-from-item--union() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap/(item|other)[let $v := . return $v/t[. = "hit"]]) };
+declare %test:assertEquals("1 2 3 #3") function ps:let-from-item--variable() { ps:answer((let $i := collection($ps:COLLECTION || "/flat")/wrap/item return $i[let $v := . return $v/t[. = "hit"]])) };
+declare %test:assertEquals("2 3 #2") function ps:let-from-item--two-filters() { ps:answer((let $i := collection($ps:COLLECTION || "/flat")/wrap/item return $i[@n > 1][let $v := . return $v/t[. = "hit"]])) };
+declare %test:assertEquals("1 2 3 #3") function ps:let-from-item--typed-argument() { ps:answer(ps:typed(collection($ps:COLLECTION || "/flat")/wrap/item[let $v := . return $v/t[. = "hit"]])) };
+
+(: Reverse and sibling axes :)
+declare %test:assertEquals("1 2 3 #3") function ps:let-from-item--parent() { ps:answer(collection($ps:COLLECTION || "/flat")//t/parent::item[let $v := . return $v/t[. = "hit"]]) };
+declare %test:assertEquals("o1 o2 o3 #3") function ps:let-from-item--following-sibling() { ps:answer(collection($ps:COLLECTION || "/flat")//item/following-sibling::other[let $v := . return $v/t[. = "hit"]]) };
+
+(: Nested elements of one name :)
+declare %test:assertEquals("#0") function ps:let-from-item--nested-child() { ps:answer(collection($ps:COLLECTION || "/nest")/root/sec[let $v := . return $v/t[. = "hit"]]) };
+declare %test:assertEquals("c1 c2 c3 #3") function ps:let-from-item--nested-desc() { ps:answer(collection($ps:COLLECTION || "/nest")/root//sec[let $v := . return $v/t[. = "hit"]]) };
+
+(: Other predicates and narrower input :)
+declare %test:assertEquals("2 3 #2") function ps:let-from-item--pred-before() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap/item[@n > 1][let $v := . return $v/t[. = "hit"]]) };
+declare %test:assertEquals("3 #1") function ps:let-from-item--narrowed() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap[item/xs:integer(@n) > 2]/item[let $v := . return $v/t[. = "hit"]]) };
+declare %test:assertEquals("1 2 #2") function ps:let-from-item--for() { ps:answer((for $w in collection($ps:COLLECTION || "/flat")/wrap[item/xs:integer(@n) <= 2] return $w/item[let $v := . return $v/t[. = "hit"]])) };
+
+(: Documents as candidates :)
+declare %test:assertEquals("#0") function ps:let-from-item--doc-filter() { ps:answer(collection($ps:COLLECTION || "/flat")[let $v := . return $v/t[. = "hit"]]) };
+
+(: === Two let clauses === :)
+
+(: Named steps :)
+declare %test:assertEquals("1 2 3 #3") function ps:let-nested--desc() { ps:answer(collection($ps:COLLECTION || "/flat")//item[let $a := 1 let $b := "hit" return t[. = $b]]) };
+declare %test:assertEquals("1 2 3 #3") function ps:let-nested--child() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap/item[let $a := 1 let $b := "hit" return t[. = $b]]) };
+declare %test:assertEquals("1 2 3 #3") function ps:let-nested--desc-after-child() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap//item[let $a := 1 let $b := "hit" return t[. = $b]]) };
+declare %test:assertEquals("1 2 3 #3") function ps:let-nested--self() { ps:answer(collection($ps:COLLECTION || "/flat")//item/self::item[let $a := 1 let $b := "hit" return t[. = $b]]) };
+
+(: Wildcard and kind tests on the step :)
+declare %test:assertEquals("1 2 3 o1 o2 o3 #6") function ps:let-nested--wildcard() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap/*[let $a := 1 let $b := "hit" return t[. = $b]]) };
+declare %test:assertEquals("1 2 3 o1 o2 o3 #6") function ps:let-nested--wildcard-desc() { ps:answer(collection($ps:COLLECTION || "/flat")//*[let $a := 1 let $b := "hit" return t[. = $b]]) };
+
+(: Unions, parentheses and variables :)
+declare %test:assertEquals("1 2 3 o1 o2 o3 #6") function ps:let-nested--union() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap/(item|other)[let $a := 1 let $b := "hit" return t[. = $b]]) };
+declare %test:assertEquals("1 2 3 #3") function ps:let-nested--variable() { ps:answer((let $i := collection($ps:COLLECTION || "/flat")/wrap/item return $i[let $a := 1 let $b := "hit" return t[. = $b]])) };
+declare %test:assertEquals("2 3 #2") function ps:let-nested--two-filters() { ps:answer((let $i := collection($ps:COLLECTION || "/flat")/wrap/item return $i[@n > 1][let $a := 1 let $b := "hit" return t[. = $b]])) };
+declare %test:assertEquals("1 2 3 #3") function ps:let-nested--typed-argument() { ps:answer(ps:typed(collection($ps:COLLECTION || "/flat")/wrap/item[let $a := 1 let $b := "hit" return t[. = $b]])) };
+
+(: Reverse and sibling axes :)
+declare %test:assertEquals("1 2 3 #3") function ps:let-nested--parent() { ps:answer(collection($ps:COLLECTION || "/flat")//t/parent::item[let $a := 1 let $b := "hit" return t[. = $b]]) };
+declare %test:assertEquals("o1 o2 o3 #3") function ps:let-nested--following-sibling() { ps:answer(collection($ps:COLLECTION || "/flat")//item/following-sibling::other[let $a := 1 let $b := "hit" return t[. = $b]]) };
+
+(: Nested elements of one name :)
+declare %test:assertEquals("#0") function ps:let-nested--nested-child() { ps:answer(collection($ps:COLLECTION || "/nest")/root/sec[let $a := 1 let $b := "hit" return t[. = $b]]) };
+declare %test:assertEquals("c1 c2 c3 #3") function ps:let-nested--nested-desc() { ps:answer(collection($ps:COLLECTION || "/nest")/root//sec[let $a := 1 let $b := "hit" return t[. = $b]]) };
+
+(: Other predicates and narrower input :)
+declare %test:assertEquals("2 3 #2") function ps:let-nested--pred-before() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap/item[@n > 1][let $a := 1 let $b := "hit" return t[. = $b]]) };
+declare %test:assertEquals("3 #1") function ps:let-nested--narrowed() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap[item/xs:integer(@n) > 2]/item[let $a := 1 let $b := "hit" return t[. = $b]]) };
+declare %test:assertEquals("1 2 #2") function ps:let-nested--for() { ps:answer((for $w in collection($ps:COLLECTION || "/flat")/wrap[item/xs:integer(@n) <= 2] return $w/item[let $a := 1 let $b := "hit" return t[. = $b]])) };
+
+(: Documents as candidates :)
+declare %test:assertEquals("#0") function ps:let-nested--doc-filter() { ps:answer(collection($ps:COLLECTION || "/flat")[let $a := 1 let $b := "hit" return t[. = $b]]) };
+
+(: === A let with a position === :)
+
+(: Named steps :)
+declare %test:assertEquals("1 2 3 #3") function ps:let-position--desc() { ps:answer(collection($ps:COLLECTION || "/flat")//item[let $v := 1 return t[position() = $v][. = "hit"]]) };
+declare %test:assertEquals("1 2 3 #3") function ps:let-position--child() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap/item[let $v := 1 return t[position() = $v][. = "hit"]]) };
+declare %test:assertEquals("1 2 3 #3") function ps:let-position--desc-after-child() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap//item[let $v := 1 return t[position() = $v][. = "hit"]]) };
+declare %test:assertEquals("1 2 3 #3") function ps:let-position--self() { ps:answer(collection($ps:COLLECTION || "/flat")//item/self::item[let $v := 1 return t[position() = $v][. = "hit"]]) };
+
+(: Wildcard and kind tests on the step :)
+declare %test:assertEquals("1 2 3 o1 o2 o3 #6") function ps:let-position--wildcard() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap/*[let $v := 1 return t[position() = $v][. = "hit"]]) };
+declare %test:assertEquals("1 2 3 o1 o2 o3 #6") function ps:let-position--wildcard-desc() { ps:answer(collection($ps:COLLECTION || "/flat")//*[let $v := 1 return t[position() = $v][. = "hit"]]) };
+
+(: Unions, parentheses and variables :)
+declare %test:assertEquals("1 2 3 o1 o2 o3 #6") function ps:let-position--union() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap/(item|other)[let $v := 1 return t[position() = $v][. = "hit"]]) };
+declare %test:assertEquals("1 2 3 #3") function ps:let-position--variable() { ps:answer((let $i := collection($ps:COLLECTION || "/flat")/wrap/item return $i[let $v := 1 return t[position() = $v][. = "hit"]])) };
+declare %test:assertEquals("2 3 #2") function ps:let-position--two-filters() { ps:answer((let $i := collection($ps:COLLECTION || "/flat")/wrap/item return $i[@n > 1][let $v := 1 return t[position() = $v][. = "hit"]])) };
+declare %test:assertEquals("1 2 3 #3") function ps:let-position--typed-argument() { ps:answer(ps:typed(collection($ps:COLLECTION || "/flat")/wrap/item[let $v := 1 return t[position() = $v][. = "hit"]])) };
+
+(: Reverse and sibling axes :)
+declare %test:assertEquals("1 2 3 #3") function ps:let-position--parent() { ps:answer(collection($ps:COLLECTION || "/flat")//t/parent::item[let $v := 1 return t[position() = $v][. = "hit"]]) };
+declare %test:assertEquals("o1 o2 o3 #3") function ps:let-position--following-sibling() { ps:answer(collection($ps:COLLECTION || "/flat")//item/following-sibling::other[let $v := 1 return t[position() = $v][. = "hit"]]) };
+
+(: Nested elements of one name :)
+declare %test:assertEquals("#0") function ps:let-position--nested-child() { ps:answer(collection($ps:COLLECTION || "/nest")/root/sec[let $v := 1 return t[position() = $v][. = "hit"]]) };
+declare %test:assertEquals("c1 c2 c3 #3") function ps:let-position--nested-desc() { ps:answer(collection($ps:COLLECTION || "/nest")/root//sec[let $v := 1 return t[position() = $v][. = "hit"]]) };
+
+(: Other predicates and narrower input :)
+declare %test:assertEquals("2 3 #2") function ps:let-position--pred-before() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap/item[@n > 1][let $v := 1 return t[position() = $v][. = "hit"]]) };
+declare %test:assertEquals("3 #1") function ps:let-position--narrowed() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap[item/xs:integer(@n) > 2]/item[let $v := 1 return t[position() = $v][. = "hit"]]) };
+declare %test:assertEquals("1 2 #2") function ps:let-position--for() { ps:answer((for $w in collection($ps:COLLECTION || "/flat")/wrap[item/xs:integer(@n) <= 2] return $w/item[let $v := 1 return t[position() = $v][. = "hit"]])) };
+
+(: Documents as candidates :)
+declare %test:assertEquals("#0") function ps:let-position--doc-filter() { ps:answer(collection($ps:COLLECTION || "/flat")[let $v := 1 return t[position() = $v][. = "hit"]]) };
+
+(: === A let returning nodes from outside === :)
+
+(: Named steps :)
+declare %test:assertEquals("1 10 2 3 4 5 6 7 8 9 #10") function ps:let-outside--desc() { ps:answer(collection($ps:COLLECTION || "/flat")//item[let $v := 1 return $ps:HITS]) };
+declare %test:assertEquals("1 10 2 3 4 5 6 7 8 9 #10") function ps:let-outside--child() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap/item[let $v := 1 return $ps:HITS]) };
+declare %test:assertEquals("1 10 2 3 4 5 6 7 8 9 #10") function ps:let-outside--desc-after-child() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap//item[let $v := 1 return $ps:HITS]) };
+declare %test:assertEquals("1 10 2 3 4 5 6 7 8 9 #10") function ps:let-outside--self() { ps:answer(collection($ps:COLLECTION || "/flat")//item/self::item[let $v := 1 return $ps:HITS]) };
+
+(: Wildcard and kind tests on the step :)
+declare %test:assertEquals("1 10 2 3 4 5 6 7 8 9 o1 o10 o2 o3 o4 o5 o6 o7 o8 o9 #20") function ps:let-outside--wildcard() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap/*[let $v := 1 return $ps:HITS]) };
+declare %test:assertEquals("1 10 2 3 4 5 6 7 8 9 o1 o10 o2 o3 o4 o5 o6 o7 o8 o9 #50") function ps:let-outside--wildcard-desc() { ps:answer(collection($ps:COLLECTION || "/flat")//*[let $v := 1 return $ps:HITS]) };
+
+(: Unions, parentheses and variables :)
+declare %test:assertEquals("1 10 2 3 4 5 6 7 8 9 o1 o10 o2 o3 o4 o5 o6 o7 o8 o9 #20") function ps:let-outside--union() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap/(item|other)[let $v := 1 return $ps:HITS]) };
+declare %test:assertEquals("1 10 2 3 4 5 6 7 8 9 #10") function ps:let-outside--variable() { ps:answer((let $i := collection($ps:COLLECTION || "/flat")/wrap/item return $i[let $v := 1 return $ps:HITS])) };
+declare %test:assertEquals("10 2 3 4 5 6 7 8 9 #9") function ps:let-outside--two-filters() { ps:answer((let $i := collection($ps:COLLECTION || "/flat")/wrap/item return $i[@n > 1][let $v := 1 return $ps:HITS])) };
+declare %test:assertEquals("1 10 2 3 4 5 6 7 8 9 #10") function ps:let-outside--typed-argument() { ps:answer(ps:typed(collection($ps:COLLECTION || "/flat")/wrap/item[let $v := 1 return $ps:HITS])) };
+
+(: Reverse and sibling axes :)
+declare %test:assertEquals("1 10 2 3 4 5 6 7 8 9 #10") function ps:let-outside--parent() { ps:answer(collection($ps:COLLECTION || "/flat")//t/parent::item[let $v := 1 return $ps:HITS]) };
+declare %test:assertEquals("o1 o10 o2 o3 o4 o5 o6 o7 o8 o9 #10") function ps:let-outside--following-sibling() { ps:answer(collection($ps:COLLECTION || "/flat")//item/following-sibling::other[let $v := 1 return $ps:HITS]) };
+
+(: Nested elements of one name :)
+declare %test:assertEquals("t1 t10 t2 t3 t4 t5 t6 t7 t8 t9 #10") function ps:let-outside--nested-child() { ps:answer(collection($ps:COLLECTION || "/nest")/root/sec[let $v := 1 return $ps:HITS]) };
+declare %test:assertEquals("c1 c10 c2 c3 c4 c5 c6 c7 c8 c9 t1 t10 t2 t3 t4 t5 t6 t7 t8 t9 #20") function ps:let-outside--nested-desc() { ps:answer(collection($ps:COLLECTION || "/nest")/root//sec[let $v := 1 return $ps:HITS]) };
+
+(: Other predicates and narrower input :)
+declare %test:assertEquals("10 2 3 4 5 6 7 8 9 #9") function ps:let-outside--pred-before() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap/item[@n > 1][let $v := 1 return $ps:HITS]) };
+declare %test:assertEquals("10 3 4 5 6 7 8 9 #8") function ps:let-outside--narrowed() { ps:answer(collection($ps:COLLECTION || "/flat")/wrap[item/xs:integer(@n) > 2]/item[let $v := 1 return $ps:HITS]) };
+declare %test:assertEquals("1 2 #2") function ps:let-outside--for() { ps:answer((for $w in collection($ps:COLLECTION || "/flat")/wrap[item/xs:integer(@n) <= 2] return $w/item[let $v := 1 return $ps:HITS])) };
+
+(: Documents as candidates :)
+declare %test:assertEquals("#10") function ps:let-outside--doc-filter() { ps:answer(collection($ps:COLLECTION || "/flat")[let $v := 1 return $ps:HITS]) };

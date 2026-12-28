@@ -918,6 +918,11 @@ class PathShapesTest {
         matrix.section("A let returning a path from the item", "let-self-path", "let $v := 1 return ./t[. = \"hit\"]", PathShapes.ARGUMENT, ARGUMENT_HITS);
         matrix.section("A let binding a search key", "let-key", "let $v := \"hit\" return t = $v", PathShapes.ARGUMENT, ARGUMENT_HITS);
         matrix.section("A let returning its variable", "let-variable", "let $v := t[. = \"hit\"] return $v", PathShapes.ARGUMENT, ARGUMENT_HITS);
+        matrix.section("A let binding a key from the item", "let-item-key", "let $k := @a return t != $k", PathShapes.ARGUMENT, ARGUMENT_NONE);
+        matrix.section("A let binding the item", "let-from-item", "let $v := . return $v/t[. = \"hit\"]", PathShapes.ARGUMENT, ARGUMENT_HITS);
+        matrix.section("Two let clauses", "let-nested", "let $a := 1 let $b := \"hit\" return t[. = $b]", PathShapes.ARGUMENT, ARGUMENT_HITS);
+        matrix.section("A let with a position", "let-position", "let $v := 1 return t[position() = $v][. = \"hit\"]", PathShapes.ARGUMENT, ARGUMENT_HITS);
+        matrix.section("A let returning nodes from outside", "let-outside", "let $v := 1 return $ps:HITS", PathShapes.ARGUMENT, ARGUMENT_ALL);
         return matrix;
     }
 }
