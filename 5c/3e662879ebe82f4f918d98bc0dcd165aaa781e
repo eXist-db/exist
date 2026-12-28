@@ -1,0 +1,19 @@
+exist-core/src/test/xquery/positional.xql
+  s_8006f44aa0b71d::t_ce59a267f44c0c 134-165
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5c3e662879ebe82f4f918d98bc0dcd165aaa781e",
+  "prompts": {},
+  "sessions": {
+    "s_8006f44aa0b71d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9da6094b-e85e-4c7e-aa62-0e1b51b00fa3",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
