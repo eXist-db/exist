@@ -1,0 +1,19 @@
+exist-core/src/test/java/org/exist/xmldb/LocalRestoreServiceTest.java
+  s_c3254cdb7add08::t_dc14b749bfc0bb 39-40,42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d7c2b7f34cae25092465f58311e2a801a01990bf",
+  "prompts": {},
+  "sessions": {
+    "s_c3254cdb7add08": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a69e29c0-989d-4daa-920f-42b6d4397449",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
