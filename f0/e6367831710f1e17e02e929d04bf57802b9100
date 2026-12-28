@@ -1,0 +1,34 @@
+exist-core/src/main/java/org/exist/xquery/BindingExpression.java
+  h_ff0005bef58c9d 226-234
+exist-core/src/main/java/org/exist/xquery/CountClause.java
+  h_ff0005bef58c9d 134-135
+exist-core/src/main/java/org/exist/xquery/ForExpr.java
+  h_ff0005bef58c9d 148-149,205,208,229-232,234,241,243,248-249
+exist-core/src/main/java/org/exist/xquery/GroupByClause.java
+  h_ff0005bef58c9d 34,63-74,95-106,109-111,117,162-163,170,201,435-448
+exist-core/src/main/java/org/exist/xquery/OrderByClause.java
+  h_ff0005bef58c9d 28,137-138,208,280,464-469,518-529
+exist-core/src/main/java/org/exist/xquery/Predicate.java
+  h_ff0005bef58c9d 33,35,328-350,364-368,381-391,393-394
+exist-core/src/main/java/org/exist/xquery/WhereClause.java
+  h_ff0005bef58c9d 170,185-191,200-201,203-204,206-207,218-228,230,232,239,243-244,247-248,251-252,257,265,269,272,275,278,281,286,299,310-311,321,327,341-342,349,352,357-358,361,364,367,528-536
+exist-core/src/main/java/org/exist/xquery/WindowExpr.java
+  h_ff0005bef58c9d 233,296,336,373-378,413-414
+exist-core/src/test/xquery/predicate-focus.xqm
+  h_ff0005bef58c9d 1-242
+exist-core/src/test/xquery/xquery3/where-single-step.xqm
+  h_ff0005bef58c9d 122-151
+extensions/indexes/lucene/src/test/xquery/lucene/predicate-focus.xqm
+  h_ff0005bef58c9d 1-73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f0e6367831710f1e17e02e929d04bf57802b9100",
+  "prompts": {},
+  "humans": {
+    "h_ff0005bef58c9d": {
+      "author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
