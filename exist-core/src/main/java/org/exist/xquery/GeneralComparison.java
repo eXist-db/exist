@@ -424,20 +424,24 @@ public class GeneralComparison extends BinaryOp implements Optimizable, IndexUse
     public int getDependencies()
     {
         final Expression left = getLeft();
+        // each operand is asked once: asked again for every test below, the time grows exponentially with the depth of
+        // nested comparisons
+        final int leftDeps = left.getDependencies();
+        final int rightDeps = getRight().getDependencies();
 
         // variable dependencies should be reported to caller, so remember them here
-        final int deps = left.getDependencies() & Dependency.VARS;
+        final int deps = leftDeps & Dependency.VARS;
         // what the operands read of the focus is handed on, whatever strategy this comparison is evaluated with
-        final int focus = Dependency.focusOf(left, getRight());
+        final int focus = (leftDeps | rightDeps) & (Dependency.CONTEXT_FOCUS | Dependency.CONTEXT_POSITION);
 
         // left expression returns node set
         if( Type.subTypeOf( left.returnsType(), Type.NODE ) &&
                 //  and does not depend on the context item
-                !Dependency.dependsOn( left, Dependency.CONTEXT_ITEM ) && ( !inWhereClause || !Dependency.dependsOn( left, Dependency.CONTEXT_VARS ) ) &&
+                !Dependency.dependsOn( leftDeps, Dependency.CONTEXT_ITEM ) && ( !inWhereClause || !Dependency.dependsOn( leftDeps, Dependency.CONTEXT_VARS ) ) &&
                 //  and the key does not ask for the position or the size of the context: evaluated for the whole context
                 //  set at once, nothing sets the focus of each item for it (a key that is a relative path is evaluated
                 //  for each item anyway)
-                !Dependency.dependsOn( getRight(), Dependency.CONTEXT_POSITION ) ) {
+                !Dependency.dependsOn( rightDeps, Dependency.CONTEXT_POSITION ) ) {
             return( deps | Dependency.CONTEXT_SET | focus );
         } else {
             return ( deps | Dependency.CONTEXT_SET | Dependency.CONTEXT_ITEM | focus );

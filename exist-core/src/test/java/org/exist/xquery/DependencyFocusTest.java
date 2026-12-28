@@ -26,12 +26,14 @@ import org.exist.storage.BrokerPool;
 import org.exist.storage.DBBroker;
 import org.exist.test.ExistEmbeddedServer;
 import org.exist.xquery.value.IntegerValue;
+import org.exist.xquery.value.Type;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.UnaryOperator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -289,25 +291,71 @@ public class DependencyFocusTest {
     @Test
     public void aChainOfClausesAsksItsReturnExpressionOnce() throws Exception {
         final XQueryContext context = new XQueryContext(existEmbeddedServer.getBrokerPool());
+        assertAskedOnce("let", context, inner -> bind(context, new LetExpr(context), inner));
+        assertAskedOnce("for", context, inner -> bind(context, new ForExpr(context, false), inner));
+        assertAskedOnce("window", context, inner -> bind(context, new WindowExpr(context, WindowExpr.WindowType.TUMBLING_WINDOW,
+                new WindowCondition(context, false, null, null, null, null, one(context)), null), inner));
+    }
+
+    /** The same for the operands of a comparison: nested comparisons ask the innermost operand once. */
+    @Test
+    public void nestedComparisonsAskTheirOperandsOnce() throws Exception {
+        final XQueryContext context = new XQueryContext(existEmbeddedServer.getBrokerPool());
+        assertAskedOnce("left operand", context,
+                inner -> new GeneralComparison(context, inner, one(context), Constants.Comparison.EQ));
+        // the right operand is looked at again when the left one returns nodes
+        assertAskedOnce("right operand", context,
+                inner -> new GeneralComparison(context, nodes(context), inner, Constants.Comparison.EQ));
+    }
+
+    /** Wraps an expression that reads the item and the position 16 times, and asks the outermost for its report. */
+    private static void assertAskedOnce(final String form, final XQueryContext context, final UnaryOperator<Expression> wrap) {
         final int[] asked = {0};
-        Expression chain = new LiteralValue(context, new IntegerValue(1)) {
+        Expression nested = new LiteralValue(context, new IntegerValue(1)) {
             @Override
             public int getDependencies() {
                 asked[0]++;
                 return Dependency.CONTEXT_ITEM | Dependency.CONTEXT_POSITION;
             }
+
+            @Override
+            public int returnsType() {
+                return Type.NODE;
+            }
         };
         for (int i = 0; i < 16; i++) {
-            final BindingExpression clause = i % 2 == 0 ? new LetExpr(context) : new ForExpr(context, false);
-            clause.setVariable(new QName("v" + i));
-            clause.setInputSequence(new LiteralValue(context, new IntegerValue(i)));
-            clause.setReturnExpression(chain);
-            chain = clause;
+            nested = wrap.apply(nested);
         }
-        final int dependencies = chain.getDependencies();
-        assertEquals(1, asked[0], "times the last return expression was asked");
-        assertTrue(Dependency.dependsOn(dependencies, Dependency.CONTEXT_ITEM), "the chain reports the item");
-        assertTrue(Dependency.dependsOn(dependencies, Dependency.CONTEXT_POSITION), "the chain reports the position");
+        final int dependencies = nested.getDependencies();
+        assertEquals(1, asked[0], form + ": times the innermost expression was asked");
+        assertTrue(Dependency.dependsOn(dependencies, Dependency.CONTEXT_ITEM), form + ": reports the item");
+        assertTrue(Dependency.dependsOn(dependencies, Dependency.CONTEXT_POSITION), form + ": reports the position");
+    }
+
+    private static Expression bind(final XQueryContext context, final BindingExpression clause, final Expression returnExpr) {
+        clause.setVariable(new QName("v", ""));
+        clause.setInputSequence(one(context));
+        clause.setReturnExpression(returnExpr);
+        return clause;
+    }
+
+    private static Expression one(final XQueryContext context) {
+        return new LiteralValue(context, new IntegerValue(1));
+    }
+
+    /** An expression that returns nodes and reads nothing. */
+    private static Expression nodes(final XQueryContext context) {
+        return new LiteralValue(context, new IntegerValue(1)) {
+            @Override
+            public int getDependencies() {
+                return Dependency.NO_DEPENDENCY;
+            }
+
+            @Override
+            public int returnsType() {
+                return Type.NODE;
+            }
+        };
     }
 
     /** The report of the key of the comparison in {@code collection('/db/none')/wrap/item[@a = KEY]}. */
