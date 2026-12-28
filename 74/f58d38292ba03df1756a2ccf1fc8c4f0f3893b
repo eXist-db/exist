@@ -1,0 +1,17 @@
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "74f58d38292ba03df1756a2ccf1fc8c4f0f3893b",
+  "prompts": {},
+  "sessions": {
+    "s_ed1a0df9bb6790": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "694f502a-a02d-40aa-aedf-24233b28e273",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
