@@ -1,0 +1,19 @@
+exist-core/src/main/java/org/exist/xquery/DebuggableExpression.java
+  s_8006f44aa0b71d::t_5ec5a61eb1ce03 201
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8f74c4944d817b4329169404f8c15bfaf301eefa",
+  "prompts": {},
+  "sessions": {
+    "s_8006f44aa0b71d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9da6094b-e85e-4c7e-aa62-0e1b51b00fa3",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
