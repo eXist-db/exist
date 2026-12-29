@@ -1,0 +1,31 @@
+extensions/indexes/lucene/src/test/xquery/unoptimized-known-failures.lst
+  s_c91debee727524::t_409bedb128a1a2 6
+extensions/indexes/ngram/src/test/xquery/unoptimized-known-failures.lst
+  s_c91debee727524::t_6159dc5f883559 6
+extensions/indexes/range/src/test/xquery/unoptimized-known-failures.lst
+  s_c91debee727524::t_8a9979299c10fc 56
+exist-core/src/main/java/org/exist/xquery/GeneralComparison.java
+  s_c91debee727524::t_fb15f5e04bfd77 560-564,602
+exist-core/src/main/java/org/exist/xquery/LocationStep.java
+  s_c91debee727524::t_7c889076b6294d 238-243
+exist-core/src/main/java/org/exist/xquery/functions/fn/FunMatches.java
+  s_c91debee727524::t_f44e6f4d8b0223 436-440,466
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/Lookup.java
+  s_c91debee727524::t_2f19b9cd468333 411-415,432
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "55b6ff9a10bcb1b62327b167ccbc16614b294d13",
+  "prompts": {},
+  "sessions": {
+    "s_c91debee727524": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0acd6546-a33b-4a57-b552-5d846a8e23f3",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
