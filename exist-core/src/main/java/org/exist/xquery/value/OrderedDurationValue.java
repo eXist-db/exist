@@ -116,6 +116,11 @@ abstract class OrderedDurationValue extends DurationValue {
         if (other.isEmpty()) {
             return Constants.INFERIOR;
         }
+        if (this instanceof DayTimeDurationValue && other instanceof DayTimeDurationValue otherDuration) {
+            // Xerces can ignore fractional seconds, and the seconds field alone has no sign.
+            // F&O 3.1 section 8.2.3 compares the signed total number of seconds.
+            return secondsValueSigned().compareTo(otherDuration.secondsValueSigned());
+        }
         if (Type.subTypeOf(other.getType(), Type.DURATION)) {
             //Take care : this method doesn't seem to take ms into account
             final int r = duration.compare(((DurationValue) other).duration);
