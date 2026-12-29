@@ -1,0 +1,94 @@
+exist-core/src/main/java/org/exist/xquery/ArrowOperator.java
+  h_ff0005bef58c9d 272-278
+exist-core/src/main/java/org/exist/xquery/Atomize.java
+  h_ff0005bef58c9d 158-162
+exist-core/src/main/java/org/exist/xquery/BinaryOp.java
+  h_ff0005bef58c9d 88-93
+exist-core/src/main/java/org/exist/xquery/CombiningExpression.java
+  h_ff0005bef58c9d 160-164
+exist-core/src/main/java/org/exist/xquery/ConcatExpr.java
+  h_ff0005bef58c9d 95-100
+exist-core/src/main/java/org/exist/xquery/ContextOrigin.java
+  h_ff0005bef58c9d 1-75
+exist-core/src/main/java/org/exist/xquery/DebuggableExpression.java
+  h_ff0005bef58c9d 198-202
+exist-core/src/main/java/org/exist/xquery/DynamicCardinalityCheck.java
+  h_ff0005bef58c9d 140-143
+exist-core/src/main/java/org/exist/xquery/DynamicTypeCheck.java
+  h_ff0005bef58c9d 223-227
+exist-core/src/main/java/org/exist/xquery/Except.java
+  h_ff0005bef58c9d 82-89
+exist-core/src/main/java/org/exist/xquery/Expression.java
+  h_ff0005bef58c9d 216-223
+exist-core/src/main/java/org/exist/xquery/ExtensionExpression.java
+  h_ff0005bef58c9d 202-206
+exist-core/src/main/java/org/exist/xquery/FilteredExpression.java
+  h_ff0005bef58c9d 27,102-103,110-127,291-295
+exist-core/src/main/java/org/exist/xquery/Function.java
+  h_ff0005bef58c9d 756-777
+exist-core/src/main/java/org/exist/xquery/GeneralComparison.java
+  h_ff0005bef58c9d 252-263,419,617,1611-1616
+exist-core/src/main/java/org/exist/xquery/InternalFunctionCall.java
+  h_ff0005bef58c9d 278-283
+exist-core/src/main/java/org/exist/xquery/LetExpr.java
+  h_ff0005bef58c9d 99,111-112,251-260
+exist-core/src/main/java/org/exist/xquery/LiteralValue.java
+  h_ff0005bef58c9d 118-122
+exist-core/src/main/java/org/exist/xquery/LocationStep.java
+  h_ff0005bef58c9d 1708-1711
+exist-core/src/main/java/org/exist/xquery/LogicalOp.java
+  h_ff0005bef58c9d 117-121
+exist-core/src/main/java/org/exist/xquery/Lookup.java
+  h_ff0005bef58c9d 194-203
+exist-core/src/main/java/org/exist/xquery/OpSimpleMap.java
+  h_ff0005bef58c9d 132-139
+exist-core/src/main/java/org/exist/xquery/PathExpr.java
+  h_ff0005bef58c9d 688-705
+exist-core/src/main/java/org/exist/xquery/Predicate.java
+  h_ff0005bef58c9d 63-65,114-115,174,182-255,289,297,800-804
+exist-core/src/main/java/org/exist/xquery/RangeExpression.java
+  h_ff0005bef58c9d 165-170
+exist-core/src/main/java/org/exist/xquery/SequenceConstructor.java
+  h_ff0005bef58c9d 163-167
+exist-core/src/main/java/org/exist/xquery/UnaryExpr.java
+  h_ff0005bef58c9d 108-113
+exist-core/src/main/java/org/exist/xquery/UntypedValueCheck.java
+  h_ff0005bef58c9d 208-211
+exist-core/src/main/java/org/exist/xquery/VariableReference.java
+  h_ff0005bef58c9d 192-196
+exist-core/src/main/java/org/exist/xquery/functions/array/ArrayConstructor.java
+  h_ff0005bef58c9d 111-116
+exist-core/src/main/java/org/exist/xquery/functions/fn/FunMatches.java
+  h_ff0005bef58c9d 745-750
+exist-core/src/main/java/org/exist/xquery/functions/fn/FunNot.java
+  h_ff0005bef58c9d 30,80,85-92,132,190-194
+exist-core/src/main/java/org/exist/xquery/functions/fn/FunReverse.java
+  h_ff0005bef58c9d 115-119
+exist-core/src/main/java/org/exist/xquery/functions/fn/FunUnordered.java
+  h_ff0005bef58c9d 25,105-110
+exist-core/src/main/java/org/exist/xquery/functions/map/MapExpr.java
+  h_ff0005bef58c9d 193-199
+exist-core/src/test/java/org/exist/test/pathshapes/PathShapes.java
+  h_ff0005bef58c9d 424,459-472,563-565
+exist-core/src/test/java/org/exist/xquery/ContextOriginTest.java
+  h_ff0005bef58c9d 1-172
+exist-core/src/test/xquery/predicate-context.xqm
+  h_ff0005bef58c9d 173-224
+extensions/indexes/range/src/test/java/xquery/range/PathShapesOracleTest.java
+  h_ff0005bef58c9d 96,134,140-144,210
+extensions/indexes/range/src/test/java/xquery/range/PathShapesTest.java
+  h_ff0005bef58c9d 40-105,596-598,902-925
+extensions/indexes/range/src/test/xquery/range/path-shapes-noindex.xqm
+  h_ff0005bef58c9d 96-98,563-1344
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d8f22b0db13d578dac42efef45a77881744c60df",
+  "prompts": {},
+  "humans": {
+    "h_ff0005bef58c9d": {
+      "author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
