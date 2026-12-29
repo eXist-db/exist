@@ -1,0 +1,33 @@
+exist-core/src/main/java/org/exist/dom/persistent/ExtArrayNodeSet.java
+  s_f8a57beda944ea::t_5d432fa6f997b8 932
+exist-core/src/main/java/org/exist/dom/persistent/NewArrayNodeSet.java
+  s_f8a57beda944ea::t_8879aea6521d00 536
+exist-core/src/main/java/org/exist/dom/persistent/NodeProxy.java
+  s_f8a57beda944ea::t_eef6fa0aa8f4de 700-701,705,708-709,713-714,718,721-724,728,731,734-749
+exist-core/src/main/java/org/exist/dom/persistent/NodeSetHelper.java
+  s_f8a57beda944ea::t_726bc1b1ad9a45 104-105,211-212,296-297,299,694-708
+exist-core/src/main/java/org/exist/xquery/OpAnd.java
+  s_f8a57beda944ea::t_c97d457b482d30 25,74-75,77,79,85
+exist-core/src/main/java/org/exist/xquery/functions/fn/FunNot.java
+  s_f8a57beda944ea::t_f9d9a2155bcd9e 25,166-167
+exist-core/src/test/xquery/predicate-context.xqm
+  s_f8a57beda944ea::t_34e51a82b9f484 1,22-160
+  s_f8a57beda944ea::t_30422f43c9e4f4 161-167
+  s_f8a57beda944ea::t_f206efafc0d1fb 2-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "19ff7f926fead02b5d21dac56c05fde6305e36fe",
+  "prompts": {},
+  "sessions": {
+    "s_f8a57beda944ea": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2b17e407-b6af-4190-83ac-6568f5950baf",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
