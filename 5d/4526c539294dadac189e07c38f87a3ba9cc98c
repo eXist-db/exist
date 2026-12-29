@@ -1,0 +1,34 @@
+exist-architecture-tests/src/test/resources/archunit_store/stored.rules
+  s_f8a57beda944ea::t_2f47a752cca83e 7
+exist-architecture-tests/src/test/java/org/exist/architecture/ArchitectureTest.java
+  s_f8a57beda944ea::t_d89727ab684cf6 42,46-47
+exist-architecture-tests/src/test/java/org/exist/architecture/PredicateContextRules.java
+  s_f8a57beda944ea::t_c8515523ce0db6 1-83
+exist-architecture-tests/src/test/resources/archunit_store/83563931-c859-448a-b934-72b0a93d87ef
+  s_f8a57beda944ea::t_308aa6732277f0 1-73,74-81
+exist-core/src/main/java/org/exist/xquery/functions/fn/FunNot.java
+  h_ff0005bef58c9d 113-115,116,119,121,125-127,131-140,142,145-149,151-162
+exist-core/src/test/xquery/predicate-context.xqm
+  s_f8a57beda944ea::t_47d6190945a523 167-172
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5d4526c539294dadac189e07c38f87a3ba9cc98c",
+  "prompts": {},
+  "humans": {
+    "h_ff0005bef58c9d": {
+      "author": "duncdrum <d.paterson@me.com>"
+    }
+  },
+  "sessions": {
+    "s_f8a57beda944ea": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2b17e407-b6af-4190-83ac-6568f5950baf",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
