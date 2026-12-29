@@ -1,0 +1,143 @@
+extensions/indexes/range/src/test/xquery/range/typed-values-types.xqm
+  s_e4e8079d60c64d::t_af1f502d8c977a 1-185
+extensions/indexes/range/src/test/java/org/exist/indexing/range/KeyDomainTest.java
+  s_e4e8079d60c64d::t_3af9cc9f1221bd 33-42
+  s_3e60b7eab63d16::t_bfb22f00483ed2 44,59
+exist-core/src/main/java/org/exist/indexing/IndexConfigurationProblem.java
+  s_e4e8079d60c64d::t_9c75d0422e7930 28-29,42,44
+  s_e291c5a1704927::t_06e56ca43f5d48 1-23,26-27,30-36,39-41,43,45-47
+extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/AbstractFieldConfig.java
+  s_e4e8079d60c64d::t_56c15970efa576 32,50-51,208-227,233-251,253-257
+extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/AnalyzerConfig.java
+  s_e4e8079d60c64d::t_f5e02dfe208c29 25,54,118-131,145,157,164,177,197,521-532,535
+extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/LuceneConfig.java
+  s_e4e8079d60c64d::t_0d186966b6d146 27,34,36-39,52,100-107,115,138-258,674-678,739
+extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/LuceneFieldConfig.java
+  s_e4e8079d60c64d::t_42d644d483f9c4 28,119-125
+  s_e291c5a1704927::t_477756d5bf4309 44,240,249,255-268,316
+extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/LuceneIndexConfig.java
+  s_e4e8079d60c64d::t_acbe057cc06bd2 343-347
+extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/LuceneIndexWorker.java
+  s_e4e8079d60c64d::t_7838b747e2d600 173
+  s_e291c5a1704927::t_815ccce8faeb92 1614,1618-1628,1888-1890,1926-1930,1939-1941,1962-1966,1990-1991
+extensions/indexes/lucene/src/test/xquery/lucene/index-problems.xqm
+  s_e4e8079d60c64d::t_ec2949c99534cd 1-243
+exist-core/src/main/java/org/exist/xquery/value/NumericValue.java
+  s_3e60b7eab63d16::t_ea7c917f4f5a0a 152-164
+exist-core/src/test/xquery/numbers/negative-zero.xqm
+  s_3e60b7eab63d16::t_b9ef17b2ed169a 27-29
+  s_3e60b7eab63d16::t_96381470e30d2b 1-26,30-275
+exist-core/src/main/java/org/exist/xquery/value/FloatValue.java
+  s_3e60b7eab63d16::t_cb93138517981f 169
+  s_3e60b7eab63d16::t_9fdccefb3d0b36 518
+exist-core/src/main/java/org/exist/xquery/value/DoubleValue.java
+  s_3e60b7eab63d16::t_7053035b8f00ca 162,164
+  s_3e60b7eab63d16::t_3daffabce8d509 484
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexConfigElement.java
+  s_3e60b7eab63d16::t_a013b17865ad7d 134-135,157-169
+  s_e291c5a1704927::t_95fd8953eb775c 45,70-71,127,130,150-156,170-187
+  s_e291c5a1704927::t_0975f3a4610e2e 28,189-198,202,207
+extensions/indexes/range/src/main/java/org/exist/indexing/range/NumericKeys.java
+  s_3e60b7eab63d16::t_7b87d080fcfe0b 109,119-127
+  s_e291c5a1704927::t_7f1981e6376cd8 80-87
+extensions/indexes/range/src/test/java/org/exist/indexing/range/conversion/FloatTextConverter.java
+  s_3e60b7eab63d16::t_d4447976e24db4 1-34
+extensions/indexes/range/src/test/xquery/unoptimized-known-failures.lst
+  s_3e60b7eab63d16::t_14115cd11c8da6 56-57,56-57,56
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexWorker.java
+  s_3e60b7eab63d16::t_c5b9271eba1763 536-537,547,1201-1202,1204,1211
+  s_e291c5a1704927::t_1fff8929f7a62b 935
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexConfigField.java
+  s_3e60b7eab63d16::t_9771cc38baa720 104-105
+  s_e291c5a1704927::t_02b4047cd48bd3 37,54-55,97,100,123-141,166-176
+extensions/indexes/range/src/test/java/org/exist/indexing/range/conversion/LongTextConverter.java
+  s_3e60b7eab63d16::t_83e5e2c4ec8fa5 1-34
+extensions/indexes/range/src/main/java/org/exist/indexing/range/TextCollector.java
+  s_3e60b7eab63d16::t_f8f0f04833ea2c 71-77,79-80,82-95,98-100,102-110
+extensions/indexes/range/src/main/java/org/exist/indexing/range/KeyDomain.java
+  s_3e60b7eab63d16::t_16f1be7b633765 52-55,80-89,109-125,129-130,135-141,156-157,178-179,189-192,213,219-221,251-256
+  s_e291c5a1704927::t_6c1264f60b1e9a 30,43,195-208
+extensions/indexes/range/src/test/xquery/range/typed-values.xqm
+  s_3e60b7eab63d16::t_3473027cb70b90 55-61,83-89,108-115,681-696,699-722,742,762,829-912,1082-1109
+extensions/indexes/range/src/main/java/org/exist/xquery/modules/range/OptimizeFieldPragma.java
+  s_e291c5a1704927::t_d96224809ba0c2 24,290-293,304-306,309,313,316-328,330-333
+  s_3e60b7eab63d16::t_3f698e85c3cef3 311-312
+  s_e291c5a1704927::t_3b113c7cf2da82 307-308,315,335-336,341,349
+extensions/indexes/range/src/main/java/org/exist/indexing/range/ComplexRangeIndexConfigElement.java
+  s_e291c5a1704927::t_0d67228383f741 51-52,167,170-171,173-181
+  s_e291c5a1704927::t_73ce8a0830082c 27,53-55,74,86-94,101-115,168-169,172
+extensions/indexes/range/src/test/xquery/range/field-overlap.xqm
+  s_e291c5a1704927::t_464386a180d850 1-74,82-100,104-237
+  s_e291c5a1704927::t_2af4388ebf9681 75-81,101-103,238-263
+extensions/indexes/range/src/main/java/org/exist/indexing/range/ComplexTextCollector.java
+  s_e291c5a1704927::t_84721cd0617b7f 36-37,47-48,50,56-58,63-64,72,75,98-101
+  s_e291c5a1704927::t_f71b16d8ba782c 73-74
+exist-core/src/main/java/org/exist/collections/CollectionConfigurationManager.java
+  s_e291c5a1704927::t_f15415c8e362df 155-171,190
+exist-core/src/main/java/org/exist/indexing/ReportsConfigurationProblems.java
+  s_e291c5a1704927::t_f2a2ca7f92f680 1-36
+exist-core/src/main/java/org/exist/xquery/functions/system/SystemModule.java
+  s_e291c5a1704927::t_beb11ac29e760a 72
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndex.java
+  s_e291c5a1704927::t_aecbee97a38774 41-43
+extensions/indexes/range/src/test/java/org/exist/indexing/range/RangeIndexConfigTest.java
+  s_e291c5a1704927::t_7a52f1f735cb13 40,78-79,103-105
+exist-core/src/main/java/org/exist/storage/IndexSpec.java
+  s_e291c5a1704927::t_1cbf379b2759b6 24-25,123-125,127-136
+exist-core/src/main/java/org/exist/xquery/functions/system/GetIndexProblems.java
+  s_e291c5a1704927::t_f7e554dacc9589 1-49,51-147,150-153
+extensions/indexes/range/src/main/java/org/exist/indexing/range/RangeIndexConfig.java
+  s_e291c5a1704927::t_7ff0f93e5ffe28 28-29,44,57-58,75,131,144-146,152-194
+extensions/indexes/range/src/test/xquery/range/index-problems.xqm
+  s_e291c5a1704927::t_4e8188bde21bd1 1-170
+extensions/indexes/range/src/test/resources/org/exist/indexing/range/key-queries.golden
+  s_e291c5a1704927::t_71c2af88fa77c9 91-250,286,301-320
+extensions/indexes/range/src/test/xquery/range/name-two-types-one-config.xqm
+  s_e291c5a1704927::t_d668f1f955b9e5 1-71
+extensions/indexes/range/src/test/xquery/range/name-two-types.xqm
+  s_e291c5a1704927::t_dedda8805506a9 1-95
+extensions/indexes/lucene/src/main/java/org/exist/indexing/lucene/LuceneFieldNames.java
+  s_e291c5a1704927::t_74cc3f35eab340 24-29,37,71-79,117-182
+extensions/indexes/lucene/src/test/xquery/lucene/field-two-types.xqm
+  s_e291c5a1704927::t_49292bc02d478e 1-131
+extensions/indexes/range/src/main/java/org/exist/indexing/range/NumericKey.java
+  s_e291c5a1704927::t_7c6fcf3eda54ac 29,109-110,127,130,132,142-149,217-218
+extensions/indexes/range/src/main/java/org/exist/indexing/range/IndexedKey.java
+  s_e291c5a1704927::t_21c71dbe72640a 39-40,76,117,134-142
+  s_3e60b7eab63d16::t_d782f1615ebe39 287-288
+  s_3e60b7eab63d16::t_4b9a9d00a6890d 289-291
+extensions/indexes/range/src/test/resources/org/exist/indexing/range/many-key-queries.golden
+  s_e291c5a1704927::t_bde6cc0c60d9c8 41-220,246,256,261-280
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f9dcee286d7ef077bfbae65acd3555ff6bcc4aa6",
+  "prompts": {},
+  "sessions": {
+    "s_3e60b7eab63d16": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "45b15002-8643-422a-a196-bb4e5c603bd6",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": null
+    },
+    "s_e291c5a1704927": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5859a35c-13ef-4612-8412-72db76b0df89",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_e4e8079d60c64d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7ed6ac80-f7ee-4e94-b0c2-8a472d369155",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
