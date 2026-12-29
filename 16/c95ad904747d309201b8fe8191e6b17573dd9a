@@ -1,0 +1,25 @@
+exist-core/src/main/java/org/exist/xquery/LetExpr.java
+  s_8006f44aa0b71d::t_09a44de5cb2691 251-260
+exist-core/src/test/java/org/exist/xquery/ContextOriginTest.java
+  s_8006f44aa0b71d::t_1f106985bd242e 92-100
+extensions/indexes/range/src/test/java/xquery/range/PathShapesTest.java
+  s_8006f44aa0b71d::t_9b0b7a2278b5c5 921-925
+extensions/indexes/range/src/test/xquery/range/path-shapes-noindex.xqm
+  s_8006f44aa0b71d::t_220f3475e433bd 1175-1344
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "16c95ad904747d309201b8fe8191e6b17573dd9a",
+  "prompts": {},
+  "sessions": {
+    "s_8006f44aa0b71d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9da6094b-e85e-4c7e-aa62-0e1b51b00fa3",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
