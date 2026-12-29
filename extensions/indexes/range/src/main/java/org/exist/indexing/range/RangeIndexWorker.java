@@ -75,6 +75,7 @@ import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.io.StringReader;
 import java.util.*;
+import java.util.function.Function;
 
 import static org.exist.indexing.lucene.LuceneFieldNames.FIELD_ADDRESS;
 import static org.exist.indexing.lucene.LuceneFieldNames.FIELD_DOC_ID;
@@ -177,7 +178,7 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
         }
         final NumericKey point = NumericKey.of(converted);
         if (point != null) {
-            return new IndexedKey.Point(point);
+            return IndexedKey.point(point);
         }
         final AtomicValue text = converted.stringValue() != null
                 ? new StringValue(converted.stringValue())
@@ -201,7 +202,7 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
                 return stringKey;
             }
         }
-        return pointOrTermKey(content, key, operator);
+        return pointOrTermKey(content, key);
     }
 
     /**
@@ -251,19 +252,9 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
      *
      * @param key the analyzed key of a string, null for any other key
      */
-    private static IndexedKey pointOrTermKey(final AtomicValue content, final BytesRef key, final RangeIndex.Operator operator)
+    private static IndexedKey pointOrTermKey(final AtomicValue content, final @Nullable BytesRef key)
             throws XPathException {
-        // numbers, dates and times are Lucene points, asked for by NumericKey; everything else is a term
-        final NumericKey numeric = NumericKey.of(content);
-        if (numeric != null) {
-            return new IndexedKey.Point(numeric);
-        }
-        if (operator == RangeIndex.Operator.EQ || operator == RangeIndex.Operator.NE) {
-            return new IndexedKey.TermKey(RangeIndexConfigElement.convertToBytes(content));
-        }
-        return new IndexedKey.TermKey(content.getType() == Type.DATE_TIME
-                ? RangeIndexConfigElement.convertToBytes(content)
-                : key);
+        return KeyDomain.of(content.getType()).key(content, key);
     }
 
     /**
@@ -549,7 +540,8 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
                         contentField = field.getName();
                     else
                         contentField = LuceneFieldNames.encodeQName(pending.getQName(), index.getBrokerPool().getSymbols());
-                    Field fld = pending.getConfig().convertToField(contentField, field.getContent().toString());
+                    final String text = pending.getConfig().indexedText(contentField, field);
+                    Field fld = pending.getConfig().convertToField(contentField, text);
                     if (fld != null) {
                         // Register field analyzer so TextField tokenization at index time matches query-time analyzeContent.
                         Analyzer fieldAnalyzer = pending.getConfig().getAnalyzer(contentField);
@@ -559,7 +551,7 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
                         }
                         if (LOG.isDebugEnabled()) {
                             LOG.debug("INDEX field={} content={} analyzer={}",
-                                    contentField, field.getContent().toString(), fieldAnalyzer != null ? fieldAnalyzer.getClass().getSimpleName() : "null");
+                                    contentField, text, fieldAnalyzer != null ? fieldAnalyzer.getClass().getSimpleName() : "null");
                         }
                         doc.add(fld);
                     }
@@ -834,7 +826,7 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
         return index.withReader(reader -> {
             for (LeafReaderContext context : reader.leaves()) {
                 for (FieldInfo info : context.reader().getFieldInfos()) {
-                    QName name = LuceneFieldNames.decodeQName(info.name, index.getBrokerPool().getSymbols());
+                    QName name = LuceneFieldNames.decodeQName(LuceneFieldNames.logicalName(info.name), index.getBrokerPool().getSymbols());
                     if (name != null && (qname == null || matchQName(qname, name)) && !indexes.contains(name)) {
                         indexes.add(name);
                     }
@@ -1100,11 +1092,20 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
     public Occurrences[] scanIndexByField(String field, DocumentSet docs, String start, long max) {
         try {
             return index.withReader(reader -> {
+                // range:index-keys-for-field passes a negative maximum for none
+                final long limit = max < 0 ? Long.MAX_VALUE : max;
                 TreeMap<String, Occurrences> map = new TreeMap<>();
-                scan(docs, null, start, null, max, map, reader, field);
+                scan(docs, null, start, null, limit, map, reader, field);
+                final List<Occurrences> occur = new ArrayList<>(map.values());
 
-                Occurrences[] occur = new Occurrences[map.size()];
-                return map.values().toArray(occur);
+                // a numeric field has no terms, and a field of text has no numeric keys
+                final KeyDomain domain = getDomain(config -> config.getDomain(field), docs);
+                if (domain != null && domain.listsDocValues()) {
+                    final TreeMap<Comparable, Occurrences> numericKeys = new TreeMap<>(NumericKeys.ORDER);
+                    scanNumericKeys(reader, field, domain, docs, null, start, limit, numericKeys);
+                    occur.addAll(numericKeys.values());
+                }
+                return occur.toArray(new Occurrences[0]);
             });
         } catch (IOException e) {
             LOG.warn("Failed to scan index: {}", e.getMessage(), e);
@@ -1115,12 +1116,12 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
     private Occurrences[] scanIndexByQName(List<QName> qnames, DocumentSet docs, NodeSet nodes, String start, String end, long max) throws IOException {
         return index.withReader(reader -> {
             TreeMap<String, Occurrences> map = new TreeMap<>();
-            final TreeMap<Comparable, Occurrences> numericKeys = new TreeMap<>();
+            final TreeMap<Comparable, Occurrences> numericKeys = new TreeMap<>(NumericKeys.ORDER);
             for (QName qname : qnames) {
                 String field = LuceneFieldNames.encodeQName(qname, index.getBrokerPool().getSymbols());
-                final int type = getIndexType(qname, docs);
-                if (NumericKeys.isNumeric(type)) {
-                    scanNumericKeys(reader, field, type, docs, nodes, start, max, numericKeys);
+                final KeyDomain domain = getDomain(config -> config.getDomain(qname), docs);
+                if (domain != null && domain.listsDocValues()) {
+                    scanNumericKeys(reader, field, domain, docs, nodes, start, max, numericKeys);
                 } else {
                     scan(docs, nodes, start, end, max, map, reader, field);
                 }
@@ -1132,35 +1133,36 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
     }
 
     /**
-     * Lists the keys of an integer, decimal, double, float or date index, which has no terms to walk. A start value
-     * that is not of the index type lists nothing.
+     * Lists the keys of an index of numbers or dates, which has no terms to walk. A start value
+     * that is not of the index type lists nothing. A negative maximum is no maximum.
      */
-    private void scanNumericKeys(final IndexReader reader, final String field, final int type, final DocumentSet docs,
+    private void scanNumericKeys(final IndexReader reader, final String field, final KeyDomain domain, final DocumentSet docs,
             final NodeSet nodes, final String start, final long max, final TreeMap<Comparable, Occurrences> keys) throws IOException {
         try {
-            NumericKeys.scan(index.getBrokerPool(), reader, field, type, docs, nodes, NumericKeys.lowerBound(type, start), keys);
-        } catch (final NumberFormatException | XPathException e) {
+            NumericKeys.scan(index.getBrokerPool(), reader, field, domain, docs, nodes, domain.lowerBound(start), keys);
+        } catch (final XPathException e) {
             return;
         }
-        while (keys.size() > max) {
+        while (max >= 0 && keys.size() > max) {
             keys.pollLastEntry();
         }
     }
 
     /**
-     * The type of the index that the collections of the documents define for the name.
+     * The domain of the index that the collections of the documents define for a name or a field, or null.
      */
-    private int getIndexType(final QName qname, final DocumentSet docs) {
+    private @Nullable KeyDomain getDomain(final Function<RangeIndexConfig, KeyDomain> domainOf, final DocumentSet docs) {
         for (final Iterator<Collection> i = docs.getCollectionIterator(); i.hasNext(); ) {
             final IndexSpec idxConf = i.next().getIndexConfiguration(broker);
             if (idxConf != null) {
                 final RangeIndexConfig config = (RangeIndexConfig) idxConf.getCustomIndexSpec(RangeIndex.ID);
-                if (config != null && config.getType(qname) != Type.ITEM) {
-                    return config.getType(qname);
+                final KeyDomain domain = config == null ? null : domainOf.apply(config);
+                if (domain != null) {
+                    return domain;
                 }
             }
         }
-        return Type.ITEM;
+        return null;
     }
 
     private void scan(DocumentSet docs, NodeSet nodes, String start, String end, long max, TreeMap<String, Occurrences> map, IndexReader reader, String field) throws IOException {

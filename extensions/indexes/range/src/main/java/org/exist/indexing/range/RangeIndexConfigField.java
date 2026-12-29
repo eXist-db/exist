@@ -48,6 +48,7 @@ public class RangeIndexConfigField {
     private NodePath path = null;
     private NodePath relPath = null;
     private int type = Type.STRING;
+    private KeyDomain domain = KeyDomain.TEXT;
     private TypeConverter typeConverter = null;
     protected boolean includeNested = false;
     protected int wsTreatment = XMLString.SUPPRESS_NONE;
@@ -93,6 +94,10 @@ public class RangeIndexConfigField {
                 RangeIndex.LOG.warn("Failed to initialize custom-type: {}", custom, e);
             }
         }
+        // after the converter, which the type of the keys depends on
+        domain = KeyDomain.of(type, typeConverter != null);
+        type = domain.keyType(type);
+
         includeNested = Configuration.parseBooleanAttribute(elem, "nested", true);
         path.setIncludeDescendants(includeNested);
 
@@ -119,6 +124,10 @@ public class RangeIndexConfigField {
 
     public int getType() {
         return type;
+    }
+
+    KeyDomain getDomain() {
+        return domain;
     }
 
     public TypeConverter getTypeConverter() {

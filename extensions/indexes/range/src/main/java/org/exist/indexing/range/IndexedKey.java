@@ -36,6 +36,8 @@ import org.apache.lucene.search.WildcardQuery;
 import org.apache.lucene.util.BytesRef;
 import org.apache.lucene.util.automaton.ByteRunAutomaton;
 
+import org.exist.indexing.lucene.LuceneFieldNames;
+
 import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -71,10 +73,20 @@ sealed interface IndexedKey {
         public Query query(final String field, final RangeIndex.Operator operator) {
             return switch (operator) {
                 case EQ -> point.exact(field);
-                case NE -> not(new FieldExistsQuery(field), point.exact(field));
+                case NE -> not(new FieldExistsQuery(point.luceneField(field)), point.exact(field));
                 default -> point.range(field, operator);
             };
         }
+    }
+
+    /**
+     * The key of a number, a date or a time.
+     *
+     * @param point the point
+     * @return the key; for NaN the key that equals nothing
+     */
+    static IndexedKey point(final NumericKey point) {
+        return point.isNaN() ? new Absent() : new Point(point);
     }
 
     /**
@@ -95,14 +107,14 @@ sealed interface IndexedKey {
     }
 
     /**
-     * A text that a converter indexes nothing for: it is equal to no indexed text, so only != finds anything, every
-     * node of the field.
+     * A key that equals no indexed value, NaN or a text that a converter indexes nothing for: only != finds anything,
+     * every node of the field.
      */
     record Absent() implements IndexedKey {
         @Override
         public Query query(final String field, final RangeIndex.Operator operator) {
             return operator == RangeIndex.Operator.NE
-                    ? new FieldExistsQuery(field)
+                    ? anyValueOf(field)
                     : new MatchNoDocsQuery();
         }
     }
@@ -117,6 +129,15 @@ sealed interface IndexedKey {
         public Query query(final String field, final RangeIndex.Operator operator) {
             return built;
         }
+    }
+
+    /** Every node with a value of the name, whatever the kind of its content. */
+    private static Query anyValueOf(final String name) {
+        final BooleanQuery.Builder builder = new BooleanQuery.Builder();
+        for (final String field : LuceneFieldNames.fieldNames(name)) {
+            builder.add(new FieldExistsQuery(field), BooleanClause.Occur.SHOULD);
+        }
+        return builder.build();
     }
 
     /**
@@ -263,7 +284,11 @@ sealed interface IndexedKey {
         if (keys.stream().allMatch(key -> sameValue(first, key))) {
             return first.query(field, RangeIndex.Operator.NE);
         }
-        return first instanceof TermKey ? anyTermOf(field) : new FieldExistsQuery(field);
+        return switch (first) {
+            case final TermKey ignored -> anyTermOf(field);
+            case final Point p -> new FieldExistsQuery(p.point().luceneField(field));
+            default -> anyValueOf(field);
+        };
     }
 
     private static boolean sameValue(final IndexedKey a, final IndexedKey b) {
@@ -277,8 +302,7 @@ sealed interface IndexedKey {
 
     /**
      * A node's value is below one of the keys if it is below the largest, and above one if it is above the smallest:
-     * the comparison asks for that key only, one per kind. NaN is neither, and a text the converter indexes nothing
-     * for matches nothing.
+     * the comparison asks for that key only, one per kind. A key that equals nothing is neither below nor above.
      */
     private static Query bound(final String field, final List<IndexedKey> keys, final RangeIndex.Operator operator,
             final boolean largest) {
@@ -287,12 +311,12 @@ sealed interface IndexedKey {
         final List<Query> queries = new ArrayList<>();
         for (final IndexedKey key : keys) {
             switch (key) {
-                case final Point p when !p.point().isNaN() -> keepExtreme(extremes, p.point(), largest);
+                case final Point p -> keepExtreme(extremes, p.point(), largest);
                 case final TermKey t -> termBound = termBound == null
                         ? t
                         : extremeTerm(termBound, t, largest);
                 case final Pattern p -> queries.add(p.built());
-                default -> { /* NaN and absent texts match nothing */ }
+                case final Absent ignored -> { /* matches nothing */ }
             }
         }
         for (final NumericKey point : extremes) {

@@ -1538,8 +1538,19 @@ public class LuceneIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
             return null;
         }
         return val instanceof Number n
-                ? LongField.newExactQuery(field, n.longValue())
+                ? wholeNumberQuery(field, n.longValue())
                 : new TermQuery(new Term(field, val.toString()));
+    }
+
+    /** A field of a whole number holds longs or ints, by the type of its collection. */
+    private static Query wholeNumberQuery(final String field, final long value) {
+        final BooleanQuery.Builder any = new BooleanQuery.Builder()
+                .add(LongField.newExactQuery(LuceneFieldNames.pointField(field, value), value), BooleanClause.Occur.SHOULD);
+        if (value >= Integer.MIN_VALUE && value <= Integer.MAX_VALUE) {
+            any.add(IntField.newExactQuery(LuceneFieldNames.pointField(field, (int) value), (int) value),
+                    BooleanClause.Occur.SHOULD);
+        }
+        return any.build();
     }
 
     @Nullable
@@ -1801,7 +1812,9 @@ public class LuceneIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
                         // write element and attributes
                         builder.startElement("", "search", "search", attribs);
                         for (String field : fields) {
-                            String[] fieldContent = doc.getValues(field);
+                            final String[] fieldContent = LuceneFieldNames.fieldNames(field).stream()
+                                    .flatMap(name -> Arrays.stream(doc.getValues(name)))
+                                    .toArray(String[]::new);
                             attribs.clear();
                             attribs.addAttribute("", "name", "name", "CDATA", field);
                             for (String content : fieldContent) {
@@ -1837,7 +1850,11 @@ public class LuceneIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
         try {
             return index.withSearcher(searcher -> {
                 final Query docIdQuery = IntField.newExactQuery(FIELD_DOC_ID, docId);
-                final Query fieldExistsQuery = new FieldExistsQuery(field);
+                final BooleanQuery.Builder anyKind = new BooleanQuery.Builder();
+                for (final String name : LuceneFieldNames.fieldNames(field)) {
+                    anyKind.add(new FieldExistsQuery(name), BooleanClause.Occur.SHOULD);
+                }
+                final Query fieldExistsQuery = anyKind.build();
                 final Query query = new BooleanQuery.Builder()
                         .add(docIdQuery, BooleanClause.Occur.MUST)
                         .add(fieldExistsQuery, BooleanClause.Occur.MUST)
@@ -1846,9 +1863,9 @@ public class LuceneIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
                 if (topDocs.totalHits.value() == 0) {
                     return null;
                 }
-                final Set<String> fields = Collections.singleton(field);
-                final Document doc = searcher.searcher().storedFields().document(topDocs.scoreDocs[0].doc, fields);
-                return doc.get(field);
+                final List<String> names = LuceneFieldNames.fieldNames(field);
+                final Document doc = searcher.searcher().storedFields().document(topDocs.scoreDocs[0].doc, Set.copyOf(names));
+                return names.stream().map(doc::get).filter(Objects::nonNull).findFirst().orElse(null);
             });
         } catch (XPathException e) {
             throw new IOException("Unexpected XPath error in getFieldContent", e);
@@ -1869,21 +1886,11 @@ public class LuceneIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
                     return new IndexableField[0];
                 }
                 final int luceneDocId = topDocs.scoreDocs[0].doc;
-                final Set<String> fields = Collections.singleton(field);
-                final Document doc = searcher.searcher().storedFields().document(luceneDocId, fields);
-                final Object fieldsObj = doc.getFields(field);
-                if (fieldsObj instanceof List) {
-                    final List<IndexableField> fieldList = (List<IndexableField>) fieldsObj;
-                    final IndexableField[] result = new IndexableField[fieldList.size()];
-                    int i = 0;
-                    for (final IndexableField f : fieldList) {
-                        result[i++] = f;
-                    }
-                    return result;
-                } else if (fieldsObj instanceof IndexableField[] indexableFields) {
-                    return indexableFields;
-                }
-                return new IndexableField[0];
+                // the node's document holds the value under the name for the kind of its collection's type
+                final List<String> names = LuceneFieldNames.fieldNames(field);
+                final Document doc = searcher.searcher().storedFields().document(luceneDocId, Set.copyOf(names));
+                return names.stream().map(doc::getFields).filter(found -> found.length > 0).findFirst()
+                        .orElse(new IndexableField[0]);
             });
         } catch (XPathException e) {
             throw new IOException("Unexpected XPath error in getFieldByExistDocId", e);
@@ -1907,7 +1914,8 @@ public class LuceneIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
                     return null;
                 }
                 final int luceneDocId = topDocs.scoreDocs[0].doc;
-                return getBinaryFieldForLuceneDocId(searcher.searcher().getIndexReader(), luceneDocId, field);
+                return getBinaryFieldForLuceneDocId(searcher.searcher().getIndexReader(), luceneDocId,
+                        LuceneFieldNames.binaryField(field));
             });
         } catch (XPathException e) {
             throw new IOException("Unexpected XPath error in getBinaryFieldByExistDocId", e);

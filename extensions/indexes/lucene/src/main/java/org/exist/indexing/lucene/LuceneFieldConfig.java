@@ -40,9 +40,10 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import javax.xml.datatype.XMLGregorianCalendar;
 import java.math.BigInteger;
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Supplier;
 
@@ -167,15 +168,20 @@ public class LuceneFieldConfig extends AbstractFieldConfig {
                 return null;
             });
         }
-        final List<String> values = new ArrayList<>();
-        for (final IndexableField field : document.getFields(fieldName)) {
-            if (field.stringValue() != null) {
-                values.add(field.stringValue());
-            } else if (field.numericValue() != null) {
-                values.add(field.numericValue().toString());
-            }
+        return LuceneFieldNames.fieldNames(fieldName).stream()
+                .flatMap(name -> Arrays.stream(document.getFields(name)))
+                .map(LuceneFieldConfig::valueOf)
+                .filter(Objects::nonNull)
+                .toList();
+    }
+
+    private static @Nullable String valueOf(final IndexableField field) {
+        final String string = field.stringValue();
+        if (string != null) {
+            return string;
         }
-        return values;
+        final Number number = field.numericValue();
+        return number == null ? null : number.toString();
     }
 
     /** Whether the field is configured as a binary field. */
@@ -223,7 +229,7 @@ public class LuceneFieldConfig extends AbstractFieldConfig {
     protected void processResult(Sequence result, Document luceneDoc) throws XPathException {
         for (SequenceIterator i = result.unorderedIterator(); i.hasNext(); ) {
             final String text = i.nextItem().getStringValue();
-            final Field field = binary ? convertToDocValue(text) : convertToField(text);
+            final Field field = build(text);
             if (field != null) {
                 luceneDoc.add(field);
             }
@@ -232,18 +238,26 @@ public class LuceneFieldConfig extends AbstractFieldConfig {
 
     @Override
     protected void processText(CharSequence text, Document luceneDoc) {
-        final Field field;
-        if (binary) {
-            field = convertToDocValue(text.toString());
-        } else {
-            field = convertToField(text.toString());
-        }
+        final Field field = build(text.toString());
         if (field != null) {
             luceneDoc.add(field);
         }
     }
 
-    private Field convertToField(String content) {
+    /** The field of a value, under the name for content of its kind. */
+    private Field build(final String content) {
+        final Field field = binary ? convertToDocValue(fieldName, content) : convertToField(fieldName, content);
+        if (field == null) {
+            return null;
+        }
+        final String luceneName = LuceneFieldNames.fieldName(fieldName, field);
+        if (luceneName.equals(fieldName)) {
+            return field;
+        }
+        return binary ? convertToDocValue(luceneName, content) : convertToField(luceneName, content);
+    }
+
+    private Field convertToField(final String fieldName, String content) {
         try {
             switch (type) {
                 case Type.INTEGER:
@@ -291,7 +305,7 @@ public class LuceneFieldConfig extends AbstractFieldConfig {
         return null;
     }
 
-    private Field convertToDocValue(final String content) {
+    private Field convertToDocValue(final String fieldName, final String content) {
         try {
             return switch (type) {
                 case Type.TIME -> {

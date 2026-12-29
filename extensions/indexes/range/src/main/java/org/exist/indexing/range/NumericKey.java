@@ -26,14 +26,10 @@ import org.apache.lucene.document.Field;
 import org.apache.lucene.document.FloatField;
 import org.apache.lucene.document.IntField;
 import org.apache.lucene.document.LongField;
+import org.exist.indexing.lucene.LuceneFieldNames;
+import org.apache.lucene.search.MatchNoDocsQuery;
 import org.apache.lucene.search.Query;
 import org.apache.lucene.util.NumericUtils;
-import org.exist.xquery.XPathException;
-import org.exist.xquery.value.AtomicValue;
-import org.exist.xquery.value.DateValue;
-import org.exist.xquery.value.NumericValue;
-import org.exist.xquery.value.TimeValue;
-import org.exist.xquery.value.Type;
 
 import org.jspecify.annotations.Nullable;
 import java.util.List;
@@ -47,23 +43,26 @@ import java.util.List;
  */
 record NumericKey(Number value) implements Comparable<NumericKey> {
 
+    // the ends of the four kinds: nothing is below the smallest or above the largest
+    private static final List<Number> SMALLEST =
+            List.of(Long.MIN_VALUE, Integer.MIN_VALUE, Double.NEGATIVE_INFINITY, Float.NEGATIVE_INFINITY);
+    private static final List<Number> LARGEST =
+            List.of(Long.MAX_VALUE, Integer.MAX_VALUE, Double.POSITIVE_INFINITY, Float.POSITIVE_INFINITY);
+
     /**
-     * The point that the index holds for an XQuery value.
-     *
-     * @param content the key
-     * @return the point, or null if the index holds values of this type in another form
-     * @throws XPathException if the value cannot be read as a number
+     * @param value the value as the index holds it
+     * @return the point
      */
-    static @Nullable NumericKey of(final AtomicValue content) throws XPathException {
-        return switch (content.getType()) {
-            case Type.INTEGER, Type.LONG, Type.UNSIGNED_LONG -> new NumericKey(((NumericValue) content).getLong());
-            case Type.INT, Type.UNSIGNED_INT, Type.SHORT, Type.UNSIGNED_SHORT -> new NumericKey(((NumericValue) content).getInt());
-            case Type.DECIMAL, Type.DOUBLE -> new NumericKey(((NumericValue) content).getDouble());
-            case Type.FLOAT -> new NumericKey((float) ((NumericValue) content).getDouble());
-            case Type.DATE -> new NumericKey(RangeIndexConfigElement.dateToLong((DateValue) content));
-            case Type.TIME -> new NumericKey(RangeIndexConfigElement.timeToLong((TimeValue) content));
-            default -> null;
-        };
+    static NumericKey of(final double value) {
+        return new NumericKey(value);
+    }
+
+    /**
+     * @param value the value as the index holds it
+     * @return the point
+     */
+    static NumericKey of(final long value) {
+        return new NumericKey(value);
     }
 
     /**
@@ -107,7 +106,8 @@ record NumericKey(Number value) implements Comparable<NumericKey> {
      * @param field the Lucene field
      * @return the query
      */
-    Query exact(final String field) {
+    Query exact(final String name) {
+        final String field = luceneField(name);
         return switch (value) {
             case final Long l -> LongField.newExactQuery(field, l);
             case final Integer i -> IntField.newExactQuery(field, i);
@@ -124,11 +124,12 @@ record NumericKey(Number value) implements Comparable<NumericKey> {
      * @param keys the values, at least one, all of one kind ({@link #sameKind})
      * @return the query
      */
-    static Query exactAny(final String field, final List<NumericKey> keys) {
+    static Query exactAny(final String name, final List<NumericKey> keys) {
         final NumericKey first = keys.getFirst();
         if (keys.size() == 1) {
-            return first.exact(field);
+            return first.exact(name);
         }
+        final String field = first.luceneField(name);
         return switch (first.value) {
             case final Long ignored -> LongField.newSetQuery(field, keys.stream().mapToLong(k -> k.value.longValue()).toArray());
             case final Integer ignored -> IntField.newSetQuery(field, keys.stream().mapToInt(k -> k.value.intValue()).toArray());
@@ -136,6 +137,14 @@ record NumericKey(Number value) implements Comparable<NumericKey> {
             case final Float ignored -> FloatField.newSetQuery(field, floats(keys));
             default -> throw new IllegalStateException("not a point: " + first.value.getClass());
         };
+    }
+
+    /**
+     * @param name the configured or encoded name
+     * @return the Lucene field with the points of this key's kind
+     */
+    String luceneField(final String name) {
+        return LuceneFieldNames.pointField(name, value);
     }
 
     private static float[] floats(final List<NumericKey> keys) {
@@ -155,8 +164,7 @@ record NumericKey(Number value) implements Comparable<NumericKey> {
     }
 
     /**
-     * Whether the index finds the same nodes for both keys: -0.0 and 0.0 are one value, and NaN equals no value, not
-     * even itself.
+     * Whether the index finds the same nodes for both keys: -0.0 and 0.0 are one value.
      *
      * @param other another key
      * @return whether the two keys are one value of one kind
@@ -173,7 +181,7 @@ record NumericKey(Number value) implements Comparable<NumericKey> {
     }
 
     /**
-     * @return whether the key is NaN, which no value is below or above
+     * @return whether the key is NaN, which no value equals or is below or above ({@link IndexedKey#point})
      */
     boolean isNaN() {
         return value instanceof final Double d && d.isNaN() || value instanceof final Float f && f.isNaN();
@@ -206,7 +214,11 @@ record NumericKey(Number value) implements Comparable<NumericKey> {
      * @param operator the operator
      * @return the query
      */
-    Query range(final String field, final RangeIndex.Operator operator) {
+    Query range(final String name, final RangeIndex.Operator operator) {
+        final String field = luceneField(name);
+        if (isPastTheEnd(operator)) {
+            return new MatchNoDocsQuery();
+        }
         return switch (value) {
             case final Long l -> switch (operator) {
                 case LT -> LongField.newRangeQuery(field, Long.MIN_VALUE, Math.addExact(l, -1));
@@ -233,6 +245,15 @@ record NumericKey(Number value) implements Comparable<NumericKey> {
                 default -> FloatField.newRangeQuery(field, f, Float.POSITIVE_INFINITY);
             };
             default -> throw new IllegalStateException("not a point: " + value.getClass());
+        };
+    }
+
+    /** Whether the operator asks for what is above the largest or below the smallest value of the kind. */
+    private boolean isPastTheEnd(final RangeIndex.Operator operator) {
+        return switch (operator) {
+            case LT -> SMALLEST.contains(value);
+            case GT -> LARGEST.contains(value);
+            default -> false;
         };
     }
 }

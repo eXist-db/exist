@@ -21,6 +21,12 @@
  */
 package org.exist.indexing.lucene;
 
+import org.apache.lucene.document.BinaryDocValuesField;
+import org.apache.lucene.document.DoubleField;
+import org.apache.lucene.document.FloatField;
+import org.apache.lucene.document.IntField;
+import org.apache.lucene.document.LongField;
+import org.apache.lucene.index.IndexableField;
 import org.exist.dom.QName;
 import org.exist.dom.persistent.SymbolTable;
 import org.exist.storage.ElementValue;
@@ -28,6 +34,7 @@ import org.exist.util.DatabaseConfigurationException;
 import org.exist.util.XMLNames;
 
 import org.jspecify.annotations.Nullable;
+import java.util.List;
 import javax.xml.XMLConstants;
 
 /**
@@ -58,6 +65,15 @@ public final class LuceneFieldNames {
     private static final String QNAME_PREFIX = "qn:";
 
     private static final String VECTOR_PREFIX = "vec:";
+
+    // fields other than text, by the kind of their content, see fieldName
+    private static final String LONG_PREFIX = "long:";
+    private static final String INT_PREFIX = "int:";
+    private static final String DOUBLE_PREFIX = "double:";
+    private static final String FLOAT_PREFIX = "float:";
+    private static final String BINARY_PREFIX = "bin:";
+    private static final List<String> KIND_PREFIXES =
+            List.of(LONG_PREFIX, INT_PREFIX, DOUBLE_PREFIX, FLOAT_PREFIX, BINARY_PREFIX);
 
     private LuceneFieldNames() {
     }
@@ -94,6 +110,72 @@ public final class LuceneFieldNames {
         if (!isConfiguredName(name)) {
             throw new DatabaseConfigurationException("Invalid config: the name of " + element + " must be an NCName, without a colon: '" + name + "'");
         }
+    }
+
+    /**
+     * A Lucene field holds one kind of content in the whole index, and two collections may give one name two types. A
+     * field of text is named as configured, as a query by name asks for it; any other kind is named after its kind too,
+     * which no query by name can ask for. The name follows from the field built, so no reader or writer needs the
+     * configuration of a collection.
+     *
+     * @param name the configured or encoded name
+     * @param field a field of the content, whatever it is called
+     * @return the name of the Lucene field for such content
+     */
+    public static String fieldName(final String name, final IndexableField field) {
+        return switch (field) {
+            case final LongField ignored -> LONG_PREFIX + name;
+            case final IntField ignored -> INT_PREFIX + name;
+            case final DoubleField ignored -> DOUBLE_PREFIX + name;
+            case final FloatField ignored -> FLOAT_PREFIX + name;
+            case final BinaryDocValuesField ignored -> binaryField(name);
+            default -> name;
+        };
+    }
+
+    /**
+     * @param name the configured or encoded name
+     * @param value a number as a point holds it: a Long, Integer, Double or Float
+     * @return the name of the Lucene field with the points of that kind
+     */
+    public static String pointField(final String name, final Number value) {
+        return switch (value) {
+            case final Long ignored -> LONG_PREFIX + name;
+            case final Integer ignored -> INT_PREFIX + name;
+            case final Double ignored -> DOUBLE_PREFIX + name;
+            case final Float ignored -> FLOAT_PREFIX + name;
+            default -> throw new IllegalStateException("not a point: " + value.getClass());
+        };
+    }
+
+    /**
+     * @param name the configured name
+     * @return the name of the Lucene field with the binary doc values of that name
+     */
+    public static String binaryField(final String name) {
+        return BINARY_PREFIX + name;
+    }
+
+    /**
+     * @param name the configured or encoded name
+     * @return every name under which a value of that name may be, text first
+     */
+    public static List<String> fieldNames(final String name) {
+        return List.of(name, LONG_PREFIX + name, INT_PREFIX + name, DOUBLE_PREFIX + name, FLOAT_PREFIX + name,
+                binaryField(name));
+    }
+
+    /**
+     * @param field the name of a Lucene field
+     * @return the configured or encoded name it stands for
+     */
+    public static String logicalName(final String field) {
+        for (final String prefix : KIND_PREFIXES) {
+            if (field.startsWith(prefix)) {
+                return field.substring(prefix.length());
+            }
+        }
+        return field;
     }
 
     /**

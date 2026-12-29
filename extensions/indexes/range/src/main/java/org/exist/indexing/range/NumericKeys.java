@@ -30,7 +30,6 @@ import org.apache.lucene.index.SortedNumericDocValues;
 import org.apache.lucene.search.DocIdSetIterator;
 import org.apache.lucene.util.Bits;
 import org.apache.lucene.util.BytesRef;
-import org.apache.lucene.util.NumericUtils;
 import org.exist.dom.persistent.DocumentImpl;
 import org.exist.dom.persistent.DocumentSet;
 import org.exist.dom.persistent.NodeSet;
@@ -38,105 +37,28 @@ import org.exist.numbering.NodeId;
 import org.exist.storage.BrokerPool;
 import org.exist.util.ByteConversion;
 import org.exist.util.Occurrences;
-import org.exist.xquery.XPathException;
-import org.exist.xquery.value.DateValue;
-import org.exist.xquery.value.Type;
 
 import java.io.IOException;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.time.DateTimeException;
-import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.Map;
 
 import static org.exist.indexing.lucene.LuceneFieldNames.FIELD_DOC_ID;
 import static org.exist.indexing.lucene.LuceneFieldNames.FIELD_NODE_ID;
 
 /**
- * Lists the keys of a range index on integer, decimal, double, float or date values.
- *
- * Such a value is written as a Lucene numeric field: points and sorted numeric doc values, and no terms. The listing of
- * the keys of a string index walks the terms of a field and finds nothing here, so the keys are read from the doc
- * values and decoded to the Java type that stands for the index type: {@link Long} for the integer types,
- * {@link Double}, {@link Float} and {@link LocalDate}.
+ * Lists the keys of a range index that are held as points: they have no terms to walk, so they are read from the doc
+ * values, as {@link KeyDomain#listed} gives them.
  */
 final class NumericKeys {
 
+    /** The order of the keys: numbers by value, whatever their Java type, everything else by its own order. */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    static final Comparator<Comparable> ORDER = (a, b) ->
+            a instanceof final Number x && b instanceof final Number y
+                    ? Double.compare(x.doubleValue(), y.doubleValue())
+                    : a.compareTo(b);
+
     private NumericKeys() {
-    }
-
-    /**
-     * Whether an index of this type writes numeric fields that {@link #scan} lists.
-     *
-     * @param type the type of the index, a constant of {@link Type}
-     * @return true for the integer, decimal, double, float and date types
-     */
-    static boolean isNumeric(final int type) {
-        return isIntegral(type) || type == Type.DOUBLE || type == Type.DECIMAL || type == Type.FLOAT || type == Type.DATE;
-    }
-
-    private static boolean isIntegral(final int type) {
-        return switch (type) {
-            case Type.INTEGER, Type.LONG, Type.UNSIGNED_LONG, Type.INT, Type.UNSIGNED_INT, Type.SHORT, Type.UNSIGNED_SHORT -> true;
-            default -> false;
-        };
-    }
-
-    /**
-     * Decodes a doc value to the key it stands for, the inverse of
-     * {@link RangeIndexConfigElement#convertToField(String, String)}.
-     *
-     * @param type the type of the index
-     * @param value the doc value
-     * @return the key, or null if the value stands for none
-     */
-    @SuppressWarnings("rawtypes")
-    static Comparable decode(final int type, final long value) {
-        if (isIntegral(type)) {
-            return value;
-        }
-        return switch (type) {
-            case Type.DOUBLE, Type.DECIMAL -> NumericUtils.sortableLongToDouble(value);
-            case Type.FLOAT -> NumericUtils.sortableIntToFloat((int) value);
-            case Type.DATE -> decodeDate(value);
-            default -> null;
-        };
-    }
-
-    private static LocalDate decodeDate(final long value) {
-        try {
-            return LocalDate.of((int) (value >> 16), (int) ((value >> 8) & 0xFF), (int) (value & 0xFF));
-        } catch (final DateTimeException e) {
-            return null;
-        }
-    }
-
-    /**
-     * Reads the start value of a listing as a key of the index type: keys below it are not listed.
-     *
-     * @param type the type of the index
-     * @param start the start value as text, or null or empty for none
-     * @return the lower bound, or null if there is none
-     * @throws NumberFormatException if the start value is not a number of the index type
-     * @throws XPathException if the start value is not a date
-     */
-    @SuppressWarnings("rawtypes")
-    static Comparable lowerBound(final int type, final String start) throws XPathException {
-        if (start == null || start.isEmpty()) {
-            return null;
-        }
-        if (isIntegral(type)) {
-            try {
-                return new BigDecimal(start.trim()).setScale(0, RoundingMode.CEILING).longValueExact();
-            } catch (final ArithmeticException e) {
-                throw new NumberFormatException(e.getMessage());
-            }
-        }
-        return switch (type) {
-            case Type.DOUBLE, Type.DECIMAL -> Double.parseDouble(start.trim());
-            case Type.FLOAT -> Float.parseFloat(start.trim());
-            default -> decode(type, RangeIndexConfigElement.dateToLong(new DateValue(start.trim())));
-        };
     }
 
     /**
@@ -145,16 +67,24 @@ final class NumericKeys {
      * @param pool the broker pool, which makes the node ids
      * @param reader the reader of the index
      * @param field the name of the field
-     * @param type the type of the index
+     * @param domain the domain of the index
      * @param docs the documents to list the keys of
      * @param nodes the nodes to restrict the listing to, or null
      * @param lower the lowest key to list, or null
-     * @param map receives the keys
+     * @param map receives the keys, ordered by {@link #ORDER}
      * @throws IOException if the index cannot be read
      */
     @SuppressWarnings({"rawtypes", "unchecked"})
-    static void scan(final BrokerPool pool, final IndexReader reader, final String field, final int type, final DocumentSet docs,
+    static void scan(final BrokerPool pool, final IndexReader reader, final String field, final KeyDomain domain, final DocumentSet docs,
             final NodeSet nodes, final Comparable lower, final Map<Comparable, Occurrences> map) throws IOException {
+        for (final String luceneField : domain.listedFields(field)) {
+            scanField(pool, reader, luceneField, domain, docs, nodes, lower, map);
+        }
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static void scanField(final BrokerPool pool, final IndexReader reader, final String field, final KeyDomain domain,
+            final DocumentSet docs, final NodeSet nodes, final Comparable lower, final Map<Comparable, Occurrences> map) throws IOException {
         for (final LeafReaderContext context : reader.leaves()) {
             final LeafReader leafReader = context.reader();
             final SortedNumericDocValues values = leafReader.getSortedNumericDocValues(field);
@@ -175,8 +105,8 @@ final class NumericKeys {
                     continue;
                 }
                 for (int i = 0; i < values.docValueCount(); i++) {
-                    final Comparable key = decode(type, values.nextValue());
-                    if (key != null && (lower == null || key.compareTo(lower) >= 0)) {
+                    final Comparable key = domain.listed(values.nextValue());
+                    if (key != null && (lower == null || atLeast(key, lower))) {
                         final Occurrences occurrences = map.computeIfAbsent(key, Occurrences::new);
                         occurrences.addDocument(doc);
                         occurrences.addOccurrences(1);
@@ -184,6 +114,15 @@ final class NumericKeys {
                 }
             }
         }
+    }
+
+    /** Whether a key is listed from a start value; NaN is not at least any value. */
+    @SuppressWarnings("rawtypes")
+    private static boolean atLeast(final Comparable key, final Comparable lower) {
+        if (key instanceof final Number number && Double.isNaN(number.doubleValue())) {
+            return false;
+        }
+        return ORDER.compare(key, lower) >= 0;
     }
 
     private static int docId(final LeafReader leafReader, final SortedNumericDocValues sortedDocIds,

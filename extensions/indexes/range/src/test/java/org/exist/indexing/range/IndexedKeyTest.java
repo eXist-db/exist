@@ -45,7 +45,7 @@ class IndexedKeyTest {
     private static List<IndexedKey> integers(final int count) throws Exception {
         final List<IndexedKey> keys = new ArrayList<>(count);
         for (int i = 1; i <= count; i++) {
-            keys.add(new IndexedKey.Point(NumericKey.of(new IntegerValue(i))));
+            keys.add(KeyDomain.INTEGER.key(new IntegerValue(i), null));
         }
         return keys;
     }
@@ -59,16 +59,16 @@ class IndexedKeyTest {
 
     @Test
     void queriesThatCannotBeJoinedAreAskedForInPartsWithinTheLimit() throws Exception {
-        // a number with starts-with is a range per key, three clauses each: 30 clauses, at most 8 per part
+        // a number with starts-with is a range per key, two clauses each: 20 clauses, at most 8 per part
         final List<Query> parts = IndexedKey.anyOfInParts(FIELD, integers(10), RangeIndex.Operator.STARTS_WITH, 8);
-        assertTrue(parts.size() >= 4, parts.toString());
+        assertTrue(parts.size() >= 3, parts.toString());
         int total = 0;
         for (final Query part : parts) {
             final int clauses = IndexedKey.clauses(part);
             assertTrue(clauses <= 8, part.toString());
             total += clauses;
         }
-        assertEquals(30, total);
+        assertEquals(20, total);
     }
 
     @Test
