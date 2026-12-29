@@ -1,0 +1,25 @@
+exist-architecture-tests/src/test/java/org/exist/architecture/ArchitectureTest.java
+  s_c91debee727524::t_6e77242e984972 45-47
+exist-architecture-tests/src/test/java/org/exist/architecture/PredicateContextRules.java
+  s_c91debee727524::t_2576d9811d0231 1-83
+exist-architecture-tests/src/test/resources/archunit_store/stored.rules
+  s_c91debee727524::t_7cc4a87c825bc3 7
+exist-architecture-tests/src/test/resources/archunit_store/83563931-c859-448a-b934-72b0a93d87ef
+  s_c91debee727524::t_908997f0f07471 1-81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e87ba4bbdb0bff7c5af7cb82497c97b026ee88a9",
+  "prompts": {},
+  "sessions": {
+    "s_c91debee727524": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0acd6546-a33b-4a57-b552-5d846a8e23f3",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
