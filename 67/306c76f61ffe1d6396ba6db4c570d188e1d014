@@ -1,0 +1,56 @@
+exist-core/src/main/java/org/exist/dom/persistent/AbstractNodeSet.java
+  s_f8a57beda944ea::t_c3f8e1c3e38be6 548
+  s_f8a57beda944ea::t_1050057b8f3bf1 304-306,312
+exist-core/src/main/java/org/exist/dom/persistent/ExtArrayNodeSet.java
+  s_f8a57beda944ea::t_7f61f18379c717 623,625
+  s_f8a57beda944ea::t_3ef6e73e773680 871-872,906-907
+  s_f8a57beda944ea::t_9956d80a71acaf 871-872,906-907
+  s_f8a57beda944ea::t_539b11e83efd39 294-295
+  s_f8a57beda944ea::t_3b51dc78dca46d 601,606
+exist-core/src/main/java/org/exist/dom/persistent/NewArrayNodeSet.java
+  s_f8a57beda944ea::t_cb908ca299f86d 915
+  s_f8a57beda944ea::t_85484fb1f28d0d 311-312,347-348
+  s_f8a57beda944ea::t_2d55aacd7609be 311-312,347-348
+  s_f8a57beda944ea::t_51bb26a5384964 218,1108,1137
+  s_f8a57beda944ea::t_d2d0b0d1c027f9 435-436,1273-1274
+exist-core/src/main/java/org/exist/dom/persistent/NodeProxy.java
+  s_f8a57beda944ea::t_2d3f4075c59578 699-738
+  s_f8a57beda944ea::t_d6323e85af2adb 348,357,996,1581-1582,1609
+  s_f8a57beda944ea::t_60a36f06b6f5a9 457
+  s_f8a57beda944ea::t_fa276d4c74a3e6 1638
+exist-core/src/main/java/org/exist/dom/persistent/NodeSetHelper.java
+  s_f8a57beda944ea::t_a8c029096b3928 81,96,186,202,293-295
+  s_f8a57beda944ea::t_4e15afd19ae0f2 654-657
+exist-core/src/main/java/org/exist/xquery/LocationStep.java
+  s_f8a57beda944ea::t_8e44327ca1179d 572-627,638,650,654-661,663-664,685-686,688,691
+extensions/indexes/lucene/src/test/java/org/exist/indexing/lucene/QueryLeavesItsInputsTest.java
+  s_f8a57beda944ea::t_8279494f3a572e 129-167,171-173,195-199,233
+exist-core/src/main/java/org/exist/dom/persistent/AbstractArrayNodeSet.java
+  s_f8a57beda944ea::t_fca2ddfe6d52fc 24,271-307
+  s_f8a57beda944ea::t_d6ea4a6acf2aa0 115-116
+exist-core/src/main/java/org/exist/xquery/functions/fn/FunNot.java
+  s_f8a57beda944ea::t_f9d9a2155bcd9e 165-166
+  s_f8a57beda944ea::t_c7c03b0e2ac1bb 121,129-131,142,144-145,164,164-176,167-170
+  s_f8a57beda944ea::t_c669dde78480a9 171-173
+  s_f8a57beda944ea::t_105675a0ed6075 174-176
+exist-architecture-tests/src/test/resources/archunit_store/afd30334-9891-48d2-973d-bbe6dcb36611
+  s_f8a57beda944ea::t_1a39b6c26fd0bf 17,20,55,58
+exist-core/src/main/java/org/exist/xquery/OpAnd.java
+  s_f8a57beda944ea::t_a836e913ca0003 41-42,44,46,50-56,58-68,70-71,73-75,77-99
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "67306c76f61ffe1d6396ba6db4c570d188e1d014",
+  "prompts": {},
+  "sessions": {
+    "s_f8a57beda944ea": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2b17e407-b6af-4190-83ac-6568f5950baf",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
