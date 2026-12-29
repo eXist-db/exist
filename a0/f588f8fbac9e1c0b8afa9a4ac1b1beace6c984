@@ -1,0 +1,27 @@
+exist-core/src/test/java/org/exist/test/pathshapes/PathShapes.java
+  s_8006f44aa0b71d::t_334f0d626b4cf4 424,459-472,563-565
+extensions/indexes/range/src/test/java/xquery/range/PathShapesOracleTest.java
+  s_8006f44aa0b71d::t_0b35f924e1f9bb 96,134,140-144,210
+extensions/indexes/range/src/test/java/xquery/range/PathShapesTest.java
+  s_8006f44aa0b71d::t_92573aabf4994e 40-105,596-598,902-920
+extensions/indexes/range/src/test/xquery/range/path-shapes-noindex.xqm
+  s_8006f44aa0b71d::t_87e08a9f50c7b8 96-98,563-1174
+exist-core/src/main/java/org/exist/xquery/DebuggableExpression.java
+  s_8006f44aa0b71d::t_5ec5a61eb1ce03 201
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a0f588f8fbac9e1c0b8afa9a4ac1b1beace6c984",
+  "prompts": {},
+  "sessions": {
+    "s_8006f44aa0b71d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9da6094b-e85e-4c7e-aa62-0e1b51b00fa3",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
