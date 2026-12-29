@@ -1,0 +1,27 @@
+exist-core/src/main/java/org/exist/dom/persistent/NewArrayNodeSet.java
+  s_f8a57beda944ea::t_51bb26a5384964 218,1108,1137
+  s_f8a57beda944ea::t_d2d0b0d1c027f9 435-436,1273-1274
+exist-core/src/main/java/org/exist/dom/persistent/NodeProxy.java
+  s_f8a57beda944ea::t_d6323e85af2adb 348,357,996,1581-1582,1609
+  s_f8a57beda944ea::t_60a36f06b6f5a9 457
+exist-core/src/main/java/org/exist/dom/persistent/AbstractArrayNodeSet.java
+  s_f8a57beda944ea::t_d6ea4a6acf2aa0 115-116
+exist-core/src/main/java/org/exist/dom/persistent/ExtArrayNodeSet.java
+  s_f8a57beda944ea::t_539b11e83efd39 294-295
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7733d95261b9b5733a60ad8fa31827079656cd99",
+  "prompts": {},
+  "sessions": {
+    "s_f8a57beda944ea": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2b17e407-b6af-4190-83ac-6568f5950baf",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+exist-core/src/main/java/org/exist/dom/persistent/AbstractNodeSet.java
+  s_f8a57beda944ea::t_1050057b8f3bf1 304-306,312
+exist-core/src/main/java/org/exist/dom/persistent/ExtArrayNodeSet.java
+  s_f8a57beda944ea::t_3b51dc78dca46d 601,606
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c2fd2ce9102de8162d8fc18f0b4b0d5fa5a819eb",
+  "prompts": {},
+  "sessions": {
+    "s_f8a57beda944ea": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2b17e407-b6af-4190-83ac-6568f5950baf",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}

@@ -1,0 +1,47 @@
+exist-core/src/main/java/org/exist/dom/persistent/AbstractNodeSet.java
+  s_f8a57beda944ea::t_c3f8e1c3e38be6 548-550
+exist-core/src/main/java/org/exist/dom/persistent/ExtArrayNodeSet.java
+  s_f8a57beda944ea::t_7f61f18379c717 622,624
+  s_f8a57beda944ea::t_3ef6e73e773680 870-871,905-906
+  s_f8a57beda944ea::t_9956d80a71acaf 870-871,905-906
+exist-core/src/main/java/org/exist/dom/persistent/NewArrayNodeSet.java
+  s_f8a57beda944ea::t_cb908ca299f86d 915-917
+  s_f8a57beda944ea::t_85484fb1f28d0d 311-312,347-348
+  s_f8a57beda944ea::t_2d55aacd7609be 311-312,347-348
+  s_f8a57beda944ea::t_51bb26a5384964 218
+exist-core/src/main/java/org/exist/dom/persistent/NodeProxy.java
+  s_f8a57beda944ea::t_2d3f4075c59578 698-737
+  s_f8a57beda944ea::t_d6323e85af2adb 348,357
+exist-core/src/main/java/org/exist/dom/persistent/NodeSetHelper.java
+  s_f8a57beda944ea::t_a8c029096b3928 81,96,186,202,293-295
+exist-core/src/main/java/org/exist/xquery/LocationStep.java
+  s_f8a57beda944ea::t_ad5528a2cfecf7 695
+  s_f8a57beda944ea::t_8e44327ca1179d 572-627,638,650,654-661,663-664,685-686,688,691
+extensions/indexes/lucene/src/test/java/org/exist/indexing/lucene/QueryLeavesItsInputsTest.java
+  s_f8a57beda944ea::t_8279494f3a572e 129-167,171-173,195-199,233
+exist-core/src/main/java/org/exist/dom/persistent/AbstractArrayNodeSet.java
+  s_f8a57beda944ea::t_fca2ddfe6d52fc 24,270-306
+exist-core/src/main/java/org/exist/xquery/functions/fn/FunNot.java
+  s_f8a57beda944ea::t_f9d9a2155bcd9e 165-166
+  s_f8a57beda944ea::t_c7c03b0e2ac1bb 121,129-131,142,144-145,164,164-176,167-170
+  s_f8a57beda944ea::t_c669dde78480a9 171-173
+  s_f8a57beda944ea::t_105675a0ed6075 174-176
+exist-architecture-tests/src/test/resources/archunit_store/afd30334-9891-48d2-973d-bbe6dcb36611
+  s_f8a57beda944ea::t_1a39b6c26fd0bf 17,20,55,58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "545bdd55742efb455793d96979e3a8a86c9ee1a4",
+  "prompts": {},
+  "sessions": {
+    "s_f8a57beda944ea": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2b17e407-b6af-4190-83ac-6568f5950baf",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
