@@ -102,6 +102,30 @@ One-line test: "Can this be a pure XQuery assertion, runnable without an HTTP re
 
 Concrete precedent: PR eXist-db/exist#6477 (request-module content negotiation) — `request:negotiate-content-type` / `request:parse-accept-header` couldn't be XQSuite-tested (request-bound), so they use `AcceptHeaderTest` (pure logic) + `RESTServiceTest` (HTTP wiring).
 
+## Java code style
+
+Formatting follows the IntelliJ default style (see [Code Formatting](CONTRIBUTING.md#code-formatting)): 120 columns, 8-space continuation indent. In addition, for new and changed code:
+
+- **Break before the operator**, so that a continuation line starts with `&&`, `||`, `+`, `?`, `:` etc. Break after a comma, and after an assignment `=`. ([Google Java Style Guide §4.5.1](https://google.github.io/styleguide/javaguide.html#s4.5.1-line-wrapping-where-to-break), [Oracle/Sun Java Code Conventions §4.2](https://www.oracle.com/java/technologies/javase/codeconventions-indentation.html))
+- **Conditional operator, wrapping**: keep `? :` on one line only if it fits comfortably. Split a longer one over three lines, with `?` and `:` each starting an aligned line.
+- **Conditional operator, condition**: wrap the condition in `( )` unless it is a simple boolean: a variable, field or method call, optionally negated.
+
+```java
+final String name = isDefault ? "default" : prefix;
+final int size = (items == null) ? 0 : items.size();
+
+final Sequence result = (contextItem != null && contextItem.getType() == Type.DOCUMENT)
+        ? evalDocument(contextItem.toSequence(), contextInfo)
+        : evalDefault(contextSequence, contextInfo);
+
+if (firstCondition
+        && secondCondition) {
+    ...
+}
+```
+
+Existing code is mixed. Do not reformat lines that you are not otherwise changing.
+
 ## Git & PR Workflow
 
 ### Remotes
