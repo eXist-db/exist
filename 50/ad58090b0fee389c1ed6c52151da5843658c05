@@ -1,0 +1,19 @@
+exist-core/src/main/java/org/exist/indexing/IndexConfigurationProblem.java
+  s_e00a56678c8381::t_d619926941949c 24,37-38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "50ad58090b0fee389c1ed6c52151da5843658c05",
+  "prompts": {},
+  "sessions": {
+    "s_e00a56678c8381": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d7941b08-867c-4c36-b186-2d8d152a8b4c",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
