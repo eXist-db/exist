@@ -1,0 +1,29 @@
+exist-architecture-tests/src/test/resources/archunit_store/afd30334-9891-48d2-973d-bbe6dcb36611
+  s_5fa7f8916f2ba5::t_062cdbb2ff05ba 17,20,55,58
+exist-core/src/main/java/org/exist/dom/persistent/AbstractArrayNodeSet.java
+  s_5fa7f8916f2ba5::t_9f7f59aaffc69d 24,270-306
+exist-core/src/main/java/org/exist/dom/persistent/ExtArrayNodeSet.java
+  s_5fa7f8916f2ba5::t_e924762c55b607 870-871,905-906
+exist-core/src/main/java/org/exist/dom/persistent/NewArrayNodeSet.java
+  s_5fa7f8916f2ba5::t_c27e9048b2bcbb 314-315,350-351
+exist-core/src/main/java/org/exist/xquery/LocationStep.java
+  s_5fa7f8916f2ba5::t_66650dd3e6a059 572-627,638,650,654-661,663-664,685-686,688,691
+exist-core/src/main/java/org/exist/xquery/functions/fn/FunNot.java
+  s_5fa7f8916f2ba5::t_27ada1b9e9f280 114-117,120-162,164-170,172-175
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "843c2c012b63a3f6e22b4b259ba08454ab74f931",
+  "prompts": {},
+  "sessions": {
+    "s_5fa7f8916f2ba5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6a775812-3e40-4f29-88f3-7e94f8b27acf",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
