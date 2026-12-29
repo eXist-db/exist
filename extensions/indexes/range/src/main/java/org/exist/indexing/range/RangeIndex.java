@@ -38,6 +38,9 @@ import java.util.Map;
  * @author Wolfgang Meier
  */
 public class RangeIndex extends LuceneIndex {
+    /** The name of this index in the problems it reports of its configuration. */
+    static final String PROBLEM_INDEX = "range";
+
 
     protected static final Logger LOG = LogManager.getLogger(RangeIndex.class);
 

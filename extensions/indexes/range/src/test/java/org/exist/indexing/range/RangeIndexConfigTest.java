@@ -37,6 +37,7 @@ import static org.easymock.EasyMock.*;
 import static org.exist.collections.CollectionConfiguration.DEFAULT_COLLECTION_CONFIG_FILE;
 import static org.exist.indexing.lucene.LuceneIndexConfig.MATCH_ATTR;
 import static org.exist.indexing.lucene.LuceneIndexConfig.QNAME_ATTR;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RangeIndexConfigTest {
@@ -74,7 +75,8 @@ class RangeIndexConfigTest {
 
         expect(mockCreate.getAttribute(MATCH_ATTR)).andReturn("");
         expect(mockCreate.hasAttribute(QNAME_ATTR)).andReturn(true);
-        expect(mockCreate.getAttribute(QNAME_ATTR)).andReturn(badCreateQName);
+        // read to parse it, and again to name the definition in the problem it is reported as
+        expect(mockCreate.getAttribute(QNAME_ATTR)).andReturn(badCreateQName).times(2);
 
         expect(mockCreate.getOwnerDocument()).andReturn(mockCreateDocument);
         expect(mockCreateDocument.getDocumentURI()).andReturn(mockCollectionXConfUri);
@@ -98,6 +100,9 @@ class RangeIndexConfigTest {
 
             assertTrue(logCaptor.getLogs().getFirst()
                     .contains("(" + mockCollectionXConfUri + ")"));
+
+            assertEquals("create qname=\"" + badCreateQName + "\"",
+                    config.getConfigurationProblems().getFirst().definition());
         }
 
         verify(mockConfigNodes, mockConfigNode, mockCreates, mockCreateDocument, mockCreate, mockEmptyNodeList);

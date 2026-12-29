@@ -25,6 +25,8 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.lucene.analysis.Analyzer;
 import org.apache.lucene.analysis.core.KeywordAnalyzer;
+import org.exist.indexing.IndexConfigurationProblem;
+import org.exist.indexing.ReportsConfigurationProblems;
 import org.exist.dom.NodeListImpl;
 import org.exist.indexing.range.conversion.TypeConverter;
 import org.exist.dom.QName;
@@ -39,7 +41,7 @@ import org.w3c.dom.NodeList;
 import org.jspecify.annotations.Nullable;
 import java.util.*;
 
-public class RangeIndexConfig {
+public class RangeIndexConfig implements ReportsConfigurationProblems {
 
     public final static RangeIndexConfig DEFAULT_CONFIG = new RangeIndexConfig();
     
@@ -51,6 +53,8 @@ public class RangeIndexConfig {
     private static final Logger LOG = LogManager.getLogger(RangeIndexConfig.class);
 
     private Map<QName, RangeIndexConfigElement> paths = new TreeMap<>();
+
+    private final List<IndexConfigurationProblem> problems = new ArrayList<>();
 
     private Analyzer analyzer;
 
@@ -68,6 +72,7 @@ public class RangeIndexConfig {
     public RangeIndexConfig(RangeIndexConfig other) {
         this.paths = other.paths;
         this.analyzer = other.analyzer;
+        this.problems.addAll(other.problems);
     }
 
     /* find one simple configuration for path */
@@ -123,12 +128,7 @@ public class RangeIndexConfig {
                     } else {
                         newConfig = new RangeIndexConfigElement((Element) node, namespaces);
                     }
-                    RangeIndexConfigElement idxConf = paths.get(newConfig.getNodePath().getLastComponent());
-                    if (idxConf == null) {
-                        paths.put(newConfig.getNodePath().getLastComponent(), newConfig);
-                    } else {
-                        idxConf.add(newConfig);
-                    }
+                    add(newConfig, (Element) node);
                 } catch (final DatabaseConfigurationException e) {
                     String uri = null;
                     final Document doc = node.getOwnerDocument();
@@ -141,9 +141,55 @@ public class RangeIndexConfig {
                     } else {
                         LOG.error("Invalid range index configuration: " + e.getMessage());
                     }
+                    // logged above, with the document
+                    problems.add(new IndexConfigurationProblem(IndexConfigurationProblem.Severity.ERROR,
+                            RangeIndex.PROBLEM_INDEX, describe((Element) node), null, "ignored: " + e.getMessage()));
                 }
             }
         }
+    }
+
+    /** Adds a configuration after those of the same name, unless it only repeats one of them. */
+    private void add(final RangeIndexConfigElement newConfig, final Element create) {
+        final RangeIndexConfigElement first = paths.get(newConfig.getNodePath().getLastComponent());
+        for (RangeIndexConfigElement other = first; other != null; other = other.getNext()) {
+            if (newConfig.repeats(other)) {
+                report(new IndexConfigurationProblem(IndexConfigurationProblem.Severity.WARNING, RangeIndex.PROBLEM_INDEX,
+                        describe(create), describe(create), "defined twice, indexed once"));
+                return;
+            }
+        }
+        if (newConfig instanceof ComplexRangeIndexConfigElement complex) {
+            complex.getConfigurationProblems().forEach(this::report);
+        }
+        if (newConfig.getMissingConverter() != null) {
+            report(missingConverter(describe(create), newConfig.getMissingConverter()));
+        }
+        if (first == null) {
+            paths.put(newConfig.getNodePath().getLastComponent(), newConfig);
+        } else {
+            first.add(newConfig);
+        }
+    }
+
+    static IndexConfigurationProblem missingConverter(final String definition, final String converter) {
+        return new IndexConfigurationProblem(IndexConfigurationProblem.Severity.ERROR, RangeIndex.PROBLEM_INDEX,
+                definition, null, "the converter " + converter + " cannot be created: values are indexed as they are");
+    }
+
+    private void report(final IndexConfigurationProblem problem) {
+        problems.add(problem);
+        LOG.warn("Range index configuration: {}: {}", problem.definition(), problem.effect());
+    }
+
+    private static String describe(final Element create) {
+        final String qname = create.getAttribute("qname");
+        return qname.isEmpty() ? "create match=\"" + create.getAttribute("match") + '"' : "create qname=\"" + qname + '"';
+    }
+
+    @Override
+    public List<IndexConfigurationProblem> getConfigurationProblems() {
+        return List.copyOf(problems);
     }
 
     public Analyzer getDefaultAnalyzer() {

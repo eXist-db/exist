@@ -179,6 +179,7 @@ public class LuceneIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
     public Object configure(IndexController controller, NodeList configNodes, Map<String, String> namespaces) throws DatabaseConfigurationException {
         LOG.debug("Configuring lucene index...");
         config = new LuceneConfig(configNodes, namespaces);
+        config.setBrokerPool(broker.getBrokerPool());
         return config;
     }
 

@@ -29,6 +29,7 @@ import org.exist.collections.Collection;
 import org.exist.collections.CollectionConfigurationManager;
 import org.exist.dom.persistent.DocumentImpl;
 import org.exist.dom.persistent.NodeProxy;
+import org.exist.indexing.IndexConfigurationProblem;
 import org.exist.security.PermissionDeniedException;
 import org.exist.source.Source;
 import org.exist.source.StringSource;
@@ -46,6 +47,8 @@ import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -202,17 +205,56 @@ public abstract class AbstractFieldConfig {
     }
 
     protected CompiledXQuery compile(final DBBroker broker, final String code) {
+        try {
+            return tryCompile(broker, code);
+        } catch (XPathException | PermissionDeniedException e) {
+            LOG.error("Failed to compile expression: {}: {}", code, e.getMessage(), e);
+            isValid = false;
+            return null;
+        }
+    }
+
+    /**
+     * Compiles code as indexing does, and leaves this configuration as it is: what a report of a configuration may call.
+     *
+     * @param broker the broker to compile with
+     * @param code the expression, with the declarations of the configuration
+     * @return the compiled query
+     * @throws XPathException if the code does not compile
+     * @throws PermissionDeniedException if the code imports what the user may not read
+     */
+    protected static CompiledXQuery tryCompile(final DBBroker broker, final String code)
+            throws XPathException, PermissionDeniedException {
         final XQuery xquery = broker.getBrokerPool().getXQueryService();
         final XQueryContext context = new XQueryContext(broker.getBrokerPool());
         // The expression runs while its document is being indexed, before the other indexes hold it: the optimizer
         // would rewrite a predicate on an attribute with a range index into a lookup that finds nothing.
         context.setOptimizationsEnabled(false);
+        return xquery.compile(context, code);
+    }
+
+    /**
+     * What the expressions of this configuration do not do as written: one that does not compile leaves the field or
+     * facet unindexed for every node. Nothing is kept of the compiled queries.
+     *
+     * @param broker the broker to compile with
+     * @param definition the definition as a reader of the configuration finds it
+     * @return the problems, which are errors
+     */
+    List<IndexConfigurationProblem> compileProblems(final DBBroker broker, final String definition) {
+        final List<IndexConfigurationProblem> problems = new ArrayList<>(2);
+        expression.ifPresent(code -> compileProblem(broker, definition, "expression", code).ifPresent(problems::add));
+        return problems;
+    }
+
+    protected static Optional<IndexConfigurationProblem> compileProblem(final DBBroker broker, final String definition,
+            final String what, final String code) {
         try {
-            return xquery.compile(context, code);
-        } catch (XPathException | PermissionDeniedException e) {
-            LOG.error("Failed to compile expression: {}: {}", code, e.getMessage(), e);
-            isValid = false;
-            return null;
+            tryCompile(broker, code);
+            return Optional.empty();
+        } catch (final XPathException | PermissionDeniedException e) {
+            return Optional.of(new IndexConfigurationProblem(IndexConfigurationProblem.Severity.ERROR, LuceneConfig.PROBLEM_INDEX,
+                    definition, null, "not indexed: the " + what + " does not compile: " + e.getMessage()));
         }
     }
 

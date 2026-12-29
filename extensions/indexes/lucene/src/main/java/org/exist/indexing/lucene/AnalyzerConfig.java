@@ -22,6 +22,7 @@
 package org.exist.indexing.lucene;
 
 import org.apache.logging.log4j.LogManager;
+import org.exist.indexing.IndexConfigurationProblem;
 import org.apache.logging.log4j.Logger;
 import org.apache.lucene.analysis.Analyzer;
 import org.apache.lucene.analysis.CharArraySet;
@@ -50,6 +51,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.BiConsumer;
 
 import static java.lang.invoke.MethodType.methodType;
 
@@ -113,6 +115,20 @@ public class AnalyzerConfig {
      * @throws DatabaseConfigurationException if the element configures a chain that isn't valid
      */
     protected static Analyzer configureAnalyzer(final Element config) throws DatabaseConfigurationException {
+        return configureAnalyzer(config, (severity, message) -> { });
+    }
+
+    /**
+     * As {@link #configureAnalyzer(Element)}, telling {@code problems} what it could not do as written: an error when
+     * no analyzer comes of the element, a warning when one does, but not as written.
+     *
+     * @param config The analyzer element
+     * @param problems receives the severity and a reason
+     * @return Initialized Analyzer object
+     * @throws DatabaseConfigurationException if the element configures a chain that isn't valid
+     */
+    protected static Analyzer configureAnalyzer(final Element config, final BiConsumer<IndexConfigurationProblem.Severity, String> problems)
+            throws DatabaseConfigurationException {
 
         // Get class name from attribute
         final String className = config.getAttribute(CLASS_ATTRIBUTE);
@@ -126,6 +142,7 @@ public class AnalyzerConfig {
         if (className.isBlank()) {
             // No class name is defined.
             LOG.error("Missing class attribute or attribute is empty.");
+            problems.accept(IndexConfigurationProblem.Severity.ERROR, "the analyzer has no class");
             // DW: throw exception?
             return null;
         }
@@ -137,12 +154,14 @@ public class AnalyzerConfig {
             untypedClazz = Class.forName(className);
         } catch (final ClassNotFoundException e) {
             LOG.error("Lucene index: analyzer class {} not found. ({})", className, e.getMessage());
+            problems.accept(IndexConfigurationProblem.Severity.ERROR, "the class " + className + " is not found");
             return null;
         }
 
         // Check if class is an Analyzer
         if (!Analyzer.class.isAssignableFrom(untypedClazz)) {
             LOG.error("Lucene index: analyzer class has to be a subclass of {}", Analyzer.class.getName());
+            problems.accept(IndexConfigurationProblem.Severity.ERROR, "the class " + className + " is not a subclass of " + Analyzer.class.getName());
             return null;
         }
 
@@ -155,6 +174,7 @@ public class AnalyzerConfig {
         } catch (final ParameterException pe) {
             // Unable to parse parameters.
             LOG.error("Unable to get parameters for {}: {}", className, pe.getMessage(), pe);
+            problems.accept(IndexConfigurationProblem.Severity.WARNING, "its parameters are not read: " + pe.getMessage());
             cParams = new ArrayList<>();
         }
 
@@ -174,6 +194,7 @@ public class AnalyzerConfig {
 
         if (newAnalyzer == null) {
             LOG.error("Unable to create analyzer '{}'", className);
+            problems.accept(IndexConfigurationProblem.Severity.ERROR, "an instance of " + className + " cannot be created");
         }
 
         return newAnalyzer;
@@ -497,9 +518,21 @@ public class AnalyzerConfig {
      * @throws DatabaseConfigurationException Something unexpected happened.
      */
     public void addAnalyzer(final Element config) throws DatabaseConfigurationException {
+        addAnalyzer(config, (severity, message) -> { });
+    }
+
+    /**
+     * As {@link #addAnalyzer(Element)}, telling {@code problems} what it could not do as written.
+     *
+     * @param config The analyzer element
+     * @param problems receives the severity and a reason
+     * @throws DatabaseConfigurationException Something unexpected happened.
+     */
+    public void addAnalyzer(final Element config, final BiConsumer<IndexConfigurationProblem.Severity, String> problems)
+            throws DatabaseConfigurationException {
 
         // Configure lucene analyzer with configuration
-        final Analyzer analyzer = configureAnalyzer(config);
+        final Analyzer analyzer = configureAnalyzer(config, problems);
         if (analyzer == null) {
             return;
         }

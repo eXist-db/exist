@@ -340,6 +340,11 @@ public class LuceneIndexConfig {
 	return name != null;
     }
 
+    /** The definition as a reader of the configuration finds it, such as {@code text qname="a"}. */
+    String describe() {
+        return isQNameIndex ? "text qname=\"" + path.getLastComponent().getStringValue() + '"' : "text match=\"" + path + '"';
+    }
+
     public boolean isIgnoredNode(final QName qname) {
         return ignoreNodes != null && ignoreNodes.contains(qname);
     }

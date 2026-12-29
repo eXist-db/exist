@@ -152,6 +152,23 @@ public class CollectionConfigurationManager implements BrokerPoolService {
      * @throws CollectionConfigurationException if errors were detected
      */
     public void testConfiguration(DBBroker broker, String config) throws CollectionConfigurationException {
+        readUnstored(broker, config);
+    }
+
+    /**
+     * Reads a configuration without storing it, for what its indexes make of it. Reading creates instances of the classes
+     * that a configuration names.
+     *
+     * @param broker the database broker
+     * @param config the configuration document
+     * @return the configuration as it would apply
+     * @throws CollectionConfigurationException if the configuration cannot be read
+     */
+    public CollectionConfiguration parseConfiguration(final DBBroker broker, final String config) throws CollectionConfigurationException {
+        return readUnstored(broker, config);
+    }
+
+    private CollectionConfiguration readUnstored(DBBroker broker, String config) throws CollectionConfigurationException {
         try {
             final SAXAdapter adapter = new SAXAdapter((Expression) null);
             final InputSource src = new InputSource(new StringReader(config));
@@ -170,6 +187,7 @@ public class CollectionConfigurationManager implements BrokerPoolService {
             final Document doc = adapter.getDocument();
             final CollectionConfiguration conf = new CollectionConfiguration(broker.getBrokerPool());
             conf.read(broker, doc, true, null, null);
+            return conf;
         } catch (final Exception e) {
             throw new CollectionConfigurationException(e);
         }
