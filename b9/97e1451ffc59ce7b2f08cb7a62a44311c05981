@@ -1,0 +1,19 @@
+exist-core/src/test/xquery/predicate-context.xqm
+  s_209f436a63752b::t_8f5b269a36f60c 36-43,50-57,233-355
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b997e1451ffc59ce7b2f08cb7a62a44311c05981",
+  "prompts": {},
+  "sessions": {
+    "s_209f436a63752b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b8e0c5d1-432c-45c5-8df6-a7fef3958e3d",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
