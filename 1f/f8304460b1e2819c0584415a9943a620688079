@@ -1,0 +1,33 @@
+exist-core/src/main/java/org/exist/dom/persistent/AbstractNodeSet.java
+  s_f8a57beda944ea::t_c3f8e1c3e38be6 548-550
+exist-core/src/main/java/org/exist/dom/persistent/ExtArrayNodeSet.java
+  s_f8a57beda944ea::t_7f61f18379c717 622,624,880-887,932,937
+exist-core/src/main/java/org/exist/dom/persistent/NewArrayNodeSet.java
+  s_f8a57beda944ea::t_cb908ca299f86d 324-331,375-382,950-952
+exist-core/src/main/java/org/exist/dom/persistent/NodeProxy.java
+  s_f8a57beda944ea::t_2d3f4075c59578 704-743
+exist-core/src/main/java/org/exist/dom/persistent/NodeSetHelper.java
+  s_f8a57beda944ea::t_a8c029096b3928 81,96,186,202,293-295
+exist-core/src/main/java/org/exist/xquery/LocationStep.java
+  s_f8a57beda944ea::t_ad5528a2cfecf7 608,647,711
+exist-core/src/main/java/org/exist/xquery/functions/fn/FunNot.java
+  s_f8a57beda944ea::t_9e0f627274ad88 154,156
+extensions/indexes/lucene/src/test/java/org/exist/indexing/lucene/QueryLeavesItsInputsTest.java
+  s_f8a57beda944ea::t_8279494f3a572e 129-167,171-173,195-199,233
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1ff8304460b1e2819c0584415a9943a620688079",
+  "prompts": {},
+  "sessions": {
+    "s_f8a57beda944ea": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2b17e407-b6af-4190-83ac-6568f5950baf",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
