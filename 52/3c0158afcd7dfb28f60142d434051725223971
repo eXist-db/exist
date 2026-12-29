@@ -1,0 +1,105 @@
+exist-core/src/main/java/org/exist/dom/persistent/AbstractNodeSet.java
+  s_f8a57beda944ea::t_c3f8e1c3e38be6 548
+  s_f8a57beda944ea::t_1050057b8f3bf1 304-306,312
+exist-core/src/main/java/org/exist/dom/persistent/ExtArrayNodeSet.java
+  s_f8a57beda944ea::t_7f61f18379c717 623,625
+  s_f8a57beda944ea::t_3ef6e73e773680 871-872,906-907
+  s_f8a57beda944ea::t_9956d80a71acaf 871-872,906-907
+  s_f8a57beda944ea::t_539b11e83efd39 294-295
+  s_f8a57beda944ea::t_3b51dc78dca46d 601,606
+  s_f8a57beda944ea::t_5d432fa6f997b8 932
+exist-core/src/main/java/org/exist/dom/persistent/NewArrayNodeSet.java
+  s_f8a57beda944ea::t_cb908ca299f86d 915
+  s_f8a57beda944ea::t_85484fb1f28d0d 311-312,347-348
+  s_f8a57beda944ea::t_2d55aacd7609be 311-312,347-348
+  s_f8a57beda944ea::t_51bb26a5384964 218,1108,1137
+  s_f8a57beda944ea::t_d2d0b0d1c027f9 435-436,1273-1274
+  s_f8a57beda944ea::t_8879aea6521d00 536
+exist-core/src/main/java/org/exist/dom/persistent/NodeProxy.java
+  s_f8a57beda944ea::t_2d3f4075c59578 699,702-704,706-707,727,730,732-734,737-739,741-742,747-749,751-752,754-755,772-773
+  s_f8a57beda944ea::t_d6323e85af2adb 348,357,1031,1616-1617,1644
+  s_f8a57beda944ea::t_60a36f06b6f5a9 457
+  s_f8a57beda944ea::t_fa276d4c74a3e6 1673
+  s_f8a57beda944ea::t_eef6fa0aa8f4de 700-701,705,708-709,735-736,740,743-746,750,753,756-771
+  s_c91debee727524::t_91d22da407998f 712-733
+exist-core/src/main/java/org/exist/dom/persistent/NodeSetHelper.java
+  s_f8a57beda944ea::t_a8c029096b3928 81,96,187,203,298,300
+  s_f8a57beda944ea::t_4e15afd19ae0f2 659-662
+  s_f8a57beda944ea::t_726bc1b1ad9a45 104-105,211-212,296-297,299,694-708
+exist-core/src/main/java/org/exist/xquery/LocationStep.java
+  s_f8a57beda944ea::t_8e44327ca1179d 572-582,583-619,630,642,646-653,655-656,677-678,680,683
+extensions/indexes/lucene/src/test/java/org/exist/indexing/lucene/QueryLeavesItsInputsTest.java
+  s_f8a57beda944ea::t_8279494f3a572e 127-165
+exist-core/src/main/java/org/exist/dom/persistent/AbstractArrayNodeSet.java
+  s_f8a57beda944ea::t_fca2ddfe6d52fc 24,271-307
+  s_f8a57beda944ea::t_d6ea4a6acf2aa0 115-116
+exist-core/src/main/java/org/exist/xquery/functions/fn/FunNot.java
+  s_f8a57beda944ea::t_f9d9a2155bcd9e 25,164,166-167
+  s_f8a57beda944ea::t_c7c03b0e2ac1bb 120,128-130,141,143-144,163,163-164,165,165,168-171
+  s_f8a57beda944ea::t_c669dde78480a9 168
+  s_f8a57beda944ea::t_105675a0ed6075 169-171
+  h_ff0005bef58c9d 113-115,116,119,121-127,131-140,142,145-149,151-162
+exist-architecture-tests/src/test/resources/archunit_store/afd30334-9891-48d2-973d-bbe6dcb36611
+  s_f8a57beda944ea::t_1a39b6c26fd0bf 17,20,55,58
+exist-core/src/main/java/org/exist/xquery/OpAnd.java
+  s_f8a57beda944ea::t_a836e913ca0003 42-43,45,47,51-57,59-69,71-72,76,78,80-84,86-98
+  s_f8a57beda944ea::t_c97d457b482d30 25,74-75,77,79,85
+exist-core/src/test/xquery/predicate-context.xqm
+  s_f8a57beda944ea::t_34e51a82b9f484 1,22-160
+  s_f8a57beda944ea::t_30422f43c9e4f4 161-162,163-166
+  s_f8a57beda944ea::t_f206efafc0d1fb 2-21
+  s_f8a57beda944ea::t_47d6190945a523 167-172
+exist-core/src/main/java/org/exist/xquery/SelfSelector.java
+  s_c91debee727524::t_fe0bce05bd1ec1 44-45,47-49
+exist-architecture-tests/src/test/java/org/exist/architecture/ArchitectureTest.java
+  s_c91debee727524::t_6e77242e984972 45-47
+  s_f8a57beda944ea::t_d89727ab684cf6 42,46-47
+exist-architecture-tests/src/test/java/org/exist/architecture/PredicateContextRules.java
+  s_c91debee727524::t_2576d9811d0231 1-83
+  s_f8a57beda944ea::t_c8515523ce0db6 1-83
+exist-architecture-tests/src/test/resources/archunit_store/stored.rules
+  s_c91debee727524::t_7cc4a87c825bc3 7
+  s_f8a57beda944ea::t_2f47a752cca83e 7
+exist-architecture-tests/src/test/resources/archunit_store/83563931-c859-448a-b934-72b0a93d87ef
+  s_c91debee727524::t_908997f0f07471 1-81
+  s_f8a57beda944ea::t_308aa6732277f0 1-73,74-81
+exist-core/src/main/java/org/exist/xquery/Predicate.java
+  s_448865bd7da779::t_6ea6ef8c3450f9 171,179-243,285
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "523c0158afcd7dfb28f60142d434051725223971",
+  "prompts": {},
+  "humans": {
+    "h_ff0005bef58c9d": {
+      "author": "duncdrum <d.paterson@me.com>"
+    }
+  },
+  "sessions": {
+    "s_448865bd7da779": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "05115887-3f06-46a3-9c9f-5234265b05cf",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_c91debee727524": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0acd6546-a33b-4a57-b552-5d846a8e23f3",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_f8a57beda944ea": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2b17e407-b6af-4190-83ac-6568f5950baf",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
