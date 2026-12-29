@@ -1,0 +1,21 @@
+exist-core/src/main/java/org/exist/xquery/LetExpr.java
+  s_8006f44aa0b71d::t_0192ba31dc8291 99,111-112
+exist-core/src/test/xquery/predicate-context.xqm
+  s_8006f44aa0b71d::t_55762f3781ecff 173-209
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "125f07c1d36b86eb878b68566c9742443f9c4e1a",
+  "prompts": {},
+  "sessions": {
+    "s_8006f44aa0b71d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9da6094b-e85e-4c7e-aa62-0e1b51b00fa3",
+        "model": "unknown"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
