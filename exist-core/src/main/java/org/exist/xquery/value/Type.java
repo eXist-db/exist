@@ -341,6 +341,24 @@ public class Type {
         defineUnionType(ERROR, new int[0] );
     }
 
+    private static final int TYPE_CODES = Math.max(superTypes.length, EMPTY_SEQUENCE + 1);
+
+    /**
+     * The answers of {@link #subTypeOf(int, int)} for the built-in types, by subtype and supertype. A code that is not
+     * a built-in type has no row.
+     */
+    private static final boolean[][] BUILT_IN_SUB_TYPES = new boolean[TYPE_CODES][];
+    static {
+        // has to come after the blocks that define the type hierarchy, the names and the union types
+        for (final int subtype : typeNames.keySet()) {
+            final boolean[] answers = new boolean[TYPE_CODES];
+            for (final int supertype : typeNames.keySet()) {
+                answers[supertype] = deriveSubTypeOf(subtype, supertype);
+            }
+            BUILT_IN_SUB_TYPES[subtype] = answers;
+        }
+    }
+
     // https://www.w3.org/TR/xmlschema-2/#built-in-primitive-datatypes
     static {
         definePrimitiveType(STRING, new int[] {
@@ -516,6 +534,28 @@ public class Type {
      * @throws IllegalArgumentException When the type is invalid
      */
     public static boolean subTypeOf(final int subtype, final int supertype) {
+        if (isBuiltIn(subtype) && isBuiltIn(supertype)) {
+            return BUILT_IN_SUB_TYPES[subtype][supertype];
+        }
+        return deriveSubTypeOf(subtype, supertype);
+    }
+
+    private static boolean isBuiltIn(final int type) {
+        return type > 0 && type < TYPE_CODES && BUILT_IN_SUB_TYPES[type] != null;
+    }
+
+    /**
+     * Derives from the type hierarchy whether a type is a subtype of another. This fills the table that
+     * {@link #subTypeOf(int, int)} reads, so nothing it calls may read the table.
+     *
+     * @param subtype the type constant of the subtype
+     * @param supertype type constant of the super type
+     *
+     * @return true if subtype is a sub type of supertype
+     *
+     * @throws IllegalArgumentException When the type is invalid
+     */
+    static boolean deriveSubTypeOf(final int subtype, final int supertype) {
         // Note: this will return true even if subtype == EMPTY_SEQUENCE, maybe return subtype != EMPTY_SEQUENCE ?
         if (subtype == supertype || supertype == ITEM || supertype == ANY_TYPE) {
             return true;
@@ -542,7 +582,7 @@ public class Type {
         if (parent == 0) {
             throw new IllegalArgumentException("type " + subtype + " is not a valid type");
         }
-        return subTypeOf(parent, supertype);
+        return deriveSubTypeOf(parent, supertype);
     }
 
     /**
@@ -660,8 +700,7 @@ public class Type {
      * @return true if subtype is a sub type of a member of the union type
      */
     public static boolean subTypeOfUnion(final int subtype, final int unionType) {
-        final IntArraySet members = unionTypes.get(unionType);
-        return members != null && subTypeOfUnion(subtype, unionType, members);
+        return unionTypes.containsKey(unionType) && subTypeOf(subtype, unionType);
     }
 
     private static boolean subTypeOfUnion(final int subtype, final int unionType, final IntArraySet members) {
@@ -677,7 +716,7 @@ public class Type {
         }
 
         for (final int member : members) {
-            if (subTypeOf(subtype, member)) {
+            if (deriveSubTypeOf(subtype, member)) {
                 return true;
             }
         }
@@ -701,7 +740,7 @@ public class Type {
         }
 
         for (final int member : members) {
-            if (!subTypeOf(member, supertype)) {
+            if (!deriveSubTypeOf(member, supertype)) {
                 return false;
             }
         }

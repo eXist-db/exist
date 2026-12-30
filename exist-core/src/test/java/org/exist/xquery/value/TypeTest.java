@@ -25,6 +25,9 @@ import org.exist.xquery.XPathException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -33,6 +36,22 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * Tests for the relations between the types of {@link Type}, and for the types of DOM nodes.
  */
 class TypeTest {
+
+    static IntStream types() {
+        return IntStream.rangeClosed(1, Type.EMPTY_SEQUENCE);
+    }
+
+    /**
+     * {@link Type#subTypeOf(int, int)} reads a table, which has to hold what the type hierarchy says.
+     */
+    @ParameterizedTest
+    @MethodSource("types")
+    void subTypeOfAgreesWithTheHierarchy(final int subtype) {
+        for (final int supertype : types().toArray()) {
+            assertEquals(Type.deriveSubTypeOf(subtype, supertype), Type.subTypeOf(subtype, supertype),
+                    () -> Type.getTypeName(subtype) + " as a subtype of " + Type.getTypeName(supertype));
+        }
+    }
 
     @ParameterizedTest
     @CsvSource({
