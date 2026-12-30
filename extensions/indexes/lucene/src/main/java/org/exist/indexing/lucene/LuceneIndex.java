@@ -79,9 +79,8 @@ public class LuceneIndex extends AbstractIndex implements RawBackupSupport {
     public static final String FORMAT_KEY = "exist.index-format";
 
     /**
-     * The format of the index on disk. An index with entries whose last commit carries another format, or none, is
-     * rebuilt from the documents at startup. Change it with any change to what the index writes that this version
-     * cannot read.
+     * The format of the index on disk. An index whose last commit carries another format, or none, is rebuilt
+     * from the documents at startup. Change it when this version cannot use what an earlier version wrote.
      * <ol start="2">
      * <li>The index's own field names have a colon, see {@link LuceneFieldNames}.</li>
      * <li>A vector field's vectors are in the field {@link LuceneFieldNames#vectorField}, by name and dimension.</li>
@@ -91,9 +90,11 @@ public class LuceneIndex extends AbstractIndex implements RawBackupSupport {
      * <li>A field that holds other than text is named after the kind of its content too, see
      * {@link LuceneFieldNames#fieldName} (#7124).</li>
      * <li>Every range field that matches a node gets its value, and a field its whole text (#6992).</li>
+     * <li>Range indexes on descendant paths include every matching node, and overlapping definitions
+     * use their own collected text (#7226).</li>
      * </ol>
      */
-    public static final String FORMAT = "6";
+    public static final String FORMAT = "7";
 
     /**
      * The key in the user data of a commit that marks an index emptied because it was too old to open: it is rebuilt at
@@ -101,7 +102,7 @@ public class LuceneIndex extends AbstractIndex implements RawBackupSupport {
      */
     static final String REBUILD_PENDING_KEY = "exist.rebuild-pending";
 
-    /** Whether the index on disk has entries in another format, see {@link #isRebuildRequired()}. */
+    /** Whether the index on disk needs a rebuild, see {@link #isRebuildRequired()}. */
     private boolean rebuildRequired = false;
 
     /** The time between two reports of how many vectors a reindex of the database has embedded again. */
@@ -206,7 +207,7 @@ public class LuceneIndex extends AbstractIndex implements RawBackupSupport {
             idxWriterConfig.setRAMBufferSizeMB(bufferSize);
             cachedWriter = new IndexWriter(directory, idxWriterConfig);
             if (tooOld) {
-                // the emptied index has no entries to show it needs a rebuild: record it until one has run
+                // Remember the rebuild until it has completed, even across another restart.
                 cachedWriter.setLiveCommitData(Map.of(REBUILD_PENDING_KEY, "true").entrySet());
                 cachedWriter.commit();
             } else if (!rebuildRequired) {
@@ -276,8 +277,8 @@ public class LuceneIndex extends AbstractIndex implements RawBackupSupport {
     }
 
     /**
-     * Whether the index must be rebuilt: it has entries and its last commit does not carry {@link #FORMAT}, so this
-     * version may neither find nor remove them, or it was emptied with a rebuild pending.
+     * Rebuild an index with a pending rebuild or a different format, even if it is empty. A range index
+     * with only descendant paths could have missed every match before format 7 (#7226).
      *
      * @throws IndexFormatTooOldException if the index was written by a Lucene version this one cannot read
      */
@@ -285,10 +286,8 @@ public class LuceneIndex extends AbstractIndex implements RawBackupSupport {
         if (!DirectoryReader.indexExists(directory)) {
             return false;
         }
-        final SegmentInfos commit = SegmentInfos.readLatestCommit(directory);
-        final Map<String, String> userData = commit.getUserData();
-        return userData.containsKey(REBUILD_PENDING_KEY)
-                || (commit.totalMaxDoc() > 0 && !FORMAT.equals(userData.get(FORMAT_KEY)));
+        final Map<String, String> userData = SegmentInfos.readLatestCommit(directory).getUserData();
+        return userData.containsKey(REBUILD_PENDING_KEY) || !FORMAT.equals(userData.get(FORMAT_KEY));
     }
 
     @Override

@@ -998,16 +998,20 @@ public class RangeIndexWorker implements OrderedValuesIndex, QNamedKeysIndex {
                 if (mode != ReindexMode.REMOVE_ALL_NODES && configIter != null) {
                     if (mode == ReindexMode.REMOVE_SOME_NODES) {
                         nodesToRemove.add(element.getNodeId());
-                    } else {
+                    } else if (configIter.hasNext()) {
+                        // startElement pushed one collector per matching definition, in configuration order.
+                        final Deque<RangeIndexConfigElement> matching = new ArrayDeque<>();
                         while (configIter.hasNext()) {
-                            RangeIndexConfigElement configuration = configIter.next();
-                            boolean match = configuration.match(path);
-                            if (match) {
-                                final TextCollector collector = contentStack.pop();
-                                match = collector instanceof ComplexTextCollector ctc
-                                        ? match && ctc.getConfig().matchConditions(element)
-                                        : match;
-                                if (match) indexText(element, element.getQName(), path, configuration, collector);
+                            final RangeIndexConfigElement configuration = configIter.next();
+                            if (configuration.match(path)) {
+                                matching.push(configuration);
+                            }
+                        }
+                        for (final RangeIndexConfigElement configuration : matching) {
+                            final TextCollector collector = contentStack.pop();
+                            if (!(collector instanceof final ComplexTextCollector ctc)
+                                    || ctc.getConfig().matchConditions(element)) {
+                                indexText(element, element.getQName(), path, configuration, collector);
                             }
                         }
                     }

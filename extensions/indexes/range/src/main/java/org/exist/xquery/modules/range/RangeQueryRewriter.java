@@ -28,6 +28,7 @@ import org.exist.indexing.range.*;
 import org.exist.storage.NodePath;
 import org.exist.xquery.*;
 import org.exist.xquery.Constants.Comparison;
+import org.exist.xquery.functions.fn.ExtCollection;
 import org.exist.xquery.value.Sequence;
 import org.exist.xquery.value.Type;
 
@@ -75,12 +76,13 @@ public class RangeQueryRewriter extends QueryRewriter {
                 // get path of path expression before the predicates
                 final List<LocationStep> preceding = getPrecedingSteps(locationStep);
                 final NodePath contextPath = toNodePath(preceding);
-                // A path after a variable can start anywhere in a document. An index on /a/b
-                // cannot answer $v/a/b unless the known steps start at the document.
+                // A variable's return type can reflect its current value. The next execution of the
+                // compiled query can bind it to an element, where an absolute index no longer applies.
                 final Expression start = parent.getFirst();
                 final boolean rooted = contextPath != null && start != null
                         && parent.getPrevious(preceding.getFirst()) == null
-                        && (start instanceof RootNode || start.returnsType() == Type.DOCUMENT);
+                        && !(start instanceof VariableReference)
+                        && (start instanceof RootNode || start.returnsType() == Type.DOCUMENT || isCollection(start));
                 // process the remaining predicates
                 for (final Predicate pred : preds) {
                     if (pred.getLength() != 1) {
@@ -156,6 +158,11 @@ public class RangeQueryRewriter extends QueryRewriter {
             }
         }
         return null;
+    }
+
+    // collection() and xmldb:xcollection() return documents but declare item()*.
+    private static boolean isCollection(final Expression start) {
+        return start instanceof final InternalFunctionCall call && call.getFunction() instanceof ExtCollection;
     }
 
     /**
@@ -347,11 +354,20 @@ public class RangeQueryRewriter extends QueryRewriter {
                 return null;
             }
             final NodeTest test = step.getTest();
+            final int axis = step.getAxis();
+            if (axis == Constants.DESCENDANT_SELF_AXIS) {
+                // The context node itself takes no step. A named test can constrain that node
+                // or a descendant, which a single NodePath cannot express.
+                if (!test.isWildcardTest()) {
+                    return null;
+                }
+                path.addComponent(NodePath.SKIP);
+                continue;
+            }
             // Dropping a wildcard would let an index on /a/b answer /a/*/b.
             final QName name = test.isWildcardTest() ? NodePath.WILDCARD : test.getName();
             if (name != null) {
-                int axis = step.getAxis();
-                if (axis == Constants.DESCENDANT_AXIS || axis == Constants.DESCENDANT_SELF_AXIS) {
+                if (axis == Constants.DESCENDANT_AXIS) {
                     path.addComponent(NodePath.SKIP);
                 } else if (axis == Constants.SELF_AXIS) {
                     // . or self::node() - path is context; no component to add
