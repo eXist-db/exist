@@ -27,7 +27,6 @@ import antlr.collections.AST;
 
 import java.io.*;
 import java.text.NumberFormat;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Properties;
@@ -437,12 +436,12 @@ public class XQuery {
                 // Imported modules share the main module's initial context item,
                 // whether supplied by the caller or declared in the query.
                 if (contextSequence != null) {
-                    final Iterator<Module> modules = context.getAllModules();
-                    while (modules.hasNext()) {
-                        if (modules.next() instanceof ExternalModule module) {
-                            module.setContextItem(contextSequence);
+                    final Sequence initialContext = contextSequence;
+                    context.getAllModules().forEachRemaining(module -> {
+                        if (module instanceof ExternalModule externalModule) {
+                            externalModule.setContextItem(initialContext);
                         }
-                    }
+                    });
                 }
 
                 final Sequence result;
