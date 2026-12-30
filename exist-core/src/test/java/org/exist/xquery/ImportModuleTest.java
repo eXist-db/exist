@@ -52,6 +52,7 @@ import org.exist.util.StringInputSource;
 import org.exist.xmldb.XmldbURI;
 import org.exist.xquery.ErrorCodes.ErrorCode;
 import org.exist.xquery.value.Sequence;
+import org.exist.xquery.value.StringValue;
 import org.junit.jupiter.api.Test;
 import org.w3c.dom.Element;
 import org.xml.sax.SAXException;
@@ -1129,6 +1130,63 @@ public class ImportModuleTest {
 
             assertFalse(diff.hasDifferences(), diff.toString());
 
+            transaction.commit();
+        }
+    }
+
+    @Test
+    void importedVariablesSeeTheDeclaredContextItem() throws EXistException, IOException, PermissionDeniedException,
+            LockException, SAXException, XPathException {
+        final String module = """
+                module namespace m = "urn:context";
+                declare variable $m:size := count($m:root/item);
+                declare variable $m:root := .;
+                """;
+        final Source query = new StringSource("""
+                import module namespace m = "urn:context" at "xmldb:exist:///db/declared.xqm";
+                declare option exist:optimize "enable=no";
+                declare context item := <list><item/><item/></list>;
+                $m:size
+                """);
+
+        final BrokerPool pool = existEmbeddedServer.getBrokerPool();
+        try (final DBBroker broker = pool.get(Optional.of(pool.getSecurityManager().getSystemSubject()));
+             final Txn transaction = pool.getTransactionManager().beginTransaction()) {
+            storeModules(broker, transaction, "/db", Tuple("declared.xqm", module));
+            // Exercise both the initial compilation and reuse from the query pool.
+            for (int i = 0; i < 2; i++) {
+                final Sequence result = withCompiledQuery(broker, query, compiled -> executeQuery(broker, compiled));
+                assertEquals("2", result.getStringValue());
+            }
+            transaction.commit();
+        }
+    }
+
+    @Test
+    void importedVariableUsesInitialFocusOnReuse() throws EXistException, IOException, PermissionDeniedException,
+            LockException, SAXException, XPathException {
+        final String module = """
+                module namespace m = "urn:focus";
+                declare variable $m:initial := (., position(), last());
+                declare function m:read() {
+                    ("x", "y") ! (if (position() eq 2) then ($m:initial, ., position(), last()) else ())
+                };
+                """;
+        final Source query = new StringSource("""
+                import module namespace m = "urn:focus" at "xmldb:exist:///db/focus.xqm";
+                declare option exist:optimize "enable=no";
+                string-join(m:read(), "|")
+                """);
+
+        final BrokerPool pool = existEmbeddedServer.getBrokerPool();
+        try (final DBBroker broker = pool.get(Optional.of(pool.getSecurityManager().getSystemSubject()));
+             final Txn transaction = pool.getTransactionManager().beginTransaction()) {
+            storeModules(broker, transaction, "/db", Tuple("focus.xqm", module));
+            for (final String value : new String[]{"first", "second"}) {
+                final Sequence result = withCompiledQuery(broker, query, compiled ->
+                        pool.getXQueryService().execute(broker, compiled, new StringValue(value)));
+                assertEquals(value + "|1|1|y|2|2", result.getStringValue());
+            }
             transaction.commit();
         }
     }

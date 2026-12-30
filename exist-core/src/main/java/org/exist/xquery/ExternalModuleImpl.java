@@ -246,7 +246,21 @@ public class ExternalModuleImpl implements ExternalModule {
             }
             decl.analyze(declContextInfo);
 
-            decl.eval(getContext().getContextItem(), null);
+            // A forward reference needs the declaration during analysis, but the
+            // query's initial context item is only available at execution time.
+            final XQueryContext context = getContext();
+            if (!context.getRootContext().isAnalyzing()) {
+                // XQuery 3.1 §4.17: the initializer has its own initial focus,
+                // even when first referenced inside a path or a simple map.
+                final int outerPosition = context.getContextPosition();
+                final Sequence outerSequence = context.getContextSequence();
+                try {
+                    context.setContextSequencePosition(0, null);
+                    decl.eval(context.getContextItem(), null);
+                } finally {
+                    context.setContextSequencePosition(outerPosition, outerSequence);
+                }
+            }
             var = mStaticVariables.get(qname);
         }
         if (var == null) {
