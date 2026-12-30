@@ -48,6 +48,10 @@ public class VariableDeclaration extends AbstractExpression implements Rewritabl
      *  it carries a default value, eval() prefers a value supplied by the external environment over
      *  that default, per XQuery 3.1 §4.15. */
     private boolean isExternal = false;
+    /** True if the external variable already had a value when the query was compiled. In a main query, a value
+     *  that does not match the declared type is accepted then: callers pass, for example, a text node for an
+     *  {@code xs:string} to {@code util:eval-with-context}. */
+    private boolean isBoundAtCompileTime = false;
 
     public VariableDeclaration(final XQueryContext context, final QName qname, final Expression expr) {
         super(context);
@@ -70,6 +74,15 @@ public class VariableDeclaration extends AbstractExpression implements Rewritabl
     }
 
     /**
+     * Marks this as an external variable which had a value when the query was compiled. Set by the parser.
+     *
+     * @param boundAtCompileTime whether the variable had a value at compile time
+     */
+    public void setBoundAtCompileTime(final boolean boundAtCompileTime) {
+        this.isBoundAtCompileTime = boundAtCompileTime;
+    }
+
+    /**
      * Set the sequence type of the variable.
      *
      * @param type the sequence type
@@ -85,7 +98,9 @@ public class VariableDeclaration extends AbstractExpression implements Rewritabl
     @Override
     public void analyze(final AnalyzeContextInfo contextInfo) throws XPathException {
         contextInfo.setParent(this);
-        final Variable var = new VariableImpl(qname);
+        // a value bound before the query was compiled stays bound
+        final Variable supplied = isExternal ? suppliedExternalValue() : null;
+        final Variable var = (supplied != null) ? supplied : new VariableImpl(qname);
         var.setIsInitialized(false);
 
         if (!analyzeDone) {
@@ -167,6 +182,10 @@ public class VariableDeclaration extends AbstractExpression implements Rewritabl
             context.pushDocumentContext();
             try {
                 context.prologEnter(this);
+                if (isExternal && myModule == null && context.resolveLocalVariable(qname) != null) {
+                    // in util:eval, a local variable of the calling query hides this one
+                    return null;
+                }
                 if (expression.isPresent()) {
                     // An external variable declared *with* a default value: a value supplied by the
                     // external environment takes precedence over the default (XQuery 3.1 §4.15). A
@@ -174,8 +193,10 @@ public class VariableDeclaration extends AbstractExpression implements Rewritabl
                     final Variable supplied = isExternal && myModule == null
                             ? suppliedExternalValue() : null;
                     if (supplied != null) {
-                        supplied.setSequenceType(sequenceType);
-                        supplied.checkType();
+                        if (!isBoundAtCompileTime) {
+                            supplied.setSequenceType(sequenceType);
+                            supplied.checkType();
+                        }
                     } else {
                         // normal variable declaration, or external var falling back to its default
                         final Sequence seq = expression.get().eval(contextSequence, null);
@@ -206,7 +227,9 @@ public class VariableDeclaration extends AbstractExpression implements Rewritabl
                         throw new XPathException(this, ErrorCodes.XPDY0002, "no value specified for external variable " +
                                 qname);
                     }
-                    external.setSequenceType(sequenceType);
+                    if (!isBoundAtCompileTime) {
+                        external.setSequenceType(sequenceType);
+                    }
 
                     if (myModule != null) {
                         // declare on module

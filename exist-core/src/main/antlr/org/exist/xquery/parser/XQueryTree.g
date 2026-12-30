@@ -770,7 +770,9 @@ throws PermissionDeniedException, EXistException, XPathException
                     decl.setSequenceType(type);
                     decl.setASTNode(ext);
                     decl.setExternal(true);
-                    if (external == null) {
+                    decl.setBoundAtCompileTime(external != null);
+                    // a main query always keeps the declaration: it may be pooled, and run again without a value
+                    if (myModule == null || external == null) {
                         path.add(decl);
                     }
                     if(myModule != null) {

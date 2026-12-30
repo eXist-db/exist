@@ -38,6 +38,8 @@ import org.xmldb.api.modules.BinaryResource;
 import org.xmldb.api.modules.CollectionManagementService;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -210,6 +212,43 @@ public class EvalTest {
             assertEquals("second", (String) result.getResource(0).getContent());
             assertEquals("third", (String) result.getResource(1).getContent());
         }
+    }
+
+    /**
+     * A cached compiled query falls back to the default of an external variable, or reports that it has no value,
+     * when the call that compiled it had bound the variable and a later one does not (#7141).
+     */
+    @Test
+    void evalCachedQueryCompiledWithBinding() throws XMLDBException {
+        final String query = """
+                let $with-default := 'declare variable $x external := "default"; $x'
+                let $without-default := 'declare variable $x external; $x'
+                return (
+                    util:eval($with-default, true(), (xs:QName('x'), 'first')),
+                    util:eval($with-default, true()),
+                    util:eval($without-default, true(), (xs:QName('x'), 'first')),
+                    try { util:eval($without-default, true()) } catch err:XPDY0002 { 'no value' }
+                )""";
+        final ResourceSet result = existEmbeddedServer.executeQuery(query);
+        assertEquals(4, result.getSize());
+        assertEquals("first", result.getResource(0).getContent());
+        assertEquals("default", result.getResource(1).getContent());
+        assertEquals("first", result.getResource(2).getContent());
+        assertEquals("no value", result.getResource(3).getContent());
+    }
+
+    /**
+     * A local variable of the calling query hides an external variable of that name, also in a cached query, and
+     * the default of the external variable is not evaluated.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {"declare variable $x external; $x", "declare variable $x external := error(); $x"})
+    void evalLocalVariableOfCallerHidesExternalVariable(final String query) throws XMLDBException {
+        final ResourceSet result = existEmbeddedServer.executeQuery(
+                "for $x in ('a', 'b') return util:eval('" + query + "', true())");
+        assertEquals(2, result.getSize());
+        assertEquals("a", result.getResource(0).getContent());
+        assertEquals("b", result.getResource(1).getContent());
     }
 
     @Test
