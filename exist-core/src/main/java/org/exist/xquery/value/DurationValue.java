@@ -151,17 +151,6 @@ public class DurationValue extends ComputableValue {
         return x == null ? ZERO_DECIMAL : x;
     }
 
-    public static boolean areReallyEqual(Duration duration1, Duration duration2) {
-        final boolean secondsEqual = zeroIfNull((BigDecimal) duration1.getField(DatatypeConstants.SECONDS)).compareTo(
-                zeroIfNull((BigDecimal) duration2.getField(DatatypeConstants.SECONDS))) == Constants.EQUAL;
-        return secondsEqual &&
-                duration1.getMinutes() == duration2.getMinutes() &&
-                duration1.getHours() == duration2.getHours() &&
-                duration1.getDays() == duration2.getDays() &&
-                duration1.getMonths() == duration2.getMonths() &&
-                duration1.getYears() == duration2.getYears();
-    }
-
     public DurationValue wrap() {
         return wrap(duration);
     }
@@ -367,18 +356,18 @@ public class DurationValue extends ComputableValue {
             throw new XPathException(getExpression(), ErrorCodes.XPTY0004,
                     "invalid operand type: " + Type.getTypeName(other.getType()));
         }
-        //TODO : upgrade so that P365D is *not* equal to P1Y
-        //confirm strict equality to work around the JDK standard behaviour
-        return duration.equals(((DurationValue) other).duration)
-                && areReallyEqual(getCanonicalDuration(), ((DurationValue) other).getCanonicalDuration());
+        // Duration.equals() ignores fractions of a second and treats P365D as equal to P1Y
+        return equals(other);
     }
 
     public int compareTo(Collator collator, AtomicValue other) throws XPathException {
         if (!(DurationValue.class.isAssignableFrom(other.getClass()))) {
             throw new XPathException(getExpression(), ErrorCodes.XPTY0004, "invalid operand type: " + Type.getTypeName(other.getType()));
         }
-        //TODO : what to do with the collator ?
-        return duration.compare(((DurationValue) other).duration);
+        // xs:duration has no order, but callers such as fn:deep-equal need 0 for equal values only.
+        final DurationValue otherDuration = (DurationValue) other;
+        final int months = monthsValueSigned().compareTo(otherDuration.monthsValueSigned());
+        return months != Constants.EQUAL ? months : secondsValueSigned().compareTo(otherDuration.secondsValueSigned());
     }
 
     public AtomicValue max(Collator collator, AtomicValue other) throws XPathException {

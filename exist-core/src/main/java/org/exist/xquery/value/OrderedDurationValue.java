@@ -121,6 +121,9 @@ abstract class OrderedDurationValue extends DurationValue {
             // F&O 3.1 section 8.2.3 compares the signed total number of seconds.
             return secondsValueSigned().compareTo(otherDuration.secondsValueSigned());
         }
+        if (other.getType() == Type.DURATION) {
+            return super.compareTo(collator, other);
+        }
         if (Type.subTypeOf(other.getType(), Type.DURATION)) {
             //Take care : this method doesn't seem to take ms into account
             final int r = duration.compare(((DurationValue) other).duration);
