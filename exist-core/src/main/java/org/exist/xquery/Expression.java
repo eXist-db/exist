@@ -76,6 +76,9 @@ public interface Expression extends Materializable {
      */
     public final static int UNORDERED = 1024;
 
+    /** A function can request a variable's value, not just its type, during analysis. */
+    public final static int EVALUATE_VARIABLE = 2048;
+
     /**
      * Indicates that no context id is supplied to an expression.
      */

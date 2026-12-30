@@ -1963,6 +1963,13 @@ public class XQueryContext implements BinaryValueManager, Context {
         return true;
     }
 
+    /** Return the previous state so nested compilation and analysis can restore it. */
+    boolean setAnalyzing(final boolean analyzing) {
+        final boolean previous = this.analyzing;
+        this.analyzing = analyzing;
+        return previous;
+    }
+
     boolean isAnalyzing() {
         return analyzing;
     }
@@ -1973,11 +1980,11 @@ public class XQueryContext implements BinaryValueManager, Context {
             return;
         }
         analyzed = true;
-        analyzing = true;
+        final boolean previous = setAnalyzing(true);
         try {
             analyzeAndOptimize(expr);
         } finally {
-            analyzing = false;
+            setAnalyzing(previous);
         }
     }
 

@@ -1137,26 +1137,95 @@ public class ImportModuleTest {
     @Test
     void importedVariablesSeeTheDeclaredContextItem() throws EXistException, IOException, PermissionDeniedException,
             LockException, SAXException, XPathException {
-        final String module = """
-                module namespace m = "urn:context";
+        checkImportedVariable("declared.xqm", """
                 declare variable $m:size := count($m:root/item);
                 declare variable $m:root := .;
-                """;
-        final Source query = new StringSource("""
-                import module namespace m = "urn:context" at "xmldb:exist:///db/declared.xqm";
-                declare option exist:optimize "enable=no";
+                """, """
                 declare context item := <list><item/><item/></list>;
                 $m:size
-                """);
+                """, "2");
+    }
+
+    @Test
+    void arithmeticOperandTypeDoesNotEvaluateAnImportedVariable() throws EXistException, IOException,
+            PermissionDeniedException, LockException, SAXException, XPathException {
+        checkImportedVariable("size.xqm", """
+                declare variable $m:size := count(./item);
+                """, """
+                declare context item := <list><item/><item/></list>;
+                $m:size + 1
+                """, "3");
+    }
+
+    @Test
+    void compileTimeFunctionNameCanUseAnImportedVariable() throws EXistException, IOException,
+            PermissionDeniedException, LockException, SAXException, XPathException {
+        checkImportedVariable("handler.xqm", """
+                declare variable $m:handler := "m:run";
+                declare function m:run($x) { $x };
+                """, """
+                util:call(util:function(xs:QName($m:handler), 1), "x")
+                """, "x");
+    }
+
+    @Test
+    void nestedEvaluationRestoresTheImportedModulesContextItem() throws EXistException, IOException,
+            PermissionDeniedException, LockException, SAXException, XPathException {
+        checkImportedVariable("nested-focus.xqm", """
+                declare variable $m:v := .;
+                declare function m:getv() { $m:v };
+                """, """
+                declare context item := <a>outer</a>;
+                declare function local:f() { m:getv() };
+                string-join((<b>inner</b>/util:eval("1"), string(local:f())), "|")
+                """, "1|outer");
+    }
+
+    @Test
+    void compileTimeFunctionLookupDoesNotCacheTheInitialContext() throws EXistException, IOException,
+            PermissionDeniedException, LockException, SAXException, XPathException {
+        checkImportedVariable("lookup.xqm", """
+                declare variable $m:initial := .;
+                declare variable $m:handler := ($m:initial, "m:run")[last()];
+                declare function m:run($x) { $x };
+                """, """
+                declare context item := <a>outer</a>;
+                string-join((util:call(util:function(xs:QName($m:handler), 1), "x"), string($m:initial)), "|")
+                """, "x|outer");
+    }
+
+    @Test
+    void failedNestedEvaluationRestoresTheImportedModulesContextItem() throws EXistException, IOException,
+            PermissionDeniedException, LockException, SAXException, XPathException {
+        checkImportedVariable("nested-error.xqm", """
+                declare variable $m:v := .;
+                declare function m:getv() { $m:v };
+                """, """
+                declare context item := <a>outer</a>;
+                declare function local:f() { m:getv() };
+                let $result := try { <b>inner</b>/util:eval("error()") } catch * { "caught" }
+                return string-join(($result, string(local:f())), "|")
+                """, "caught|outer");
+    }
+
+    private void checkImportedVariable(final String file, final String declarations, final String body,
+            final String expected) throws EXistException, IOException, PermissionDeniedException, LockException,
+            SAXException, XPathException {
+        final String module = "module namespace m = 'urn:initial';\n" + declarations;
+        final Source query = new StringSource("""
+                import module namespace m = "urn:initial" at "xmldb:exist:///db/%s";
+                declare option exist:optimize "enable=no";
+                %s
+                """.formatted(file, body));
 
         final BrokerPool pool = existEmbeddedServer.getBrokerPool();
         try (final DBBroker broker = pool.get(Optional.of(pool.getSecurityManager().getSystemSubject()));
              final Txn transaction = pool.getTransactionManager().beginTransaction()) {
-            storeModules(broker, transaction, "/db", Tuple("declared.xqm", module));
+            storeModules(broker, transaction, "/db", Tuple(file, module));
             // Exercise both the initial compilation and reuse from the query pool.
             for (int i = 0; i < 2; i++) {
                 final Sequence result = withCompiledQuery(broker, query, compiled -> executeQuery(broker, compiled));
-                assertEquals("2", result.getStringValue());
+                assertEquals(expected, result.getStringValue());
             }
             transaction.commit();
         }
