@@ -33,10 +33,10 @@ import org.junit.jupiter.api.BeforeAll;
 import java.util.Optional;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 public class OpNumericTest {
 
     private static DBBroker broker;
@@ -285,62 +285,32 @@ public class OpNumericTest {
 		assertEquals(Type.TIME, buildOp(ArithmeticOperator.SUBTRACTION, time, dtDuration).returnsType());
 	}
 
-    @Test
-    void derivesFrom() {
-		// AT is ET
-		assertTrue(OpNumeric.derivesFrom(Type.DECIMAL, Type.DECIMAL));
-		assertTrue(OpNumeric.derivesFrom(Type.INTEGER, Type.INTEGER));
-		assertTrue(OpNumeric.derivesFrom(Type.DOUBLE, Type.DOUBLE));
-		assertTrue(OpNumeric.derivesFrom(Type.FLOAT, Type.FLOAT));
-		assertTrue(OpNumeric.derivesFrom(Type.NUMERIC, Type.NUMERIC));
+    /**
+     * The static type has to cover the result: a type that is too narrow hides a wrong argument from the type check.
+     */
+    @ParameterizedTest
+    @CsvSource({
+            "ADDITION, xs:integer, xs:integer, xs:integer",
+            "ADDITION, xs:int, xs:int, xs:integer",
+            "ADDITION, xs:integer, xs:decimal, xs:decimal",
+            "SUBTRACTION, xs:decimal, xs:integer, xs:decimal",
+            "MULTIPLICATION, xs:integer, xs:float, xs:float",
+            "MULTIPLICATION, xs:decimal, xs:double, xs:double",
+            "MODULUS, xs:float, xs:double, xs:double",
+            "DIVISION, xs:int, xs:int, xs:decimal",
+            "DIVISION_INTEGER, xs:decimal, xs:double, xs:integer",
+            "ADDITION, xs:numeric, xs:decimal, xs:numeric",
+            "ADDITION, xs:double, xs:numeric, xs:numeric",
+            "DIVISION, xs:integer, xs:numeric, xs:numeric",
+            "DIVISION_INTEGER, xs:numeric, xs:integer, xs:integer"
+    })
+    void numericReturnType(final ArithmeticOperator operator, final String left, final String right,
+            final String expected) throws XPathException {
+        final OpNumeric op = new OpNumeric(context, operandOf(left), operandOf(right), operator);
+        assertEquals(Type.getType(expected), op.returnsType());
+    }
 
-		// ET is the base type of AT
-		assertTrue(OpNumeric.derivesFrom(Type.INTEGER, Type.DECIMAL));
-		assertTrue(OpNumeric.derivesFrom(Type.INTEGER, Type.ANY_ATOMIC_TYPE));
-		assertTrue(OpNumeric.derivesFrom(Type.INTEGER, Type.ITEM));
-		assertFalse(OpNumeric.derivesFrom(Type.DECIMAL, Type.INTEGER));
-		assertFalse(OpNumeric.derivesFrom(Type.ANY_ATOMIC_TYPE, Type.INTEGER));
-		assertFalse(OpNumeric.derivesFrom(Type.ITEM, Type.INTEGER));
-
-		// ET is a pure union type of which AT is a member type
-		assertTrue(OpNumeric.derivesFrom(Type.DECIMAL, Type.NUMERIC));
-		assertTrue(OpNumeric.derivesFrom(Type.INTEGER, Type.NUMERIC));
-		assertTrue(OpNumeric.derivesFrom(Type.DOUBLE, Type.NUMERIC));
-		assertTrue(OpNumeric.derivesFrom(Type.FLOAT, Type.NUMERIC));
-		assertFalse(OpNumeric.derivesFrom(Type.NUMERIC, Type.DECIMAL));
-		assertFalse(OpNumeric.derivesFrom(Type.NUMERIC, Type.INTEGER));
-		assertFalse(OpNumeric.derivesFrom(Type.NUMERIC, Type.DOUBLE));
-		assertFalse(OpNumeric.derivesFrom(Type.NUMERIC, Type.FLOAT));
-
-		// There is a type MT such that derives-from(AT, MT) and derives-from(MT, ET)
-//		assertTrue(OpNumeric.derivesFrom(Type.UNSIGNED_BYTE, Type.UNSIGNED_INT));
-
-//		findAtMtMtEt();
-	}
-
-//	private void findAtMtMtEt() {
-//		for (final int actual : Type.typeNames.keySet()) {
-//			for (final int expected : Type.typeNames.keySet()) {
-//				if (actual != expected && test(actual, expected)) {
-//
-//					if (!Type.subTypeOf(actual, expected)) {
-//
-//						System.out.println("ACTUAL=" + Type.getTypeName(actual) + ", EXPECTED=" + Type.getTypeName(expected));
-//					}
-//				}
-//			}
-//		}
-//	}
-//
-//	private boolean test(final int actualType, final int expectedType) {
-//		// iterate through AT's super-types
-//		for (int t = actualType; t != Type.ITEM && t != Type.ANY_TYPE && t != Type.EMPTY_SEQUENCE; t = Type.getSuperType(t)) {
-//			// is the super-type of AT a subtype of ET
-//			if (t != expectedType && Type.subTypeOf(t, expectedType)) {
-//				return true;
-//			}
-//		}
-//
-//		return false;
-//	}
+    private static Expression operandOf(final String type) throws XPathException {
+        return new UntypedValueCheck(context, Type.getType(type), new LiteralValue(context, integer));
+    }
 }

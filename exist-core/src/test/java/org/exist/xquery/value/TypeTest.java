@@ -111,6 +111,9 @@ class TypeTest {
             "xs:byte, xs:unsignedByte, xs:integer",
             "xs:string, xs:int, xs:anyAtomicType",
             "element(), text(), node()",
+            // a union type is the common super type of itself and its members
+            "xs:numeric, xs:double, xs:numeric",
+            "xs:int, xs:numeric, xs:numeric",
             "map(*), array(*), function(*)",
             "element(), xs:string, item()",
             "empty-sequence(), xs:string, xs:string",

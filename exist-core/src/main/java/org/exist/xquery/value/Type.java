@@ -638,10 +638,10 @@ public class Type {
         }
 
         if (subTypeOfUnion(type2, type1)) {
-            return type2;
+            return type1;
         }
         if (subTypeOfUnion(type1, type2)) {
-            return type1;
+            return type2;
         }
 
         return getNearestSharedSuperType(type1, type2);
