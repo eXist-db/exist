@@ -23,11 +23,13 @@ package org.exist.xquery.modules.range;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.exist.dom.QName;
 import org.exist.indexing.range.*;
 import org.exist.storage.NodePath;
 import org.exist.xquery.*;
 import org.exist.xquery.Constants.Comparison;
 import org.exist.xquery.value.Sequence;
+import org.exist.xquery.value.Type;
 
 import org.jspecify.annotations.Nullable;
 
@@ -63,7 +65,7 @@ public class RangeQueryRewriter extends QueryRewriter {
         @Nullable final Predicate[] preds = locationStep.getPredicates();
         if (preds != null) {
             final Expression parentExpr = locationStep.getParentExpression();
-            if ((parentExpr instanceof RewritableExpression)) {
+            if (parentExpr instanceof RewritableExpression parent) {
                 // Step 1: replace all optimizable expressions within predicates with
                 // calls to the range functions. If those functions are used or not will
                 // be decided at run time.
@@ -71,7 +73,14 @@ public class RangeQueryRewriter extends QueryRewriter {
                 // will become true if optimizable expression is found
                 boolean canOptimize = false;
                 // get path of path expression before the predicates
-                final NodePath contextPath = toNodePath(getPrecedingSteps(locationStep));
+                final List<LocationStep> preceding = getPrecedingSteps(locationStep);
+                final NodePath contextPath = toNodePath(preceding);
+                // A path after a variable can start anywhere in a document. An index on /a/b
+                // cannot answer $v/a/b unless the known steps start at the document.
+                final Expression start = parent.getFirst();
+                final boolean rooted = contextPath != null && start != null
+                        && parent.getPrevious(preceding.getFirst()) == null
+                        && (start instanceof RootNode || start.returnsType() == Type.DOCUMENT);
                 // process the remaining predicates
                 for (final Predicate pred : preds) {
                     if (pred.getLength() != 1) {
@@ -104,15 +113,16 @@ public class RangeQueryRewriter extends QueryRewriter {
                     if (innerPath == null) {
                         continue;
                     }
-                    final NodePath path;
-                    if (contextPath == null) {
-                        path = innerPath;
-                    } else {
-                        path = new NodePath(contextPath);
-                        path.append(innerPath);
+                    final NodePath path = new NodePath();
+                    if (!rooted) {
+                        path.addComponent(NodePath.SKIP);
                     }
+                    if (contextPath != null) {
+                        path.append(contextPath);
+                    }
+                    path.append(innerPath);
 
-                    if (path.length() > 0) {
+                    if (path.length() > 0 && path.getLastComponent() != NodePath.SKIP) {
                         if (innerExpr instanceof final InternalFunctionCall internalFunctionCall
                                 && internalFunctionCall.getFunction() instanceof final Lookup lookup) {
 
@@ -336,11 +346,10 @@ public class RangeQueryRewriter extends QueryRewriter {
             if (step == null) {
                 return null;
             }
-            NodeTest test = step.getTest();
-            if (test.isWildcardTest() && step.getAxis() == Constants.SELF_AXIS) {
-                continue;
-            }
-            if (!test.isWildcardTest() && test.getName() != null) {
+            final NodeTest test = step.getTest();
+            // Dropping a wildcard would let an index on /a/b answer /a/*/b.
+            final QName name = test.isWildcardTest() ? NodePath.WILDCARD : test.getName();
+            if (name != null) {
                 int axis = step.getAxis();
                 if (axis == Constants.DESCENDANT_AXIS || axis == Constants.DESCENDANT_SELF_AXIS) {
                     path.addComponent(NodePath.SKIP);
@@ -350,7 +359,7 @@ public class RangeQueryRewriter extends QueryRewriter {
                 } else if (axis != Constants.CHILD_AXIS && axis != Constants.ATTRIBUTE_AXIS) {
                     return null;  // not optimizable
                 }
-                path.addComponent(test.getName());
+                path.addComponent(name);
             }
         }
         return path;
