@@ -95,10 +95,11 @@ public class WindowExpr extends BindingExpression implements Operands {
 
             final SequenceType windowVarType = sequenceType != null ? sequenceType : new SequenceType(Type.ITEM, Cardinality.ONE_OR_MORE);
 
-            // NOTE: we don't know what the Window will select for the WindowVar at this stage, so we can only do a check if the types are explicitly known at this point
+            // NOTE: we don't know what the Window will select for the WindowVar at this stage, so we can only
+            // reject types that never match. The items of each window are checked when it is evaluated.
             final int inReturnType = inputSequence.returnsType();
-            if (!(inReturnType == Type.ITEM && windowVarType.getPrimaryType() != Type.ITEM)
-                    && !Type.subTypeOf(inReturnType, windowVarType.getPrimaryType())) {
+            if (!Type.subTypeOf(inReturnType, windowVarType.getPrimaryType())
+                    && !Type.subTypeOf(windowVarType.getPrimaryType(), inReturnType)) {
                 throw new XPathException(this, ErrorCodes.XPTY0004, "Window variable expects type: " + windowVarType + ", but window binding sequence is of type: " + Type.getTypeName(inputSequence.returnsType()) + inputSequence.getCardinality().toXQueryCardinalityString());
             }
 

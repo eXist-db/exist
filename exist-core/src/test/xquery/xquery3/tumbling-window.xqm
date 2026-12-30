@@ -177,3 +177,25 @@ declare
 function twt:reserved-word-only() {
   <x/>/@only
 };
+
+declare
+  %test:args("2") %test:assertEquals(2)
+function twt:variable-type-narrower-than-input($number as xs:double) {
+  for tumbling window $w as xs:double in abs($number)
+    start when true()
+  return $w
+};
+
+declare
+  %test:args("1.5") %test:assertError("XPTY0004")
+function twt:variable-type-does-not-match-item($number as xs:decimal) {
+  for tumbling window $w as xs:integer in abs($number)
+    start when true()
+  return $w
+};
+
+declare
+  %test:assertError("XPTY0004")
+function twt:variable-type-never-matches() {
+  util:eval("for tumbling window $w as xs:string in 1 start when true() return $w")
+};
