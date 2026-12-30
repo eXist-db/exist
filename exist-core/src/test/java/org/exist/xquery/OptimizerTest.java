@@ -148,7 +148,7 @@ public class OptimizerTest {
     }
 
     /**
-     * A module variable must not see the context item of the query that refers to it, see
+     * A module variable must not see the focus at the reference to it, see
      * https://github.com/eXist-db/exist/issues/7001.
      */
     @Test
@@ -156,14 +156,18 @@ public class OptimizerTest {
         final XQueryService service = testCollection.getService(XQueryService.class);
         service.query("xmldb:store('/db/test', 'issue-7001.xqm', 'module namespace m = \"urn:probe:relvar\"; "
                 + "declare variable $m:step := item; declare variable $m:filtered := item[1]; "
-                + "declare variable $m:literal := 2;', 'application/xquery')");
+                + "declare variable $m:literal := 2; "
+                + "declare variable $m:switched := switch (\"a\") case item[1] return \"hit\" default return \"miss\"; "
+                + "declare variable $m:windowed := for tumbling window $w in (1, 2) start when item return 1;', "
+                + "'application/xquery')");
         final String prolog = "import module namespace m = 'urn:probe:relvar' at 'xmldb:exist:///db/test/issue-7001.xqm'; "
-                + "let $d := document { <list><item/><item/></list> } return $d/list ! ";
+                + "let $d := document { <list><item>a</item><item/></list> } return $d/list ! ";
 
         for (final String optimize : new String[]{NO_OPTIMIZE, OPTIMIZE}) {
             final ResourceSet result = service.query(optimize + prolog
-                    + "string-join((count($m:step), count($m:filtered), $m:literal + 1), ' ')");
-            assertEquals("0 0 3", result.getResource(0).getContent().toString());
+                    + "string-join((count($m:step), count($m:filtered), $m:literal + 1, $m:switched, "
+                    + "count($m:windowed)), ' ')");
+            assertEquals("0 0 3 miss 0", result.getResource(0).getContent().toString());
         }
     }
 

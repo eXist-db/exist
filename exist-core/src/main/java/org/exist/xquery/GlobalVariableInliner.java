@@ -34,7 +34,7 @@ import static org.exist.xquery.ExpressionUnwrap.simplifyPath;
  * Inlines a reference to a global variable of an imported module when the variable's expression holds none of the
  * constructs that {@code InlineableVisitor} rejects. Meant for literal values and simple constructs over them.
  *
- * <p>A location step is rejected as well: inlined, it would be evaluated against the context of the reference.
+ * <p>A location step is rejected as well: inlined, it would be evaluated against the focus of the reference.
  *
  * <p>{@link #inline} runs the optimizer over the variable's expression before deciding, so the optimizer passes
  * itself in. Logs under {@link Optimizer}'s logger name, so existing logging configuration still applies.
@@ -180,7 +180,12 @@ final class GlobalVariableInliner {
 
         @Override
         public void visitLocationStep(final LocationStep locationStep) {
-            // a step on its own is evaluated against the context item, which a variable's initializer does not have
+            // a step depends on the context item; inlined, it would see the one at the reference
+            inlineable = false;
+        }
+
+        @Override
+        public void visitWindowExpression(final WindowExpr windowExpr) {
             inlineable = false;
         }
 
