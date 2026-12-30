@@ -515,13 +515,9 @@ public class Type {
      *
      * @throws IllegalArgumentException When the type is invalid
      */
-    public static boolean subTypeOf(int subtype, final int supertype) {
-        if (subtype == supertype) {
-            return true;
-        }
-
-        if (supertype == ITEM || supertype == ANY_TYPE) {
-            // Note: this will return true even if subtype == EMPTY_SEQUENCE, maybe return subtype != EMPTY_SEQUENCE ?
+    public static boolean subTypeOf(final int subtype, final int supertype) {
+        // Note: this will return true even if subtype == EMPTY_SEQUENCE, maybe return subtype != EMPTY_SEQUENCE ?
+        if (subtype == supertype || supertype == ITEM || supertype == ANY_TYPE) {
             return true;
         }
 
@@ -542,12 +538,11 @@ public class Type {
             return unionMembersHaveSuperType(subtype, supertype, subtypeMembers);
         }
 
-        subtype = superTypes[subtype];
-        if (subtype == 0) {
-            throw new IllegalArgumentException(
-                    "type " + subtype + " is not a valid type");
+        final int parent = superTypes[subtype];
+        if (parent == 0) {
+            throw new IllegalArgumentException("type " + subtype + " is not a valid type");
         }
-        return subTypeOf(subtype, supertype);
+        return subTypeOf(parent, supertype);
     }
 
     /**
@@ -596,19 +591,30 @@ public class Type {
         }
         // if one of the types is empty(), return the other type: optimizer is free to choose
         // an optimization based on the more specific type.
-        if (type1 == Type.EMPTY_SEQUENCE) {
+        if (type1 == EMPTY_SEQUENCE) {
             return type2;
-        } else if (type2 == Type.EMPTY_SEQUENCE) {
+        } else if (type2 == EMPTY_SEQUENCE) {
             return type1;
         }
 
-        if (unionTypes.containsKey(type1) && subTypeOfUnion(type2, type1)) {
+        if (subTypeOfUnion(type2, type1)) {
             return type2;
         }
-        if (unionTypes.containsKey(type2) && subTypeOfUnion(type1, type2)) {
+        if (subTypeOfUnion(type1, type2)) {
             return type1;
         }
 
+        return getNearestSharedSuperType(type1, type2);
+    }
+
+    /**
+     * Walk up the type hierarchy from both types, to the first type that is on both ways.
+     *
+     * @param type1 type constant for the first type
+     * @param type2 type constant for the second type
+     * @return the shared super type, which is one of the two types if it is a super type of the other
+     */
+    private static int getNearestSharedSuperType(final int type1, final int type2) {
         //TODO : optimize by swapping the arguments based on their numeric values ?
         //Processing lower value first *should* reduce the size of the Set
         //Collect type1's super-types
@@ -642,10 +648,7 @@ public class Type {
      */
     public static boolean hasMember(final int unionType, final int other) {
         final IntArraySet members = unionTypes.get(unionType);
-        if (members == null) {
-            return false;
-        }
-        return members.contains(other);
+        return members != null && members.contains(other);
     }
 
     /**
@@ -658,10 +661,7 @@ public class Type {
      */
     public static boolean subTypeOfUnion(final int subtype, final int unionType) {
         final IntArraySet members = unionTypes.get(unionType);
-        if (members == null) {
-            return false;
-        }
-        return subTypeOfUnion(subtype, unionType, members);
+        return members != null && subTypeOfUnion(subtype, unionType, members);
     }
 
     private static boolean subTypeOfUnion(final int subtype, final int unionType, final IntArraySet members) {
@@ -686,10 +686,7 @@ public class Type {
 
     public static boolean unionMembersHaveSuperType(final int unionType, final int supertype) {
         final IntArraySet members = unionTypes.get(unionType);
-        if (members == null || members.isEmpty()) {
-            return false;
-        }
-        return unionMembersHaveSuperType(unionType, supertype, members);
+        return members != null && unionMembersHaveSuperType(unionType, supertype, members);
     }
 
     private static boolean unionMembersHaveSuperType(final int unionType, final int supertype, final IntArraySet members) {
@@ -843,33 +840,20 @@ public class Type {
      * @throws IllegalArgumentException if the provided argument is not a DOM Node Type.
      */
     public static int fromDomNodeType(final short domNodeType) {
-        switch (domNodeType) {
-            case Node.ELEMENT_NODE:
-                return Type.ELEMENT;
-            case Node.ATTRIBUTE_NODE:
-                return Type.ATTRIBUTE;
-            case Node.TEXT_NODE:
-                return Type.TEXT;
-            case Node.CDATA_SECTION_NODE:
-                return Type.CDATA_SECTION;
-            case Node.PROCESSING_INSTRUCTION_NODE:
-                return Type.PROCESSING_INSTRUCTION;
-            case Node.COMMENT_NODE:
-                return Type.COMMENT;
-            case Node.DOCUMENT_NODE:
-                return Type.DOCUMENT;
+        return switch (domNodeType) {
+            case Node.ELEMENT_NODE -> ELEMENT;
+            case Node.ATTRIBUTE_NODE -> ATTRIBUTE;
+            case Node.TEXT_NODE -> TEXT;
+            case Node.CDATA_SECTION_NODE -> CDATA_SECTION;
+            case Node.PROCESSING_INSTRUCTION_NODE -> PROCESSING_INSTRUCTION;
+            case Node.COMMENT_NODE -> COMMENT;
+            case Node.DOCUMENT_NODE -> DOCUMENT;
 
             // un-mappable Node types, so just return the XDM Node type
-            case Node.ENTITY_REFERENCE_NODE:
-            case Node.ENTITY_NODE:
-            case Node.DOCUMENT_TYPE_NODE:
-            case Node.DOCUMENT_FRAGMENT_NODE:
-            case Node.NOTATION_NODE:
-                return Type.NODE;
+            case Node.ENTITY_REFERENCE_NODE, Node.ENTITY_NODE, Node.DOCUMENT_TYPE_NODE, Node.DOCUMENT_FRAGMENT_NODE,
+                 Node.NOTATION_NODE -> NODE;
 
-            // unknown
-            default:
-                throw new IllegalArgumentException("Unknown DOM Node type: " + domNodeType);
-        }
+            default -> throw new IllegalArgumentException("Unknown DOM Node type: " + domNodeType);
+        };
     }
 }
