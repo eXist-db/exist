@@ -1557,11 +1557,8 @@ public class DocumentImpl extends NodeImpl<DocumentImpl> implements Document {
     @Override
     public String getBaseURI() {
         final Element el = getDocumentElement();
-        if(el != null) {
-            final String baseURI = getDocumentElement().getAttributeNS(Namespaces.XML_NS, "base");
-            if(baseURI != null) {
-                return baseURI;
-            }
+        if (el != null && el.hasAttributeNS(Namespaces.XML_NS, "base")) {
+            return el.getAttributeNS(Namespaces.XML_NS, "base");
         }
         final String docURI = getDocumentURI();
         if(docURI != null) {
