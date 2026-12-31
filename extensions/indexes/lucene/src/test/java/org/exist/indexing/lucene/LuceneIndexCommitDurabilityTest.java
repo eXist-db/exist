@@ -46,8 +46,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * A write that is released while {@code commit()} is running must not be forgotten: it is not part of the
  * commit that was already in progress, so the index has to stay marked as needing a commit. Otherwise the
- * following {@code sync()} (or any later query) has nothing to do and the write is only in memory; an
- * unclean stop then loses it from the Lucene index while the database keeps the document.
+ * following {@code sync()} has nothing to do and the write is only in memory; an unclean stop then loses it from
+ * the Lucene index while the database keeps the document.
  *
  * <p>The interleaving is made deterministic with a deletion policy: its {@code onCommit} callback runs inside
  * {@code IndexWriter.commit()}, after the commit point was written and before {@code LuceneIndex.commit()}

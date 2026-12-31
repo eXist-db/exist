@@ -432,9 +432,8 @@ public class LuceneIndex extends AbstractIndex implements RawBackupSupport {
     }
 
     public <R> R withReader(FunctionE<IndexReader, R, IOException> fn) throws IOException {
-        /* Commit any pending writes so readers see up-to-date data for Lucene-backed
-           features (full-text, facets, util:index-keys, etc.). See #4805. */
-        commit();
+        // The reader is opened on the writer, so a refresh shows every write released before it (#4805). Making the
+        // writes durable is left to sync(): a commit would let the search wait for the disk.
         readerManager.maybeRefreshBlocking();
         final DirectoryReader reader = readerManager.acquire();
         try {
@@ -445,9 +444,7 @@ public class LuceneIndex extends AbstractIndex implements RawBackupSupport {
     }
 
     public <R> R withSearcher(final Function2E<SearcherTaxonomyManager.SearcherAndTaxonomy, R, IOException, XPathException> consumer) throws IOException, XPathException {
-        /* Commit any pending writes so searchers see up-to-date data for Lucene-backed
-           features (full-text, facets, util:index-keys, etc.). See #4805. */
-        commit();
+        // a refresh is enough, as in withReader
         searcherManager.maybeRefreshBlocking();
         final SearcherTaxonomyManager.SearcherAndTaxonomy searcher = searcherManager.acquire();
         try {
