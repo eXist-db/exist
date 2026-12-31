@@ -59,6 +59,10 @@ public class VariableDeclaration extends AbstractExpression implements Rewritabl
         return qname;
     }
 
+    public boolean isExternal() {
+        return isExternal;
+    }
+
     /**
      * Marks this as an external variable declaration. Set by the parser for
      * {@code declare variable $x external} (with or without a default value).

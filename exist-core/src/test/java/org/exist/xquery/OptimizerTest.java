@@ -190,6 +190,60 @@ public class OptimizerTest {
         }
     }
 
+    /**
+     * The declared type of a module variable must be checked with the optimizer on, too, see
+     * https://github.com/eXist-db/exist/issues/7241.
+     */
+    @Test
+    void moduleVariableIsCheckedAgainstDeclaredTypeIssue7241() throws XMLDBException {
+        final XQueryService service = testCollection.getService(XQueryService.class);
+        service.query("xmldb:store('/db/test', 'issue-7241.xqm', 'module namespace t = \"urn:probe:typed\"; "
+                + "declare variable $t:int as xs:integer := \"x\"; "
+                + "declare variable $t:one as xs:string := (\"a\", \"b\"); "
+                + "declare variable $t:sum as xs:integer := 1.5 + 1; declare variable $t:minus as xs:decimal := -1e0; "
+                + "declare variable $t:switch as xs:string := switch (\"a\") case \"a\" return 1 default return 2; "
+                + "declare variable $t:string as xs:string := \"x\"; "
+                + "declare variable $t:strings as xs:string* := (\"a\", \"b\");', "
+                + "'application/xquery')");
+        final String prolog =
+                "import module namespace t = 'urn:probe:typed' at 'xmldb:exist:///db/test/issue-7241.xqm'; ";
+
+        for (final String optimize : new String[]{NO_OPTIMIZE, OPTIMIZE}) {
+            for (final String mismatch : new String[]{"$t:int", "$t:one", "$t:sum", "$t:minus", "$t:switch"}) {
+                final ResourceSet result = service.query(optimize + prolog
+                        + "try { count(" + mismatch + ") } catch err:XPTY0004 { 'XPTY0004' }");
+                assertEquals("XPTY0004", result.getResource(0).getContent().toString(), optimize + mismatch);
+            }
+            final ResourceSet result = service.query(optimize + prolog + "string-join(($t:string, $t:strings))");
+            assertEquals("xab", result.getResource(0).getContent().toString(), optimize);
+        }
+    }
+
+    /**
+     * The default of an external module variable must not replace a value that was passed in.
+     */
+    @Test
+    void passedValueOfModuleVariableOverridesDefault() throws XMLDBException {
+        final XQueryService service = testCollection.getService(XQueryService.class);
+        service.query("xmldb:store('/db/test', 'external.xqm', 'module namespace e = \"urn:probe:external\"; "
+                + "declare variable $e:x external := \"default\"; declare function e:x() { $e:x };', "
+                + "'application/xquery')");
+        final String query =
+                "import module namespace e = 'urn:probe:external' at 'xmldb:exist:///db/test/external.xqm'; "
+                + "string-join(($e:x, e:x()), ' ')";
+
+        for (final String optimize : new String[]{NO_OPTIMIZE, OPTIMIZE}) {
+            assertEquals("default default", service.query(optimize + query).getResource(0).getContent().toString(),
+                    optimize);
+        }
+        service.setNamespace("e", "urn:probe:external");
+        service.declareVariable("e:x", "passed");
+        for (final String optimize : new String[]{NO_OPTIMIZE, OPTIMIZE}) {
+            assertEquals("passed passed", service.query(optimize + query).getResource(0).getContent().toString(),
+                    optimize);
+        }
+    }
+
     private long execute(String query, boolean optimize) throws XMLDBException {
         XQueryService service = testCollection.getService(XQueryService.class);
         if (optimize) {
