@@ -50,7 +50,8 @@ public class VariableDeclaration extends AbstractExpression implements Rewritabl
     private boolean isExternal = false;
     /** True if the external variable already had a value when the query was compiled. In a main query, a value
      *  that does not match the declared type is accepted then: callers pass, for example, a text node for an
-     *  {@code xs:string} to {@code util:eval-with-context}. */
+     *  {@code xs:string} to {@code util:eval-with-context}. A local variable of the query that calls
+     *  {@code util:eval} counts as a value too. */
     private boolean isBoundAtCompileTime = false;
 
     public VariableDeclaration(final XQueryContext context, final QName qname, final Expression expr) {
@@ -101,7 +102,8 @@ public class VariableDeclaration extends AbstractExpression implements Rewritabl
         // a value bound before the query was compiled stays bound
         final Variable supplied = isExternal ? suppliedExternalValue() : null;
         final Variable var = (supplied != null) ? supplied : new VariableImpl(qname);
-        var.setIsInitialized(false);
+        // a supplied value cannot be circular, and the variable may belong to the caller of util:eval
+        var.setIsInitialized(supplied != null);
 
         if (!analyzeDone) {
             final Module[] modules = context.getModules(qname.getNamespaceURI());
@@ -182,8 +184,10 @@ public class VariableDeclaration extends AbstractExpression implements Rewritabl
             context.pushDocumentContext();
             try {
                 context.prologEnter(this);
-                if (isExternal && myModule == null && context.resolveLocalVariable(qname) != null) {
-                    // in util:eval, a local variable of the calling query hides this one
+                if (isExternal && myModule == null && (isBoundAtCompileTime || expression.isEmpty())
+                        && context.resolveLocalVariable(qname) != null) {
+                    // in util:eval, a local variable of the calling query hides this one, but not in functions:
+                    // they need the default if the query was compiled without a value
                     return null;
                 }
                 if (expression.isPresent()) {

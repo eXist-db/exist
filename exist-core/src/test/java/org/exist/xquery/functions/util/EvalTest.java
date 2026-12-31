@@ -238,8 +238,8 @@ public class EvalTest {
     }
 
     /**
-     * A local variable of the calling query hides an external variable of that name, also in a cached query, and
-     * the default of the external variable is not evaluated.
+     * A local variable of the calling query hides an external variable of that name, also in a cached query. The
+     * default is not evaluated if the query was compiled where the local variable is visible.
      */
     @ParameterizedTest
     @ValueSource(strings = {"declare variable $x external; $x", "declare variable $x external := error(); $x"})
@@ -249,6 +249,55 @@ public class EvalTest {
         assertEquals(2, result.getSize());
         assertEquals("a", result.getResource(0).getContent());
         assertEquals("b", result.getResource(1).getContent());
+    }
+
+    /**
+     * In a cached query that was compiled without a value, a local variable of the calling query hides the external
+     * variable in the body, but not in the functions.
+     */
+    @Test
+    void evalLocalVariableOfCallerIsNotVisibleInFunctions() throws XMLDBException {
+        final String query = """
+                let $q := 'declare variable $x external := "d"; declare function local:f() { $x }; local:f(), $x'
+                return (
+                    util:eval($q, true()),
+                    for $x in 'a' return util:eval($q, true())
+                )""";
+        final ResourceSet result = existEmbeddedServer.executeQuery(query);
+        assertEquals(4, result.getSize());
+        assertEquals("d", result.getResource(0).getContent());
+        assertEquals("d", result.getResource(1).getContent());
+        assertEquals("d", result.getResource(2).getContent());
+        assertEquals("a", result.getResource(3).getContent());
+    }
+
+    /**
+     * A global variable of the calling query is still usable after a query that declares it as external fails
+     * its static analysis.
+     */
+    @Test
+    void evalFailingDefaultKeepsGlobalVariableOfCaller() throws XMLDBException {
+        final String query = """
+                declare variable $x := 1;
+                let $r := try {
+                    util:eval('declare variable $x external := $undefined; $x')
+                } catch * { 'failed' }
+                return ($r, util:eval('$x'))""";
+        final ResourceSet result = existEmbeddedServer.executeQuery(query);
+        assertEquals(2, result.getSize());
+        assertEquals("failed", result.getResource(0).getContent());
+        assertEquals("1", result.getResource(1).getContent());
+    }
+
+    /**
+     * The default of an external variable can refer to the global variable of the calling query that supplies it.
+     */
+    @Test
+    void evalDefaultRefersToGlobalVariableOfCaller() throws XMLDBException {
+        final ResourceSet result = existEmbeddedServer.executeQuery(
+                "declare variable $x := 1; util:eval('declare variable $x external := $x; $x')");
+        assertEquals(1, result.getSize());
+        assertEquals("1", result.getResource(0).getContent());
     }
 
     @Test
