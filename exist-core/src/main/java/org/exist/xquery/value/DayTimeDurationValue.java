@@ -105,42 +105,32 @@ public class DayTimeDurationValue extends OrderedDurationValue {
         return CANONICAL_ZERO_DURATION;
     }
 
+    @Override
     public String getStringValue() {
         final Duration canonicalDuration = getCanonicalDuration();
+        final Number days = canonicalDuration.getField(DatatypeConstants.DAYS);
+        final Number hours = canonicalDuration.getField(DatatypeConstants.HOURS);
+        final Number minutes = canonicalDuration.getField(DatatypeConstants.MINUTES);
+        final BigDecimal seconds = (BigDecimal) canonicalDuration.getField(DatatypeConstants.SECONDS);
 
-        final int d = canonicalDuration.getDays();
-        final int h = canonicalDuration.getHours();
-        final int m = canonicalDuration.getMinutes();
-        Number s = canonicalDuration.getField(DatatypeConstants.SECONDS);
-        if (s == null) {
-            s = 0;
+        // Canonicalization leaves zero fields unset, except for the seconds in PT0S.
+        final StringBuilder sb = new StringBuilder((canonicalDuration.getSign() < 0) ? "-P" : "P");
+        if (days != null) {
+            sb.append(days).append('D');
         }
-
-        //Copied from Saxon 8.6.1
-        final StringBuilder sb = new StringBuilder(32);
-        if (canonicalDuration.getSign() < 0) {
-            sb.append('-');
-        }
-        sb.append('P');
-        if (d != 0) {
-            sb.append(d + "D");
-        }
-        if (d == 0 || h != 0 || m != 0 || s.intValue() != 0) {
+        if (hours != null || minutes != null || seconds != null) {
             sb.append('T');
         }
-        if (h != 0) {
-            sb.append(h + "H");
+        if (hours != null) {
+            sb.append(hours).append('H');
         }
-        if (m != 0) {
-            sb.append(m + "M");
+        if (minutes != null) {
+            sb.append(minutes).append('M');
         }
-        if ((s.intValue() != 0) || (d == 0 && m == 0 && h == 0)) {
-            sb.append(net.sf.saxon.value.FloatValue.floatToString(s.floatValue()));
-            sb.append("S");
+        if (seconds != null) {
+            sb.append(seconds.stripTrailingZeros().toPlainString()).append('S');
         }
-        //End of copy
         return sb.toString();
-
     }
 
     public AtomicValue convertTo(final int requiredType) throws XPathException {
