@@ -24,6 +24,9 @@ package org.exist.xquery;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.exist.xquery.functions.array.ArrayConstructor;
+import org.exist.xquery.value.SequenceType;
+import org.exist.xquery.value.Type;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
 
@@ -36,6 +39,9 @@ import static org.exist.xquery.ExpressionUnwrap.simplifyPath;
  *
  * <p>A location step is not rejected: a variable defined by a relative path is then evaluated against the context of
  * the reference instead of failing for the lack of one at its declaration.
+ *
+ * <p>An external variable is not inlined, as a value can be passed in for it, nor is one whose expression may not
+ * match the declared type: that is only checked when the declaration is evaluated.
  *
  * <p>{@link #inline} runs the optimizer over the variable's expression before deciding, so the optimizer passes
  * itself in. Logs under {@link Optimizer}'s logger name, so existing logging configuration still applies.
@@ -72,7 +78,8 @@ final class GlobalVariableInliner {
                                 final Expression expression = simplifyPath(declaration.getExpression().get());
                                 final InlineableVisitor visitor = new InlineableVisitor();
                                 expression.accept(visitor);
-                                if (visitor.isInlineable()) {
+                                if (visitor.isInlineable() && !declaration.isExternal()
+                                        && matchesDeclaredType(expression, declaration.getSequenceType())) {
                                     final Expression parent = ref.getParent();
                                     if (parent instanceof final RewritableExpression parentRewritableExpression) {
                                         if (LOG.isDebugEnabled()) {
@@ -89,6 +96,21 @@ final class GlobalVariableInliner {
                 }
             }
         }
+    }
+
+    /**
+     * Check if the value of an expression is known to match a declared type. Only the static type of a literal is
+     * relied on: that of other expressions, such as {@code 1.5 + 1}, can be narrower than their value.
+     *
+     * @param expression the expression of the variable
+     * @param declaredType the declared type of the variable, or null if it has none
+     * @return true if there is no declared type, or the expression is a literal that matches it
+     */
+    private static boolean matchesDeclaredType(final Expression expression, @Nullable final SequenceType declaredType) {
+        return declaredType == null
+                || (expression instanceof LiteralValue
+                && Type.subTypeOf(expression.returnsType(), declaredType.getPrimaryType())
+                && declaredType.getCardinality().isSuperCardinalityOrEqualOf(expression.getCardinality()));
     }
 
     /**
