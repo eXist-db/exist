@@ -22,7 +22,7 @@
 xquery version "3.1";
 
 (:~
- : Tests for the op:numeric-multiply operator.
+ : Tests for the op:numeric-mod operator.
  :)
 module namespace onmod = "http://exist-db.org/test/op-numeric-mod";
 

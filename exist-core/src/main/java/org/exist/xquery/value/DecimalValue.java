@@ -360,18 +360,22 @@ public class DecimalValue extends NumericValue {
 
     @Override
     public ComputableValue minus(final ComputableValue other) throws XPathException {
+        if (other instanceof IntegerValue) {
+            return minus(toDecimal(other));
+        }
         return switch (other.getType()) {
             case Type.DECIMAL -> new DecimalValue(getExpression(), value.subtract(((DecimalValue) other).value));
-            case Type.INTEGER -> minus((ComputableValue) other.convertTo(getType()));
             default -> ((ComputableValue) convertTo(other.getType())).minus(other);
         };
     }
 
     @Override
     public ComputableValue plus(final ComputableValue other) throws XPathException {
+        if (other instanceof IntegerValue) {
+            return plus(toDecimal(other));
+        }
         return switch (other.getType()) {
             case Type.DECIMAL -> new DecimalValue(getExpression(), value.add(((DecimalValue) other).value));
-            case Type.INTEGER -> plus((ComputableValue) other.convertTo(getType()));
             default -> ((ComputableValue) convertTo(other.getType())).plus(other);
         };
     }
@@ -380,9 +384,11 @@ public class DecimalValue extends NumericValue {
      * @see org.exist.xquery.value.NumericValue#mult(org.exist.xquery.value.NumericValue)
      */
     public ComputableValue mult(ComputableValue other) throws XPathException {
+        if (other instanceof IntegerValue) {
+            return mult(toDecimal(other));
+        }
         return switch (other.getType()) {
             case Type.DECIMAL -> new DecimalValue(getExpression(), value.multiply(((DecimalValue) other).value));
-            case Type.INTEGER -> mult((ComputableValue) other.convertTo(getType()));
             case Type.DAY_TIME_DURATION, Type.YEAR_MONTH_DURATION -> other.mult(this);
             default -> ((ComputableValue) convertTo(other.getType())).mult(other);
         };
@@ -392,26 +398,29 @@ public class DecimalValue extends NumericValue {
      * @see org.exist.xquery.value.NumericValue#div(org.exist.xquery.value.NumericValue)
      */
     public ComputableValue div(ComputableValue other) throws XPathException {
-        switch (other.getType()) {
-            //case Type.DECIMAL:
-            //return new DecimalValue(value.divide(((DecimalValue) other).value, BigDecimal.ROUND_HALF_UP));
-            case Type.INTEGER:
-                return div((ComputableValue) other.convertTo(getType()));
-            default:
-                if (!(other instanceof DecimalValue)) {
-                    final ComputableValue n = (ComputableValue) this.convertTo(other.getType());
-                    return n.div(other);
-                }
-                if (((DecimalValue) other).isZero()) {
-                    throw new XPathException(getExpression(), ErrorCodes.FOAR0001, "division by zero");
-                }
-
-                //Copied from Saxon 8.6.1
-                final int scale = Math.max(DIVIDE_PRECISION, Math.max(value.scale(), ((DecimalValue) other).value.scale()));
-                final BigDecimal result = value.divide(((DecimalValue) other).value, scale, RoundingMode.HALF_DOWN);
-                return new DecimalValue(getExpression(), result);
-            //End of copy
+        if (other instanceof IntegerValue) {
+            return div(toDecimal(other));
         }
+        if (!(other instanceof DecimalValue)) {
+            return ((ComputableValue) convertTo(other.getType())).div(other);
+        }
+        if (((DecimalValue) other).isZero()) {
+            throw new XPathException(getExpression(), ErrorCodes.FOAR0001, "division by zero");
+        }
+
+        //Copied from Saxon 8.6.1
+        final int scale = Math.max(DIVIDE_PRECISION, Math.max(value.scale(), ((DecimalValue) other).value.scale()));
+        final BigDecimal result = value.divide(((DecimalValue) other).value, scale, RoundingMode.HALF_DOWN);
+        return new DecimalValue(getExpression(), result);
+        //End of copy
+    }
+
+    /**
+     * An operation on an xs:decimal and an xs:integer, or a type derived from it, is one on two xs:decimal values.
+     * Converting the xs:decimal to the type of the integer instead would cut off its fraction.
+     */
+    private static DecimalValue toDecimal(final ComputableValue integer) throws XPathException {
+        return (DecimalValue) integer.convertTo(Type.DECIMAL);
     }
 
     public IntegerValue idiv(NumericValue other) throws XPathException {
@@ -428,6 +437,9 @@ public class DecimalValue extends NumericValue {
      * @see org.exist.xquery.value.NumericValue#mod(org.exist.xquery.value.NumericValue)
      */
     public NumericValue mod(NumericValue other) throws XPathException {
+        if (other instanceof IntegerValue) {
+            return mod(toDecimal(other));
+        }
         if (other.getType() == Type.DECIMAL) {
             if (other.isZero()) {
                 throw new XPathException(getExpression(), ErrorCodes.FOAR0001, "division by zero");
