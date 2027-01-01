@@ -753,4 +753,26 @@ public abstract class Function extends PathExpr {
         );
     }
 
+    /**
+     * A function that an index can answer returns nodes it found: from its first argument if it takes nodes there, else,
+     * as the functions that search named fields do, from the context set. Of any other function nothing is known.
+     */
+    @Override
+    public ContextOrigin contextOrigin() {
+        if (!(this instanceof Optimizable || this instanceof IndexUseReporter)) {
+            return ContextOrigin.MIXED;
+        }
+        if (!takesNodesFirst()) {
+            return ContextOrigin.CONTEXT;
+        }
+        // the other arguments only: a part asked twice is asked 2^n times at depth n
+        return getArgument(0).contextOrigin().withSearchKey(ContextOrigin.ofEach(steps.stream().skip(1)));
+    }
+
+    /**
+     * @return true if the nodes this function returns are found from its first argument
+     */
+    protected boolean takesNodesFirst() {
+        return Type.subTypeOf(getSignature().getArgumentTypes()[0].getPrimaryType(), Type.NODE);
+    }
 }

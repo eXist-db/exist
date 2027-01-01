@@ -85,4 +85,10 @@ public abstract class BinaryOp extends PathExpr {
     public Expression simplify() {
     	return this;
     }
+
+    /** Not a path. */
+    @Override
+    public ContextOrigin contextOrigin() {
+        return ContextOrigin.MIXED;
+    }
 }

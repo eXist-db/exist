@@ -110,4 +110,10 @@ public class ArrayConstructor extends AbstractExpression implements Operands {
             expr.accept(visitor);
         }
     }
+
+    /** An array holds the nodes of its members. */
+    @Override
+    public ContextOrigin contextOrigin() {
+        return ContextOrigin.ofEach(arguments.stream());
+    }
 }

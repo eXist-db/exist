@@ -114,4 +114,9 @@ public abstract class LogicalOp extends BinaryOp implements Operands {
     public boolean isRewritable() {
     	return rewritable;
     }
+
+    @Override
+    public ContextOrigin contextOrigin() {
+        return ContextOrigin.ofAll(this);
+    }
 }

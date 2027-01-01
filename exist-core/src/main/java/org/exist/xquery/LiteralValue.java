@@ -115,4 +115,9 @@ public class LiteralValue extends AbstractExpression {
 	 */
 	public void resetState(boolean postOptimization) {
 	}
+
+    @Override
+    public ContextOrigin contextOrigin() {
+        return ContextOrigin.INDEPENDENT;
+    }
 }

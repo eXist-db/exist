@@ -37,6 +37,72 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 class PathShapesTest {
 
+    /** The answers of a predicate that holds where a child {@code t} is "hit". */
+    private static final String ARGUMENT_HITS = """
+            desc               1 2 3 #3
+            child              1 2 3 #3
+            desc-after-child   1 2 3 #3
+            self               1 2 3 #3
+            wildcard           1 2 3 o1 o2 o3 #6
+            wildcard-desc      1 2 3 o1 o2 o3 #6
+            union              1 2 3 o1 o2 o3 #6
+            variable           1 2 3 #3
+            two-filters        2 3 #2
+            typed-argument     1 2 3 #3
+            parent             1 2 3 #3
+            following-sibling  o1 o2 o3 #3
+            nested-child       #0
+            nested-desc        c1 c2 c3 #3
+            pred-before        2 3 #2
+            narrowed           3 #1
+            for                1 2 #2
+            doc-filter         #0
+            """;
+
+    /** The answers of a predicate that holds nowhere. */
+    private static final String ARGUMENT_NONE = """
+            desc               #0
+            child              #0
+            desc-after-child   #0
+            self               #0
+            wildcard           #0
+            wildcard-desc      #0
+            union              #0
+            variable           #0
+            two-filters        #0
+            typed-argument     #0
+            parent             #0
+            following-sibling  #0
+            nested-child       #0
+            nested-desc        #0
+            pred-before        #0
+            narrowed           #0
+            for                #0
+            doc-filter         #0
+            """;
+
+    /** The answers of a predicate that holds everywhere. */
+    private static final String ARGUMENT_ALL = """
+            desc               1 10 2 3 4 5 6 7 8 9 #10
+            child              1 10 2 3 4 5 6 7 8 9 #10
+            desc-after-child   1 10 2 3 4 5 6 7 8 9 #10
+            self               1 10 2 3 4 5 6 7 8 9 #10
+            wildcard           1 10 2 3 4 5 6 7 8 9 o1 o10 o2 o3 o4 o5 o6 o7 o8 o9 #20
+            wildcard-desc      1 10 2 3 4 5 6 7 8 9 o1 o10 o2 o3 o4 o5 o6 o7 o8 o9 #50
+            union              1 10 2 3 4 5 6 7 8 9 o1 o10 o2 o3 o4 o5 o6 o7 o8 o9 #20
+            variable           1 10 2 3 4 5 6 7 8 9 #10
+            two-filters        10 2 3 4 5 6 7 8 9 #9
+            typed-argument     1 10 2 3 4 5 6 7 8 9 #10
+            parent             1 10 2 3 4 5 6 7 8 9 #10
+            following-sibling  o1 o10 o2 o3 o4 o5 o6 o7 o8 o9 #10
+            nested-child       t1 t10 t2 t3 t4 t5 t6 t7 t8 t9 #10
+            nested-desc        c1 c10 c2 c3 c4 c5 c6 c7 c8 c9 t1 t10 t2 t3 t4 t5 t6 t7 t8 t9 #20
+            pred-before        10 2 3 4 5 6 7 8 9 #9
+            narrowed           10 3 4 5 6 7 8 9 #8
+            for                1 2 #2
+            doc-filter         #10
+            """;
+
     @Test
     void rangeIsGenerated() throws IOException {
         final Path file = Path.of("src/test/xquery/range/path-shapes.xqm");
@@ -527,6 +593,9 @@ class PathShapesTest {
         final Matrix matrix = new Matrix("noindex")
                 .index("");
 
+        // nodes that are not found from the step, https://github.com/eXist-db/exist/issues/7178
+        matrix.variable("declare variable $ps:HITS := collection($ps:COLLECTION || \"/flat\")//t[. = \"hit\"];")
+                .variable("declare variable $ps:NONE := collection($ps:COLLECTION || \"/flat\")//nothing;");
         matrix.section("A range comparison", "eq", ". = \"hit\"", PathShapes.STEP, """
                 desc                    1 2 3 #3
                 child                   1 2 3 #3
@@ -830,6 +899,30 @@ class PathShapesTest {
                 empty-between          1 2 #2
                 typed-count            1 2 #2
                 """);
+        matrix.section("A variable compared with a child", "var-on-the-left", "$ps:HITS = t", PathShapes.ARGUMENT, ARGUMENT_HITS);
+        matrix.section("A child compared with a variable", "var-on-the-right", "t = $ps:HITS", PathShapes.ARGUMENT, ARGUMENT_HITS);
+        matrix.section("A path into another document", "other-document", "doc($ps:COLLECTION || \"/flat/d1.xml\")//t = t", PathShapes.ARGUMENT, ARGUMENT_HITS);
+        matrix.section("A variable filtered by position, as a search key", "var-positional-key", "t = $ps:HITS[1]", PathShapes.ARGUMENT, ARGUMENT_HITS);
+        matrix.section("A child through a simple map", "simple-map", "t[. = \"hit\"] ! .", PathShapes.ARGUMENT, ARGUMENT_HITS);
+        matrix.section("A child through an arrow", "arrow", "t[. = \"hit\"] => reverse()", PathShapes.ARGUMENT, ARGUMENT_HITS);
+        matrix.section("A child through an array lookup", "array-lookup", "[ t[. = \"hit\"] ]?1", PathShapes.ARGUMENT, ARGUMENT_HITS);
+        matrix.section("A child through a map lookup", "map-lookup", "map { \"a\": t[. = \"hit\"] }?a", PathShapes.ARGUMENT, ARGUMENT_HITS);
+        matrix.section("A child united with an empty variable", "union-with-var", "t[. = \"hit\"] | $ps:NONE", PathShapes.ARGUMENT, ARGUMENT_HITS);
+        matrix.section("An empty variable", "var-empty", "$ps:NONE", PathShapes.ARGUMENT, ARGUMENT_NONE);
+        matrix.section("fn:not of a variable", "not-var", "not($ps:HITS)", PathShapes.ARGUMENT, ARGUMENT_NONE);
+        matrix.section("A variable as the predicate", "var-value", "$ps:HITS", PathShapes.ARGUMENT, ARGUMENT_ALL);
+        matrix.section("A variable filtered by position", "var-positional", "$ps:HITS[1]", PathShapes.ARGUMENT, ARGUMENT_ALL);
+        matrix.section("fn:not of an empty variable", "not-empty-var", "not($ps:NONE)", PathShapes.ARGUMENT, ARGUMENT_ALL);
+        // a let clause leaves the focus alone
+        matrix.section("A let returning a child", "let-child", "let $v := 1 return t[. = \"hit\"]", PathShapes.ARGUMENT, ARGUMENT_HITS);
+        matrix.section("A let returning a path from the item", "let-self-path", "let $v := 1 return ./t[. = \"hit\"]", PathShapes.ARGUMENT, ARGUMENT_HITS);
+        matrix.section("A let binding a search key", "let-key", "let $v := \"hit\" return t = $v", PathShapes.ARGUMENT, ARGUMENT_HITS);
+        matrix.section("A let returning its variable", "let-variable", "let $v := t[. = \"hit\"] return $v", PathShapes.ARGUMENT, ARGUMENT_HITS);
+        matrix.section("A let binding a key from the item", "let-item-key", "let $k := @a return t != $k", PathShapes.ARGUMENT, ARGUMENT_NONE);
+        matrix.section("A let binding the item", "let-from-item", "let $v := . return $v/t[. = \"hit\"]", PathShapes.ARGUMENT, ARGUMENT_HITS);
+        matrix.section("Two let clauses", "let-nested", "let $a := 1 let $b := \"hit\" return t[. = $b]", PathShapes.ARGUMENT, ARGUMENT_HITS);
+        matrix.section("A let with a position", "let-position", "let $v := 1 return t[position() = $v][. = \"hit\"]", PathShapes.ARGUMENT, ARGUMENT_HITS);
+        matrix.section("A let returning nodes from outside", "let-outside", "let $v := 1 return $ps:HITS", PathShapes.ARGUMENT, ARGUMENT_ALL);
         return matrix;
     }
 }

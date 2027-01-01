@@ -170,3 +170,55 @@ declare
 function t:wildcard-self() {
     t:difference(function($d) { $d//div[*[.]]/@n })
 };
+
+(: a where clause runs on everything its variable is bound to: a path from that variable is found from there :)
+declare
+    %test:assertEmpty
+function t:where-clause-over-a-variable() {
+    t:difference(function($d) {
+        (
+            count(for $p in $d//p where $p/text() eq "x" return $p),
+            count(for $v in $d//div where $v/@n eq "1" return $v),
+            count(for $p in $d//p where $p/text() = "x" return $p),
+            count(for $p in $d//p where not($p/text() = "x") return $p),
+            count(for $v in $d//div where not($v/head) return $v)
+        )
+    })
+};
+
+(: the answers over the stored document and over the nodes in memory :)
+declare %private function t:both($query as function(*)) {
+    string-join($query(doc($t:COLLECTION || "/test.xml")) ! string(), " "),
+    string-join($query($t:XML) ! string(), " ")
+};
+
+(: a let clause binds a variable and leaves the focus alone: a predicate reads each item through it :)
+declare
+    %test:assertEquals("outer inner", "outer inner")
+function t:let-returns-a-child() {
+    t:both(function($d) { $d//div[let $v := 1 return head]/@n })
+};
+
+declare
+    %test:assertEquals("outer inner", "outer inner")
+function t:let-returns-a-path-from-the-item() {
+    t:both(function($d) { $d//div[let $v := 1 return ./head]/@n })
+};
+
+declare
+    %test:assertEquals("div", "div")
+function t:let-returns-an-attribute() {
+    t:both(function($d) { $d/doc/div/*[let $v := 1 return @n]/local-name() })
+};
+
+declare
+    %test:assertEquals("inner last", "inner last")
+function t:let-binds-a-search-key() {
+    t:both(function($d) { $d//div[let $v := "z" return p = $v]/@n })
+};
+
+declare
+    %test:assertEquals("outer inner", "outer inner")
+function t:let-returns-its-variable() {
+    t:both(function($d) { $d//div[let $v := head return $v]/@n })
+};

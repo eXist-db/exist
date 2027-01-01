@@ -195,4 +195,9 @@ public class DebuggableExpression implements Expression, RewritableExpression {
     public boolean evalNextExpressionOnEmptyContextSequence() {
         return false;
     }
+
+    @Override
+    public ContextOrigin contextOrigin() {
+        return expression.contextOrigin();
+    }
 }

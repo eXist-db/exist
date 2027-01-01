@@ -421,6 +421,7 @@ public final class PathShapes {
         private String partialIndex;
         private final List<Object> parts = new ArrayList<>();
         private final Map<String, String> pendingCells = new LinkedHashMap<>();
+        private final List<String> variables = new ArrayList<>();
 
         /** @param name the name of the file's module and collection: {@code path-shapes/name} and {@code test-path-shapes-name} */
         public Matrix(final String name) {
@@ -453,6 +454,20 @@ public final class PathShapes {
         public Matrix withVectors() {
             this.vectors = true;
             return this;
+        }
+
+        /**
+         * Declares a variable the predicates can use, such as {@code declare variable $ps:HITS := ...;}: nodes that are
+         * not found from the step.
+         */
+        public Matrix variable(final String declaration) {
+            variables.add(declaration);
+            return this;
+        }
+
+        /** The declarations added with {@link #variable}, what a {@link Cell}'s query needs besides the functions. */
+        public String variables() {
+            return variables.stream().map(v -> v + "\n").collect(Collectors.joining());
         }
 
         /**
@@ -545,6 +560,9 @@ public final class PathShapes {
             }
             final String fixture = vectors ? FIXTURE_WITH_VECTORS : FIXTURE;
             out.append(partialIndex == null ? fixture : addStateCollections(fixture));
+            if (!variables.isEmpty()) {
+                out.append('\n').append(variables());
+            }
             for (final Object part : parts) {
                 out.append('\n');
                 if (part instanceof Section section) {

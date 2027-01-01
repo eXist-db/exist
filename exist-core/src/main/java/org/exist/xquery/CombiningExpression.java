@@ -158,4 +158,9 @@ public abstract class CombiningExpression extends AbstractExpression implements 
 	public PathExpr getRight() {
 		return right;
 	}
+
+    @Override
+    public ContextOrigin contextOrigin() {
+        return getLeft().contextOrigin().and(getRight().contextOrigin());
+    }
 }

@@ -213,4 +213,11 @@ public interface Expression extends Materializable {
      * @return true if the next expression should be evaluated, false otherwise.
      */
     boolean evalNextExpressionOnEmptyContextSequence();
+
+    /**
+     * @return where the nodes of this expression come from when it is the value of a predicate
+     */
+    default ContextOrigin contextOrigin() {
+        return ContextOrigin.MIXED;
+    }
 }

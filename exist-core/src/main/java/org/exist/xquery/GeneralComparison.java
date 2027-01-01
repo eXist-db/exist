@@ -249,6 +249,18 @@ public class GeneralComparison extends BinaryOp implements Optimizable, IndexUse
         }
     }
 
+    private boolean leftSelectsNodesFromContext() {
+        return Type.subTypeOf(getLeft().returnsType(), Type.NODE) && findsLeftNodesFromContext();
+    }
+
+    /**
+     * The node set route maps each matching node of the left operand back to the context node it was found from. In a
+     * where clause the context is what the variables are bound to, so there a path from a variable is found from it.
+     */
+    private boolean findsLeftNodesFromContext() {
+        return inWhereClause || getLeft().contextOrigin() == ContextOrigin.CONTEXT;
+    }
+
     @Override
     public Sequence canOptimizeSequence(final Sequence contextSequence) {
         final int indexType = contextQName == null
@@ -404,7 +416,7 @@ public class GeneralComparison extends BinaryOp implements Optimizable, IndexUse
      */
     public int returnsType()
     {
-        if( inPredicate && ( !Dependency.dependsOn( this, Dependency.CONTEXT_ITEM ) ) ) {
+        if( inPredicate && ( !Dependency.dependsOn( this, Dependency.CONTEXT_ITEM ) ) && findsLeftNodesFromContext() ) {
             return( getLeft().returnsType() );
         }
 
@@ -602,7 +614,7 @@ public class GeneralComparison extends BinaryOp implements Optimizable, IndexUse
                      * This works only inside a predicate. The node set will always be the left
                      * operand.
                      */
-                    if( inPredicate && !invalidNodeEvaluation && !Dependency.dependsOn( this, Dependency.CONTEXT_ITEM ) && Type.subTypeOf( getLeft().returnsType(), Type.NODE ) && ( ( contextSequence == null ) || contextSequence.isPersistentSet() ) ) {
+                    if( inPredicate && !invalidNodeEvaluation && !Dependency.dependsOn( this, Dependency.CONTEXT_ITEM ) && leftSelectsNodesFromContext() && ( ( contextSequence == null ) || contextSequence.isPersistentSet() ) ) {
 
                         if( contextItem != null ) {
                             contextSequence = contextItem.toSequence();
@@ -1595,5 +1607,11 @@ public class GeneralComparison extends BinaryOp implements Optimizable, IndexUse
     public void clearPreSelection() {
         preselectResult = null;
         LocationStep.forgetPreloadedData(contextStep);
+    }
+
+    /** The nodes are the left operand's; the right one matters only if the left one reads nothing from the context. */
+    @Override
+    public ContextOrigin contextOrigin() {
+        return getLeft().contextOrigin().withSearchKey(getRight().contextOrigin());
     }
 }

@@ -189,4 +189,9 @@ public class VariableReference extends AbstractExpression {
     public Expression getParent() {
         return parent;
     }
+
+    @Override
+    public ContextOrigin contextOrigin() {
+        return ContextOrigin.INDEPENDENT;
+    }
 }

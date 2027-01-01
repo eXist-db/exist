@@ -22,6 +22,7 @@
 package org.exist.xquery.functions.fn;
 
 import org.exist.dom.QName;
+import org.exist.xquery.ContextOrigin;
 import org.exist.xquery.AnalyzeContextInfo;
 import org.exist.xquery.Cardinality;
 import org.exist.xquery.Dependency;
@@ -100,5 +101,11 @@ public class FunUnordered extends Function {
      */
     public int returnsType() {
         return getArgument(0).returnsType();
+    }
+
+    /** Every node of the argument is kept. */
+    @Override
+    public ContextOrigin contextOrigin() {
+        return getArgument(0).contextOrigin();
     }
 }

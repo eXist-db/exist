@@ -275,4 +275,9 @@ public class InternalFunctionCall extends Function {
     public void accept(final ExpressionVisitor visitor) {
         function.accept(visitor);
     }
+
+    @Override
+    public ContextOrigin contextOrigin() {
+        return getFunction().contextOrigin();
+    }
 }

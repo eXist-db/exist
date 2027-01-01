@@ -742,4 +742,10 @@ public final class FunMatches extends Function implements BoundSequenceOptimizab
         preselectResult = null;
         LocationStep.forgetPreloadedData(contextStep);
     }
+
+    /** The input is atomized, but the nodes selected are those it came from. */
+    @Override
+    protected boolean takesNodesFirst() {
+        return true;
+    }
 }
