@@ -89,6 +89,9 @@ class PathShapesTest {
                 narrowed                3 #1
                 in-predicate            1 2 3 #3
                 for                     1 2 #2
+                pos-first               #0
+                pos-second              1 2 3 #3
+                pos-after               1 2 3 #3
                 doc-filter              #3
                 doc-variable            #3
                 doc-self                #3
@@ -149,6 +152,9 @@ class PathShapesTest {
                 narrowed                3 #1
                 in-predicate            1 2 3 #3
                 for                     1 2 #2
+                pos-first               #0
+                pos-second              1 2 3 #3
+                pos-after               1 2 3 #3
                 doc-filter              #3
                 doc-variable            #3
                 doc-self                #3
@@ -211,6 +217,9 @@ class PathShapesTest {
                 narrowed                3 4 5 #3
                 in-predicate            1 2 3 #3
                 for                     1 2 #2
+                pos-first               #0
+                pos-second              #0
+                pos-after               #0
                 doc-filter              #3
                 doc-variable            #3
                 doc-self                #3
@@ -278,6 +287,9 @@ class PathShapesTest {
                 narrowed                3 4 5 #3
                 in-predicate            1 2 3 #3
                 for                     1 2 #2
+                pos-first               #0
+                pos-second              #0
+                pos-after               #0
                 doc-filter              #3
                 doc-variable            #3
                 doc-self                #3

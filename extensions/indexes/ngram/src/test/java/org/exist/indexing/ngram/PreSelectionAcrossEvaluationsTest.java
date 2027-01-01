@@ -143,11 +143,15 @@ public class PreSelectionAcrossEvaluationsTest {
         assertPreSelected("ngram", "import module namespace ngram = 'http://exist-db.org/xquery/ngram'; " + over("pn-indexed", "pn-plain", "ngram:contains(@cat, 'zeb')"));
     }
 
+    /**
+     * The step is empty the first time. It is emptied by a condition that is not a position: a position in front of the
+     * lookup keeps the index from pre-selecting the step (#7106).
+     */
     @Test
     void containsOverASequenceThatIsSometimesEmpty() throws Exception {
         final String module = "import module namespace ngram = 'http://exist-db.org/xquery/ngram'; ";
         final String path = "string-join(for $n in (0, 3, 0, 3) return string(count(collection('/db/pn-indexed')//div"
-                + "[position() <= $n][ngram:contains(., 'zeb')])), '|')";
+                + "[$n > 0][ngram:contains(., 'zeb')])), '|')";
         assertEquals("0|2|0|2", answer(path));
         assertPreSelected("ngram", module + path);
     }

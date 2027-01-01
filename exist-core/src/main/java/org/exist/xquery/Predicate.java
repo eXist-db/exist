@@ -722,6 +722,27 @@ public class Predicate extends PathExpr implements CallScopedState {
         }
     }
 
+    /**
+     * Whether this predicate may select by position: its expression reads the position or the size of the context, or
+     * its value may be a number, which selects the item at that position. An index that pre-selects the items of a step
+     * leaves out the items it does not find, so a predicate that may select by position has to see the step's items
+     * before any pre-selection. Decided from the static type, before evaluation: a value whose type is not known may be a
+     * number.
+     *
+     * @return false only if the predicate certainly filters by a truth value or by nodes
+     */
+    public boolean mayBePositional() {
+        if (getLength() != 1) {
+            return true;
+        }
+        final Expression inner = getExpression(0);
+        if (Dependency.dependsOn(inner, Dependency.CONTEXT_POSITION)) {
+            return true;
+        }
+        final int type = inner.returnsType();
+        return type != Type.BOOLEAN && !Type.subTypeOf(type, Type.NODE);
+    }
+
     ExecutionMode getExecutionMode() {
         return executionMode;
     }

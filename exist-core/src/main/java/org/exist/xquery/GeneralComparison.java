@@ -557,6 +557,11 @@ public class GeneralComparison extends BinaryOp implements Optimizable, IndexUse
     }
 
 
+    /** Whether there is a pre-selection that the step may be given, see {@link LocationStep#mayTakePreloadedData}. */
+    private boolean hasUsablePreselection() {
+        return preselectResult != null && LocationStep.mayTakePreloadedData(contextStep);
+    }
+
     /* (non-Javadoc)
      * @see org.exist.xquery.Expression#eval(org.exist.xquery.StaticContext, org.exist.dom.persistent.DocumentSet, org.exist.xquery.value.Sequence, org.exist.xquery.value.Item)
      */
@@ -594,7 +599,7 @@ public class GeneralComparison extends BinaryOp implements Optimizable, IndexUse
                 result = Sequence.EMPTY_SEQUENCE;
             } else {
 
-                if( ( contextStep == null ) || ( preselectResult == null ) ) {
+                if( ( contextStep == null ) || !hasUsablePreselection() ) {
 
                     /*
                      * If we are inside a predicate and one of the arguments is a node set,
