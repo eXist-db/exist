@@ -93,3 +93,18 @@ declare %test:assertFalse
 function de:deep-equal-of-mixed-types() {
     deep-equal(xs:dayTimeDuration("-PT0.1S"), $de:positive)
 };
+
+(: A month has no fixed number of days, so months are compared before seconds. :)
+declare %test:assertEquals("-P1M", "PT0.1S", "P30D", "P40D", "P1M", "P1Y")
+function de:order-by-mixed-types() {
+    for $duration in (
+        xs:dayTimeDuration("P40D"), xs:yearMonthDuration("P1Y"), xs:dayTimeDuration("P30D"),
+        xs:yearMonthDuration("P1M"), xs:dayTimeDuration("PT0.1S"), xs:yearMonthDuration("-P1M"))
+    order by $duration
+    return string($duration)
+};
+
+declare %test:assertError("XPTY0004")
+function de:mixed-types-are-not-ordered() {
+    xs:yearMonthDuration("P1M") gt xs:dayTimeDuration("P30D")
+};
