@@ -237,17 +237,20 @@ public class ExternalModuleImpl implements ExternalModule {
         Variable var = mStaticVariables.get(qname);
         if (isReady && decl != null && (var == null || var.getValue() == null)) {
 
-            // Make sure Analyze has been called, see - https://github.com/eXist-db/exist/issues/4096
-            final AnalyzeContextInfo declContextInfo;
-            if (contextInfo != null) {
-                declContextInfo = new AnalyzeContextInfo(contextInfo);
-            } else {
-                declContextInfo = new AnalyzeContextInfo();
+            final boolean analyzing = getContext().getRootContext().isAnalyzing();
+            // A forward reference needs the declaration (#4096). Reuse it during analysis
+            // instead of analyzing the same initializer once per reference.
+            if (var == null || !analyzing) {
+                final AnalyzeContextInfo info = (contextInfo == null)
+                        ? new AnalyzeContextInfo()
+                        : new AnalyzeContextInfo(contextInfo);
+                info.removeFlag(Expression.EVALUATE_VARIABLE);
+                decl.analyze(info);
+                var = mStaticVariables.get(qname);
             }
-            decl.analyze(declContextInfo);
-
-            decl.eval(getContext().getContextItem(), null);
-            var = mStaticVariables.get(qname);
+            if (!analyzing || (contextInfo != null && contextInfo.hasFlag(Expression.EVALUATE_VARIABLE))) {
+                var = evaluateVariable(qname, decl, analyzing);
+            }
         }
         if (var == null) {
             // external variable may be defined in root context importing this module
@@ -261,6 +264,31 @@ public class ExternalModuleImpl implements ExternalModule {
             var.setSequenceType(decl.getSequenceType());
         }
         return var;
+    }
+
+    private @Nullable Variable evaluateVariable(final QName qname, final VariableDeclaration decl,
+            final boolean temporary) throws XPathException {
+        // util:function needs an actual value during analysis. Isolate that binding so the first
+        // execution still evaluates the initializer with the query's initial context item.
+        final Variable previous = temporary ? mStaticVariables.remove(qname) : null;
+        final XQueryContext context = getContext();
+        final int outerPosition = context.getContextPosition();
+        final Sequence outerSequence = context.getContextSequence();
+        try {
+            // XQuery 3.1 §4.17: the initializer has its own focus, even inside a path or simple map.
+            context.setContextSequencePosition(0, null);
+            decl.eval(context.getContextItem(), null);
+            return mStaticVariables.get(qname);
+        } finally {
+            context.setContextSequencePosition(outerPosition, outerSequence);
+            if (temporary) {
+                if (previous == null) {
+                    mStaticVariables.remove(qname);
+                } else {
+                    mStaticVariables.put(qname, previous);
+                }
+            }
+        }
     }
 
     @Override

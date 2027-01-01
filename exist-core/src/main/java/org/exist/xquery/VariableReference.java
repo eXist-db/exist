@@ -86,7 +86,7 @@ public class VariableReference extends AbstractExpression {
                         "CONTEXT ITEM", contextItem.toSequence());
             }
         }
-        final Variable var = getVariable(new AnalyzeContextInfo(parent, 0));
+        final Variable var = getVariable(new AnalyzeContextInfo(parent, EVALUATE_VARIABLE));
         if (var == null) {
             throw new XPathException(this, ErrorCodes.XPST0008, "Variable '$" + qname + "' is not declared.");
         }

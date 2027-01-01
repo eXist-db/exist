@@ -52,6 +52,7 @@ import org.exist.util.StringInputSource;
 import org.exist.xmldb.XmldbURI;
 import org.exist.xquery.ErrorCodes.ErrorCode;
 import org.exist.xquery.value.Sequence;
+import org.exist.xquery.value.StringValue;
 import org.junit.jupiter.api.Test;
 import org.w3c.dom.Element;
 import org.xml.sax.SAXException;
@@ -61,6 +62,8 @@ import org.xmlunit.diff.Diff;
 
 import org.jspecify.annotations.Nullable;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.Properties;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -1129,6 +1132,139 @@ public class ImportModuleTest {
 
             assertFalse(diff.hasDifferences(), diff.toString());
 
+            transaction.commit();
+        }
+    }
+
+    @Test
+    void importedVariablesSeeTheDeclaredContextItem() throws EXistException, IOException, PermissionDeniedException,
+            LockException, SAXException, XPathException {
+        final List<String> results = runWithImportedVariableTwice("declared.xqm", """
+                declare variable $m:size := count($m:root/item);
+                declare variable $m:root := .;
+                """, """
+                declare context item := <list><item/><item/></list>;
+                $m:size
+                """);
+        assertEquals(List.of("2", "2"), results);
+    }
+
+    @Test
+    void arithmeticOperandTypeDoesNotEvaluateAnImportedVariable() throws EXistException, IOException,
+            PermissionDeniedException, LockException, SAXException, XPathException {
+        final List<String> results = runWithImportedVariableTwice("size.xqm", """
+                declare variable $m:size := count(./item);
+                """, """
+                declare context item := <list><item/><item/></list>;
+                $m:size + 1
+                """);
+        assertEquals(List.of("3", "3"), results);
+    }
+
+    @Test
+    void compileTimeFunctionNameCanUseAnImportedVariable() throws EXistException, IOException,
+            PermissionDeniedException, LockException, SAXException, XPathException {
+        final List<String> results = runWithImportedVariableTwice("handler.xqm", """
+                declare variable $m:handler := "m:run";
+                declare function m:run($x) { $x };
+                """, """
+                util:call(util:function(xs:QName($m:handler), 1), "x")
+                """);
+        assertEquals(List.of("x", "x"), results);
+    }
+
+    @Test
+    void nestedEvaluationRestoresTheImportedModulesContextItem() throws EXistException, IOException,
+            PermissionDeniedException, LockException, SAXException, XPathException {
+        final List<String> results = runWithImportedVariableTwice("nested-focus.xqm", """
+                declare variable $m:v := .;
+                declare function m:getv() { $m:v };
+                """, """
+                declare context item := <a>outer</a>;
+                declare function local:f() { m:getv() };
+                string-join((<b>inner</b>/util:eval("1"), string(local:f())), "|")
+                """);
+        assertEquals(List.of("1|outer", "1|outer"), results);
+    }
+
+    @Test
+    void compileTimeFunctionLookupDoesNotCacheTheInitialContext() throws EXistException, IOException,
+            PermissionDeniedException, LockException, SAXException, XPathException {
+        final List<String> results = runWithImportedVariableTwice("lookup.xqm", """
+                declare variable $m:initial := .;
+                declare variable $m:handler := ($m:initial, "m:run")[last()];
+                declare function m:run($x) { $x };
+                """, """
+                declare context item := <a>outer</a>;
+                string-join((util:call(util:function(xs:QName($m:handler), 1), "x"), string($m:initial)), "|")
+                """);
+        assertEquals(List.of("x|outer", "x|outer"), results);
+    }
+
+    @Test
+    void failedNestedEvaluationRestoresTheImportedModulesContextItem() throws EXistException, IOException,
+            PermissionDeniedException, LockException, SAXException, XPathException {
+        final List<String> results = runWithImportedVariableTwice("nested-error.xqm", """
+                declare variable $m:v := .;
+                declare function m:getv() { $m:v };
+                """, """
+                declare context item := <a>outer</a>;
+                declare function local:f() { m:getv() };
+                let $result := try { <b>inner</b>/util:eval("error()") } catch * { "caught" }
+                return string-join(($result, string(local:f())), "|")
+                """);
+        assertEquals(List.of("caught|outer", "caught|outer"), results);
+    }
+
+    private List<String> runWithImportedVariableTwice(final String file, final String declarations, final String body)
+            throws EXistException, IOException, PermissionDeniedException, LockException, SAXException, XPathException {
+        final String module = "module namespace m = 'urn:initial';\n" + declarations;
+        final Source query = new StringSource("""
+                import module namespace m = "urn:initial" at "xmldb:exist:///db/%s";
+                declare option exist:optimize "enable=no";
+                %s
+                """.formatted(file, body));
+
+        final BrokerPool pool = existEmbeddedServer.getBrokerPool();
+        try (final DBBroker broker = pool.get(Optional.of(pool.getSecurityManager().getSystemSubject()));
+             final Txn transaction = pool.getTransactionManager().beginTransaction()) {
+            storeModules(broker, transaction, "/db", Tuple(file, module));
+            final List<String> results = new ArrayList<>(2);
+            // Exercise both the initial compilation and reuse from the query pool.
+            for (int i = 0; i < 2; i++) {
+                final Sequence result = withCompiledQuery(broker, query, compiled -> executeQuery(broker, compiled));
+                results.add(result.getStringValue());
+            }
+            transaction.commit();
+            return results;
+        }
+    }
+
+    @Test
+    void importedVariableUsesInitialFocusOnReuse() throws EXistException, IOException, PermissionDeniedException,
+            LockException, SAXException, XPathException {
+        final String module = """
+                module namespace m = "urn:focus";
+                declare variable $m:initial := (., position(), last());
+                declare function m:read() {
+                    ("x", "y") ! (if (position() eq 2) then ($m:initial, ., position(), last()) else ())
+                };
+                """;
+        final Source query = new StringSource("""
+                import module namespace m = "urn:focus" at "xmldb:exist:///db/focus.xqm";
+                declare option exist:optimize "enable=no";
+                string-join(m:read(), "|")
+                """);
+
+        final BrokerPool pool = existEmbeddedServer.getBrokerPool();
+        try (final DBBroker broker = pool.get(Optional.of(pool.getSecurityManager().getSystemSubject()));
+             final Txn transaction = pool.getTransactionManager().beginTransaction()) {
+            storeModules(broker, transaction, "/db", Tuple("focus.xqm", module));
+            for (final String value : new String[]{"first", "second"}) {
+                final Sequence result = withCompiledQuery(broker, query, compiled ->
+                        pool.getXQueryService().execute(broker, compiled, new StringValue(value)));
+                assertEquals(value + "|1|1|y|2|2", result.getStringValue());
+            }
             transaction.commit();
         }
     }

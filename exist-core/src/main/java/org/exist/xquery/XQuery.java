@@ -27,7 +27,9 @@ import antlr.collections.AST;
 
 import java.io.*;
 import java.text.NumberFormat;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
 
@@ -220,6 +222,9 @@ public class XQuery {
         final XQueryLexer lexer = new XQueryLexer(context, reader);
         final XQueryParser parser = new XQueryParser(lexer);
         final XQueryTreeParser treeParser = new XQueryTreeParser(context);
+        // Building the expression tree can already ask for an operand's type (e.g. OpNumeric).
+        final XQueryContext rootContext = context.getRootContext();
+        final boolean previous = rootContext.setAnalyzing(true);
         try {
             if (xpointer) {
                 parser.xpointer();
@@ -307,7 +312,8 @@ public class XQuery {
                 }
                 throw new StaticXQueryException((Expression) null, e.getMessage(), e);
             }
-            
+        } finally {
+            rootContext.setAnalyzing(previous);
         }
     }
 
@@ -424,6 +430,8 @@ public class XQuery {
             broker.getBrokerPool().getProcessMonitor().queryStarted(context.getWatchDog());
 
             FunctionCall call = null;
+            // A nested util:eval can share module instances with its caller.
+            final Map<ExternalModule, Sequence> outerContextItems = new IdentityHashMap<>();
             try {
 
                 // support for XQuery 3.0 - declare context item :=
@@ -431,6 +439,20 @@ public class XQuery {
                     if(context.getContextItemDeclartion() != null) {
                         contextSequence = context.getContextItemDeclartion().eval(null, null);
                     }
+                }
+
+                // Imported modules share the main module's initial context item,
+                // whether supplied by the caller or declared in the query.
+                if (contextSequence != null) {
+                    final Sequence initialContext = contextSequence;
+                    context.getAllModules().forEachRemaining(module -> {
+                        if (module instanceof ExternalModule externalModule
+                                && !outerContextItems.containsKey(externalModule)) {
+                            outerContextItems.put(externalModule,
+                                    externalModule.getContext().getContextItem());
+                            externalModule.setContextItem(initialContext);
+                        }
+                    });
                 }
 
                 final Sequence result;
@@ -473,6 +495,7 @@ public class XQuery {
 
                 return result;
             } finally {
+                outerContextItems.forEach(ExternalModule::setContextItem);
                 context.getProfiler().traceQueryEnd(context);
                 // track query stats before context is reset
                 broker.getBrokerPool().getProcessMonitor().queryCompleted(context.getWatchDog());

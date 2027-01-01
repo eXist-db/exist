@@ -466,6 +466,7 @@ public class XQueryContext implements BinaryValueManager, Context {
     protected Configuration configuration;
 
     private boolean analyzed = false;
+    private boolean analyzing;
 
     /**
      * The Subject of the User that requested the execution of the XQuery
@@ -1962,12 +1963,32 @@ public class XQueryContext implements BinaryValueManager, Context {
         return true;
     }
 
+    /** Return the previous state so nested compilation and analysis can restore it. */
+    boolean setAnalyzing(final boolean analyzing) {
+        final boolean previous = this.analyzing;
+        this.analyzing = analyzing;
+        return previous;
+    }
+
+    boolean isAnalyzing() {
+        return analyzing;
+    }
+
     @Override
     public void analyzeAndOptimizeIfModulesChanged(final Expression expr) throws XPathException {
         if (analyzed) {
             return;
         }
         analyzed = true;
+        final boolean previous = setAnalyzing(true);
+        try {
+            analyzeAndOptimize(expr);
+        } finally {
+            setAnalyzing(previous);
+        }
+    }
+
+    private void analyzeAndOptimize(final Expression expr) throws XPathException {
         for (final Module[] modules : expr.getContext().modules.values()) {
             for (final Module module : modules) {
                 if (!module.isInternalModule()) {
