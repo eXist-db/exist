@@ -301,15 +301,15 @@ public abstract class AbstractNodeSet extends AbstractSequence implements NodeSe
         if(includeSelf && temp != null) {
             return temp;
         }
-        nodeId = nodeId.getParentId();
-        while(nodeId != null) {
-            temp = get(doc, nodeId);
+        NodeId ancestorId = nodeId.getParentId();
+        while(ancestorId != null) {
+            temp = get(doc, ancestorId);
             if(temp != null) {
                 return temp;
             } else if(directParent) {
                 return null;
             }
-            nodeId = nodeId.getParentId();
+            ancestorId = ancestorId.getParentId();
         }
         return null;
     }
@@ -545,10 +545,10 @@ public abstract class AbstractNodeSet extends AbstractSequence implements NodeSe
             ContextItem contextNode = current.getContext();
             while (contextNode != null) {
                 if (contextNode.getContextId() == contextId) {
-                    final NodeProxy context = contextNode.getNode().withMatchesOf(current);
-                    if (Expression.NO_CONTEXT_ID != contextId) {
-                        context.addContextNode(contextId, context);
-                    }
+                    final NodeProxy matched = contextNode.getNode().withMatchesOf(current);
+                    final NodeProxy context = (contextId == Expression.NO_CONTEXT_ID)
+                            ? matched
+                            : matched.withSelfAsContext(contextId);
                     if (lastDoc != null && lastDoc.getDocId() != context.getOwnerDocument().getDocId()) {
                         lastDoc = context.getOwnerDocument();
                         result.add(context, getSizeHint(lastDoc));

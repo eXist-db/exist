@@ -78,8 +78,7 @@ public final class NodeSetHelper {
                     final NodeProxy parent = al.parentWithChild(child, true, false,
                         NodeProxy.UNKNOWN_NODE_LEVEL);
                     if(parent != null) {
-                        NodeProxy.propagatePredicateContextFrom(child, parent, contextId);
-                        result.add(child, sizeHint);
+                        result.add(child.withContextFrom(parent, contextId), sizeHint);
                     }
                 }
                 break;
@@ -94,8 +93,7 @@ public final class NodeSetHelper {
                     final NodeProxy parent = al.parentWithChild(child, true, false,
                         NodeProxy.UNKNOWN_NODE_LEVEL);
                     if(parent != null) {
-                        NodeProxy.propagatePredicateContextFrom(parent, child, contextId);
-                        result.add(parent.withMatchesOf(child), sizeHint);
+                        result.add(parent.withContextFrom(child, contextId).withMatchesOf(child), sizeHint);
                     }
                 }
                 break;
@@ -185,12 +183,7 @@ public final class NodeSetHelper {
                     final NodeProxy ancestor = al.parentWithChild(descendant.getOwnerDocument(),
                         descendant.getNodeId(), false, includeSelf);
                     if(ancestor != null) {
-                        if(Expression.NO_CONTEXT_ID != contextId) {
-                            descendant.addContextNode(contextId, ancestor);
-                        } else {
-                            NodeProxy.propagatePredicateContextFrom(descendant, ancestor, contextId);
-                        }
-                        result.add(descendant, sizeHint);
+                        result.add(descendant.withPredicateContext(ancestor, contextId), sizeHint);
                     }
                 }
                 break;
@@ -206,12 +199,7 @@ public final class NodeSetHelper {
                     final NodeProxy ancestor = al.parentWithChild(descendant.getOwnerDocument(),
                         descendant.getNodeId(), false, includeSelf);
                     if(ancestor != null) {
-                        if(Expression.NO_CONTEXT_ID != contextId) {
-                            ancestor.addContextNode(contextId, descendant);
-                        } else {
-                            NodeProxy.propagatePredicateContextFrom(ancestor, descendant, contextId);
-                        }
-                        result.add(ancestor, sizeHint);
+                        result.add(ancestor.withPredicateContext(descendant, contextId), sizeHint);
                     }
                 }
                 break;
@@ -302,14 +290,10 @@ public final class NodeSetHelper {
                 if(ancestor != null) {
                     final NodeProxy temp = result.get(ancestor);
                     if(temp == null) {
-                        if(Expression.IGNORE_CONTEXT != contextId) {
-                            if(Expression.NO_CONTEXT_ID != contextId) {
-                                ancestor.addContextNode(contextId, descendant);
-                            } else {
-                                NodeProxy.propagatePredicateContextFrom(ancestor, descendant, contextId);
-                            }
-                        }
-                        result.add(ancestor.withMatchesOf(descendant));
+                        final NodeProxy tagged = (contextId == Expression.IGNORE_CONTEXT)
+                                ? ancestor
+                                : ancestor.withPredicateContext(descendant, contextId);
+                        result.add(tagged.withMatchesOf(descendant));
                     } else if(Expression.NO_CONTEXT_ID != contextId) {
                         temp.addContextNode(contextId, descendant);
                     }
@@ -663,24 +647,16 @@ public final class NodeSetHelper {
 
     public static final void copyChildren(final Document newDoc, final Node node, final Node newNode) {
         final NodeList children = node.getChildNodes();
-        Node newChild;
         for(int i = 0; i < children.getLength(); i++) {
             final Node child = children.item(i);
             if(child == null) {
                 continue;
             }
-            switch(child.getNodeType()) {
-                case Node.ELEMENT_NODE: {
-                    newChild = copyNode(newDoc, child);
-                    newNode.appendChild(newChild);
-                    break;
+            switch (child.getNodeType()) {
+                case Node.ELEMENT_NODE, Node.TEXT_NODE -> newNode.appendChild(copyNode(newDoc, child));
+                default -> {
+                    // TODO : error for any other one -pb
                 }
-                case Node.TEXT_NODE: {
-                    newChild = copyNode(newDoc, child);
-                    newNode.appendChild(newChild);
-                    break;
-                }
-                // TODO : error for any other one -pb
             }
         }
     }

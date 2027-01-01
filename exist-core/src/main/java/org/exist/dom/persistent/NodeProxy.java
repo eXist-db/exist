@@ -345,10 +345,7 @@ public class NodeProxy implements NodeSet, NodeValue, NodeHandle, DocumentSet, C
             return false;
         }
 
-        if(otherNode.doc.getDocId() != doc.getDocId()) {
-            return false;
-        }
-        return otherNode.nodeId.equals(nodeId);
+        return otherNode.doc.getDocId() == doc.getDocId() && otherNode.nodeId.equals(nodeId);
     }
 
     @Override
@@ -357,10 +354,7 @@ public class NodeProxy implements NodeSet, NodeValue, NodeHandle, DocumentSet, C
             throw new XPathException(expression, "Cannot compare persistent node with in-memory node");
         }
         final NodeProxy otherNode = (NodeProxy) other;
-        if(otherNode.doc.getDocId() != doc.getDocId()) {
-            return false;
-        }
-        return otherNode.nodeId.equals(nodeId);
+        return otherNode.doc.getDocId() == doc.getDocId() && otherNode.nodeId.equals(nodeId);
     }
 
     @Override
@@ -460,6 +454,7 @@ public class NodeProxy implements NodeSet, NodeValue, NodeHandle, DocumentSet, C
 
     @Override
     public void setTrackMatches(boolean track) {
+        // a single node has nothing to switch
     }
 
     @Override
@@ -699,6 +694,46 @@ public class NodeProxy implements NodeSet, NodeValue, NodeHandle, DocumentSet, C
         } else if (source.getContext() != null) {
             target.copyContext(source);
         }
+    }
+
+    /**
+     * Gives this node the context of a predicate, as a join does for a node of its result: the source becomes a context
+     * node of the predicate, or, without a context id, the source's own context is propagated.
+     *
+     * @param source the context node
+     * @param contextId the predicate's context id, or {@link Expression#NO_CONTEXT_ID}
+     * @return the node that carries the context: this node, tagged in place
+     */
+    public NodeProxy withPredicateContext(final NodeProxy source, final int contextId) {
+        if (Expression.NO_CONTEXT_ID != contextId) {
+            addContextNode(contextId, source);
+        } else {
+            propagatePredicateContextFrom(this, source, contextId);
+        }
+        return this;
+    }
+
+    /**
+     * Gives this node the context of a source node, see {@link #propagatePredicateContextFrom}.
+     *
+     * @param source the node whose context is taken
+     * @param contextId the predicate's context id, or {@link Expression#NO_CONTEXT_ID}
+     * @return the node that carries the context: this node, tagged in place
+     */
+    public NodeProxy withContextFrom(final NodeProxy source, final int contextId) {
+        propagatePredicateContextFrom(this, source, contextId);
+        return this;
+    }
+
+    /**
+     * Makes this node its own context node for a predicate.
+     *
+     * @param contextId the predicate's context id
+     * @return the node that carries the context: this node, tagged in place
+     */
+    public NodeProxy withSelfAsContext(final int contextId) {
+        addContextNode(contextId, this);
+        return this;
     }
 
     /**
@@ -958,11 +993,7 @@ public class NodeProxy implements NodeSet, NodeValue, NodeHandle, DocumentSet, C
 
     @Override
     public boolean contains(final NodeProxy proxy) {
-        if(doc.getDocId() != proxy.doc.getDocId()) {
-            return false;
-        } else {
-            return nodeId.equals(proxy.getNodeId());
-        }
+        return doc.getDocId() == proxy.doc.getDocId() && nodeId.equals(proxy.getNodeId());
     }
 
     @Override
@@ -1547,13 +1578,8 @@ public class NodeProxy implements NodeSet, NodeValue, NodeHandle, DocumentSet, C
 
     @Override
     public boolean contains(final DocumentSet other) {
-        if(other.getDocumentCount() > 1) {
-            return false;
-        } else if(other.getDocumentCount() == 0) {
-            return true;
-        } else {
-            return other.contains(doc.getDocId());
-        }
+        final int count = other.getDocumentCount();
+        return count == 0 || (count == 1 && other.contains(doc.getDocId()));
     }
 
     @Override
@@ -1580,14 +1606,7 @@ public class NodeProxy implements NodeSet, NodeValue, NodeHandle, DocumentSet, C
 
     @Override
     public boolean equalDocs(final DocumentSet other) {
-        if(this == other) {
-            // we are comparing the same objects
-            return true;
-        } else if(other.getDocumentCount() != 1) {
-            return false;
-        } else {
-            return other.contains(doc.getDocId());
-        }
+        return other.getDocumentCount() == 1 && other.contains(doc.getDocId());
     }
 
     @Override
@@ -1616,7 +1635,7 @@ public class NodeProxy implements NodeSet, NodeValue, NodeHandle, DocumentSet, C
             }
             return false;
         } catch (final IOException | XMLStreamException e) {
-            throw new RuntimeException(e.getMessage(), e);
+            throw new IllegalStateException(e.getMessage(), e);
         }
     }
 

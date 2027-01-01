@@ -126,12 +126,51 @@ public class QueryLeavesItsInputsTest {
             "$d[p[ft:query(., 'alpha')] or p[. = 'none']]",
             "$d[p[ft:query(., 'alpha')] and p]",
             "$d[not(p[ft:query(., 'beta')])]",
-            "for $n in $d where $n/p[ft:query(., 'alpha')] return $n"
+            "for $n in $d where $n/p[ft:query(., 'alpha')] return $n",
+            // axes, and boolean operators over them
+            "$c[..]",
+            "$c[../p]",
+            "$c[parent::div]",
+            "$c[parent::*]",
+            "$c[ancestor::body]",
+            "$c[ancestor::*]",
+            "$c[ancestor::div[p = 'gamma']]",
+            "$c[ancestor-or-self::p]",
+            "$c[descendant-or-self::p]",
+            "$c[self::node()]",
+            "$c[text()]",
+            "$c[node()]",
+            "$c[@n]",
+            "$c[following-sibling::p]",
+            "$c[preceding-sibling::p]",
+            "$c[following::p]",
+            "$c[preceding::p]",
+            "$c[following-sibling::p[1]]",
+            "$c[preceding-sibling::*[. = 'alpha beta']]",
+            "$d[p/..]",
+            "$d[p/following-sibling::p]",
+            "$d[p/ancestor::body]",
+            "$d[*]",
+            "$d[.//text()]",
+            "$d[following-sibling::div]",
+            "$d[preceding-sibling::div]",
+            "$c/following-sibling::p",
+            "$c/preceding-sibling::p",
+            "$c/following::p",
+            "$c/preceding::p",
+            "$c/ancestor::*[p]",
+            "$d/p/..[p]",
+            "$c[exists(..)]",
+            "$c[count(following::p) > 0]",
+            "$c[../p or . = 'x']",
+            "$c[.. and .]",
+            "$c[not(..)]"
     );
 
     /**
-     * The shapes whose predicate context still goes onto the nodes they were given: the self step tags the context
-     * nodes themselves, {@code (predicate id -> node)}, in place. Their matches are left alone.
+     * The shapes whose predicate context still goes onto the nodes they were given: the self step, the joins,
+     * {@code and}, {@code fn:not} and {@code getContextNodes} tag nodes, {@code (predicate id -> node)}, in place.
+     * Their matches are left alone.
      *
      * @see <a href="https://github.com/eXist-db/exist/issues/6923">#6923</a>
      */
@@ -153,7 +192,11 @@ public class QueryLeavesItsInputsTest {
             "($c[ft:query(., 'alpha')], $c)/.",
             "for $n in $c where $n[ft:query(., 'alpha')] return $n",
             "$d[p[ft:query(., 'alpha')] and p]",
-            "$d[not(p[ft:query(., 'beta')])]"
+            "$d[not(p[ft:query(., 'beta')])]",
+            "$c[self::node()]",
+            "$d[.//text()]",
+            "$c[../p or . = 'x']",
+            "$c[.. and .]"
     );
 
     @BeforeAll
@@ -187,7 +230,7 @@ public class QueryLeavesItsInputsTest {
     @MethodSource("shapes")
     public void theInputNodesKeepTheirContext(final String query) throws Exception {
         assumeFalse(CONTEXT_LEAKS.contains(query),
-                "known: the self step still tags the context nodes it was given, #6923");
+                "known: a predicate still tags the nodes it was given, #6923");
         final List<List<String>> beforeAndAfter = evaluate(query);
         assertEquals(String.join("\n", context(beforeAndAfter.get(0))),
                 String.join("\n", context(beforeAndAfter.get(1))));
