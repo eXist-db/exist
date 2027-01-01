@@ -133,6 +133,29 @@ class IndexFormatRebuildTest {
         assertMatches();
     }
 
+    /** In format 6 a range index with only descendant paths could be empty despite matching documents. */
+    @Test
+    void anEmptyRangeIndexInFormatSixIsRebuiltAtStartup() throws Exception {
+        final Path indexDir = existEmbeddedServer.getTemporaryStorage().orElseThrow().resolve("range");
+        existEmbeddedServer.stopDb(false);
+        try (final Directory directory = FSDirectory.open(indexDir);
+                final IndexWriter writer = new IndexWriter(directory, new IndexWriterConfig())) {
+            writer.deleteAll();
+            writer.setLiveCommitData(Map.of(LuceneIndex.FORMAT_KEY, "6").entrySet());
+            writer.commit();
+            assertEquals(0, SegmentInfos.readLatestCommit(directory).totalMaxDoc());
+        }
+
+        existEmbeddedServer.startDb();
+
+        assertMatches();
+        try (final Directory directory = FSDirectory.open(indexDir)) {
+            final SegmentInfos commit = SegmentInfos.readLatestCommit(directory);
+            assertEquals(LuceneIndex.FORMAT, commit.getUserData().get(LuceneIndex.FORMAT_KEY));
+            assertTrue(commit.totalMaxDoc() > 0);
+        }
+    }
+
     /** A vector field's vectors are in another field since format 3, so an index of format 2 must be rebuilt. */
     @Test
     void indexesInTheFormatOfTheBetasAreRebuiltAtStartup() throws Exception {

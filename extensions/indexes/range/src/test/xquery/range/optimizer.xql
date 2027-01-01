@@ -56,12 +56,12 @@ declare variable $ot:COLLECTION_CONFIG :=
                     <field name="address-email" match="contact/email" type="xs:string"/>
                     <field name="address-name" match="name3" type="xs:string"/>
                 </create>
-                <create match="/test/address/name"/>
-                <create match="/test/address/name2">
+                <create match="//address/name"/>
+                <create match="//address/name2">
                     <filter class="org.apache.lucene.analysis.core.LowerCaseFilter"/>
                     <filter class="org.apache.lucene.analysis.miscellaneous.ASCIIFoldingFilter"/>
                 </create>
-                <create match="/test/address/city/@code" type="xs:integer"/>
+                <create match="//address/city/@code" type="xs:integer"/>
                 <create qname="@id" type="xs:string"/>
                 <create qname="foo" type="xs:string"/>
                 <create qname="bar" type="xs:string"/>

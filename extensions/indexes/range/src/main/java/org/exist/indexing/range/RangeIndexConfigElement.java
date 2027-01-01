@@ -373,16 +373,47 @@ public class RangeIndexConfigElement {
         return nextConfig;
     }
 
-    public boolean match(NodePath other) {
+    public boolean match(final NodePath other) {
         if (isQNameIndex) {
             final QName qn1 = path.getLastComponent();
             final QName qn2 = other.getLastComponent();
             return qn1.getNameType() == qn2.getNameType() && qn2.equals(qn1);
         }
-        return other.match(path);
+        // A simple index covers the whole path to a node. A // can span more than one possible
+        // start of the suffix, for example //b in /a/b/c/b. Retry from the last // in that case.
+        int pattern = 0;
+        int step = 0;
+        int suffix = -1;
+        int retry = 0;
+        while (step < other.length()) {
+            final QName expected = pattern < path.length() ? path.getComponent(pattern) : null;
+            if (expected == NodePath.SKIP) {
+                pattern++;
+                suffix = pattern;
+                retry = step;
+            } else if (expected != null && sameStep(expected, other.getComponent(step))) {
+                pattern++;
+                step++;
+            } else if (suffix >= 0) {
+                pattern = suffix;
+                retry++;
+                step = retry;
+            } else {
+                return false;
+            }
+        }
+        return pattern == path.length();
     }
 
-    public boolean find(NodePath other) {
-        return match(other);
+    private static boolean sameStep(final QName expected, final QName actual) {
+        // A query's // can also stand for no step at all. It cannot satisfy a required *.
+        return actual != NodePath.SKIP
+                && (expected == NodePath.WILDCARD
+                        || (expected.getNameType() == actual.getNameType() && expected.equals(actual)));
+    }
+
+    public boolean find(final NodePath other) {
+        // At storage time configurations are looked up by the last name. A final * has no such entry.
+        return path.getLastComponent() != NodePath.WILDCARD && match(other);
     }
 }
