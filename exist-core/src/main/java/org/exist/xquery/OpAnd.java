@@ -22,6 +22,7 @@
 package org.exist.xquery;
 
 import org.exist.dom.persistent.NodeSet;
+import org.exist.dom.persistent.NodeSetHelper;
 import org.exist.xquery.util.ExpressionDumper;
 import org.exist.xquery.value.BooleanValue;
 import org.exist.xquery.value.Item;
@@ -38,75 +39,64 @@ public class OpAnd extends LogicalOp {
         super(context);
     }
 
-	public Sequence eval(Sequence contextSequence, Item contextItem) throws XPathException {
+    @Override
+    public Sequence eval(final Sequence contextSequence, final Item contextItem) throws XPathException {
         if (context.getProfiler().isEnabled()) {
-            context.getProfiler().start(this);       
-            context.getProfiler().message(this, Profiler.DEPENDENCIES,
-                "DEPENDENCIES", Dependency.getDependenciesName(this.getDependencies()));
-            if (contextSequence != null)
-                {context.getProfiler().message(this, Profiler.START_SEQUENCES,
-                    "CONTEXT SEQUENCE", contextSequence);}
-            if (contextItem != null)
-                {context.getProfiler().message(this, Profiler.START_SEQUENCES,
-                    "CONTEXT ITEM", contextItem.toSequence());}
+            startProfiling(contextSequence, contextItem);
         }
-        Sequence result;
+        final Sequence result;
         if (getLength() == 0) {
             result = Sequence.EMPTY_SEQUENCE;
         } else {
-            if (contextItem != null)
-                {contextSequence = contextItem.toSequence();}
-            boolean doOptimize = optimize;
-            if (contextSequence != null && !contextSequence.isPersistentSet())
-                {doOptimize = false;}
-            final Expression left = getLeft();
-            final Expression right = getRight();
-            
-//            setContextId(getExpressionId());
-            if (doOptimize && contextSequence != null)
-            	{contextSequence.setSelfAsContext(getContextId());}
-            
-            final Sequence ls = left.eval(contextSequence, null);
-            doOptimize = doOptimize && (ls.isPersistentSet() || ls.isEmpty());
-            if (doOptimize) {
-            	
-            	if (inPredicate) {
-                    NodeSet lr = ls.toNodeSet();
-                    lr = lr.getContextNodes(getContextId()); 
-
-                    if (lr.isEmpty())
-                        {return NodeSet.EMPTY_SET;}
-
-                    final Sequence rs = right.eval(lr, null);
-                    
-                    final NodeSet rr = rs.toNodeSet();
-                    result = rr.getContextNodes(getContextId()); 
-
-            	} else {
-            		final Sequence rs = right.eval(contextSequence, null);
-                    final boolean rl = ls.effectiveBooleanValue();
-                    if (!rl) {
-                        result = BooleanValue.FALSE;
-                    } else {
-                        final boolean rr = rs.effectiveBooleanValue();
-                        result = (rl && rr) ? BooleanValue.TRUE : BooleanValue.FALSE;
-                    }
-            	}
-            } else {
-                boolean rl = ls.effectiveBooleanValue();
-                //Immediately return false if the left operand is false
-                if (!rl) {
-                    result = BooleanValue.FALSE;
-                } else {
-                    final Sequence rs = right.eval(contextSequence, null);
-                    final boolean rr = rs.effectiveBooleanValue();
-                    result = (rl && rr) ? BooleanValue.TRUE : BooleanValue.FALSE;
-                }
-            }
+            result = evalOperands((contextItem == null) ? contextSequence : contextItem.toSequence());
         }
-        if (context.getProfiler().isEnabled()) 
-            {context.getProfiler().end(this, "", result);}
+        if (context.getProfiler().isEnabled()) {
+            context.getProfiler().end(this, "", result);
+        }
         return result;
+    }
+
+    private void startProfiling(final Sequence contextSequence, final Item contextItem) throws XPathException {
+        context.getProfiler().start(this);
+        context.getProfiler().message(this, Profiler.DEPENDENCIES,
+                "DEPENDENCIES", Dependency.getDependenciesName(this.getDependencies()));
+        if (contextSequence != null) {
+            context.getProfiler().message(this, Profiler.START_SEQUENCES, "CONTEXT SEQUENCE", contextSequence);
+        }
+        if (contextItem != null) {
+            context.getProfiler().message(this, Profiler.START_SEQUENCES, "CONTEXT ITEM", contextItem.toSequence());
+        }
+    }
+
+    private Sequence evalOperands(final Sequence contextSequence) throws XPathException {
+        final boolean tryOptimize = optimize && (contextSequence == null || contextSequence.isPersistentSet());
+
+        final Sequence input = (tryOptimize && contextSequence != null)
+                ? NodeSetHelper.selfAsContext(contextSequence.toNodeSet(), getContextId())
+                : contextSequence;
+
+        final Sequence ls = getLeft().eval(input, null);
+        if (tryOptimize && (ls.isPersistentSet() || ls.isEmpty())) {
+            return inPredicate ? selectByBoth(ls) : andOfValues(ls, getRight().eval(input, null));
+        }
+        //Immediately return false if the left operand is false
+        if (!ls.effectiveBooleanValue()) {
+            return BooleanValue.FALSE;
+        }
+        return BooleanValue.valueOf(getRight().eval(input, null).effectiveBooleanValue());
+    }
+
+    /** The context nodes for which both operands of a predicate select something: the right one is asked only of the left's. */
+    private Sequence selectByBoth(final Sequence ls) throws XPathException {
+        final NodeSet left = ls.toNodeSet().getContextNodes(getContextId());
+        if (left.isEmpty()) {
+            return NodeSet.EMPTY_SET;
+        }
+        return getRight().eval(left, null).toNodeSet().getContextNodes(getContextId());
+    }
+
+    private static Sequence andOfValues(final Sequence ls, final Sequence rs) throws XPathException {
+        return BooleanValue.valueOf(ls.effectiveBooleanValue() && rs.effectiveBooleanValue());
     }
 
     public void accept(ExpressionVisitor visitor) {

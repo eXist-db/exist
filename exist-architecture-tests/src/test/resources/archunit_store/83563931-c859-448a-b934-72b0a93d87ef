@@ -1,0 +1,81 @@
+org.exist.dom.persistent.AbstractNodeSet.clearContext(int) calls NodeProxy.clearContext
+org.exist.dom.persistent.AbstractNodeSet.getAncestors(int, boolean) calls NodeProxy.addContextNode
+org.exist.dom.persistent.AbstractNodeSet.getAncestors(int, boolean) calls NodeProxy.propagatePredicateContextFrom
+org.exist.dom.persistent.AbstractNodeSet.getParents(int) calls NodeProxy.addContextNode
+org.exist.dom.persistent.AbstractNodeSet.getParents(int) calls NodeProxy.propagatePredicateContextFrom
+org.exist.dom.persistent.ExtArrayNodeSet$Part.hasDescendantsInSet(org.exist.numbering.NodeId, int, boolean) calls NodeProxy.propagatePredicateContextFrom
+org.exist.dom.persistent.ExtArrayNodeSet$Part.setSelfAsContext(int) calls NodeProxy.addContextNode
+org.exist.dom.persistent.NewArrayNodeSet.clearContext(int) calls NodeProxy.clearContext
+org.exist.dom.persistent.NewArrayNodeSet.hasDescendantsInSet(int, org.exist.numbering.NodeId, int, boolean, boolean) calls NodeProxy.propagatePredicateContextFrom
+org.exist.dom.persistent.NewArrayNodeSet.setSelfAsContext(int) calls NodeProxy.addContextNode
+org.exist.dom.persistent.NewArrayNodeSet.stampContext(java.util.Map, int, org.exist.dom.persistent.NodeProxy, int) calls NodeProxy.addContextNode
+org.exist.dom.persistent.NewArrayNodeSet.stampContext(java.util.Map, int, org.exist.dom.persistent.NodeProxy, int) calls NodeProxy.propagatePredicateContextFrom
+org.exist.dom.persistent.NodeProxy.addContext(org.exist.dom.persistent.NodeProxy) calls NodeProxy.addContextNode
+org.exist.dom.persistent.NodeProxy.copyContext(org.exist.dom.persistent.NodeProxy) calls NodeProxy.deepCopyContext
+org.exist.dom.persistent.NodeProxy.deepCopyContext(org.exist.dom.persistent.NodeProxy, int) calls NodeProxy.addContextNode
+org.exist.dom.persistent.NodeProxy.deepCopyContext(org.exist.dom.persistent.NodeProxy, int) calls NodeProxy.deepCopyContext
+org.exist.dom.persistent.NodeProxy.directSelectAttribute(org.exist.storage.DBBroker, org.exist.xquery.NodeTest, int) calls NodeProxy.addContextNode
+org.exist.dom.persistent.NodeProxy.directSelectAttribute(org.exist.storage.DBBroker, org.exist.xquery.NodeTest, int) calls NodeProxy.copyContext
+org.exist.dom.persistent.NodeProxy.directSelectChild(org.exist.dom.QName, int) calls NodeProxy.addContextNode
+org.exist.dom.persistent.NodeProxy.directSelectChild(org.exist.dom.QName, int) calls NodeProxy.copyContext
+org.exist.dom.persistent.NodeProxy.getAncestors(int, boolean) calls NodeProxy.addContextNode
+org.exist.dom.persistent.NodeProxy.getAncestors(int, boolean) calls NodeProxy.copyContext
+org.exist.dom.persistent.NodeProxy.getContextNodes(int) calls NodeProxy.addContextNode
+org.exist.dom.persistent.NodeProxy.getParents(int) calls NodeProxy.addContextNode
+org.exist.dom.persistent.NodeProxy.getParents(int) calls NodeProxy.copyContext
+org.exist.dom.persistent.NodeProxy.propagatePredicateContextFrom(org.exist.dom.persistent.NodeProxy, org.exist.dom.persistent.NodeProxy, int) calls NodeProxy.copyContext
+org.exist.dom.persistent.NodeProxy.propagatePredicateContextFrom(org.exist.dom.persistent.NodeProxy, org.exist.dom.persistent.NodeProxy, int) calls NodeProxy.deepCopyContext
+org.exist.dom.persistent.NodeProxy.setSelfAsContext(int) calls NodeProxy.addContextNode
+org.exist.dom.persistent.NodeSetHelper.matchAncestorDescendant(org.exist.dom.persistent.NodeSet, org.exist.dom.persistent.NodeSet, int, boolean, int) calls NodeProxy.addContextNode
+org.exist.dom.persistent.NodeSetHelper.matchAncestorDescendant(org.exist.dom.persistent.NodeSet, org.exist.dom.persistent.NodeSet, int, boolean, int) calls NodeProxy.propagatePredicateContextFrom
+org.exist.dom.persistent.NodeSetHelper.matchAncestors(org.exist.dom.persistent.NodeSet, org.exist.dom.persistent.NodeSet, boolean, int) calls NodeProxy.addContextNode
+org.exist.dom.persistent.NodeSetHelper.matchAncestors(org.exist.dom.persistent.NodeSet, org.exist.dom.persistent.NodeSet, boolean, int) calls NodeProxy.propagatePredicateContextFrom
+org.exist.dom.persistent.NodeSetHelper.selectAncestors(org.exist.dom.persistent.NodeSet, org.exist.dom.persistent.NodeSet, boolean, int) calls NodeProxy.addContextNode
+org.exist.dom.persistent.NodeSetHelper.selectFollowing(org.exist.dom.persistent.NodeSet, org.exist.dom.persistent.NodeSet) calls NodeProxy.addContextNode
+org.exist.dom.persistent.NodeSetHelper.selectFollowingSiblings(org.exist.dom.persistent.NodeSet, org.exist.dom.persistent.NodeSet, int) calls NodeProxy.addContextNode
+org.exist.dom.persistent.NodeSetHelper.selectFollowingSiblings(org.exist.dom.persistent.NodeSet, org.exist.dom.persistent.NodeSet, int) calls NodeProxy.propagatePredicateContextFrom
+org.exist.dom.persistent.NodeSetHelper.selectPreceding(org.exist.dom.persistent.NodeSet, org.exist.dom.persistent.NodeSet) calls NodeProxy.addContextNode
+org.exist.dom.persistent.NodeSetHelper.selectPrecedingSiblings(org.exist.dom.persistent.NodeSet, org.exist.dom.persistent.NodeSet, int) calls NodeProxy.addContextNode
+org.exist.dom.persistent.NodeSetHelper.selectPrecedingSiblings(org.exist.dom.persistent.NodeSet, org.exist.dom.persistent.NodeSet, int) calls NodeProxy.propagatePredicateContextFrom
+org.exist.dom.persistent.VirtualNodeSet.addChildren(org.exist.dom.persistent.NodeProxy, org.exist.dom.persistent.NodeSet) calls NodeProxy.addContextNode
+org.exist.dom.persistent.VirtualNodeSet.addChildren(org.exist.dom.persistent.NodeProxy, org.exist.dom.persistent.NodeSet) calls NodeProxy.deepCopyContext
+org.exist.dom.persistent.VirtualNodeSet.addChildren(org.exist.dom.persistent.NodeProxy, org.exist.dom.persistent.NodeSet, org.exist.dom.persistent.IStoredNode, org.exist.storage.dom.INodeIterator, int) calls NodeProxy.addContextNode
+org.exist.dom.persistent.VirtualNodeSet.addChildren(org.exist.dom.persistent.NodeProxy, org.exist.dom.persistent.NodeSet, org.exist.dom.persistent.IStoredNode, org.exist.storage.dom.INodeIterator, int) calls NodeProxy.deepCopyContext
+org.exist.dom.persistent.VirtualNodeSet.getFirstParent(org.exist.dom.persistent.NodeProxy, org.exist.dom.persistent.NodeProxy, boolean, boolean, int) calls NodeProxy.addContextNode
+org.exist.dom.persistent.VirtualNodeSet.getFirstParent(org.exist.dom.persistent.NodeProxy, org.exist.dom.persistent.NodeProxy, boolean, boolean, int) calls NodeProxy.copyContext
+org.exist.dom.persistent.VirtualNodeSet.getNodes() calls NodeProxy.addContextNode
+org.exist.dom.persistent.VirtualNodeSet.getNodes() calls NodeProxy.deepCopyContext
+org.exist.dom.persistent.VirtualNodeSet.setSelfIsContext() calls NodeProxy.addContextNode
+org.exist.indexing.lucene.LuceneIndexWorker$LuceneHitCollector$LuceneHitLeafCollector.processDirectHit(int, org.exist.dom.persistent.NodeProxy, org.exist.indexing.lucene.LuceneMatch, int) calls NodeProxy.propagatePredicateContextFrom
+org.exist.indexing.ngram.NGramIndexWorker$SearchCallback.ownNode(org.exist.dom.persistent.NodeProxy) calls NodeProxy.copyContext
+org.exist.indexing.range.RangeIndexWorker$SearchCollector$SearchLeafCollector.collect(int) calls NodeProxy.propagatePredicateContextFrom
+org.exist.storage.structural.NativeStructuralIndexWorker$FindDescendantsCallback.indexInfo(org.exist.storage.btree.Value, long) calls NodeProxy.addContextNode
+org.exist.storage.structural.NativeStructuralIndexWorker$FindDescendantsCallback.indexInfo(org.exist.storage.btree.Value, long) calls NodeProxy.propagatePredicateContextFrom
+org.exist.storage.structural.NativeStructuralIndexWorker.findAncestorsByTagName(byte, org.exist.dom.QName, int, org.exist.dom.persistent.DocumentSet, org.exist.dom.persistent.NodeSet, int) calls NodeProxy.propagatePredicateContextFrom
+org.exist.xquery.BindingExpression.clearContext(int, org.exist.xquery.value.Sequence) calls Sequence.clearContext
+org.exist.xquery.BindingExpression.setContext(int, org.exist.xquery.value.Sequence) calls NodeProxy.addContextNode
+org.exist.xquery.ChildSelector.match(org.exist.dom.persistent.DocumentImpl, org.exist.numbering.NodeId) calls NodeProxy.propagatePredicateContextFrom
+org.exist.xquery.DeferredFunctionCall.clearContext(int) calls Sequence.clearContext
+org.exist.xquery.DeferredFunctionCall.setSelfAsContext(int) calls Sequence.setSelfAsContext
+org.exist.xquery.DescendantOrSelfSelector.match(org.exist.dom.persistent.DocumentImpl, org.exist.numbering.NodeId) calls NodeProxy.propagatePredicateContextFrom
+org.exist.xquery.DescendantSelector.match(org.exist.dom.persistent.DocumentImpl, org.exist.numbering.NodeId) calls NodeProxy.propagatePredicateContextFrom
+org.exist.xquery.LocationStep$FollowingFilter.accept(javax.xml.stream.XMLStreamReader) calls NodeProxy.addContextNode
+org.exist.xquery.LocationStep$FollowingFilter.accept(javax.xml.stream.XMLStreamReader) calls NodeProxy.propagatePredicateContextFrom
+org.exist.xquery.LocationStep$FollowingSiblingFilter.accept(javax.xml.stream.XMLStreamReader) calls NodeProxy.addContextNode
+org.exist.xquery.LocationStep$FollowingSiblingFilter.accept(javax.xml.stream.XMLStreamReader) calls NodeProxy.propagatePredicateContextFrom
+org.exist.xquery.LocationStep$PrecedingFilter.accept(javax.xml.stream.XMLStreamReader) calls NodeProxy.addContextNode
+org.exist.xquery.LocationStep$PrecedingFilter.accept(javax.xml.stream.XMLStreamReader) calls NodeProxy.propagatePredicateContextFrom
+org.exist.xquery.LocationStep$PrecedingSiblingFilter.accept(javax.xml.stream.XMLStreamReader) calls NodeProxy.addContextNode
+org.exist.xquery.LocationStep$PrecedingSiblingFilter.accept(javax.xml.stream.XMLStreamReader) calls NodeProxy.propagatePredicateContextFrom
+org.exist.xquery.LocationStep.getAncestors(org.exist.xquery.XQueryContext, org.exist.xquery.value.Sequence) calls NodeProxy.addContextNode
+org.exist.xquery.LocationStep.getAncestors(org.exist.xquery.XQueryContext, org.exist.xquery.value.Sequence) calls NodeProxy.propagatePredicateContextFrom
+org.exist.xquery.Predicate.selectByPosition(org.exist.xquery.value.Sequence, org.exist.xquery.value.Sequence, int, org.exist.xquery.value.Sequence) calls NodeProxy.addContextNode
+org.exist.xquery.Predicate.selectByPosition(org.exist.xquery.value.Sequence, org.exist.xquery.value.Sequence, int, org.exist.xquery.value.Sequence) calls NodeProxy.clearContext
+org.exist.xquery.value.AbstractSequence.clearContext(int) calls NodeProxy.clearContext
+org.exist.xquery.value.AbstractSequence.setSelfAsContext(int) calls NodeValue.addContextNode
+org.exist.xquery.value.ArrayListValueSequence.clearContext(int) calls NodeValue.clearContext
+org.exist.xquery.value.PreorderedValueSequence.<init>([Lorg.exist.xquery.OrderSpec;, org.exist.xquery.value.Sequence, int) calls NodeProxy.addContextNode
+org.exist.xquery.value.PreorderedValueSequence.clearContext(int) calls OrderedNodeProxy.clearContext
+org.exist.xquery.value.SubSequence.clearContext(int) calls Sequence.clearContext
+org.exist.xquery.value.SubSequence.setSelfAsContext(int) calls Sequence.setSelfAsContext
+org.exist.xquery.value.ValueSequence.clearContext(int) calls NodeValue.clearContext

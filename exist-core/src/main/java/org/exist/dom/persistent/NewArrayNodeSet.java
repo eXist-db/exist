@@ -533,7 +533,7 @@ public class NewArrayNodeSet extends AbstractArrayNodeSet implements ExtNodeSet,
                 }
             } else {
                 if(mergeContext && nodes[j] != nodes[i]) {
-                    nodes[j].addContext(nodes[i]);
+                    nodes[j] = nodes[j].withContextAddedFrom(nodes[i]);
                 }
                 nodes[j] = nodes[j].withMatchesOf(nodes[i]);
             }

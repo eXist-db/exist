@@ -929,7 +929,7 @@ public class ExtArrayNodeSet extends AbstractArrayNodeSet implements DocumentSet
                     }
                 } else {
                     if(mergeContext && array[j] != array[i]) {
-                        array[j].addContext(array[i]);
+                        array[j] = array[j].withContextAddedFrom(array[i]);
                     }
                     array[j] = array[j].withMatchesOf(array[i]);
                 }
