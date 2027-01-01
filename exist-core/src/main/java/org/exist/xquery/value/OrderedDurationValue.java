@@ -116,31 +116,8 @@ abstract class OrderedDurationValue extends DurationValue {
         if (other.isEmpty()) {
             return Constants.INFERIOR;
         }
-        if (this instanceof DayTimeDurationValue && other instanceof DayTimeDurationValue otherDuration) {
-            // Xerces can ignore fractional seconds, and the seconds field alone has no sign.
-            // F&O 3.1 section 8.2.3 compares the signed total number of seconds.
-            return secondsValueSigned().compareTo(otherDuration.secondsValueSigned());
-        }
         if (Type.subTypeOf(other.getType(), Type.DURATION)) {
-            //Take care : this method doesn't seem to take ms into account
-            final int r = duration.compare(((DurationValue) other).duration);
-            //compare fractional seconds to work around the JDK standard behaviour
-            if (r == DatatypeConstants.EQUAL &&
-                    duration.getField(DatatypeConstants.SECONDS) != null &&
-                    (((DurationValue) other).duration).getField(DatatypeConstants.SECONDS) != null) {
-                if (((BigDecimal) duration.getField(DatatypeConstants.SECONDS)).compareTo(
-                        ((BigDecimal) (((DurationValue) other).duration).getField(DatatypeConstants.SECONDS))) == DatatypeConstants.EQUAL) {
-                    return Constants.EQUAL;
-                }
-                return (((BigDecimal) duration.getField(DatatypeConstants.SECONDS)).compareTo(
-                        ((BigDecimal) (((DurationValue) other).duration).getField(DatatypeConstants.SECONDS)))) == DatatypeConstants.LESSER ?
-                        Constants.INFERIOR : Constants.SUPERIOR;
-            }
-            if (r == DatatypeConstants.INDETERMINATE) {
-                throw new IllegalStateException(
-                        "indeterminate order between totally ordered duration values " + this + " and " + other);
-            }
-            return r;
+            return super.compareTo(collator, other);
         }
         throw new XPathException(getExpression(), 
                 "Type error: cannot compare " + Type.getTypeName(getType()) + " to "
