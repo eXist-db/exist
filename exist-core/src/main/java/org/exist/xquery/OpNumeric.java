@@ -63,30 +63,8 @@ public class OpNumeric extends BinaryOp {
             left = promotedExpressions._1;
             right = promotedExpressions._2;
 
-            int ltype = left.returnsType();
-            int rtype = right.returnsType();
-
-            final boolean ltypeDerivesFromRtype = derivesFrom(ltype, rtype);
-            final boolean rtypeDerivesFromLtype = derivesFrom(rtype, ltype);
-
             // 2) Type Substitution, see: https://www.w3.org/TR/xpath-31/#dt-subtype-substitution
-            if (ltypeDerivesFromRtype && rtypeDerivesFromLtype) {
-                returnType = ltype;
-            } else if (ltypeDerivesFromRtype) {
-                right = new UntypedValueCheck(context, ltype, right);
-                rtype = right.returnsType();
-                returnType = ltype;
-            } else if (rtypeDerivesFromLtype) {
-                left = new UntypedValueCheck(context, rtype, left);
-                ltype = left.returnsType();
-                returnType = rtype;
-            }
-
-            if (operator == ArithmeticOperator.DIVISION && ltype == Type.INTEGER && rtype == Type.INTEGER) {
-                returnType = Type.DECIMAL;
-            } else if (operator == ArithmeticOperator.DIVISION_INTEGER) {
-                returnType = Type.INTEGER;
-            }
+            returnType = numericReturnType(operator, left.returnsType(), right.returnsType());
         } else {
             int ltype = left.returnsType();
             int rtype = right.returnsType();
@@ -114,43 +92,24 @@ public class OpNumeric extends BinaryOp {
     }
 
     /**
-     * Implementation of <a href="https://www.w3.org/TR/xpath-31/#dt-subtype-substitution">XPath 3.1 - 2.5.5 SequenceType Matching</a>.
+     * The type that covers every result of an operation on two numeric operands. If the type of an operand is only
+     * known to be xs:numeric, then so is the type of the result, and the values are promoted when the operation is
+     * evaluated.
      *
-     * @param actualType The actual type, a.k.a. AT.
-     * @param expectedType The expected type, a.k.a. ET.
+     * @param operator the operator
+     * @param leftType the numeric type of the left operand, after type promotion
+     * @param rightType the numeric type of the right operand, after type promotion
      *
-     * @return true if AT derives from ET, false otherwise.
+     * @return the type of the result
      */
-    static boolean derivesFrom(final int actualType, final int expectedType) {
-
-        // AT is ET
-        if (actualType == expectedType) {
-            return true;
+    private static int numericReturnType(final ArithmeticOperator operator, final int leftType, final int rightType) {
+        if (operator == ArithmeticOperator.DIVISION_INTEGER) {
+            return Type.INTEGER;
         }
-
-        // ET is the base type of AT
-        if (Type.subTypeOf(actualType, expectedType)) {
-            return true;
+        if (Type.subTypeOf(leftType, Type.INTEGER) && Type.subTypeOf(rightType, Type.INTEGER)) {
+            return (operator == ArithmeticOperator.DIVISION) ? Type.DECIMAL : Type.INTEGER;
         }
-
-        // ET is a pure union type of which AT is a member type
-        if (Type.hasMember(expectedType, actualType)) {
-            return true;
-        }
-
-        // There is a type MT such that derives-from(AT, MT) and derives-from(MT, ET)
-
-        // iterate through AT's super-types
-        int t;
-        for (t = actualType; t != Type.ITEM && t != Type.ANY_TYPE; t = Type.getSuperType(t)) {
-            // is the super-type of AT a subtype of ET
-            if (Type.subTypeOf(t, expectedType)) {
-                return true;
-            }
-        }
-
-        // Otherwise, derives-from(AT,ET) return false
-        return false;
+        return Type.getCommonSuperType(leftType, rightType);
     }
 
     /**
