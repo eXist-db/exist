@@ -27,7 +27,12 @@ import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.apache.xerces.dom.AttrNSImpl;
 import org.exist.Namespaces;
 import org.exist.util.ExistSAXParserFactory;
+import org.exist.xquery.XPathException;
+import org.exist.xquery.XQueryContext;
+import org.exist.xquery.value.AnyURIValue;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.apache.commons.io.input.UnsynchronizedByteArrayInputStream;
 import org.w3c.dom.*;
 import org.xml.sax.*;
@@ -150,6 +155,43 @@ class DocumentImplTest {
 //        assertEquals("repo", attr2.getLocalName());
 //        assertEquals(XMLConstants.XMLNS_ATTRIBUTE + ":repo", attr2.getNodeName());
 //        assertEquals("http://exist-db.org/xquery/repo", attr2.getValue());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"<root/>", "<root base='other'/>", "<root xmlns:p='urn:other' p:base='other'/>"})
+    void useDocumentUriWhenXmlBaseIsMissing(final String xml)
+            throws ParserConfigurationException, SAXException, IOException {
+        final DocumentImpl doc = parseExist(xml);
+        doc.setDocumentURI("https://example.org/input.xml");
+
+        assertEquals(doc.getDocumentURI(), doc.getBaseURI());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "relative/", "https://example.org/base/"})
+    void explicitXmlBaseTakesPrecedence(final String base)
+            throws ParserConfigurationException, SAXException, IOException {
+        final DocumentImpl doc = parseExist("<root xml:base='" + base + "'/>");
+        doc.setDocumentURI("https://example.org/input.xml");
+
+        assertEquals(base, doc.getBaseURI());
+    }
+
+    @Test
+    void useContextBaseUriWhenDocumentUriIsMissing()
+            throws ParserConfigurationException, SAXException, IOException, XPathException {
+        final DocumentImpl doc = parseExist("<root/>");
+        final XQueryContext context = new XQueryContext();
+        context.setBaseURI(new AnyURIValue("https://example.org/query/"));
+        doc.setContext(context);
+
+        assertEquals("https://example.org/query/", doc.getBaseURI());
+    }
+
+    private DocumentImpl parseExist(final String xml) throws ParserConfigurationException, SAXException, IOException {
+        try (final InputStream is = new UnsynchronizedByteArrayInputStream(xml.getBytes(UTF_8))) {
+            return parseExist(is);
+        }
     }
 
     private Document parseXerces(final InputStream is) throws ParserConfigurationException, SAXException, IOException {
