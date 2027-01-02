@@ -203,6 +203,13 @@ public class DurationValue extends ComputableValue {
         final BigDecimal secondsValue = secondsValue();
         final BigDecimal m = secondsValue.divide(SIXTY_DECIMAL, 0, RoundingMode.DOWN);
         seconds = nullIfZero(secondsValue.subtract(SIXTY_DECIMAL.multiply(m)));
+        if (seconds != null) {
+            // Trailing zeros carry no meaning in xs:decimal. A negative scale would turn 10 into 1E+1.
+            seconds = seconds.stripTrailingZeros();
+            if (seconds.scale() < 0) {
+                seconds = seconds.setScale(0);
+            }
+        }
         r = m.toBigInteger().divideAndRemainder(SIXTY);
 
         minutes = nullIfZero(r[1]);
