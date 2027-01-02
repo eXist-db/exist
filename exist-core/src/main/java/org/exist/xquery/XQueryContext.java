@@ -2272,7 +2272,8 @@ public class XQueryContext implements BinaryValueManager, Context {
         }
 
         //TODO : ignore nodes right now ; they are returned as xs:untypedAtomicType
-        if (!val.isEmpty() && !Type.subTypeOf(val.getItemType(), var.getSequenceType().getPrimaryType())) {
+        if (!val.isEmpty() && !Type.subTypeOf(val.getItemType(), var.getSequenceType().getPrimaryType())
+                && !var.getSequenceType().checkType(val)) {
             throw new XPathException(rootExpression, ErrorCodes.XPTY0004,
                     "XPTY0004: Invalid type for variable $" + var.getQName() + ". " +
                             "Expected " + Type.getTypeName(var.getSequenceType().getPrimaryType()) + ", " +

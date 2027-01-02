@@ -124,8 +124,7 @@ public class LetExpr extends BindingExpression {
                             ", got " + actualCardinality.getHumanDescription(), in);}
                     //TODO : ignore nodes right now ; they are returned as xs:untypedAtomicType
                     if (!Type.subTypeOf(sequenceType.getPrimaryType(), Type.NODE)) {
-                        if (!var.getValue().isEmpty() && !Type.subTypeOf(var.getValue()
-                                .getItemType(), sequenceType.getPrimaryType())) {
+                        if (!var.getValue().isEmpty() && !sequenceType.checkType(var.getValue())) {
                             throw new XPathException(this, ErrorCodes.XPTY0004,
                                 "Invalid type for variable $" + varName +
                                 ". Expected " + Type.getTypeName(sequenceType.getPrimaryType()) +

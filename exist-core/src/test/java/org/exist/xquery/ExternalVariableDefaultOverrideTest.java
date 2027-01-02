@@ -28,6 +28,8 @@ import org.xmldb.api.base.XMLDBException;
 import org.xmldb.api.modules.XQueryService;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -59,6 +61,15 @@ public class ExternalVariableDefaultOverrideTest {
                 "declare variable $n as xs:integer external := 0; $n * 2");
         assertEquals(1, result.getSize());
         assertEquals("42", result.getResource(0).getContent());
+    }
+
+    /** xs:numeric is a union type: its member types may be mixed, see https://github.com/eXist-db/exist/issues/7251 */
+    @Test
+    void suppliedValueMayMixNumericTypes() throws XMLDBException {
+        final XQueryService service = server.getRoot().getService(XQueryService.class);
+        service.declareVariable("n", List.of(1, 1.5d));
+        final ResourceSet result = service.query("declare variable $n as xs:numeric* external; sum($n)");
+        assertEquals("2.5", result.getResource(0).getContent());
     }
 
     @Test

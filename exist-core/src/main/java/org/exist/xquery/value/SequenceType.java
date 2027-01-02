@@ -150,8 +150,11 @@ public class SequenceType {
      * @return true, if all items of the sequence have the same type as or a subtype of primaryType
      */
     public boolean checkType(final Sequence seq) throws XPathException {
-        if (nodeName == null) {
-            return Type.subTypeOf(seq.getItemType(), primaryType);
+        final boolean hasPrimaryType = Type.subTypeOf(seq.getItemType(), primaryType);
+        // the common type of items of different member types of the union xs:numeric, e.g. xs:integer and
+        // xs:double, is xs:anyAtomicType: only the items themselves tell whether they match
+        if (nodeName == null && (hasPrimaryType || primaryType != Type.NUMERIC)) {
+            return hasPrimaryType;
         }
 
         for (final SequenceIterator i = seq.iterate(); i.hasNext(); ) {
