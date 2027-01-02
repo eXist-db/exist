@@ -49,8 +49,12 @@ declare variable $rn:STRINGS := (
     " ", "burg", "ab" || codepoints-to-string(128512)
 );
 
-declare variable $rn:LITERALS := ("a", "ab", "ham", codepoints-to-string(128512), "日本", "x y", "b");
-declare variable $rn:WILDCARDS := (".", ".?", ".*", ".+", ".{1,2}", "[ab]");
+(: U+1F600, outside the Basic Multilingual Plane and so two chars in Java, which a character class has to keep together :)
+declare variable $rn:SUPPLEMENTARY := codepoints-to-string(128512);
+
+declare variable $rn:LITERALS := ("a", "ab", "ham", $rn:SUPPLEMENTARY, "日本", "x y", "b");
+declare variable $rn:WILDCARDS := (".", ".?", ".*", ".+", ".{1,2}", "[ab]",
+    "[a" || $rn:SUPPLEMENTARY || "]", "[" || $rn:SUPPLEMENTARY || "b]");
 
 declare function rn:patterns() as xs:string* {
     distinct-values((
