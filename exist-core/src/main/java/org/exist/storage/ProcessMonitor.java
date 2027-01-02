@@ -392,7 +392,9 @@ public class ProcessMonitor implements BrokerPoolService {
         }
 
         public void stop() {
-            monitor.stop();
+            if (monitor != null) {
+                monitor.stop();
+            }
         }
     }
 
