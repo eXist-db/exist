@@ -320,12 +320,13 @@ public class Optimize extends AbstractPragma implements CallScopedState {
     }
 
     /**
-     * Visits the predicates in front of the first one that may select by position, see {@link Predicate#mayBePositional()}.
-     * A pre-selection by a later predicate would leave out items before the position is counted among them (#7106).
+     * Visits the predicates in front of the first one that may select by position, see
+     * {@link Predicate#mayBecomePositional()}. A pre-selection by a later predicate would leave out items before the
+     * position is counted among them (#7106).
      */
     static void acceptBeforePosition(final List<Predicate> predicates, final ExpressionVisitor visitor) {
         for (final Predicate predicate : predicates) {
-            if (predicate.mayBePositional()) {
+            if (predicate.mayBecomePositional()) {
                 return;
             }
             predicate.accept(visitor);

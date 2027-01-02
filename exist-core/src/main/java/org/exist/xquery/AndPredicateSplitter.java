@@ -112,6 +112,10 @@ final class AndPredicateSplitter {
         if (expression instanceof GeneralComparison) {
             return false;
         }
+        // a query from the pool keeps the split when an external variable has another value (#7250)
+        if (Predicate.hasTypeOfVariable(expression)) {
+            return true;
+        }
         final int type = expression.returnsType();
         return type != Type.BOOLEAN && !Type.subTypeOf(type, Type.NODE);
     }

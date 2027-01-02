@@ -204,6 +204,9 @@ public class Predicate extends PathExpr implements CallScopedState {
                     // We must check for empty sequences here to avoid an NPE
                     if (innerSeq.isEmpty()) {
                         result = Sequence.EMPTY_SEQUENCE;
+                    } else if (!Type.subTypeOfUnion(innerSeq.itemAt(0).getType(), Type.NUMERIC)) {
+                        // not a number: chosen for an earlier value of a variable (#7250), or for a numeric context
+                        result = evalBoolean(contextSequence, inner, mode);
                     } else if (innerSeq.getCardinality().isSubCardinalityOrEqualOf(Cardinality.EXACTLY_ONE)) {
                         result = selectByPosition(outerSequence, contextSequence, mode, innerSeq);
                     } else {
@@ -222,14 +225,15 @@ public class Predicate extends PathExpr implements CallScopedState {
     }
 
     private Tuple2<ExecutionMode, Sequence> recomputeExecutionMode(final Sequence contextSequence, final Expression inner) throws XPathException {
-        ExecutionMode recomputedExecutionMode = executionMode;
+        final ExecutionMode currentExecutionMode = getExecutionMode();
+        ExecutionMode recomputedExecutionMode = currentExecutionMode;
         Sequence innerSeq = null;
 
         // Atomic context sequences :
         if (Type.subTypeOf(contextSequence.getItemType(), Type.ANY_ATOMIC_TYPE)) {
             // We can't have a node set operation : reconsider depending of
             // the inner sequence
-            if (executionMode == NODE && !(contextSequence instanceof VirtualNodeSet)) {
+            if (currentExecutionMode == NODE && !(contextSequence instanceof VirtualNodeSet)) {
                 // (1,2,2,4)[.]
                 if (Type.subTypeOfUnion(contextSequence.getItemType(), Type.NUMERIC)) {
                     recomputedExecutionMode = POSITIONAL;
@@ -238,7 +242,7 @@ public class Predicate extends PathExpr implements CallScopedState {
                 }
             }
             // If there is no dependency on the context item, try a positional promotion
-            if (executionMode == BOOLEAN && !Dependency.dependsOn(inner, Dependency.CONTEXT_ITEM) &&
+            if (currentExecutionMode == BOOLEAN && !Dependency.dependsOn(inner, Dependency.CONTEXT_ITEM) &&
                     // Hack : GeneralComparison lies on its dependencies
                     // TODO : try to remove this since our dependency
                     // computation should now be better
@@ -251,10 +255,10 @@ public class Predicate extends PathExpr implements CallScopedState {
                     recomputedExecutionMode = POSITIONAL;
                 }
             }
-        } else if (executionMode == NODE && !contextSequence.isPersistentSet()) {
+        } else if (currentExecutionMode == NODE && !contextSequence.isPersistentSet()) {
             recomputedExecutionMode = BOOLEAN;
         } else {
-            if (executionMode == BOOLEAN && !Dependency.dependsOn(inner, Dependency.CONTEXT_ITEM)) {
+            if (currentExecutionMode == BOOLEAN && !Dependency.dependsOn(inner, Dependency.CONTEXT_ITEM)) {
                 /*
                  *
                  * WARNING : this sequence will be evaluated with
@@ -264,7 +268,7 @@ public class Predicate extends PathExpr implements CallScopedState {
                 // Try to promote a boolean evaluation to a nodeset one
                 // We are now sure of the inner sequence return type
                 if (Type.subTypeOf(innerSeq.getItemType(), Type.NODE)
-                        && innerSeq.isPersistentSet()) {
+                        && innerSeq.isPersistentSet() && contextSequence.isPersistentSet()) {
                     recomputedExecutionMode = NODE;
                     // Try to promote a boolean evaluation to a positional one
                     // Only if we have an actual *singleton* of numeric items
@@ -743,7 +747,48 @@ public class Predicate extends PathExpr implements CallScopedState {
         return type != Type.BOOLEAN && !Type.subTypeOf(type, Type.NODE);
     }
 
+    /**
+     * Whether this predicate may select by position in any evaluation, for a decision that is made once and kept:
+     * unlike {@link #mayBePositional()}, it does not rely on the value a variable has now (#7250).
+     *
+     * @return false only if the predicate filters by a truth value or by nodes whatever the values of the variables are
+     */
+    public boolean mayBecomePositional() {
+        return mayBePositional() || hasTypeOfVariable(getExpression(0));
+    }
+
+    /**
+     * Whether an expression returns the value of a variable, so that its type is only known for the current value.
+     *
+     * @param expression the expression
+     * @return true if the type of the expression is the type of a variable
+     */
+    static boolean hasTypeOfVariable(final Expression expression) {
+        return switch (expression) {
+            case VariableReference ignored -> true;
+            // not a subclass: the steps of an operator are its operands
+            case PathExpr path when path.getClass() == PathExpr.class ->
+                    path.getLength() > 0 && hasTypeOfVariable(path.getExpression(path.getLength() - 1));
+            case DebuggableExpression debuggable -> hasTypeOfVariable(debuggable.getFirst());
+            case FilteredExpression filtered -> hasTypeOfVariable(filtered.getExpression());
+            case ConditionalExpression conditional ->
+                    hasTypeOfVariable(conditional.getThenExpr()) || hasTypeOfVariable(conditional.getElseExpr());
+            case OpSimpleMap map -> hasTypeOfVariable(map.getRight());
+            default -> false;
+        };
+    }
+
+    /**
+     * The execution mode chosen by the analysis. A query from the pool may have been compiled while an external
+     * variable had nodes as its value: if the predicate expression returns something else now, it cannot select by
+     * nodes (#7250).
+     *
+     * @return the execution mode
+     */
     ExecutionMode getExecutionMode() {
+        if (executionMode == NODE && !Type.subTypeOf(getSubExpression(0).returnsType(), Type.NODE)) {
+            return BOOLEAN;
+        }
         return executionMode;
     }
 

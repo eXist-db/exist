@@ -83,6 +83,14 @@ public class AndPredicateSplitterTest {
     }
 
     @Test
+    void splitsAnAndWithAVariableInsideAnOperand() throws XMLDBException {
+        final PathExpr optimized = optimize("$d//book[(title or $d) and author]");
+
+        assertEquals(List.of(2), predicateCountsOfStepsNamed(optimized, "book"), ExpressionDumper.dump(optimized));
+        assertSameAnswer("$d//book[(title or $d) and author]");
+    }
+
+    @Test
     void leavesAnAndInAPredicateOfAFilteredExpression() throws XMLDBException {
         final PathExpr optimized = optimize("($d//book)[title and author]");
 
